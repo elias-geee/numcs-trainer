@@ -63,9 +63,13 @@
         {
           "k": "Orthogonalitätsverlust",
           "v": "CGS $\\sim\\varepsilon\\,\\kappa^2$, MGS $\\sim\\varepsilon\\,\\kappa$, Householder $\\sim\\varepsilon$"
+        },
+        {
+          "k": "MGS2",
+          "v": "zweiter Durchgang: Projektionen nochmals abziehen, $R_{:,j}=h_1+h_2$. Orthogonal bis auf $\\varepsilon$ wie Householder, dafür doppelter Aufwand"
         }
       ],
-      "code": "def mgs(A):\n    m, n = A.shape; Q = A.astype(float).copy(); R = np.zeros((n, n))\n    for j in range(n):\n        for i in range(j):                 # MGS: gegen aktuelles Q[:, j]\n            R[i, j] = Q[:, i] @ Q[:, j]\n            Q[:, j] -= R[i, j] * Q[:, i]\n        R[j, j] = np.linalg.norm(Q[:, j])\n        Q[:, j] /= R[j, j]\n    return Q, R",
+      "code": "def mgs(A):\n    m, n = A.shape; Q = A.astype(float).copy(); R = np.zeros((n, n))\n    for j in range(n):\n        for i in range(j):                 # MGS: gegen aktuelles Q[:, j]\n            R[i, j] = Q[:, i] @ Q[:, j]\n            Q[:, j] -= R[i, j] * Q[:, i]\n        R[j, j] = np.linalg.norm(Q[:, j])\n        Q[:, j] /= R[j, j]\n    return Q, R\n\ndef mgs2(A):                               # mit zweitem Durchgang\n    m, n = A.shape; Q = np.zeros((m, n)); R = np.zeros((n, n))\n    for j in range(n):\n        v = A[:, j].astype(float)\n        h1 = Q[:, :j].T @ v; v -= Q[:, :j] @ h1\n        h2 = Q[:, :j].T @ v; v -= Q[:, :j] @ h2\n        R[:j, j] = h1 + h2\n        R[j, j] = np.linalg.norm(v)\n        Q[:, j] = v / R[j, j]\n    return Q, R",
       "fallen": [
         "<code>range(j-1)</code> statt <code>range(j)</code>: die letzte Projektion fehlt."
       ],
@@ -77,6 +81,10 @@
         {
           "f": "Was bedeutet $R_{jj}=0$?",
           "a": "Die Spalte $a_j$ liegt im Span der vorherigen; $A$ hat keinen vollen Spaltenrang."
+        },
+        {
+          "f": "Warum hilft ein zweiter Orthogonalisierungsdurchgang?",
+          "a": "Im ersten löscht es aus, wenn $a_j$ fast im Span der vorherigen liegt; es bleibt ein kleiner falscher Anteil in Richtung der $q_i$. Im zweiten ist dieser Anteil klein gegen $v$, also keine Auslöschung mehr."
         }
       ]
     },
@@ -100,6 +108,10 @@
         {
           "k": "SciPy-Konvention",
           "v": "<code>P, L, U = scipy.linalg.lu(A)</code> liefert $A=PLU$"
+        },
+        {
+          "k": "ohne Pivot stabil",
+          "v": "wenn $A$ regulär und diagonaldominant mit positiver Diagonale ist: $\\sum_{j\\ne k}|a_{kj}|\\le|a_{kk}|$ in jeder Zeile (Aufschrieb S. 232), oder wenn $A$ s.p.d. ist"
         }
       ],
       "code": "from scipy.linalg import lu_factor, lu_solve\nlu, piv = lu_factor(A)         # O(n^3), einmal\nfor b in rechte_seiten:\n    x = lu_solve((lu, piv), b) # O(n^2) pro Seite",
@@ -114,6 +126,91 @@
         {
           "f": "Was gibt <code>scipy.linalg.lu</code> zurück?",
           "a": "$P,L,U$ mit $A=PLU$ (nicht $PA=LU$)."
+        },
+        {
+          "f": "Darf man $\\operatorname{tridiag}(-1,4,-1)$ ohne Pivotisierung zerlegen?",
+          "a": "Ja: diagonaldominant, $|-1|+|-1|=2\\le4$. Vorteil: die Bandstruktur bleibt erhalten."
+        }
+      ]
+    },
+    {
+      "id": "w10-k11",
+      "titel": "Block-Elimination und Schur-Komplement",
+      "ref": {
+        "abschnitt": "7.4.1",
+        "seite": 268,
+        "nummer": "Aufschrieb S. 219, nicht im Skript"
+      },
+      "kern": "Gauss-Elimination funktioniert auch mit ganzen Blöcken statt Zahlen. Mit dem Block $A$ eliminiert man $C$, rechts unten bleibt das Schur-Komplement $S$. Das lohnt sich, wenn Systeme mit $A$ billig sind (diagonal, Band, schon zerlegt) und $S$ klein ist.",
+      "formeln": [
+        "\\begin{bmatrix}I&0\\\\-CA^{-1}&I\\end{bmatrix}\\begin{bmatrix}A&B\\\\C&D\\end{bmatrix}=\\begin{bmatrix}A&B\\\\0&S\\end{bmatrix},\\qquad S=D-CA^{-1}B",
+        "\\begin{bmatrix}A&B\\\\C&D\\end{bmatrix}\\begin{bmatrix}x\\\\y\\end{bmatrix}=\\begin{bmatrix}f\\\\g\\end{bmatrix}\\ \\Rightarrow\\ Sy=g-CA^{-1}f,\\quad Ax=f-By"
+      ],
+      "fakten": [
+        {
+          "k": "Voraussetzung",
+          "v": "$A$ regulär; dann ist die Blockmatrix genau dann regulär, wenn $S$ es ist"
+        },
+        {
+          "k": "Beispiel",
+          "v": "Sattelpunktmatrix aus Woche 12 ($D=0$): $S=-C(A^TA)^{-1}C^T$"
+        },
+        {
+          "k": "Beispiel",
+          "v": "Pfeilmatrix ($A$ diagonal, $S$ eine Zahl): Lösung in $\\mathcal{O}(n)$"
+        }
+      ],
+      "code": "lu = lu_factor(A)\nAiB, Aif = lu_solve(lu, B), lu_solve(lu, f)   # nie A^{-1} selber bilden\ny = np.linalg.solve(D - C @ AiB, g - C @ Aif)\nx = Aif - AiB @ y",
+      "fallen": [
+        "Reihenfolge: $CA^{-1}B$, nicht $BA^{-1}C$. Mit den Formen prüfen: $S$ ist so gross wie $D$."
+      ],
+      "abfrage": [
+        {
+          "f": "Was bleibt rechts unten stehen, wenn man mit dem Block $A$ eliminiert?",
+          "a": "Das Schur-Komplement $S=D-CA^{-1}B$."
+        },
+        {
+          "f": "Was ist $S$ im Fall $2\\times2$ mit Zahlen $a,b,c,d$?",
+          "a": "$d-\\frac{cb}a$, also der zweite Pivot der gewöhnlichen Gauss-Elimination."
+        }
+      ]
+    },
+    {
+      "id": "w10-k12",
+      "titel": "$LDL^T$: von LU zu Cholesky",
+      "ref": {
+        "abschnitt": "7.4.1",
+        "seite": 271,
+        "nummer": "Cholesky-Zerlegung"
+      },
+      "kern": "Zieht man die Pivots aus $U$ in eine Diagonalmatrix $D$ heraus, steht links und rechts je ein Faktor mit Einsen auf der Diagonale. Ist $A$ symmetrisch, sind die beiden Faktoren transponiert zueinander. Sind ausserdem alle Pivots positiv, verteilt man $\\sqrt D$ auf beide Seiten: das ist Cholesky.",
+      "formeln": [
+        "A=LU=LD\\widetilde U,\\qquad D=\\operatorname{diag}(u_{11},\\dots,u_{nn}),\\quad\\widetilde u_{ij}=\\frac{u_{ij}}{u_{ii}}",
+        "A=A^T:\\quad A=LDL^T=\\underbrace{L\\sqrt D}_{R^T}\\ \\underbrace{\\sqrt D\\,L^T}_{R}"
+      ],
+      "fakten": [
+        {
+          "k": "Voraussetzung",
+          "v": "kein Pivot ist null (LU ohne Vertauschen möglich)"
+        },
+        {
+          "k": "s.p.d.",
+          "v": "$A=A^T$ und alle $d_i>0$: genau dann klappt $\\sqrt D$"
+        },
+        {
+          "k": "Achtung Konvention",
+          "v": "<code>np.linalg.cholesky</code> gibt $L$ (unten), <code>scipy.linalg.cholesky</code> gibt $R$ (oben)"
+        }
+      ],
+      "code": "c = cho_factor(A)        # O(n^3)/3, einmal\nx = cho_solve(c, b)      # O(n^2) pro rechte Seite",
+      "abfrage": [
+        {
+          "f": "$LDL^T$ von $\\begin{bmatrix}4&2\\\\2&5\\end{bmatrix}$?",
+          "a": "$l_{21}=\\frac12$, $d=(4,\\ 5-\\frac12\\cdot2)=(4,4)$."
+        },
+        {
+          "f": "Ein Pivot $d_i$ ist negativ. Was heisst das?",
+          "a": "$A$ ist nicht positiv definit. $LDL^T$ gibt es noch, Cholesky nicht."
         }
       ]
     },
@@ -903,6 +1000,158 @@
         "abschnitt": "7.3",
         "seite": 262,
         "nummer": "Thm. 7.3.1, Bem. 7.4.24, Abb. 7.4.23"
+      }
+    },
+    {
+      "id": "m-w10-22",
+      "quelle": {
+        "typ": "zusatz"
+      },
+      "typ": "numeric-multi",
+      "thema": "Schur-Komplement",
+      "frageHtml": "<p>Lösen Sie das System mit Block-Elimination (Block $A=\\begin{bmatrix}2&0\\\\0&4\\end{bmatrix}$ oben links):</p><p>$$\\left[\\begin{array}{cc|c}2&0&2\\\\0&4&4\\\\\\hline2&8&13\\end{array}\\right]\\begin{bmatrix}x_1\\\\x_2\\\\y\\end{bmatrix}=\\begin{bmatrix}6\\\\12\\\\36\\end{bmatrix}$$</p>",
+      "felder": [
+        {
+          "label": "S=D-CA^{-1}B",
+          "wert": 3,
+          "tol": 0.001,
+          "tolTyp": "abs",
+          "anzeige": "3"
+        },
+        {
+          "label": "y",
+          "wert": 2,
+          "tol": 0.001,
+          "tolTyp": "abs",
+          "anzeige": "2"
+        },
+        {
+          "label": "x_1",
+          "wert": 1,
+          "tol": 0.001,
+          "tolTyp": "abs",
+          "anzeige": "1"
+        },
+        {
+          "label": "x_2",
+          "wert": 1,
+          "tol": 0.001,
+          "tolTyp": "abs",
+          "anzeige": "1"
+        }
+      ],
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p>$A^{-1}B=(2/2,\\ 4/4)^T=(1,1)^T$, also $S=13-(2\\cdot1+8\\cdot1)=3$.</p><p>Rechte Seite: $A^{-1}f=(3,3)^T$, $g-CA^{-1}f=36-30=6$. Damit $y=6/3=2$.</p><p>Zurück: $x=A^{-1}f-A^{-1}B\\,y=(3,3)-2\\,(1,1)=(1,1)$. <b>Kontrolle</b> in der letzten Zeile: $2+8+26=36$ ✓.</p><p>$A$ ist diagonal, darum kostet alles ausser dem (hier $1\\times1$ grossen) System mit $S$ nur $\\mathcal{O}(n)$.</p>",
+      "skriptRef": {
+        "abschnitt": "7.4.1",
+        "seite": 268,
+        "nummer": "Aufschrieb S. 219, nicht im Skript"
+      }
+    },
+    {
+      "id": "m-w10-23",
+      "quelle": {
+        "typ": "zusatz"
+      },
+      "typ": "numeric-multi",
+      "thema": "$LDL^T$ und Cholesky",
+      "frageHtml": "<p>Zerlegen Sie $A=\\begin{bmatrix}4&2\\\\2&10\\end{bmatrix}$ in $A=LDL^T$ ($L$ mit Einsen auf der Diagonale) und in $A=R^TR$ ($R$ obere Dreiecksmatrix mit positiver Diagonale).</p>",
+      "felder": [
+        {
+          "label": "l_{21}",
+          "wert": 0.5,
+          "tol": 0.001,
+          "tolTyp": "abs",
+          "anzeige": "\\tfrac12"
+        },
+        {
+          "label": "d_1",
+          "wert": 4,
+          "tol": 0.001,
+          "tolTyp": "abs",
+          "anzeige": "4"
+        },
+        {
+          "label": "d_2",
+          "wert": 9,
+          "tol": 0.001,
+          "tolTyp": "abs",
+          "anzeige": "9"
+        },
+        {
+          "label": "r_{11}",
+          "wert": 2,
+          "tol": 0.001,
+          "tolTyp": "abs",
+          "anzeige": "2"
+        },
+        {
+          "label": "r_{12}",
+          "wert": 1,
+          "tol": 0.001,
+          "tolTyp": "abs",
+          "anzeige": "1"
+        },
+        {
+          "label": "r_{22}",
+          "wert": 3,
+          "tol": 0.001,
+          "tolTyp": "abs",
+          "anzeige": "3"
+        }
+      ],
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p>Gauss-Schritt: $l_{21}=\\frac24=\\frac12$, zweiter Pivot $d_2=10-\\frac12\\cdot2=9$, erster Pivot $d_1=4$.</p><p>Beide Pivots sind positiv, also ist $A$ s.p.d. und $R=\\sqrt D\\,L^T=\\begin{bmatrix}2&0\\\\0&3\\end{bmatrix}\\begin{bmatrix}1&\\frac12\\\\0&1\\end{bmatrix}=\\begin{bmatrix}2&1\\\\0&3\\end{bmatrix}$.</p><p><b>Kontrolle:</b> $R^TR=\\begin{bmatrix}4&2\\\\2&1+9\\end{bmatrix}$ ✓.</p>",
+      "skriptRef": {
+        "abschnitt": "7.4.1",
+        "seite": 271,
+        "nummer": "Cholesky-Zerlegung"
+      }
+    },
+    {
+      "id": "m-w10-24",
+      "quelle": {
+        "typ": "zusatz"
+      },
+      "typ": "mc-single",
+      "thema": "LU ohne Pivotisierung",
+      "frageHtml": "<p>Für welche dieser Matrizen ist die LU-Zerlegung <b>ohne</b> Zeilenvertauschung garantiert stabil?</p>",
+      "optionen": [
+        "$\\begin{bmatrix}0&1\\\\1&0\\end{bmatrix}$",
+        "$\\begin{bmatrix}10^{-17}&1\\\\1&1\\end{bmatrix}$",
+        "$\\begin{bmatrix}4&-1&0\\\\-1&4&-1\\\\0&-1&4\\end{bmatrix}$",
+        "$\\begin{bmatrix}1&5\\\\4&2\\end{bmatrix}$"
+      ],
+      "loesung": 2,
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p>Die dritte Matrix ist diagonaldominant mit positiver Diagonale: in jeder Zeile ist $\\sum_{j\\ne k}|a_{kj}|\\le2\\le4=|a_{kk}|$. Dann entstehen keine kleinen Pivots, und man darf auf Vertauschungen verzichten. Praktisch, weil Vertauschen die Bandstruktur stören würde.</p><p>Option 1: erster Pivot null, LU ohne Vertauschen existiert nicht. Option 2: Pivot $10^{-17}$, der Faktor $10^{17}$ löscht die zweite Zeile praktisch aus, das Resultat ist falsch, obwohl die Matrix gut konditioniert ist. Option 4: hier geht es zwar auf, aber weder Diagonaldominanz noch s.p.d. garantiert es ($5&gt;1$).</p>",
+      "skriptRef": {
+        "abschnitt": "7.4.1",
+        "seite": 268,
+        "nummer": "Aufschrieb S. 232"
+      }
+    },
+    {
+      "id": "m-w10-25",
+      "quelle": {
+        "typ": "zusatz"
+      },
+      "typ": "mc-single",
+      "thema": "Gram-Schmidt mit zweitem Durchgang",
+      "frageHtml": "<p>Für Vandermonde-Matrizen mit wachsender Kondition misst man $\\|\\mathbf{I}-\\mathbf{Q}^T\\mathbf{Q}\\|_2$. Welche Beschreibung passt?</p>",
+      "optionen": [
+        "CGS, MGS und MGS2 verlieren die Orthogonalität gleich schnell, nur Householder nicht.",
+        "CGS verliert sie am schnellsten, MGS langsamer, MGS2 und Householder bleiben bei $\\approx10^{-15}$.",
+        "MGS bleibt bei $\\approx10^{-15}$, MGS2 ist schlechter, weil doppelt so viele Rundungsfehler entstehen.",
+        "Alle vier bleiben bei $\\approx10^{-15}$, weil $\\|\\mathbf{A}-\\mathbf{Q}\\mathbf{R}\\|$ klein ist."
+      ],
+      "loesung": 1,
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p>Der Orthogonalitätsverlust wächst bei CGS etwa wie $\\varepsilon\\,\\kappa^2$ und bei MGS wie $\\varepsilon\\,\\kappa$. Ein zweiter Durchgang (MGS2) entfernt den kleinen Rest, den die Auslöschung im ersten übrig gelassen hat, und erreicht das Niveau von Householder.</p><p>Option 4 ist die Falle: der Rekonstruktionsfehler $\\|\\mathbf{A}-\\mathbf{Q}\\mathbf{R}\\|$ ist bei allen Verfahren winzig, auch wenn $\\mathbf{Q}$ längst nicht mehr orthogonal ist. Er sagt also nichts über die Orthogonalität.</p>",
+      "skriptRef": {
+        "abschnitt": "7.4.2",
+        "seite": 285,
+        "nummer": "Code 7.4.25"
       }
     }
   ],

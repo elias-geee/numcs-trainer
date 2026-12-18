@@ -178,6 +178,9 @@
         "nummer": "Def. 4.3.4"
       },
       "kern": "Zwei zusätzliche Gleichungen schliessen das System. Die Wahl beeinflusst vor allem die Ränder.",
+      "formeln": [
+        "s\\text{ natürlich}:\\qquad\\int_a^b|s''(x)|^2dx\\le\\int_a^b|g''(x)|^2dx\\quad\\text{für alle }g\\in C^2\\text{ mit }g(x_j)=y_j"
+      ],
       "fakten": [
         {
           "k": "vollständig (clamped)",
@@ -194,6 +197,10 @@
         {
           "k": "not-a-knot",
           "v": "$s'''$ stetig in $x_1$ und $x_{N-1}$ (Standard in SciPy)"
+        },
+        {
+          "k": "warum natürlich",
+          "v": "kleinste Gesamtkrümmung aller $C^2$-Interpolanten: Form eines elastischen Stabs durch die Punkte (Bem. 4.3.9)"
         }
       ],
       "fallen": [
@@ -309,7 +316,7 @@
       ]
     }
   ],
-  "moodleHinweis": "Die ersten sieben Fragen stammen wörtlich aus <code>moodle quizes/Quiz4/</code> (inklusive der Eigenheiten des Originals — in mehreren Screenshots ist das LaTeX nicht gerendert und steht als roher Text da). In <b>keinem</b> Screenshot ist die korrekte Antwort markiert — alle Lösungen sind von mir erarbeitet und mit Skript-Verweis begründet. Danach folgen zehn Zusatzfragen im gleichen Stil, mit Schwerpunkt auf dem Abzählen von Unbekannten, Bedingungen und Freiheitsgraden.",
+  "moodleHinweis": "Die ersten sieben Fragen stammen wörtlich aus <code>moodle quizes/Quiz4/</code> (inklusive der Eigenheiten des Originals — in mehreren Screenshots ist das LaTeX nicht gerendert und steht als roher Text da). In <b>keinem</b> Screenshot ist die korrekte Antwort markiert — alle Lösungen sind von mir erarbeitet und mit Skript-Verweis begründet. Danach folgen Zusatzfragen im gleichen Stil, mit Schwerpunkt auf dem Abzählen von Unbekannten, Bedingungen und Freiheitsgraden.",
   "moodle": [
     {
       "id": "m-w6-01",

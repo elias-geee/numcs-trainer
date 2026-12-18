@@ -22,7 +22,7 @@
   ],
   "vergleich": {
     "titel": "Einschrittverfahren",
-    "html": "\n<table>\n<tr><th>Verfahren</th><th>Formel</th><th>Stufen</th><th>Ordnung</th><th>Typ</th></tr>\n<tr><td>explizites Euler (eE)</td><td>$y_1=y_0+hf(t_0,y_0)$</td><td>1</td><td>1</td><td>explizit</td></tr>\n<tr><td>implizites Euler (iE)</td><td>$y_1=y_0+hf(t_1,y_1)$</td><td>1</td><td>1</td><td>implizit (Radau, $c=1$)</td></tr>\n<tr><td>implizite Mittelpunktsregel (iM)</td><td>$y_1=y_0+hf(t_0+\\frac h2,\\frac{y_0+y_1}2)$</td><td>1</td><td>2</td><td>Gauss, $s=1$</td></tr>\n<tr><td>implizite Trapezregel (iT)</td><td>$y_1=y_0+\\frac h2(f_0+f_1)$</td><td>2</td><td>2</td><td>Lobatto, $s=2$</td></tr>\n<tr><td>explizite Trapez / Mittelpunkt</td><td>eE als Prädiktor</td><td>2</td><td>2</td><td>explizit</td></tr>\n<tr><td>klassisches RK4</td><td>Simpson-artig</td><td>4</td><td>4</td><td>explizit</td></tr>\n<tr><td>Gauss-Legendre-Kollokation</td><td>Gauss-Knoten</td><td>$s$</td><td>$2s$</td><td>implizit</td></tr>\n<tr><td>Radau IIA</td><td>$c_s=1$</td><td>$s$</td><td>$2s-1$</td><td>implizit, steif</td></tr>\n<tr><td>Lobatto IIIA</td><td>$c_1=0,c_s=1$</td><td>$s$</td><td>$2s-2$</td><td>implizit</td></tr>\n<tr><td>Störmer-Verlet</td><td>für $\\ddot y=f(y)$</td><td>–</td><td>2</td><td>explizit, energieerhaltend</td></tr>\n<tr><td>Dormand-Prince 5(4)</td><td>RK45 in <code>solve_ivp</code></td><td>7 (6 effektiv)</td><td>5</td><td>explizit, adaptiv</td></tr>\n</table>"
+    "html": "\n<table>\n<tr><th>Verfahren</th><th>Formel</th><th>Stufen</th><th>Ordnung</th><th>Typ</th></tr>\n<tr><td>explizites Euler (eE)</td><td>$y_1=y_0+hf(t_0,y_0)$</td><td>1</td><td>1</td><td>explizit</td></tr>\n<tr><td>implizites Euler (iE)</td><td>$y_1=y_0+hf(t_1,y_1)$</td><td>1</td><td>1</td><td>implizit (Radau, $c=1$)</td></tr>\n<tr><td>implizite Mittelpunktsregel (iM)</td><td>$y_1=y_0+hf(t_0+\\frac h2,\\frac{y_0+y_1}2)$</td><td>1</td><td>2</td><td>Gauss, $s=1$</td></tr>\n<tr><td>implizite Trapezregel (iT)</td><td>$y_1=y_0+\\frac h2(f_0+f_1)$</td><td>2</td><td>2</td><td>Lobatto, $s=2$</td></tr>\n<tr><td>explizite Trapez / Mittelpunkt</td><td>eE als Prädiktor</td><td>2</td><td>2</td><td>explizit</td></tr>\n<tr><td>klassisches RK4</td><td>Simpson-artig</td><td>4</td><td>4</td><td>explizit</td></tr>\n<tr><td>Kutta-3/8-Regel</td><td>$b=(\\frac18,\\frac38,\\frac38,\\frac18)$</td><td>4</td><td>4</td><td>explizit</td></tr>\n<tr><td>Gauss-Legendre-Kollokation</td><td>Gauss-Knoten</td><td>$s$</td><td>$2s$</td><td>implizit</td></tr>\n<tr><td>Radau IIA</td><td>$c_s=1$</td><td>$s$</td><td>$2s-1$</td><td>implizit, steif</td></tr>\n<tr><td>Lobatto IIIA</td><td>$c_1=0,c_s=1$</td><td>$s$</td><td>$2s-2$</td><td>implizit</td></tr>\n<tr><td>Störmer-Verlet</td><td>für $\\ddot y=f(y)$</td><td>–</td><td>2</td><td>explizit, energieerhaltend</td></tr>\n<tr><td>Dormand-Prince 5(4)</td><td>RK45 in <code>solve_ivp</code></td><td>7 (6 effektiv)</td><td>5</td><td>explizit, adaptiv</td></tr>\n</table>"
   },
   "zusammenfassung": [
     {
@@ -193,6 +193,10 @@
         {
           "k": "Eigenschaften",
           "v": "zeitumkehrbar, symplektisch, Energiefehler beschränkt"
+        },
+        {
+          "k": "als Splitting",
+          "v": "$\\dot y=v$ und $\\dot v=f(y)$ sind einzeln exakt lösbar. Halber Schritt $v$, ganzer Schritt $y$, halber Schritt $v$ ergibt velocity-Verlet (Strang-Splitting). Im Plot am Schluss des Aufschriebs (S. 336) erreichen Splitting-Verfahren über lange Zeiten denselben Fehler viel schneller als RK45."
         }
       ],
       "code": "for k in range(N):\n    v_half = v + 0.5*h*F(x)\n    x = x + h*v_half\n    v = v_half + 0.5*h*F(x)",
@@ -227,6 +231,10 @@
         {
           "k": "RK4",
           "v": "$c=(0,\\frac12,\\frac12,1)$, $b=(\\frac16,\\frac13,\\frac13,\\frac16)$, $a_{21}=a_{32}=\\frac12$, $a_{43}=1$"
+        },
+        {
+          "k": "Kutta-3/8-Regel",
+          "v": "$c=(0,\\frac13,\\frac23,1)$, $b=(\\frac18,\\frac38,\\frac38,\\frac18)$, $a_{21}=\\frac13$, $a_{31}=-\\frac13$, $a_{32}=1$, $a_{41}=1$, $a_{42}=-1$, $a_{43}=1$; auch $4$ Stufen und Ordnung $4$"
         }
       ],
       "code": "def rk_step(f, t, y, h, A, b, c):        # explizit\n    s = len(b); k = []\n    for i in range(s):\n        k.append(f(t + c[i]*h, y + h*sum(A[i][j]*k[j] for j in range(i))))\n    return y + h*sum(b[i]*k[i] for i in range(s))",
@@ -242,6 +250,10 @@
         {
           "f": "Tableau mit $c=(0,1)$, $a_{21}=1$, $b=(\\frac12,\\frac12)$?",
           "a": "Explizite Trapezregel (Heun), Ordnung $2$."
+        },
+        {
+          "f": "Welche Quadraturformeln stecken hinter RK4 und der Kutta-3/8-Regel?",
+          "a": "RK4: Simpson (Knoten $0,\\frac12,1$, der mittlere doppelt). 3/8-Regel: Newton-Cotes mit den Knoten $0,\\frac13,\\frac23,1$."
         }
       ]
     },
@@ -765,6 +777,52 @@
         "abschnitt": "9.3.1",
         "seite": 390,
         "nummer": "(iE)"
+      }
+    },
+    {
+      "id": "m-w15-13",
+      "quelle": {
+        "typ": "zusatz"
+      },
+      "typ": "numeric-multi",
+      "thema": "Kutta-3/8-Regel von Hand",
+      "frageHtml": "<p>Die Kutta-3/8-Regel hat das Tableau</p><p>$$\\begin{array}{c|cccc}0&&&&\\\\\\frac13&\\frac13&&&\\\\\\frac23&-\\frac13&1&&\\\\1&1&-1&1&\\\\\\hline&\\frac18&\\frac38&\\frac38&\\frac18\\end{array}$$</p><p>Rechnen Sie für $\\dot y=y$, $y(0)=1$ einen Schritt mit $h=1$.</p>",
+      "felder": [
+        {
+          "label": "k_2",
+          "wert": 1.3333333333333333,
+          "tol": 0.001,
+          "tolTyp": "abs",
+          "anzeige": "\\tfrac43\\approx1.3333"
+        },
+        {
+          "label": "k_3",
+          "wert": 2,
+          "tol": 0.001,
+          "tolTyp": "abs",
+          "anzeige": "2"
+        },
+        {
+          "label": "k_4",
+          "wert": 2.6666666666666665,
+          "tol": 0.001,
+          "tolTyp": "abs",
+          "anzeige": "\\tfrac83\\approx2.6667"
+        },
+        {
+          "label": "y_1",
+          "wert": 2.7083333333333335,
+          "tol": 0.001,
+          "tolTyp": "abs",
+          "anzeige": "\\tfrac{65}{24}\\approx2.7083"
+        }
+      ],
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p>$k_1=1$, $k_2=1+\\frac13k_1=\\frac43$, $k_3=1-\\frac13k_1+k_2=2$, $k_4=1+k_1-k_2+k_3=\\frac83$.</p><p>$y_1=1+\\frac18\\big(1+3\\cdot\\frac43+3\\cdot2+\\frac83\\big)=1+\\frac{41}{24}=\\frac{65}{24}\\approx2.7083$.</p><p><b>Kontrolle:</b> ein vierstufiges Verfahren der Ordnung $4$ liefert für $\\dot y=y$ genau die Taylorsumme $1+1+\\frac12+\\frac16+\\frac1{24}=\\frac{65}{24}$ ✓, dasselbe wie RK4. Exakt wäre $e\\approx2.7183$.</p>",
+      "skriptRef": {
+        "abschnitt": "9.4.1",
+        "seite": 397,
+        "nummer": "(9.4.3), Abb. 9.4.9"
       }
     }
   ],

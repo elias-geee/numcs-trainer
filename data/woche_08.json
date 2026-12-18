@@ -83,6 +83,50 @@
       ]
     },
     {
+      "id": "w8-k10",
+      "titel": "Grundbegriffe: Dichte, Erwartungswert, Varianz",
+      "ref": {
+        "abschnitt": "5.8",
+        "seite": 178,
+        "nummer": "Def. 5.8.4–5.8.11"
+      },
+      "kern": "Eine stetige Zufallsvariable $X$ ist durch ihre Dichte $f$ bestimmt: $f(t)\\,dt$ ist die Wahrscheinlichkeit, in $[t,t+dt]$ zu landen. Die Verteilungsfunktion $F$ summiert auf. Der Erwartungswert ist ein Integral, und genau darum kann man Integrale durch Mittelwerte schätzen.",
+      "formeln": [
+        "F(x)=P(X\\le x)=\\int_{-\\infty}^xf(t)\\,dt",
+        "\\mathbb{E}[z(X)]=\\int z(x)f(x)\\,dx",
+        "\\operatorname{Var}(X)=\\mathbb{E}[X^2]-\\mathbb{E}[X]^2",
+        "\\operatorname{Var}\\Big(\\frac1N\\sum_{i=1}^NX_i\\Big)=\\frac{\\operatorname{Var}(X)}N"
+      ],
+      "fakten": [
+        {
+          "k": "uniform $\\mathcal{U}[a,b]$",
+          "v": "$f=\\frac1{b-a}$, $\\mathbb{E}=\\frac{a+b}2$, $\\operatorname{Var}=\\frac{(b-a)^2}{12}$; <code>rng.uniform(a, b, N)</code>"
+        },
+        {
+          "k": "normal $\\mathcal{N}(\\mu,\\sigma^2)$",
+          "v": "$f=\\frac1{\\sigma\\sqrt{2\\pi}}e^{-(x-\\mu)^2/(2\\sigma^2)}$; <code>rng.normal(mu, sigma, N)</code>"
+        },
+        {
+          "k": "zentraler Grenzwertsatz",
+          "v": "$\\frac{m_N-I}{\\sigma/\\sqrt N}$ ist für grosse $N$ fast $\\mathcal{N}(0,1)$-verteilt"
+        }
+      ],
+      "fallen": [
+        "Die Formel für die Varianz des Mittelwerts setzt <i>unabhängige</i> $X_i$ voraus.",
+        "<code>rng.normal</code> will die Standardabweichung $\\sigma$, nicht die Varianz."
+      ],
+      "abfrage": [
+        {
+          "f": "$X\\sim\\mathcal{U}(0,\\pi)$. Was ist $\\mathbb{E}[\\cos X]$?",
+          "a": "$\\int_0^\\pi\\cos x\\cdot\\frac1\\pi\\,dx=0$."
+        },
+        {
+          "f": "Warum ist $\\frac1N\\sum f(X_j)$ mit $X_j\\sim\\mathcal{U}[0,1]$ ein Schätzer für $\\int_0^1f$?",
+          "a": "Die Dichte ist $1$, also $\\mathbb{E}[f(X)]=\\int_0^1f(x)\\cdot1\\,dx$."
+        }
+      ]
+    },
+    {
       "id": "w8-k3",
       "titel": "Monte-Carlo-Quadratur",
       "ref": {
@@ -135,7 +179,7 @@
       "fakten": [
         {
           "k": "$\\lambda$",
-          "v": "$1.96$ für $95\\%$, $2.58$ für $99\\%$"
+          "v": "$0.6745$: $50\\%$; $1$: $68.3\\%$; $1.645$: $90\\%$; $1.96$: $95\\%$; $2.58$: $99\\%$"
         }
       ],
       "abfrage": [
@@ -180,15 +224,32 @@
       },
       "kern": "Punkte nicht gleichverteilt, sondern nach einer Dichte $g$ ziehen, die dort gross ist, wo $|f|$ gross ist. Dann $f/g$ mitteln. Optimal wäre $g\\propto|f|$.",
       "formeln": [
-        "\\int f=\\int\\frac{f}{g}\\,g\\approx\\frac1N\\sum_j\\frac{f(X_j)}{g(X_j)},\\quad X_j\\sim g"
+        "\\int f=\\int\\frac{f}{g}\\,g\\approx\\frac1N\\sum_j\\frac{f(X_j)}{g(X_j)},\\quad X_j\\sim g",
+        "G(x)=\\int_0^xg(t)\\,dt,\\qquad U\\sim\\mathcal{U}[0,1]\\ \\Rightarrow\\ X=G^{-1}(U)\\text{ hat Dichte }g"
       ],
+      "fakten": [
+        {
+          "k": "Ziehen per Inversion",
+          "v": "$g$ integrieren, $u=G(x)$ nach $x$ auflösen, uniforme $u$ einsetzen"
+        },
+        {
+          "k": "Beispiel $\\int_0^1e^x$",
+          "v": "$g=\\frac23(1+x)$, $G=\\frac23\\big(x+\\frac{x^2}2\\big)$, also $x=-1+\\sqrt{1+3u}$"
+        }
+      ],
+      "code": "u = rng.random(N)\nx = -1 + np.sqrt(1 + 3*u)                # Dichte g(x) = 2/3*(1 + x)\nI = np.mean(np.exp(x) / (2/3*(1 + x)))   # exakt: e - 1",
       "fallen": [
-        "$g$ zu klein, wo $f$ nicht klein ist: $f/g$ explodiert, die Varianz steigt."
+        "$g$ zu klein, wo $f$ nicht klein ist: $f/g$ explodiert, die Varianz steigt.",
+        "Punkte nach $g$ ziehen, aber das Teilen durch $g(X_j)$ vergessen."
       ],
       "abfrage": [
         {
           "f": "Welche Dichte wäre ideal für Importance Sampling einer positiven $f$?",
           "a": "$g=f/\\int f$: dann ist $f/g$ konstant und die Varianz null (praktisch unbekannt, man nimmt eine Näherung)."
+        },
+        {
+          "f": "Wie zieht man Punkte mit Dichte $g(x)=2x$ auf $[0,1]$?",
+          "a": "$G(x)=x^2$, also $x=\\sqrt u$ mit uniformem $u$."
         }
       ]
     },
@@ -247,7 +308,7 @@
       ]
     }
   ],
-  "moodleHinweis": "Die ersten <b>sechs</b> Fragen stammen wörtlich aus <code>moodle quizes/Quiz6/</code> (Monte-Carlo), inklusive der Tippfehler des Originals. In <b>keinem</b> Screenshot ist die korrekte Antwort markiert — alle Lösungen sind von mir erarbeitet und mit Skript-Verweis begründet. Danach folgen zehn Zusatzfragen im gleichen Stil.",
+  "moodleHinweis": "Die ersten <b>sechs</b> Fragen stammen wörtlich aus <code>moodle quizes/Quiz6/</code> (Monte-Carlo), inklusive der Tippfehler des Originals. In <b>keinem</b> Screenshot ist die korrekte Antwort markiert — alle Lösungen sind von mir erarbeitet und mit Skript-Verweis begründet. Danach folgen Zusatzfragen im gleichen Stil.",
   "moodle": [
     {
       "id": "m-w8-11",
@@ -660,6 +721,75 @@
         "abschnitt": "5.8",
         "seite": 191,
         "nummer": "Bem. 5.8.23"
+      }
+    },
+    {
+      "id": "m-w8-17",
+      "quelle": {
+        "typ": "zusatz"
+      },
+      "typ": "numeric-multi",
+      "thema": "Uniforme Verteilung",
+      "frageHtml": "<p>$X$ ist uniform verteilt auf $[0,2]$. Berechnen Sie:</p>",
+      "felder": [
+        {
+          "label": "\\text{Dichte }f(1)",
+          "wert": 0.5,
+          "tol": 0.001,
+          "tolTyp": "abs",
+          "anzeige": "\\tfrac12"
+        },
+        {
+          "label": "\\mathbb{E}[X]",
+          "wert": 1,
+          "tol": 0.001,
+          "tolTyp": "abs",
+          "anzeige": "1"
+        },
+        {
+          "label": "\\mathbb{E}[X^2]",
+          "wert": 1.3333333333333333,
+          "tol": 0.001,
+          "tolTyp": "abs",
+          "anzeige": "\\tfrac43\\approx1.3333"
+        },
+        {
+          "label": "\\operatorname{Var}(X)",
+          "wert": 0.3333333333333333,
+          "tol": 0.001,
+          "tolTyp": "abs",
+          "anzeige": "\\tfrac13\\approx0.3333"
+        }
+      ],
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p>Die Dichte ist konstant $\\frac1{b-a}=\\frac12$. $\\mathbb{E}[X]=\\int_0^2\\frac x2\\,dx=1$ und $\\mathbb{E}[X^2]=\\int_0^2\\frac{x^2}2\\,dx=\\frac43$.</p><p>$\\operatorname{Var}(X)=\\mathbb{E}[X^2]-\\mathbb{E}[X]^2=\\frac43-1=\\frac13$. Das passt zur allgemeinen Formel $\\frac{(b-a)^2}{12}=\\frac4{12}$ ✓.</p>",
+      "skriptRef": {
+        "abschnitt": "5.8",
+        "seite": 178,
+        "nummer": "Bsp. 5.8.7, Def. 5.8.11"
+      }
+    },
+    {
+      "id": "m-w8-18",
+      "quelle": {
+        "typ": "zusatz"
+      },
+      "typ": "mc-single",
+      "thema": "Punkte nach einer Dichte ziehen",
+      "frageHtml": "<p>Für Importance Sampling brauchen Sie Punkte auf $[0,1]$ mit der Dichte $g(x)=3x^2$. Sie haben $U\\sim\\mathcal{U}[0,1]$. Welche Transformation ist richtig?</p>",
+      "optionen": [
+        "$X=3U^2$",
+        "$X=U^3$",
+        "$X=U^{1/3}$",
+        "$X=\\sqrt{U/3}$"
+      ],
+      "loesung": 2,
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p>Verteilungsfunktion: $G(x)=\\int_0^x3t^2\\,dt=x^3$. Nach $x$ auflösen: $X=G^{-1}(U)=U^{1/3}$.</p><p><b>Plausibilität:</b> $g$ ist nahe $1$ gross, also müssen die Punkte dort gehäuft liegen. $U^{1/3}$ schiebt sie nach rechts, $U^3$ (Option 2, die Verteilungsfunktion selbst statt ihrer Umkehrung) schiebt sie nach links. Option 1 setzt in die <i>Dichte</i> ein und verlässt sogar das Intervall.</p>",
+      "skriptRef": {
+        "abschnitt": "5.10",
+        "seite": 205,
+        "nummer": "Bsp. 5.10.6"
       }
     }
   ],

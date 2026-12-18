@@ -67,21 +67,21 @@ JSON-Datei plus einem Eintrag in `data/index.json`.
 |---|---|---|---|---|---|
 | 1 | Rundungsfehler und Fehlerpropagation | 1.1 | 8 / 11 | 9 eigene | 3 (10 Lücken) |
 | 2 | Rechenaufwand und Rechnen mit Matrizen | 1.2–1.3 | 9 / 9 | 10 eigene | 4 (11 Lücken) |
-| 3 | Polynominterpolation | 2.1–2.3 | 9 / 10 | **6 Original** + 6 eigene | 2 (8 Lücken) |
+| 3 | Polynominterpolation | 2.1–2.3 | 9 / 11 | **6 Original** + 7 eigene | 2 (8 Lücken) |
 | 4 | Chebyshev-Interpolation | 2.4 | 8 / 9 | 10 eigene | 4 (18 Lücken) |
-| 5 | Trigonometrische Interpolation und DFT | 3.1–3.6 | 11 / 13 | **4 Original** + 8 eigene | 5 (26 Lücken) |
+| 5 | Trigonometrische Interpolation und DFT | 3.1–3.6 | 13 / 18 | **4 Original** + 12 eigene | 5 (26 Lücken) |
 | 6 | Stückweise polynomiale Interpolation und B-Splines | 4.1–4.5 | 10 / 13 | **7 Original** + 10 eigene | 4 (25 Lücken) |
-| 7 | Numerische Quadratur | 5.1–5.6 | 11 / 15 | **4 Original** + 10 eigene | 3 (17 Lücken) |
-| 8 | Quadratur in d Dimensionen, Monte-Carlo, Varianzreduktion | 5.7–5.10 | 9 / 11 | **6 Original** + 10 eigene | 3 (19 Lücken) |
-| 9 | Nullstellensuche | 6.1–6.9 | 9 / 13 | **9 Original** + 10 eigene | 4 (19 Lücken) |
-| 10 | Numerische lineare Algebra I: LU, QR, dünnbesetzte Matrizen | 7.2–7.5 | 10 / 14 | **11 Original** + 10 eigene | 6 (25 Lücken) |
-| 11 | Numerische lineare Algebra II: Singulärwertzerlegung | 7.4.3–7.4.4 | 7 / 9 | **6 Original** + 10 eigene | 1 (4 Lücken) |
+| 7 | Numerische Quadratur | 5.1–5.6 | 13 / 19 | **4 Original** + 13 eigene | 3 (17 Lücken) |
+| 8 | Quadratur in d Dimensionen, Monte-Carlo, Varianzreduktion | 5.7–5.10 | 10 / 14 | **6 Original** + 12 eigene | 3 (19 Lücken) |
+| 9 | Nullstellensuche | 6.1–6.9 | 9 / 14 | **9 Original** + 11 eigene | 4 (19 Lücken) |
+| 10 | Numerische lineare Algebra I: LU, QR, dünnbesetzte Matrizen | 7.2–7.5 | 12 / 20 | **11 Original** + 14 eigene | 6 (25 Lücken) |
+| 11 | Numerische lineare Algebra II: Singulärwertzerlegung | 7.4.3–7.4.4 | 7 / 9 | **6 Original** + 11 eigene | 1 (4 Lücken) |
 | 12 | Lineare Ausgleichsrechnung | 8.1 | 8 / 10 | 10 eigene | 3 (14 Lücken) |
 | 13 | Nichtlineare Ausgleichsrechnung | 8.2 | 8 / 9 | **14 Original** + 10 eigene | – (keine im Material) |
 | 14 | Deep Neural Networks | 8.3 | 8 / 10 | 10 eigene | – (keine im Material) |
-| 15 | Gewöhnliche Differentialgleichungen | 9 | 11 / 20 | 12 eigene | 4 (19 Lücken) |
+| 15 | Gewöhnliche Differentialgleichungen | 9 | 11 / 21 | 13 eigene | 4 (19 Lücken) |
 
-**Alle 15 Wochen sind vollständig:** 136 Karten mit 176 Abfragen, 212 Moodle-Fragen
+**Alle 15 Wochen sind vollständig:** 143 Karten mit 197 Abfragen, 229 Moodle-Fragen
 (67 davon Original aus den Quiz-Screenshots) und 46 CodeExpert-Aufgaben mit 215 Lücken.
 Dazu drei **Probeprüfungen**: die Originalprobe HS26 und zwei eigene im selben Stil.
 

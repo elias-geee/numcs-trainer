@@ -44,6 +44,14 @@
         {
           "k": "Ordnung $&gt;1$",
           "v": "semilogy: immer steiler werdende Kurve"
+        },
+        {
+          "k": "Normen",
+          "v": "$\\|x\\|_\\infty\\le\\|x\\|_2\\le\\|x\\|_1$, umgekehrt $\\|x\\|_1\\le\\sqrt d\\,\\|x\\|_2\\le d\\,\\|x\\|_\\infty$; <code>norm(x, inf)</code>, <code>norm(x)</code>, <code>norm(x, 1)</code>"
+        },
+        {
+          "k": "Wahl der Norm",
+          "v": "in $\\mathbb{R}^d$ sind alle Normen äquivalent (Thm. 6.1.10): <i>ob</i> eine Folge konvergiert, hängt nicht von der Norm ab, die Rate $L$ schon"
         }
       ],
       "code": "e = np.abs(x - xstar)\np = np.log(e[2:] / e[1:-1]) / np.log(e[1:-1] / e[:-2])",
@@ -55,6 +63,10 @@
         {
           "f": "Fehlerfolge $10^{-1},5\\cdot10^{-2},2.5\\cdot10^{-2},\\dots$?",
           "a": "Linear mit Rate $\\frac12$ (z. B. Bisektion)."
+        },
+        {
+          "f": "Ein Verfahren in $\\mathbb{R}^3$ konvergiert in der $2$-Norm. Konvergiert es auch in der Maximumnorm?",
+          "a": "Ja, alle Normen auf $\\mathbb{R}^3$ sind äquivalent. Hier sogar direkt: $\\|e\\|_\\infty\\le\\|e\\|_2$."
         }
       ]
     },
@@ -282,7 +294,7 @@
       ]
     }
   ],
-  "moodleHinweis": "Die ersten <b>neun</b> Fragen stammen wörtlich aus <code>moodle quizes/Quiz7/</code> (Nullstellensuche), inklusive der Tippfehler des Originals. In <b>keinem</b> Screenshot ist die korrekte Antwort markiert — alle Lösungen sind von mir erarbeitet und mit Skript-Verweis begründet. Danach folgen zehn Zusatzfragen im gleichen Stil.",
+  "moodleHinweis": "Die ersten <b>neun</b> Fragen stammen wörtlich aus <code>moodle quizes/Quiz7/</code> (Nullstellensuche), inklusive der Tippfehler des Originals. In <b>keinem</b> Screenshot ist die korrekte Antwort markiert — alle Lösungen sind von mir erarbeitet und mit Skript-Verweis begründet. Danach folgen Zusatzfragen im gleichen Stil.",
   "moodle": [
     {
       "id": "m-w9-11",
@@ -777,6 +789,29 @@
         "abschnitt": "6.1",
         "seite": 217,
         "nummer": "Bem. 6.1.5, Abb. 6.1.2"
+      }
+    },
+    {
+      "id": "m-w9-20",
+      "quelle": {
+        "typ": "zusatz"
+      },
+      "typ": "mc-single",
+      "thema": "Normen und Konvergenz",
+      "frageHtml": "<p>Für die Fehler $e^{(k)}\\in\\mathbb{R}^d$ eines Verfahrens gilt $\\|e^{(k+1)}\\|_2\\le L\\,\\|e^{(k)}\\|_2$ mit $L&lt;1$. Was folgt für die Maximumnorm?</p>",
+      "optionen": [
+        "Nichts: in einer anderen Norm kann die Folge divergieren.",
+        "$\\|e^{(k+1)}\\|_\\infty\\le L\\,\\|e^{(k)}\\|_\\infty$ mit derselben Konstanten $L$.",
+        "$\\|e^{(k)}\\|_\\infty\\to0$, aber ein einzelner Schritt kann die Maximumnorm vergrössern.",
+        "$\\|e^{(k)}\\|_\\infty\\to0$, aber nur falls $L&lt;\\frac1{\\sqrt d}$."
+      ],
+      "loesung": 2,
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p>In $\\mathbb{R}^d$ sind alle Normen äquivalent. Aus $\\|e^{(k)}\\|_\\infty\\le\\|e^{(k)}\\|_2\\le L^k\\|e^{(0)}\\|_2$ folgt die Konvergenz auch in der Maximumnorm, ohne weitere Bedingung an $L$.</p><p>Die Schranke pro Schritt überträgt sich aber nicht. Beispiel in $\\mathbb{R}^2$: $e^{(k)}=(1,1)$ hat $\\|\\cdot\\|_2=\\sqrt2$, $\\|\\cdot\\|_\\infty=1$. Der nächste Fehler $(1.2,0)$ ist in der $2$-Norm kleiner, in der Maximumnorm grösser.</p>",
+      "skriptRef": {
+        "abschnitt": "6.1",
+        "seite": 219,
+        "nummer": "Thm. 6.1.10, Bem. 6.1.13"
       }
     }
   ],

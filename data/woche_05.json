@@ -122,6 +122,10 @@
         {
           "k": "Beispiel $N=4$",
           "v": "$c=(y_0+y_1+y_2+y_3,\\ y_0-iy_1-y_2+iy_3,\\dots)$"
+        },
+        {
+          "k": "Eigenwerte von $\\frac1{\\sqrt N}\\mathbf{F}_N$",
+          "v": "nur $1,-1,i,-i$. Grund: $\\frac1N\\mathbf{F}_N^2$ kehrt die Reihenfolge um ($y_j\\to y_{-j\\bmod N}$), also $\\frac1{N^2}\\mathbf{F}_N^4=I$."
         }
       ],
       "abfrage": [
@@ -132,6 +136,10 @@
         {
           "f": "DFT von $y=(1,1,1,1)$?",
           "a": "$(4,0,0,0)$."
+        },
+        {
+          "f": "Was macht zweimaliges Anwenden von <code>fft</code> mit $y$?",
+          "a": "$N\\cdot(y_0,y_{N-1},\\dots,y_1)$: Zeitumkehr, skaliert mit $N$. Viermal ergibt $N^2y$."
         }
       ]
     },
@@ -299,6 +307,94 @@
       ]
     },
     {
+      "id": "w5-k12",
+      "titel": "Lineare Faltung per FFT",
+      "ref": {
+        "abschnitt": "3.2.4",
+        "seite": 87,
+        "nummer": "Bem. 3.2.35"
+      },
+      "kern": "Das Produkt zweier Polynome hat als Koeffizienten die <i>lineare</i> Faltung, und die ist länger als die Eingaben. Die FFT rechnet aber <i>zyklisch</i>: was über die Länge $N$ hinausragt, wird vorne wieder dazugezählt. Abhilfe: beide Vektoren mit Nullen auf Länge $2N-1$ auffüllen.",
+      "formeln": [
+        "\\text{linear: }(\\mathbf{a}*\\mathbf{b})_k=\\sum_{n}a_n\\,b_{k-n},\\quad k=0,\\dots,2N-2",
+        "\\text{zyklisch: }(\\mathbf{a}\\circledast\\mathbf{b})_k=\\sum_{n=0}^{N-1}a_n\\,b_{(k-n)\\bmod N},\\quad k=0,\\dots,N-1"
+      ],
+      "fakten": [
+        {
+          "k": "linear",
+          "v": "$(1,2,4)*(3,0,5)=(3,6,17,10,20)$"
+        },
+        {
+          "k": "zyklisch",
+          "v": "$(1,2,4)\\circledast(3,0,5)=(3+10,\\ 6+20,\\ 17)=(13,26,17)$"
+        },
+        {
+          "k": "Länge",
+          "v": "$M$ und $N$ Einträge: mindestens $M+N-1$"
+        },
+        {
+          "k": "Aufwand",
+          "v": "$\\mathcal{O}(N\\log N)$ statt $\\mathcal{O}(N^2)$ bei <code>np.convolve</code>"
+        }
+      ],
+      "code": "L = len(a) + len(b) - 1                  # fft(a, L) fuellt mit Nullen auf\nc = np.fft.ifft(np.fft.fft(a, L) * np.fft.fft(b, L)).real",
+      "fallen": [
+        "<code>ifft(fft(a) * fft(b))</code> ohne Auffüllen ist die zyklische Faltung, nicht <code>np.convolve(a, b)</code>.",
+        "Nicht verwechseln: hier kommen die Nullen ans <i>Ende</i> der Daten. Beim Zero-Padding zum feineren Auswerten kommen sie in die <i>Mitte</i> der Koeffizienten."
+      ],
+      "abfrage": [
+        {
+          "f": "Wie kommt man von der linearen zur zyklischen Faltung der Länge $N$?",
+          "a": "Einträge ab Index $N$ vorne dazuzählen: $c_k+c_{k+N}$."
+        },
+        {
+          "f": "Wie lang muss die FFT sein, um zwei Vektoren der Länge $100$ und $29$ linear zu falten?",
+          "a": "Mindestens $100+29-1=128$."
+        }
+      ]
+    },
+    {
+      "id": "w5-k13",
+      "titel": "Energiespektrum und Autokorrelation",
+      "ref": {
+        "abschnitt": "3.2.3",
+        "seite": 78,
+        "nummer": "Bsp. 3.2.21, Bem. 3.2.31 (S. 86)"
+      },
+      "kern": "Welche Schwingungen stecken in einem verrauschten Signal? FFT, dann $|c_k|^2$ gegen $k$ auftragen. Echte Frequenzen geben hohe Spitzen, Rauschen verteilt sich flach über alle $k$.",
+      "formeln": [
+        "P_k=\\tfrac1N|c_k|^2,\\qquad f_k=\\frac kT=k\\,\\frac{f_s}N\\quad(0\\le k\\le\\tfrac N2)"
+      ],
+      "fakten": [
+        {
+          "k": "Abtastung",
+          "v": "$N$ Werte in $T$ Sekunden, also Abtastrate $f_s=N/T$; höchste sichtbare Frequenz $f_s/2$ (Nyquist)"
+        },
+        {
+          "k": "Auflösung",
+          "v": "$\\Delta f=1/T$: feiner nur durch <i>längeres</i> Messen"
+        },
+        {
+          "k": "Autokorrelation",
+          "v": "$f(t)*\\overline{f(-t)}$ hat die Fourier-Koeffizienten $|\\hat f_k|^2$: das Energiespektrum ist die Autokorrelation im Frequenzbereich"
+        }
+      ],
+      "code": "c = np.fft.rfft(y)                       # reell: nur k = 0..N/2\nP = np.abs(c)**2 / len(y)\nf = np.fft.rfftfreq(len(y), d=T/len(y))  # in Hz\nautokorr = np.fft.ifft(np.abs(np.fft.fft(y))**2).real   # zyklisch",
+      "fallen": [
+        "Bei reellen Daten gibt es jede Spitze doppelt, bei $k$ und $N-k$. Nur die erste Hälfte ansehen."
+      ],
+      "abfrage": [
+        {
+          "f": "$2$ Sekunden mit $2000$ Hz gemessen, Spitze bei $k=218$. Welche Frequenz?",
+          "a": "$k/T=218/2=109$ Hz."
+        },
+        {
+          "f": "Wie filtert man Rauschen mit dem Energiespektrum?",
+          "a": "Alle $c_k$ mit $|c_k|^2$ unter einer Schwelle null setzen, dann <code>ifft</code>."
+        }
+      ]
+    },
+    {
       "id": "w5-k11",
       "titel": "DFT für Chebyshev-Interpolation",
       "ref": {
@@ -315,7 +411,7 @@
       ]
     }
   ],
-  "moodleHinweis": "Die ersten vier Fragen stammen wörtlich aus <code>moodle quizes/Quiz3/</code>, inklusive der Eigenheiten des Originals — in einer Option steht rohes, nicht gerendertes LaTeX. In <b>keinem</b> Screenshot ist die korrekte Antwort markiert; sichtbar ist nur, was damals angekreuzt wurde. Alle Lösungen sind von mir aus dem Skript erarbeitet und mit Verweis begründet, die damalige Auswahl ist jeweils vermerkt. Danach folgen acht Zusatzfragen im gleichen Stil.",
+  "moodleHinweis": "Die ersten vier Fragen stammen wörtlich aus <code>moodle quizes/Quiz3/</code>, inklusive der Eigenheiten des Originals — in einer Option steht rohes, nicht gerendertes LaTeX. In <b>keinem</b> Screenshot ist die korrekte Antwort markiert; sichtbar ist nur, was damals angekreuzt wurde. Alle Lösungen sind von mir aus dem Skript erarbeitet und mit Verweis begründet, die damalige Auswahl ist jeweils vermerkt. Danach folgen Zusatzfragen im gleichen Stil.",
   "moodle": [
     {
       "id": "m-w5-01",
@@ -662,6 +758,151 @@
         "abschnitt": "3.2.4",
         "seite": 86,
         "nummer": "Def. 3.2.28/3.2.29"
+      }
+    },
+    {
+      "id": "m-w5-13",
+      "quelle": {
+        "typ": "zusatz"
+      },
+      "typ": "numeric-multi",
+      "thema": "Lineare und zyklische Faltung",
+      "frageHtml": "<p>Gegeben sind $\\mathbf{a}=(1,2,3)$ und $\\mathbf{b}=(2,0,1)$. Berechnen Sie die lineare Faltung $\\mathbf{c}=\\mathbf{a}*\\mathbf{b}$ und den ersten Eintrag der zyklischen Faltung $\\mathbf{z}=\\mathbf{a}\\circledast\\mathbf{b}$.</p>",
+      "felder": [
+        {
+          "label": "c_0",
+          "wert": 2,
+          "tol": 0.001,
+          "tolTyp": "abs",
+          "anzeige": "2"
+        },
+        {
+          "label": "c_1",
+          "wert": 4,
+          "tol": 0.001,
+          "tolTyp": "abs",
+          "anzeige": "4"
+        },
+        {
+          "label": "c_2",
+          "wert": 7,
+          "tol": 0.001,
+          "tolTyp": "abs",
+          "anzeige": "7"
+        },
+        {
+          "label": "c_3",
+          "wert": 2,
+          "tol": 0.001,
+          "tolTyp": "abs",
+          "anzeige": "2"
+        },
+        {
+          "label": "c_4",
+          "wert": 3,
+          "tol": 0.001,
+          "tolTyp": "abs",
+          "anzeige": "3"
+        },
+        {
+          "label": "z_0",
+          "wert": 4,
+          "tol": 0.001,
+          "tolTyp": "abs",
+          "anzeige": "4"
+        }
+      ],
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p>Als Polynomprodukt: $(1+2x+3x^2)(2+x^2)=2+4x+(6+1)x^2+2x^3+3x^4$, also $\\mathbf{c}=(2,4,7,2,3)$.</p><p>Zyklisch heisst $x^3=1$: $c_3$ kommt zu $c_0$ und $c_4$ zu $c_1$. Das gibt $\\mathbf{z}=(2+2,\\ 4+3,\\ 7)=(4,7,7)$.</p><p><b>Kontrolle:</b> die Summe bleibt gleich, $(1+2+3)(2+0+1)=18=2+4+7+2+3=4+7+7$ ✓.</p>",
+      "skriptRef": {
+        "abschnitt": "3.2.4",
+        "seite": 86,
+        "nummer": "Def. 3.2.28, Def. 3.2.29"
+      }
+    },
+    {
+      "id": "m-w5-14",
+      "quelle": {
+        "typ": "zusatz"
+      },
+      "typ": "mc-single",
+      "thema": "Faltung mit der FFT",
+      "frageHtml": "<p>Zwei Vektoren <code>a</code> (Länge $N$) und <code>b</code> (Länge $N$) sollen <b>linear</b> gefaltet werden, das Resultat soll <code>np.convolve(a, b)</code> entsprechen. Welcher Code ist richtig?</p>",
+      "optionen": [
+        "<code>ifft(fft(a) * fft(b))</code>",
+        "<code>ifft(fft(a, 2*N-1) * fft(b, 2*N-1))</code>",
+        "<code>fft(ifft(a) * ifft(b))</code>",
+        "<code>ifft(fft(a) @ fft(b))</code>"
+      ],
+      "loesung": 1,
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p>Die lineare Faltung hat $2N-1$ Einträge. <code>fft(a, 2*N-1)</code> füllt hinten mit Nullen auf. Dann trifft beim zyklischen Umlauf jeder überstehende Term auf Nullen, und zyklische und lineare Faltung stimmen überein (Bem. 3.2.35).</p><p>Option 1 liefert die <i>zyklische</i> Faltung der Länge $N$. Option 3 ist bis auf einen Faktor $N$ dasselbe. Option 4 bildet ein Skalarprodukt, also nur eine Zahl.</p>",
+      "skriptRef": {
+        "abschnitt": "3.2.4",
+        "seite": 87,
+        "nummer": "Bem. 3.2.33, Bem. 3.2.35"
+      }
+    },
+    {
+      "id": "m-w5-15",
+      "quelle": {
+        "typ": "zusatz"
+      },
+      "typ": "mc-single",
+      "thema": "Eigenwerte der Fouriermatrix",
+      "frageHtml": "<p>Welche Werte können die Eigenwerte der skalierten Fouriermatrix $\\frac{1}{\\sqrt N}\\mathbf{F}_N$ annehmen?</p>",
+      "optionen": [
+        "Alle $N$-ten Einheitswurzeln $\\omega_N^k$, $k=0,\\dots,N-1$.",
+        "Nur $1,\\ -1,\\ i,\\ -i$.",
+        "Nur reelle Zahlen, weil die Matrix symmetrisch ist.",
+        "Beliebige Werte mit $|\\lambda|\\le1$."
+      ],
+      "loesung": 1,
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p>Zweimal transformieren kehrt die Reihenfolge um: $\\frac1N\\mathbf{F}_N^2\\mathbf{y}=(y_0,y_{N-1},\\dots,y_1)$. Nochmals zweimal, und alles steht wieder am alten Platz: $\\frac1{N^2}\\mathbf{F}_N^4=\\mathbf{I}$. Für jeden Eigenwert gilt also $\\lambda^4=1$.</p><p>Option 1 sind die Eigenwerte der <i>Shift-Matrix</i> $\\mathbf{S}_N$. Option 3 gilt für reell-symmetrische (hermitesche) Matrizen. $\\mathbf{F}_N$ ist zwar symmetrisch, aber komplex und nicht hermitesch. Option 4: die skalierte Matrix ist unitär, also ist sogar $|\\lambda|=1$.</p>",
+      "skriptRef": {
+        "abschnitt": "3.2.2",
+        "seite": 76,
+        "nummer": "Thm. 3.2.6 und folgende Rechnung"
+      }
+    },
+    {
+      "id": "m-w5-16",
+      "quelle": {
+        "typ": "zusatz"
+      },
+      "typ": "numeric-multi",
+      "thema": "Energiespektrum ablesen",
+      "frageHtml": "<p>Die Vibration eines Motors wird $T=2$ s lang mit $2000$ Messpunkten pro Sekunde aufgenommen ($N=4000$). Im Energiespektrum $|c_k|^2$, $k=0,\\dots,N-1$, steht eine Spitze bei $k=150$.</p>",
+      "felder": [
+        {
+          "label": "\\text{Frequenz in Hz}",
+          "wert": 75,
+          "tol": 0.001,
+          "tolTyp": "abs",
+          "anzeige": "75"
+        },
+        {
+          "label": "\\text{Index der Spiegelspitze}",
+          "wert": 3850,
+          "tol": 0.001,
+          "tolTyp": "abs",
+          "anzeige": "3850"
+        },
+        {
+          "label": "\\text{höchste erkennbare Frequenz in Hz}",
+          "wert": 1000,
+          "tol": 0.001,
+          "tolTyp": "abs",
+          "anzeige": "1000"
+        }
+      ],
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p>Der Index $k$ zählt die Schwingungen im ganzen Messfenster: $150$ Schwingungen in $2$ s sind $\\frac kT=75$ Hz.</p><p>Für reelle Daten ist $c_{N-k}=\\overline{c_k}$, darum steht dieselbe Spitze nochmals bei $4000-150=3850$.</p><p>Die höchste erkennbare Frequenz ist die halbe Abtastrate, $1000$ Hz. Schnellere Schwingungen erscheinen als tiefere (Aliasing).</p>",
+      "skriptRef": {
+        "abschnitt": "3.2.3",
+        "seite": 81,
+        "nummer": "Bsp. 3.2.21"
       }
     }
   ],

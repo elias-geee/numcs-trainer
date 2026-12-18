@@ -108,7 +108,8 @@
       },
       "kern": "Rekursiv aus den Daten, Schema wie ein Dreieck. Jede Spalte teilt die Differenz zweier Nachbarn durch den Abstand der <i>äussersten</i> Knoten.",
       "formeln": [
-        "y[x_i]=y_i,\\qquad y[x_i,\\dots,x_{i+k}]=\\frac{y[x_{i+1},\\dots,x_{i+k}]-y[x_i,\\dots,x_{i+k-1}]}{x_{i+k}-x_i}"
+        "y[x_i]=y_i,\\qquad y[x_i,\\dots,x_{i+k}]=\\frac{y[x_{i+1},\\dots,x_{i+k}]-y[x_i,\\dots,x_{i+k-1}]}{x_{i+k}-x_i}",
+        "x_j=x_0+jh:\\qquad y[x_0,\\dots,x_k]=\\frac{\\Delta^ky_0}{k!\\,h^k},\\qquad \\Delta^ky_j=\\Delta^{k-1}y_{j+1}-\\Delta^{k-1}y_j"
       ],
       "fakten": [
         {
@@ -118,6 +119,10 @@
         {
           "k": "Kontrolle",
           "v": "letzte Differenz = führender Monom-Koeffizient"
+        },
+        {
+          "k": "äquidistante Knoten",
+          "v": "nur Differenzen bilden, erst am Schluss durch $k!\\,h^k$ teilen (Bem. 2.2.6); $\\Delta^k$ ist ein Index, keine Potenz"
         }
       ],
       "text": "<p><b>Beispiel</b> ($p=1+2x-3x^2+4x^3$, Knoten $0,\\frac13,\\frac23,1$):</p>\n<table><tr><th>$x_i$</th><th>$y_i$</th><th>1.</th><th>2.</th><th>3.</th></tr>\n<tr><td>$0$</td><td>$1$</td><td>$\\frac{13}{9}$</td><td>$1$</td><td>$4$</td></tr>\n<tr><td>$\\frac13$</td><td>$\\frac{40}{27}$</td><td>$\\frac{19}{9}$</td><td>$5$</td><td></td></tr>\n<tr><td>$\\frac23$</td><td>$\\frac{59}{27}$</td><td>$\\frac{49}{9}$</td><td></td><td></td></tr>\n<tr><td>$1$</td><td>$4$</td><td></td><td></td><td></td></tr></table>\n<p>Newton-Koeffizienten = oberste Zeile: $1,\\ \\frac{13}{9},\\ 1,\\ 4$.</p>",
@@ -187,7 +192,18 @@
       },
       "kern": "Lagrange umgeschrieben: Gewichte $\\lambda_k$ einmal in $\\mathcal{O}(n^2)$ vorberechnen, danach jede Auswertung in $\\mathcal{O}(n)$. Numerisch stabil. Gemeinsame Faktoren in $\\lambda_k$ kürzen sich weg.",
       "formeln": [
-        "\\lambda_k=\\frac{1}{\\prod_{j\\ne k}(x_k-x_j)},\\qquad p(x)=\\frac{\\sum_k\\frac{\\lambda_k}{x-x_k}y_k}{\\sum_k\\frac{\\lambda_k}{x-x_k}}"
+        "\\lambda_k=\\frac{1}{\\prod_{j\\ne k}(x_k-x_j)},\\qquad p(x)=\\frac{\\sum_k\\frac{\\lambda_k}{x-x_k}y_k}{\\sum_k\\frac{\\lambda_k}{x-x_k}}",
+        "\\ell_j'(x_i)=\\frac{\\lambda_j/\\lambda_i}{x_i-x_j}\\ \\ (i\\ne j),\\qquad \\ell_j'(x_j)=-\\sum_{k\\ne j}\\ell_k'(x_j)"
+      ],
+      "fakten": [
+        {
+          "k": "Ableitung in den Knoten",
+          "v": "$D_{ij}=\\ell_j'(x_i)$, dann ist $p'(x_i)=(D\\mathbf{y})_i$. Jede Zeile von $D$ summiert zu $0$, weil $\\sum_j\\ell_j\\equiv1$."
+        },
+        {
+          "k": "wozu",
+          "v": "Differentialgleichung nur in den Knoten verlangen: wird zu einem Gleichungssystem für $y_i=u(x_i)$ (Spektralmethode)"
+        }
       ],
       "code": "def barycentric_weights(x):\n    n = len(x)\n    lam = np.ones(n)\n    for k in range(n):\n        lam[k] = 1 / np.prod(x[k] - np.delete(x, k))\n    return lam\n\ndef interp_barycentric(x, y, lam, xx):\n    diff = xx[:, None] - x[None, :]          # (N, n+1)\n    with np.errstate(divide='ignore', invalid='ignore'):\n        w = lam / diff\n        p = (w @ y) / w.sum(axis=1)\n    hit = np.isclose(diff, 0)                # Auswertung genau im Knoten\n    p[hit.any(axis=1)] = y[hit.argmax(axis=1)][hit.any(axis=1)]\n    return p",
       "fallen": [
@@ -198,6 +214,10 @@
         {
           "f": "Warum kürzt sich ein gemeinsamer Faktor aller $\\lambda_k$?",
           "a": "Er steht in Zähler und Nenner der Formel."
+        },
+        {
+          "f": "Warum ist jede Zeilensumme der Ableitungsmatrix $D_{ij}=\\ell_j'(x_i)$ null?",
+          "a": "$\\sum_j\\ell_j\\equiv1$, abgeleitet gibt das $0$. Anders gesagt: $D$ angewandt auf konstante Daten muss $0$ liefern."
         }
       ]
     },
@@ -251,7 +271,7 @@
       ]
     }
   ],
-  "moodleHinweis": "Die ersten sechs Fragen stammen wörtlich aus <code>moodle quizes/Quiz2/</code> (inklusive der Tippfehler des Originals). In <b>keinem</b> Screenshot ist die korrekte Antwort markiert — alle Lösungen sind von mir erarbeitet und mit Skript-Verweis begründet. Danach folgen sechs Zusatzfragen im gleichen Stil.",
+  "moodleHinweis": "Die ersten sechs Fragen stammen wörtlich aus <code>moodle quizes/Quiz2/</code> (inklusive der Tippfehler des Originals). In <b>keinem</b> Screenshot ist die korrekte Antwort markiert — alle Lösungen sind von mir erarbeitet und mit Skript-Verweis begründet. Danach folgen Zusatzfragen im gleichen Stil.",
   "moodle": [
     {
       "id": "m-w3-01",
@@ -592,6 +612,52 @@
         "abschnitt": "2.1",
         "seite": 44,
         "nummer": "Bem. 2.1.12, Bem. 2.1.16"
+      }
+    },
+    {
+      "id": "m-w3-13",
+      "quelle": {
+        "typ": "zusatz"
+      },
+      "typ": "numeric-multi",
+      "thema": "Dividierte Differenzen, äquidistant",
+      "frageHtml": "<p>Gegeben sind die äquidistanten Knoten $x=(0,\\ 0.5,\\ 1)$ und die Werte $y=(1,\\ 2,\\ 5)$. Berechnen Sie die Vorwärtsdifferenzen und daraus die Newton-Koeffizienten.</p>",
+      "felder": [
+        {
+          "label": "\\Delta y_0",
+          "wert": 1,
+          "tol": 0.001,
+          "tolTyp": "abs",
+          "anzeige": "1"
+        },
+        {
+          "label": "\\Delta^2y_0",
+          "wert": 2,
+          "tol": 0.001,
+          "tolTyp": "abs",
+          "anzeige": "2"
+        },
+        {
+          "label": "y[x_0,x_1]",
+          "wert": 2,
+          "tol": 0.001,
+          "tolTyp": "abs",
+          "anzeige": "2"
+        },
+        {
+          "label": "y[x_0,x_1,x_2]",
+          "wert": 4,
+          "tol": 0.001,
+          "tolTyp": "abs",
+          "anzeige": "4"
+        }
+      ],
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p>$\\Delta y_0=2-1=1$ und $\\Delta y_1=5-2=3$, also $\\Delta^2y_0=3-1=2$.</p><p>Mit $h=0.5$: $y[x_0,x_1]=\\frac{\\Delta y_0}{h}=2$ und $y[x_0,x_1,x_2]=\\frac{\\Delta^2y_0}{2!\\,h^2}=\\frac{2}{2\\cdot0.25}=4$.</p><p><b>Kontrolle:</b> $p(x)=1+2x+4x(x-0.5)=1+4x^2$. Das gibt $p(0)=1$, $p(0.5)=2$, $p(1)=5$ ✓. Der häufigste Fehler ist, das $k!$ im Nenner zu vergessen.</p>",
+      "skriptRef": {
+        "abschnitt": "2.2",
+        "seite": 47,
+        "nummer": "Bem. 2.2.6, (2.2.4)"
       }
     }
   ],

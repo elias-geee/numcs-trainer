@@ -76,6 +76,14 @@
         {
           "k": "symmetrisch",
           "v": "$\\sigma_i=|\\lambda_i|$"
+        },
+        {
+          "k": "so rechnet LAPACK",
+          "v": "1. Householder von links und rechts macht $A$ bidiagonal. 2. SVD der Bidiagonalmatrix $B$, ohne je $B^TB$ zu bilden."
+        },
+        {
+          "k": "Treiber",
+          "v": "<code>gesdd</code> (Standard in SciPy): Teile und herrsche, schneller bei grossen Matrizen, braucht mehr Speicher; <code>gesvd</code>: implizite QR-Iteration mit Givens-Rotationen"
         }
       ],
       "abfrage": [
@@ -643,6 +651,29 @@
         "abschnitt": "7.4.3",
         "seite": 301,
         "nummer": "Bsp. 7.4.39, Bem. 7.4.33/7.4.34"
+      }
+    },
+    {
+      "id": "m-w11-17",
+      "quelle": {
+        "typ": "zusatz"
+      },
+      "typ": "mc-single",
+      "thema": "Wie die SVD berechnet wird",
+      "frageHtml": "<p>Was macht <code>scipy.linalg.svd</code> (LAPACK) mit einer vollen Matrix $A$ als Erstes?</p>",
+      "optionen": [
+        "$A^TA$ bilden und davon die Eigenwerte berechnen.",
+        "$A$ mit Householder-Spiegelungen von links und rechts auf Bidiagonalform bringen.",
+        "Eine LU-Zerlegung mit Pivotisierung berechnen.",
+        "$A$ mit Gram-Schmidt orthogonalisieren und die Diagonale von $R$ als Singulärwerte nehmen."
+      ],
+      "loesung": 1,
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p>Orthogonale Transformationen von links und rechts ändern die Singulärwerte nicht. Eine Bidiagonalmatrix hat nur noch zwei besetzte Diagonalen, darauf läuft dann der eigentliche Algorithmus (<code>gesdd</code> oder <code>gesvd</code>).</p><p>Option 1 ist mathematisch richtig, aber numerisch schlecht: $\\operatorname{cond}(A^TA)=\\operatorname{cond}(A)^2$, kleine Singulärwerte gehen verloren. Option 4: $|r_{jj}|$ sind im Allgemeinen nicht die Singulärwerte.</p>",
+      "skriptRef": {
+        "abschnitt": "7.4.3",
+        "seite": 299,
+        "nummer": "Bem. 7.4.36"
       }
     }
   ],
