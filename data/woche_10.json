@@ -1,7 +1,7 @@
 {
   "woche": 10,
   "titel": "Numerische lineare Algebra I: LU, QR, dünnbesetzte Matrizen",
-  "status": "nur_zusammenfassung",
+  "status": "vollstaendig",
   "skript": {
     "kapitel": "7.2–7.5",
     "seiten": "256–334"
@@ -609,5 +609,492 @@
       }
     }
   ],
-  "codeexpert": []
+  "codeexpert": [
+    {
+      "id": "ce-w10-gramschmidt",
+      "titel": "Gram-Schmidt: klassisch gegen modifiziert (Teil 1)",
+      "quelle": "codeexpert/NumCS_Serie06-Zeitintegratoren.zip",
+      "skriptRef": {
+        "abschnitt": "7.3",
+        "seite": 258,
+        "nummer": "Thm. 7.3.1, Code 7.3.7"
+      },
+      "braucht": [
+        "numpy",
+        "matplotlib"
+      ],
+      "beschreibung": "<p><b>(a)</b> Implementieren Sie das klassische und das modifizierte Gram-Schmidt-Verfahren und bestimmen Sie damit die QR-Zerlegung von $Z\\in\\mathbb R^{50\\times50}$ mit $Z_{ij}=1+\\min(i,j)$.</p><p><b>(b)</b> Vergleichen Sie die Orthogonalität der Spalten von $Q$ über $|Q^TQ-I|$.</p><ul><li><b>Klassisch:</b> $r_{ij}=q_i^Ta_j$ mit der <i>Originalspalte</i> $a_j$.</li><li><b>Modifiziert:</b> sobald $q_i$ bekannt ist, wird es aus <i>allen späteren</i> Spalten entfernt. Projiziert wird also immer der schon reduzierte Vektor.</li></ul><p>In exakter Arithmetik sind beide gleich. In Gleitkomma liegt $\\max|Q^TQ-I|$ für Householder (<code>np.linalg.qr</code>) bei $10^{-16}$, für MGS bei etwa $10^{-13}$. Klassisches GS versagt ab etwa Spalte 20 völlig: die Abweichung ist $1$, die Spalten sind paarweise fast parallel.</p>",
+      "luecken_template": "import numpy as np\nimport matplotlib.pyplot as plt\n\n\ndef GR(a):\n    \"\"\"Klassisches Gram-Schmidt-Verfahren: a = q r\"\"\"\n    m, n = a.shape\n    q = np.zeros((m, n))\n    r = np.zeros((n, n))\n    for j in range(n):\n        vj = a[:, j].astype(float).copy()\n        for i in «L1»:\n            r[i, j] = «L2»\n            vj = vj - r[i, j] * q[:, i]\n        r[j, j] = np.linalg.norm(vj)\n        q[:, j] = vj / r[j, j]\n    return q, r\n\n\ndef GRmod(a):\n    \"\"\"Modifiziertes Gram-Schmidt-Verfahren: a = q r\"\"\"\n    m, n = a.shape\n    q = np.zeros((m, n))\n    r = np.zeros((n, n))\n    v = a.astype(float).copy()\n    for i in range(n):\n        r[i, i] = np.linalg.norm(v[:, i])\n        q[:, i] = v[:, i] / r[i, i]\n        # q_i sofort aus allen spaeteren Spalten entfernen\n        for j in «L3»:\n            r[i, j] = «L4»\n            v[:, j] = v[:, j] - r[i, j] * q[:, i]\n    return q, r\n\n\n# Matrix Definition\nm = n = 50\nZ = 1.0 + «L5»\n\nq1, r1 = np.linalg.qr(Z)   # Householder, als Vergleich\nq2, r2 = GR(Z)\nq3, r3 = GRmod(Z)\n\n\ndef guete(q):\n    return np.abs(q.T @ q - np.eye(q.shape[1])).max()\n\n\nprint(\"numpys qr liefert:         %.3e\" % guete(q1))\nprint(\"Gram-Schmidt liefert:      %.3e\" % guete(q2))\nprint(\"mod. Gram-Schmidt liefert: %.3e\" % guete(q3))\n\nfor q, label in ((q1, \"numpy.qr\"), (q2, \"GS\"), (q3, \"mod. GS\")):\n    plt.figure()\n    plt.title(r'$\\log_{10}|Q^T Q - I|$, ' + label)\n    plt.imshow(np.log10(np.abs(q.T @ q - np.eye(n)) + 1e-16), vmin=-16, vmax=1, interpolation='nearest')\n    plt.colorbar()\n",
+      "luecken": [
+        {
+          "id": "L1",
+          "loesung": "range(j)",
+          "optionen": [
+            "range(1, j)",
+            "range(j, n)",
+            "range(j)",
+            "range(j - 1)"
+          ],
+          "richtig": 2,
+          "erklaerung": "Alle schon berechneten $q_0,\\dots,q_{j-1}$ werden abgezogen, das sind $j$ Stück. <code>range(j - 1)</code> lässt die letzte Projektion aus. Genau dieser Fehler steht in der offiziellen Lösung von Teil 2.",
+          "hinweis": "Wie viele orthonormale Vektoren gibt es vor Spalte $j$?"
+        },
+        {
+          "id": "L2",
+          "loesung": "q[:, i] @ a[:, j]",
+          "optionen": [
+            "q[:, j] @ a[:, i]",
+            "a[:, i] @ a[:, j]",
+            "q[:, i] @ a[:, j]",
+            "q[:, i] @ vj"
+          ],
+          "richtig": 2,
+          "erklaerung": "Klassisch heisst: Skalarprodukt mit der <i>Originalspalte</i> $a_j$. Mit <code>vj</code> wäre das Ergebnis genauer, aber das ist schon das modifizierte Verfahren.",
+          "hinweis": "Klassisch oder modifiziert? Welcher Vektor wird projiziert?"
+        },
+        {
+          "id": "L3",
+          "loesung": "range(i + 1, n)",
+          "optionen": [
+            "range(1, n - i)",
+            "range(i + 2, n)",
+            "range(i)",
+            "range(i + 1, n)"
+          ],
+          "richtig": 3,
+          "erklaerung": "Nur die <i>folgenden</i> Spalten $j>i$ ändern. Die Spalten davor sind schon fertige $q$. Mit $i+2$ bleibt jeweils die direkt folgende Spalte unbehandelt.",
+          "hinweis": "Welche Spalten sind noch nicht fertig?"
+        },
+        {
+          "id": "L4",
+          "loesung": "q[:, i] @ v[:, j]",
+          "optionen": [
+            "v[:, i] @ v[:, j]",
+            "q[:, i] @ v[:, j]",
+            "q[:, i] @ a[:, j]",
+            "q[:, j] @ v[:, i]"
+          ],
+          "richtig": 1,
+          "erklaerung": "Hier steht der schon reduzierte Vektor $v_j$. Mit $a_j$ bekäme man wieder das klassische Verfahren mit dem grossen Orthogonalitätsverlust.",
+          "hinweis": "MGS arbeitet mit den laufend aktualisierten Spalten."
+        },
+        {
+          "id": "L5",
+          "loesung": "np.minimum.outer(np.arange(m), np.arange(n))",
+          "optionen": [
+            "np.minimum.outer(np.arange(m), np.arange(n))",
+            "np.add.outer(np.arange(m), np.arange(n))",
+            "np.multiply.outer(np.arange(m), np.arange(n))",
+            "np.maximum.outer(np.arange(m), np.arange(n))"
+          ],
+          "richtig": 0,
+          "erklaerung": "<code>np.minimum.outer</code> bildet $\\min(i,j)$ für alle Paare, ohne Doppelschleife.",
+          "hinweis": "Elementweises Minimum aller Indexpaare."
+        }
+      ],
+      "template": "import numpy as np\nimport matplotlib.pyplot as plt\n\n\ndef GR(a):\n    \"\"\"Klassisches Gram-Schmidt-Verfahren: a = q r\"\"\"\n    m, n = a.shape\n    q = np.zeros((m, n))\n    r = np.zeros((n, n))\n    # TODO: klassisches Gram-Schmidt\n    return q, r\n\n\ndef GRmod(a):\n    \"\"\"Modifiziertes Gram-Schmidt-Verfahren: a = q r\"\"\"\n    m, n = a.shape\n    q = np.zeros((m, n))\n    r = np.zeros((n, n))\n    v = a.astype(float).copy()\n    # TODO: modifiziertes Gram-Schmidt\n    return q, r\n\n\n# Matrix Definition\nm = n = 50\nZ = np.eye(m, n)  # TODO: Z_ij = 1 + min(i, j)\n\nq1, r1 = np.linalg.qr(Z)   # Householder, als Vergleich\nq2, r2 = GR(Z)\nq3, r3 = GRmod(Z)\n\n\ndef guete(q):\n    return np.abs(q.T @ q - np.eye(q.shape[1])).max()\n\n\nprint(\"numpys qr liefert:         %.3e\" % guete(q1))\nprint(\"Gram-Schmidt liefert:      %.3e\" % guete(q2))\nprint(\"mod. Gram-Schmidt liefert: %.3e\" % guete(q3))\n\nfor q, label in ((q1, \"numpy.qr\"), (q2, \"GS\"), (q3, \"mod. GS\")):\n    plt.figure()\n    plt.title(r'$\\log_{10}|Q^T Q - I|$, ' + label)\n    plt.imshow(np.log10(np.abs(q.T @ q - np.eye(n)) + 1e-16), vmin=-16, vmax=1, interpolation='nearest')\n    plt.colorbar()\n",
+      "loesung": "import numpy as np\nimport matplotlib.pyplot as plt\n\n\ndef GR(a):\n    \"\"\"Klassisches Gram-Schmidt-Verfahren: a = q r\"\"\"\n    m, n = a.shape\n    q = np.zeros((m, n))\n    r = np.zeros((n, n))\n    for j in range(n):\n        vj = a[:, j].astype(float).copy()\n        for i in range(j):\n            r[i, j] = q[:, i] @ a[:, j]\n            vj = vj - r[i, j] * q[:, i]\n        r[j, j] = np.linalg.norm(vj)\n        q[:, j] = vj / r[j, j]\n    return q, r\n\n\ndef GRmod(a):\n    \"\"\"Modifiziertes Gram-Schmidt-Verfahren: a = q r\"\"\"\n    m, n = a.shape\n    q = np.zeros((m, n))\n    r = np.zeros((n, n))\n    v = a.astype(float).copy()\n    for i in range(n):\n        r[i, i] = np.linalg.norm(v[:, i])\n        q[:, i] = v[:, i] / r[i, i]\n        # q_i sofort aus allen spaeteren Spalten entfernen\n        for j in range(i + 1, n):\n            r[i, j] = q[:, i] @ v[:, j]\n            v[:, j] = v[:, j] - r[i, j] * q[:, i]\n    return q, r\n\n\n# Matrix Definition\nm = n = 50\nZ = 1.0 + np.minimum.outer(np.arange(m), np.arange(n))\n\nq1, r1 = np.linalg.qr(Z)   # Householder, als Vergleich\nq2, r2 = GR(Z)\nq3, r3 = GRmod(Z)\n\n\ndef guete(q):\n    return np.abs(q.T @ q - np.eye(q.shape[1])).max()\n\n\nprint(\"numpys qr liefert:         %.3e\" % guete(q1))\nprint(\"Gram-Schmidt liefert:      %.3e\" % guete(q2))\nprint(\"mod. Gram-Schmidt liefert: %.3e\" % guete(q3))\n\nfor q, label in ((q1, \"numpy.qr\"), (q2, \"GS\"), (q3, \"mod. GS\")):\n    plt.figure()\n    plt.title(r'$\\log_{10}|Q^T Q - I|$, ' + label)\n    plt.imshow(np.log10(np.abs(q.T @ q - np.eye(n)) + 1e-16), vmin=-16, vmax=1, interpolation='nearest')\n    plt.colorbar()\n",
+      "test": {
+        "typ": "werte",
+        "pruefcode": "import numpy as np\nassert Z.shape == (50, 50) and Z[0, 0] == 1 and Z[3, 7] == 4 and Z[9, 2] == 3, 'Z stimmt nicht: Z_ij = 1 + min(i, j)'\nrng = np.random.default_rng(3)\nB = rng.random((8, 5))\nfor name, f in (('GR', GR), ('GRmod', GRmod)):\n    q, r = f(B)\n    assert np.allclose(q @ r, B), f'{name}: Q R ist nicht A'\n    assert np.allclose(q.T @ q, np.eye(5), atol=1e-12), f'{name}: Spalten von Q sind nicht orthonormal'\n    assert np.allclose(r, np.triu(r)) and np.all(np.diag(r) > 0), f'{name}: R muss obere Dreiecksmatrix mit positiver Diagonale sein'\n# an einer schlecht konditionierten Matrix trennen sich die Verfahren\nH = 1.0/(1.0 + np.add.outer(np.arange(10), np.arange(10)))\ng = lambda q: np.abs(q.T @ q - np.eye(10)).max()\ng_gs, g_mgs = g(GR(H)[0]), g(GRmod(H)[0])\nassert g_gs > 1e-2, 'GR verhaelt sich nicht wie klassisches Gram-Schmidt (projiziert wird die Originalspalte)'\nassert g_mgs < 1e-2, 'GRmod verliert zu viel Orthogonalitaet: projiziert wird der schon reduzierte Vektor'\nassert np.allclose(q2 @ r2, Z) and np.allclose(q3 @ r3, Z)\n"
+      },
+      "referenzPlot": [
+        "assets/ref/ce-w10-gramschmidt-1.png",
+        "assets/ref/ce-w10-gramschmidt-2.png",
+        "assets/ref/ce-w10-gramschmidt-3.png"
+      ]
+    },
+    {
+      "id": "ce-w10-rmatrizen",
+      "titel": "Gram-Schmidt als Multiplikation mit Dreiecksmatrizen (Teil 2)",
+      "quelle": "codeexpert/NumCS_Serie06-Zeitintegratoren.zip",
+      "skriptRef": {
+        "abschnitt": "7.3.1",
+        "seite": 262,
+        "nummer": "Bem. 7.3.4"
+      },
+      "braucht": [
+        "numpy"
+      ],
+      "beschreibung": "<p>Gram-Schmidt kann man als Folge von Multiplikationen von rechts schreiben: $$A\\,R_1R_2\\cdots R_n=Q,\\qquad R=(R_1\\cdots R_n)^{-1}.$$</p><p>$R_k$ ist die Einheitsmatrix bis auf Zeile $k$: auf der Diagonalen steht $1/r_{kk}$ (normieren), rechts davon $-r_{kj}/r_{kk}$ (Projektion aus Spalte $j$ entfernen).</p><p>Berechnen Sie die Matrizen $R_1,\\dots,R_4$ für $Z_{ij}=1+\\min(i,j)$, $n=4$, und geben Sie nach jedem Schritt die Skalarprodukte der Spalten aus.</p><p><b>Vergleich.</b> Gram-Schmidt: orthogonalisieren mit Dreiecksmatrizen. Householder: triangulieren mit orthogonalen Matrizen. Orthogonale Matrizen verstärken keine Fehler, darum ist Householder stabil.</p>",
+      "hinweisUmgebung": "In der offiziellen Lösung läuft die innere Schleife von <code>GR</code> über <code>range(j-1)</code> statt <code>range(j)</code>. Dadurch fehlt die letzte Projektion und $Q$ ist nicht orthogonal. Hier ist das korrigiert.",
+      "luecken_template": "import numpy as np\n\nn = 4\nZ = 1.0 + np.minimum.outer(np.arange(n), np.arange(n))\n\n\ndef r_matrizen(A):\n    \"\"\"Liefert die Liste [R_1, ..., R_n] und B = A R_1 ... R_n\"\"\"\n    n = A.shape[1]\n    B = A.astype(float).copy()\n    Rs = []\n    for k in range(n):\n        rkk = «L1»\n        Rk = np.eye(n)\n        Rk[k, k] = «L2»\n        for j in range(k + 1, n):\n            # r_kj = q_k^T b_j  mit  q_k = b_k / r_kk\n            rkj = B[:, k] @ B[:, j] / rkk\n            Rk[k, j] = «L3»\n        B = «L4»\n        Rs.append(Rk)\n    return Rs, B\n\n\nRs, Q = r_matrizen(Z)\nfor k, Rk in enumerate(Rs):\n    print(f'R_{k+1} =\\n{np.round(Rk, 4)}')\nB = Z.copy()\nfor k, Rk in enumerate(Rs):\n    B = B @ Rk\n    print(f'Skalarprodukte nach Schritt {k+1}:\\n{np.round(B.T @ B, 10)}')\n",
+      "luecken": [
+        {
+          "id": "L1",
+          "loesung": "np.linalg.norm(B[:, k])",
+          "optionen": [
+            "B[k, k]",
+            "np.linalg.norm(A[:, k])",
+            "np.linalg.norm(B[:, k])",
+            "np.linalg.norm(B[k, :])"
+          ],
+          "richtig": 2,
+          "erklaerung": "Norm der <i>aktuellen</i> Spalte $k$, aus der die früheren Projektionen schon entfernt sind.",
+          "hinweis": "Welche Spalte wird gerade normiert, und in welchem Zustand?"
+        },
+        {
+          "id": "L2",
+          "loesung": "1 / rkk",
+          "optionen": [
+            "1.0",
+            "rkk",
+            "1 / rkk",
+            "-1 / rkk"
+          ],
+          "richtig": 2,
+          "erklaerung": "Multiplikation von rechts skaliert Spalte $k$. Normieren heisst durch $r_{kk}$ teilen.",
+          "hinweis": "Spalte $k$ soll danach Länge $1$ haben."
+        },
+        {
+          "id": "L3",
+          "loesung": "-rkj / rkk",
+          "optionen": [
+            "rkj / rkk",
+            "-rkk / rkj",
+            "-rkj / rkk",
+            "-rkj"
+          ],
+          "richtig": 2,
+          "erklaerung": "Neue Spalte $j$: $b_j-r_{kj}q_k=b_j-\\frac{r_{kj}}{r_{kk}}b_k$. Der Faktor vor $b_k$ ist der Eintrag $(k,j)$.",
+          "hinweis": "Schreibe $b_j-r_{kj}q_k$ mit $b_k$ statt $q_k$."
+        },
+        {
+          "id": "L4",
+          "loesung": "B @ Rk",
+          "optionen": [
+            "A @ Rk",
+            "B @ Rk.T",
+            "Rk @ B",
+            "B @ Rk"
+          ],
+          "richtig": 3,
+          "erklaerung": "Spaltenoperationen sind Multiplikationen von <i>rechts</i>. Von links würde man Zeilen kombinieren.",
+          "hinweis": "Zeilen- oder Spaltenoperation?"
+        }
+      ],
+      "template": "import numpy as np\n\nn = 4\nZ = 1.0 + np.minimum.outer(np.arange(n), np.arange(n))\n\n\ndef r_matrizen(A):\n    \"\"\"Liefert die Liste [R_1, ..., R_n] und B = A R_1 ... R_n\"\"\"\n    n = A.shape[1]\n    B = A.astype(float).copy()\n    Rs = []\n    # TODO: Matrizen R_k aufbauen und B = B R_k setzen\n    return Rs, B\n\n\nRs, Q = r_matrizen(Z)\nfor k, Rk in enumerate(Rs):\n    print(f'R_{k+1} =\\n{np.round(Rk, 4)}')\nB = Z.copy()\nfor k, Rk in enumerate(Rs):\n    B = B @ Rk\n    print(f'Skalarprodukte nach Schritt {k+1}:\\n{np.round(B.T @ B, 10)}')\n",
+      "loesung": "import numpy as np\n\nn = 4\nZ = 1.0 + np.minimum.outer(np.arange(n), np.arange(n))\n\n\ndef r_matrizen(A):\n    \"\"\"Liefert die Liste [R_1, ..., R_n] und B = A R_1 ... R_n\"\"\"\n    n = A.shape[1]\n    B = A.astype(float).copy()\n    Rs = []\n    for k in range(n):\n        rkk = np.linalg.norm(B[:, k])\n        Rk = np.eye(n)\n        Rk[k, k] = 1 / rkk\n        for j in range(k + 1, n):\n            # r_kj = q_k^T b_j  mit  q_k = b_k / r_kk\n            rkj = B[:, k] @ B[:, j] / rkk\n            Rk[k, j] = -rkj / rkk\n        B = B @ Rk\n        Rs.append(Rk)\n    return Rs, B\n\n\nRs, Q = r_matrizen(Z)\nfor k, Rk in enumerate(Rs):\n    print(f'R_{k+1} =\\n{np.round(Rk, 4)}')\nB = Z.copy()\nfor k, Rk in enumerate(Rs):\n    B = B @ Rk\n    print(f'Skalarprodukte nach Schritt {k+1}:\\n{np.round(B.T @ B, 10)}')\n",
+      "test": {
+        "typ": "werte",
+        "pruefcode": "import numpy as np\nrng = np.random.default_rng(5)\nfor M in (Z, rng.random((6, 4))):\n    Rl, Qm = r_matrizen(M)\n    k = M.shape[1]\n    assert len(Rl) == k, f'es muss {k} Matrizen R_k geben'\n    assert np.allclose(Qm.T @ Qm, np.eye(k), atol=1e-10), 'A R_1...R_n muss orthonormale Spalten haben'\n    P = np.eye(k)\n    for i, Rk in enumerate(Rl):\n        assert np.allclose(np.delete(Rk, i, axis=0), np.delete(np.eye(k), i, axis=0)), 'R_k darf sich nur in Zeile k von der Einheitsmatrix unterscheiden'\n        assert Rk[i, i] > 0, 'die Diagonale von R_k ist 1/r_kk, also positiv'\n        P = P @ Rk\n        C = M @ P\n        assert np.allclose(C[:, i] @ C[:, i], 1.0), 'nach Schritt k muss Spalte k Norm 1 haben'\n        assert np.allclose(C[:, i] @ C[:, i+1:], 0.0, atol=1e-10), 'nach Schritt k muessen alle spaeteren Spalten orthogonal zu Spalte k sein'\n    assert np.allclose(M @ P, Qm)\n    R = np.linalg.inv(P)\n    assert np.allclose(R, np.triu(R), atol=1e-10), '(R_1...R_n)^-1 muss die obere Dreiecksmatrix R sein'\n"
+      }
+    },
+    {
+      "id": "ce-w10-inverse",
+      "titel": "LU ist besser als die Inverse",
+      "quelle": "codeexpert/NumCS_Serie06-Zeitintegratoren.zip",
+      "skriptRef": {
+        "abschnitt": "7.4.1",
+        "seite": 269,
+        "nummer": "Def. 7.4.7, Bem. 7.4.2"
+      },
+      "braucht": [
+        "numpy",
+        "scipy",
+        "matplotlib"
+      ],
+      "beschreibung": "<p>Sei $n=10$, $s_k=1$, $u_k=\\frac k3$, $v_k=\\frac{(-1)^k}k$ und $A=uv^T+\\varepsilon I$. Für $\\varepsilon=2\\cdot10^{-k}$, $k=3,\\dots,14$:</p><ol><li>Kondition $\\operatorname{cond}_\\infty(A)$ über die Sherman-Morrison-Formel $$A^{-1}=\\frac1\\varepsilon\\Big(I-\\frac{uv^T}{\\varepsilon+v^Tu}\\Big),$$</li><li>$b=As$ bilden und $Ax=b$ lösen mit expliziter LU-Zerlegung, mit QR und mit der expliziten Inversen,</li><li>relatives Residuum $\\frac{\\|b-Ax\\|_\\infty}{\\|b\\|_\\infty}$ und relativen Fehler $\\frac{\\|x-s\\|_\\infty}{\\|s\\|_\\infty}$ gegen $\\varepsilon$ plotten.</li></ol><p><b>Was man sieht.</b> Der Fehler wächst bei allen drei Methoden wie $\\operatorname{cond}(A)\\cdot10^{-16}$: das liegt am Problem, nicht am Verfahren. Das <i>Residuum</i> bleibt bei LU und QR auf Maschinengenauigkeit, bei der Inversen wächst es mit der Kondition. LU ist rückwärtsstabil, die Inverse nicht.</p>",
+      "hinweisUmgebung": "Die offizielle Lösung benutzt für LU <code>np.linalg.solve</code>. Hier wird wie in der Aufgabenstellung explizit zerlegt.",
+      "luecken_template": "import numpy as np\nimport matplotlib.pyplot as plt\nfrom scipy.linalg import lu_factor, lu_solve, solve_triangular\n\nn = 10\nepsilons = np.array([2 * 10.0**(-k) for k in range(3, 15)])\ns = np.ones(n)\nk = np.arange(1, n + 1)\nu = k / 3.0\nv = (-1.0)**k / k\n\n\ndef matrix(eps):\n    return np.outer(u, v) + eps * np.eye(n)\n\n\ndef cond_smw(eps):\n    \"\"\"Kondition in der Maximumnorm, Inverse ueber Sherman-Morrison\"\"\"\n    A_inv = «L1»\n    return np.linalg.norm(matrix(eps), np.inf) * np.linalg.norm(A_inv, np.inf)\n\n\ndef loese_lu(A, b):\n    return «L2»\n\n\ndef loese_qr(A, b):\n    Q, R = np.linalg.qr(A)\n    return «L3»\n\n\ndef loese_inv(A, b):\n    return «L4»\n\n\nmethoden = {'LU': loese_lu, 'QR': loese_qr, 'Inverse': loese_inv}\nres = {m: [] for m in methoden}\nerr = {m: [] for m in methoden}\ncond = []\nfor eps in epsilons:\n    A = matrix(eps)\n    b = A @ s\n    cond.append(cond_smw(eps))\n    for m, loese in methoden.items():\n        x = loese(A, b)\n        res[m].append(np.linalg.norm(b - A @ x, np.inf) / np.linalg.norm(b, np.inf))\n        err[m].append(np.linalg.norm(x - s, np.inf) / np.linalg.norm(s, np.inf))\n\nprint(\"   eps      cond     res LU   res QR   res Inv  err LU   err Inv\")\nfor i, eps in enumerate(epsilons):\n    print(\"%.0e  %.1e  %.1e  %.1e  %.1e  %.1e  %.1e\" % (eps, cond[i], res['LU'][i], res['QR'][i], res['Inverse'][i], err['LU'][i], err['Inverse'][i]))\n\nplt.figure(figsize=(9, 6))\nfor m, c in (('LU', 'b'), ('QR', 'g'), ('Inverse', 'r')):\n    plt.loglog(epsilons, err[m], c + 'o--', label=f'rel. Fehler ({m})')\n    plt.loglog(epsilons, np.maximum(res[m], 1e-18), c + 's-', alpha=0.5, label=f'rel. Residuum ({m})')\nplt.xlabel(r'$\\varepsilon$'); plt.grid(True, which='both', lw=0.3); plt.legend()\n",
+      "luecken": [
+        {
+          "id": "L1",
+          "loesung": "(np.eye(n) - np.outer(u, v) / (eps + v @ u)) / eps",
+          "optionen": [
+            "(np.eye(n) - np.outer(u, v) / (1 + v @ u)) / eps",
+            "(np.eye(n) - np.outer(v, u) / (eps + v @ u)) / eps",
+            "(np.eye(n) - np.outer(u, v) / (eps + v @ u)) / eps",
+            "(np.eye(n) + np.outer(u, v) / (eps + v @ u)) / eps"
+          ],
+          "richtig": 2,
+          "erklaerung": "Sherman-Morrison für $\\varepsilon I+uv^T$: im Nenner steht $\\varepsilon+v^Tu$, denn $1+\\frac{v^Tu}\\varepsilon$ wird mit $\\varepsilon$ erweitert. <code>np.outer(u, v)</code> ist $uv^T$, die Reihenfolge zählt.",
+          "hinweis": "Formel aus dem Text, dann auf $uv^T$ gegen $vu^T$ achten."
+        },
+        {
+          "id": "L2",
+          "loesung": "lu_solve(lu_factor(A), b)",
+          "optionen": [
+            "lu_solve(lu_factor(A), b)",
+            "lu_solve(lu_factor(A.T), b)",
+            "lu_factor(A)[0] @ b",
+            "solve_triangular(A, b)"
+          ],
+          "richtig": 0,
+          "erklaerung": "<code>lu_factor</code> liefert $(LU,\\text{piv})$, <code>lu_solve</code> macht Vorwärts- und Rückwärtseinsetzen. <code>solve_triangular(A, b)</code> ignoriert einfach das untere Dreieck von $A$.",
+          "hinweis": "Zerlegen und dann mit den Faktoren lösen."
+        },
+        {
+          "id": "L3",
+          "loesung": "solve_triangular(R, Q.T @ b)",
+          "optionen": [
+            "solve_triangular(R, Q @ b)",
+            "solve_triangular(R, Q.T @ b, lower=True)",
+            "solve_triangular(R, Q.T @ b)",
+            "Q.T @ solve_triangular(R, b)"
+          ],
+          "richtig": 2,
+          "erklaerung": "$QRx=b\\Rightarrow Rx=Q^Tb$, dann Rückwärtseinsetzen ($R$ ist obere Dreiecksmatrix, der Standard von <code>solve_triangular</code>).",
+          "hinweis": "$Q^{-1}=Q^T$."
+        },
+        {
+          "id": "L4",
+          "loesung": "np.linalg.inv(A) @ b",
+          "optionen": [
+            "np.linalg.solve(A, b)",
+            "b @ np.linalg.inv(A)",
+            "np.linalg.inv(A) * b",
+            "np.linalg.inv(A) @ b"
+          ],
+          "richtig": 3,
+          "erklaerung": "Absichtlich der schlechte Weg. <code>*</code> ist elementweise, und <code>b @ A_inv</code> löst $A^Tx=b$. <code>np.linalg.solve</code> ist eine LU-Lösung, damit verschwindet der Unterschied, den die Aufgabe zeigen soll.",
+          "hinweis": "Hier ist wirklich die explizite Inverse gefragt."
+        }
+      ],
+      "template": "import numpy as np\nimport matplotlib.pyplot as plt\nfrom scipy.linalg import lu_factor, lu_solve, solve_triangular\n\nn = 10\nepsilons = np.array([2 * 10.0**(-k) for k in range(3, 15)])\ns = np.ones(n)\nk = np.arange(1, n + 1)\nu = k / 3.0\nv = (-1.0)**k / k\n\n\ndef matrix(eps):\n    return np.outer(u, v) + eps * np.eye(n)\n\n\ndef cond_smw(eps):\n    \"\"\"Kondition in der Maximumnorm, Inverse ueber Sherman-Morrison\"\"\"\n    # TODO: Kondition mit der Sherman-Morrison-Formel\n    return 1.0\n\n\ndef loese_lu(A, b):\n    # TODO: LU-Zerlegung\n    return 0*b\n\n\ndef loese_qr(A, b):\n    # TODO: QR-Zerlegung\n    return 0*b\n\n\ndef loese_inv(A, b):\n    # TODO: explizite Inverse\n    return 0*b\n\n\nmethoden = {'LU': loese_lu, 'QR': loese_qr, 'Inverse': loese_inv}\nres = {m: [] for m in methoden}\nerr = {m: [] for m in methoden}\ncond = []\nfor eps in epsilons:\n    A = matrix(eps)\n    b = A @ s\n    cond.append(cond_smw(eps))\n    for m, loese in methoden.items():\n        x = loese(A, b)\n        res[m].append(np.linalg.norm(b - A @ x, np.inf) / np.linalg.norm(b, np.inf))\n        err[m].append(np.linalg.norm(x - s, np.inf) / np.linalg.norm(s, np.inf))\n\nprint(\"   eps      cond     res LU   res QR   res Inv  err LU   err Inv\")\nfor i, eps in enumerate(epsilons):\n    print(\"%.0e  %.1e  %.1e  %.1e  %.1e  %.1e  %.1e\" % (eps, cond[i], res['LU'][i], res['QR'][i], res['Inverse'][i], err['LU'][i], err['Inverse'][i]))\n\nplt.figure(figsize=(9, 6))\nfor m, c in (('LU', 'b'), ('QR', 'g'), ('Inverse', 'r')):\n    plt.loglog(epsilons, err[m], c + 'o--', label=f'rel. Fehler ({m})')\n    plt.loglog(epsilons, np.maximum(res[m], 1e-18), c + 's-', alpha=0.5, label=f'rel. Residuum ({m})')\nplt.xlabel(r'$\\varepsilon$'); plt.grid(True, which='both', lw=0.3); plt.legend()\n",
+      "loesung": "import numpy as np\nimport matplotlib.pyplot as plt\nfrom scipy.linalg import lu_factor, lu_solve, solve_triangular\n\nn = 10\nepsilons = np.array([2 * 10.0**(-k) for k in range(3, 15)])\ns = np.ones(n)\nk = np.arange(1, n + 1)\nu = k / 3.0\nv = (-1.0)**k / k\n\n\ndef matrix(eps):\n    return np.outer(u, v) + eps * np.eye(n)\n\n\ndef cond_smw(eps):\n    \"\"\"Kondition in der Maximumnorm, Inverse ueber Sherman-Morrison\"\"\"\n    A_inv = (np.eye(n) - np.outer(u, v) / (eps + v @ u)) / eps\n    return np.linalg.norm(matrix(eps), np.inf) * np.linalg.norm(A_inv, np.inf)\n\n\ndef loese_lu(A, b):\n    return lu_solve(lu_factor(A), b)\n\n\ndef loese_qr(A, b):\n    Q, R = np.linalg.qr(A)\n    return solve_triangular(R, Q.T @ b)\n\n\ndef loese_inv(A, b):\n    return np.linalg.inv(A) @ b\n\n\nmethoden = {'LU': loese_lu, 'QR': loese_qr, 'Inverse': loese_inv}\nres = {m: [] for m in methoden}\nerr = {m: [] for m in methoden}\ncond = []\nfor eps in epsilons:\n    A = matrix(eps)\n    b = A @ s\n    cond.append(cond_smw(eps))\n    for m, loese in methoden.items():\n        x = loese(A, b)\n        res[m].append(np.linalg.norm(b - A @ x, np.inf) / np.linalg.norm(b, np.inf))\n        err[m].append(np.linalg.norm(x - s, np.inf) / np.linalg.norm(s, np.inf))\n\nprint(\"   eps      cond     res LU   res QR   res Inv  err LU   err Inv\")\nfor i, eps in enumerate(epsilons):\n    print(\"%.0e  %.1e  %.1e  %.1e  %.1e  %.1e  %.1e\" % (eps, cond[i], res['LU'][i], res['QR'][i], res['Inverse'][i], err['LU'][i], err['Inverse'][i]))\n\nplt.figure(figsize=(9, 6))\nfor m, c in (('LU', 'b'), ('QR', 'g'), ('Inverse', 'r')):\n    plt.loglog(epsilons, err[m], c + 'o--', label=f'rel. Fehler ({m})')\n    plt.loglog(epsilons, np.maximum(res[m], 1e-18), c + 's-', alpha=0.5, label=f'rel. Residuum ({m})')\nplt.xlabel(r'$\\varepsilon$'); plt.grid(True, which='both', lw=0.3); plt.legend()\n",
+      "test": {
+        "typ": "werte",
+        "pruefcode": "import numpy as np\nfor e in (3.0, 0.5, 2e-3, 2e-5):\n    soll = np.linalg.cond(matrix(e), np.inf)\n    assert abs(cond_smw(e)/soll - 1) < 1e-3, f'cond_smw({e}) = {cond_smw(e):.4e}, erwartet {soll:.4e}'\nrng = np.random.default_rng(2); M = rng.random((6, 6)) + 2*np.eye(6); y = rng.random(6)\nfor name, f in (('loese_lu', loese_lu), ('loese_qr', loese_qr), ('loese_inv', loese_inv)):\n    assert np.allclose(M @ f(M, y), y), f'{name}: das Ergebnis loest A x = b nicht'\nassert max(res['LU']) < 1e-14 and max(res['QR']) < 1e-13, 'Residuum von LU und QR muss auf Maschinengenauigkeit bleiben'\nassert max(res['Inverse']) > 1e-9, 'bei der expliziten Inversen muss das Residuum mit der Kondition wachsen (nicht solve verwenden)'\nassert err['LU'][-1] > 1e4 * err['LU'][0], 'der Fehler muss mit der Kondition wachsen'\n"
+      },
+      "referenzPlot": "assets/ref/ce-w10-inverse.png"
+    },
+    {
+      "id": "ce-w10-subdiagonale",
+      "titel": "Konstruktion einer dünnbesetzten Matrix",
+      "quelle": "codeexpert/NumCS_Serie06-Zeitintegratoren.zip",
+      "skriptRef": {
+        "abschnitt": "7.5.1",
+        "seite": 309,
+        "nummer": "CSR-Format, Def. 7.5.1"
+      },
+      "braucht": [
+        "numpy",
+        "scipy",
+        "matplotlib"
+      ],
+      "beschreibung": "<p>$A$ sei eine sehr grosse dünnbesetzte $m\\times n$-Matrix im CSR-Format. Bauen Sie <b>effizient</b> eine CSR-Matrix $B$ mit denselben Einträgen wie $A$, ausser auf der ersten unteren Nebendiagonalen: dort sollen die Werte eines Arrays $v$ stehen.</p><p>Effizient heisst: nie eine volle Matrix erzeugen und nicht Eintrag für Eintrag in CSR schreiben.</p><p><b>Idee.</b> $A$ in drei Teile zerlegen: alles ab der Hauptdiagonalen aufwärts (<code>triu</code>, $k=0$), alles ab der zweiten unteren Nebendiagonalen abwärts (<code>tril</code>, $k=-2$), und die neue Nebendiagonale (<code>diags</code>, Versatz $-1$). Alle drei Operationen kosten $\\mathcal O(\\text{nnz})$.</p><p>Die erste untere Nebendiagonale einer $m\\times n$-Matrix hat $\\min(m-1,n)$ Einträge.</p>",
+      "luecken_template": "import numpy as np\nimport scipy.sparse as sp\nimport matplotlib.pyplot as plt\n\n\ndef set_subdiagonal(A, v):\n    \"\"\"Ersetzt die erste untere Nebendiagonale der CSR-Matrix A durch v.\"\"\"\n    m, n = A.shape\n    laenge = «L1»\n    if len(v) != laenge:\n        raise ValueError(f\"v muss Laenge {laenge} haben, hat aber {len(v)}\")\n    oben = sp.triu(A, k=0)\n    unten = «L2»\n    neu = «L3»\n    B = (oben + unten + neu).tocsr()\n    return B\n\n\nrng = np.random.default_rng(1903)\nm, n = 1000, 300\np = min(m - 1, n)\nv = 1.0 / np.arange(1, p + 1)\nA = sp.random(m, n, density=0.005, format='csr', random_state=rng)\nB = set_subdiagonal(A, v)\n\nprint(f\"Dichte von A: {A.nnz/(m*n):.5f}\")\nprint(f\"Dichte von B: {B.nnz/(m*n):.5f}\")\nprint(\"Subdiagonale korrekt:\", np.allclose(B.diagonal(k=-1), v))\nfig, ax = plt.subplots(figsize=(4, 8))\nax.spy(B, markersize=1, color='darkblue')\n",
+      "luecken": [
+        {
+          "id": "L1",
+          "loesung": "min(m - 1, n)",
+          "optionen": [
+            "min(m, n - 1)",
+            "m - 1",
+            "min(m - 1, n)",
+            "min(m, n) - 1"
+          ],
+          "richtig": 2,
+          "erklaerung": "Die Positionen sind $(j+1,j)$ mit $j+1\\le m-1$ und $j\\le n-1$, also $\\min(m-1,n)$ Stück. Für quadratische Matrizen stimmt $n-1$, für $m>n$ nicht.",
+          "hinweis": "Für welche $j$ liegt $(j+1,j)$ in der Matrix?"
+        },
+        {
+          "id": "L2",
+          "loesung": "sp.tril(A, k=-2)",
+          "optionen": [
+            "sp.tril(A, k=-2)",
+            "sp.triu(A, k=-2)",
+            "sp.tril(A, k=2)",
+            "sp.tril(A, k=-1)"
+          ],
+          "richtig": 0,
+          "erklaerung": "<code>tril(A, k=-2)</code> behält alles <i>unter</i> der ersten Nebendiagonalen. Mit $k=-1$ bleiben die alten Werte stehen und werden zu $v$ addiert.",
+          "hinweis": "Die Nebendiagonale $k=-1$ selbst darf nicht dabei sein."
+        },
+        {
+          "id": "L3",
+          "loesung": "sp.diags([v], offsets=[-1], shape=(m, n))",
+          "optionen": [
+            "2 * sp.diags([v], offsets=[-1], shape=(m, n))",
+            "sp.diags([v], offsets=[1], shape=(m, n))",
+            "sp.diags([v], offsets=[0], shape=(m, n))",
+            "sp.diags([v], offsets=[-1], shape=(m, n))"
+          ],
+          "richtig": 3,
+          "erklaerung": "Negativer Versatz bedeutet unterhalb der Hauptdiagonalen. Ohne <code>shape</code> wäre das Ergebnis quadratisch und die Addition schlüge fehl.",
+          "hinweis": "Unter der Hauptdiagonalen: welches Vorzeichen hat der Versatz?"
+        }
+      ],
+      "template": "import numpy as np\nimport scipy.sparse as sp\nimport matplotlib.pyplot as plt\n\n\ndef set_subdiagonal(A, v):\n    \"\"\"Ersetzt die erste untere Nebendiagonale der CSR-Matrix A durch v.\"\"\"\n    m, n = A.shape\n    # TODO: effizient aufbauen, Ergebnis im CSR-Format\n    return A\n\n\nrng = np.random.default_rng(1903)\nm, n = 1000, 300\np = min(m - 1, n)\nv = 1.0 / np.arange(1, p + 1)\nA = sp.random(m, n, density=0.005, format='csr', random_state=rng)\nB = set_subdiagonal(A, v)\n\nprint(f\"Dichte von A: {A.nnz/(m*n):.5f}\")\nprint(f\"Dichte von B: {B.nnz/(m*n):.5f}\")\nprint(\"Subdiagonale korrekt:\", np.allclose(B.diagonal(k=-1), v))\nfig, ax = plt.subplots(figsize=(4, 8))\nax.spy(B, markersize=1, color='darkblue')\n",
+      "loesung": "import numpy as np\nimport scipy.sparse as sp\nimport matplotlib.pyplot as plt\n\n\ndef set_subdiagonal(A, v):\n    \"\"\"Ersetzt die erste untere Nebendiagonale der CSR-Matrix A durch v.\"\"\"\n    m, n = A.shape\n    laenge = min(m - 1, n)\n    if len(v) != laenge:\n        raise ValueError(f\"v muss Laenge {laenge} haben, hat aber {len(v)}\")\n    oben = sp.triu(A, k=0)\n    unten = sp.tril(A, k=-2)\n    neu = sp.diags([v], offsets=[-1], shape=(m, n))\n    B = (oben + unten + neu).tocsr()\n    return B\n\n\nrng = np.random.default_rng(1903)\nm, n = 1000, 300\np = min(m - 1, n)\nv = 1.0 / np.arange(1, p + 1)\nA = sp.random(m, n, density=0.005, format='csr', random_state=rng)\nB = set_subdiagonal(A, v)\n\nprint(f\"Dichte von A: {A.nnz/(m*n):.5f}\")\nprint(f\"Dichte von B: {B.nnz/(m*n):.5f}\")\nprint(\"Subdiagonale korrekt:\", np.allclose(B.diagonal(k=-1), v))\nfig, ax = plt.subplots(figsize=(4, 8))\nax.spy(B, markersize=1, color='darkblue')\n",
+      "test": {
+        "typ": "werte",
+        "pruefcode": "import numpy as np, scipy.sparse as sp\nrng = np.random.default_rng(4)\nfor (mm, nn) in ((6, 6), (9, 5), (5, 9)):\n    M = sp.random(mm, nn, density=0.6, format='csr', random_state=rng)\n    w = 10.0 + np.arange(min(mm - 1, nn))\n    S = M.toarray()\n    for j in range(len(w)): S[j+1, j] = w[j]\n    vorher = M.copy()\n    E = set_subdiagonal(M, w)\n    assert sp.issparse(E) and E.format == 'csr', 'B muss eine Matrix im CSR-Format sein'\n    assert np.allclose(E.toarray(), S), f'falsches Ergebnis fuer eine {mm}x{nn}-Matrix'\n    assert (M != vorher).nnz == 0, 'A darf nicht veraendert werden'\n# effizient: so gross, dass eine volle Matrix nicht in den Speicher passt\nN = 400000\nG = sp.eye(N, format='csr')\nE = set_subdiagonal(G, np.ones(N - 1))\nassert E.nnz == 2*N - 1 and E.diagonal(-1).sum() == N - 1, 'Ergebnis fuer die grosse Matrix stimmt nicht'\n"
+      },
+      "referenzPlot": "assets/ref/ce-w10-subdiagonale.png"
+    },
+    {
+      "id": "ce-w10-transport",
+      "titel": "Sparse Transport",
+      "quelle": "codeexpert/NumCS_Serie06-Zeitintegratoren.zip",
+      "skriptRef": {
+        "abschnitt": "7.5.2",
+        "seite": 313,
+        "nummer": "Fill-in, Def. 7.5.1"
+      },
+      "braucht": [
+        "numpy",
+        "scipy",
+        "matplotlib"
+      ],
+      "beschreibung": "<p>Ein Dreiecksnetz wird als elektrisches Netz aufgefasst. Am Rand ist die Spannung vorgegeben (gleich der $x$-Koordinate des Knotens). An jedem inneren Knoten ist die Spannung der <i>Durchschnitt der Nachbarn</i>. Das ergibt $Lu=b$ für die inneren Knoten:</p><ul><li>$L_{kk}$ = Anzahl <i>aller</i> Nachbarn von Knoten $k$ (auch der Randknoten),</li><li>$L_{km}=-1$, falls $m$ ein innerer Nachbar von $k$ ist,</li><li>$b_k$ = Summe der Randwerte der Nachbarn am Rand.</li></ul><p>Ergänzen Sie den Aufbau von $L$ und $b$ und beobachten Sie den <b>Fill-in</b> der LU-Zerlegung.</p><p><b>Zahlen.</b> Im Schnitt hat ein Knoten etwa 6 Nachbarn, also rund 7 Nichtnullen pro Zeile, egal wie gross das Netz ist. Die Dichte fällt wie $7/n$. Die LU-Faktoren haben deutlich mehr Einträge als $L$ selbst.</p><p><b>Format.</b> Eintragsweises Füllen in LIL, danach Umwandlung in CSC für <code>splu</code>.</p>",
+      "hinweisUmgebung": "Der Zufallsgenerator ist hier vollständig über <code>rng</code> festgelegt (im Original kommt ein Teil der Punkte aus dem ungesetzten <code>np.random.rand</code>). Der Vergleich mit Cholesky aus <code>scikit-sparse</code> entfällt, das Paket gibt es im Browser nicht.",
+      "luecken_template": "import numpy as np\nimport scipy.sparse as sp\nimport matplotlib.pyplot as plt\nfrom scipy.sparse.linalg import splu\nfrom scipy.spatial import Delaunay\n\nrng = np.random.default_rng(1903)\n\n\ndef netz(n_points):\n    \"\"\"Zufaelliges Dreiecksnetz im Einheitskreis: Punkte, Dreiecke, Nachbarn, Randknoten\"\"\"\n    r = np.sqrt(rng.random(n_points))\n    theta = 2 * np.pi * rng.random(n_points)\n    points = np.column_stack([r * np.cos(theta), r * np.sin(theta)])\n    tri = Delaunay(points)\n    nachbarn = [set() for _ in range(n_points)]\n    for a, b, c in tri.simplices:\n        nachbarn[a] |= {int(b), int(c)}\n        nachbarn[b] |= {int(a), int(c)}\n        nachbarn[c] |= {int(a), int(b)}\n    rand = set(int(i) for i in tri.convex_hull.flatten())\n    return points, tri.simplices, nachbarn, rand\n\n\ndef baue_system(nachbarn, randwert):\n    \"\"\"randwert: dict Randknoten -> Spannung. Liefert L (CSC), b, Liste der inneren Knoten\"\"\"\n    innen = [i for i in range(len(nachbarn)) if i not in randwert]\n    nummer = {knoten: k for k, knoten in enumerate(innen)}\n    n = len(innen)\n    L = sp.lil_matrix((n, n))\n    b = np.zeros(n)\n    for k, knoten in enumerate(innen):\n        for nb in nachbarn[knoten]:\n            if nb in randwert:\n                # Nachbar am Rand: bekannter Wert, kommt auf die rechte Seite\n                «L1»\n            else:\n                # innerer Nachbar: unbekannter Wert\n                L[k, nummer[nb]] = «L2»\n        L[k, k] = «L3»\n    return L.tocsc(), b, innen\n\n\npoints, dreiecke, nachbarn, rand = netz(1000)\nrandwert = {i: points[i, 0] for i in rand}\nL, b, innen = baue_system(nachbarn, randwert)\n\nlu = splu(L)\nu_innen = «L4»\n\nn = L.shape[0]\nfill = (lu.L.nnz + lu.U.nnz) / L.nnz\nprint(f\"n = {n}, nnz(L) = {L.nnz}, Dichte = {L.nnz/n**2:.3%}, pro Zeile {L.nnz/n:.1f}\")\nprint(f\"nnz der LU-Faktoren = {lu.L.nnz + lu.U.nnz}, Fill-in-Faktor {fill:.2f}\")\n\nu = np.zeros(len(points))\nu[innen] = u_innen\nfor i, w in randwert.items():\n    u[i] = w\n\nfig1, ax = plt.subplots(figsize=(6, 5))\ntpc = ax.tripcolor(points[:, 0], points[:, 1], u, triangles=dreiecke, shading='gouraud')\nax.triplot(points[:, 0], points[:, 1], dreiecke, lw=0.3, color='black', alpha=0.2)\nfig1.colorbar(tpc, ax=ax, label='u'); ax.set_aspect('equal')\nfig2, axes = plt.subplots(1, 2, figsize=(10, 5))\naxes[0].spy(L, markersize=0.5, color='black'); axes[0].set_title(f\"Matrix, nnz = {L.nnz}\")\naxes[1].spy(lu.L, markersize=0.5, color='blue'); axes[1].spy(lu.U, markersize=0.5, color='red')\naxes[1].set_title(f\"LU-Faktoren, nnz = {lu.L.nnz + lu.U.nnz}\")\n",
+      "luecken": [
+        {
+          "id": "L1",
+          "loesung": "b[k] += randwert[nb]",
+          "optionen": [
+            "b[k] += randwert[nb]",
+            "b[k] = randwert[nb]",
+            "b[knoten] += randwert[nb]",
+            "b[k] -= randwert[nb]"
+          ],
+          "richtig": 0,
+          "erklaerung": "Alle Randnachbarn <i>aufsummieren</i>. Aus $\\deg(k)u_k-\\sum u_{\\text{innen}}=\\sum u_{\\text{Rand}}$ kommt das positive Vorzeichen. Index ist die Matrixnummer $k$, nicht die Knotennummer.",
+          "hinweis": "Ein Knoten kann mehrere Randnachbarn haben."
+        },
+        {
+          "id": "L2",
+          "loesung": "-1.0",
+          "optionen": [
+            "-1.0",
+            "1.0",
+            "-1.0 / len(nachbarn[knoten])",
+            "-points[nb, 0]"
+          ],
+          "richtig": 0,
+          "erklaerung": "$\\deg(k)\\,u_k-\\sum_mu_m=b_k$: jeder innere Nachbar bekommt $-1$. Teilt man durch den Grad, muss man auch Diagonale und $b$ teilen.",
+          "hinweis": "Die Gleichung «Durchschnitt der Nachbarn» mit dem Grad multiplizieren und umstellen."
+        },
+        {
+          "id": "L3",
+          "loesung": "len(nachbarn[knoten])",
+          "optionen": [
+            "-len(nachbarn[knoten])",
+            "len(nachbarn[knoten])",
+            "sum(nb not in randwert for nb in nachbarn[knoten])",
+            "1.0"
+          ],
+          "richtig": 1,
+          "erklaerung": "Der Grad zählt <i>alle</i> Nachbarn, auch die am Rand. Zählt man nur die inneren, sind alle Zeilensummen null und $L$ ist singulär.",
+          "hinweis": "Durch wie viele Werte wird beim Durchschnitt geteilt?"
+        },
+        {
+          "id": "L4",
+          "loesung": "lu.solve(b)",
+          "optionen": [
+            "lu.solve(b, trans='T') * 2",
+            "lu.L @ (lu.U @ b)",
+            "np.linalg.inv(lu.L.toarray()) @ b",
+            "lu.solve(b)"
+          ],
+          "richtig": 3,
+          "erklaerung": "<code>splu</code> liefert ein Objekt mit Methode <code>solve</code>, die auch die Permutationen gegen den Fill-in berücksichtigt.",
+          "hinweis": "Die Zerlegung wiederverwenden."
+        }
+      ],
+      "template": "import numpy as np\nimport scipy.sparse as sp\nimport matplotlib.pyplot as plt\nfrom scipy.sparse.linalg import splu\nfrom scipy.spatial import Delaunay\n\nrng = np.random.default_rng(1903)\n\n\ndef netz(n_points):\n    \"\"\"Zufaelliges Dreiecksnetz im Einheitskreis: Punkte, Dreiecke, Nachbarn, Randknoten\"\"\"\n    r = np.sqrt(rng.random(n_points))\n    theta = 2 * np.pi * rng.random(n_points)\n    points = np.column_stack([r * np.cos(theta), r * np.sin(theta)])\n    tri = Delaunay(points)\n    nachbarn = [set() for _ in range(n_points)]\n    for a, b, c in tri.simplices:\n        nachbarn[a] |= {int(b), int(c)}\n        nachbarn[b] |= {int(a), int(c)}\n        nachbarn[c] |= {int(a), int(b)}\n    rand = set(int(i) for i in tri.convex_hull.flatten())\n    return points, tri.simplices, nachbarn, rand\n\n\ndef baue_system(nachbarn, randwert):\n    \"\"\"randwert: dict Randknoten -> Spannung. Liefert L (CSC), b, Liste der inneren Knoten\"\"\"\n    innen = [i for i in range(len(nachbarn)) if i not in randwert]\n    nummer = {knoten: k for k, knoten in enumerate(innen)}\n    n = len(innen)\n    L = sp.lil_matrix((n, n))\n    b = np.zeros(n)\n    for k, knoten in enumerate(innen):\n        for nb in nachbarn[knoten]:\n            if nb in randwert:\n                # Nachbar am Rand: bekannter Wert, kommt auf die rechte Seite\n                pass  # TODO\n            else:\n                # innerer Nachbar: unbekannter Wert\n                pass  # TODO\n        L[k, k] = 1.0  # TODO\n    return L.tocsc(), b, innen\n\n\npoints, dreiecke, nachbarn, rand = netz(1000)\nrandwert = {i: points[i, 0] for i in rand}\nL, b, innen = baue_system(nachbarn, randwert)\n\nlu = splu(L)\nu_innen = 0*b  # TODO: mit der LU-Zerlegung loesen\n\nn = L.shape[0]\nfill = (lu.L.nnz + lu.U.nnz) / L.nnz\nprint(f\"n = {n}, nnz(L) = {L.nnz}, Dichte = {L.nnz/n**2:.3%}, pro Zeile {L.nnz/n:.1f}\")\nprint(f\"nnz der LU-Faktoren = {lu.L.nnz + lu.U.nnz}, Fill-in-Faktor {fill:.2f}\")\n\nu = np.zeros(len(points))\nu[innen] = u_innen\nfor i, w in randwert.items():\n    u[i] = w\n\nfig1, ax = plt.subplots(figsize=(6, 5))\ntpc = ax.tripcolor(points[:, 0], points[:, 1], u, triangles=dreiecke, shading='gouraud')\nax.triplot(points[:, 0], points[:, 1], dreiecke, lw=0.3, color='black', alpha=0.2)\nfig1.colorbar(tpc, ax=ax, label='u'); ax.set_aspect('equal')\nfig2, axes = plt.subplots(1, 2, figsize=(10, 5))\naxes[0].spy(L, markersize=0.5, color='black'); axes[0].set_title(f\"Matrix, nnz = {L.nnz}\")\naxes[1].spy(lu.L, markersize=0.5, color='blue'); axes[1].spy(lu.U, markersize=0.5, color='red')\naxes[1].set_title(f\"LU-Faktoren, nnz = {lu.L.nnz + lu.U.nnz}\")\n",
+      "loesung": "import numpy as np\nimport scipy.sparse as sp\nimport matplotlib.pyplot as plt\nfrom scipy.sparse.linalg import splu\nfrom scipy.spatial import Delaunay\n\nrng = np.random.default_rng(1903)\n\n\ndef netz(n_points):\n    \"\"\"Zufaelliges Dreiecksnetz im Einheitskreis: Punkte, Dreiecke, Nachbarn, Randknoten\"\"\"\n    r = np.sqrt(rng.random(n_points))\n    theta = 2 * np.pi * rng.random(n_points)\n    points = np.column_stack([r * np.cos(theta), r * np.sin(theta)])\n    tri = Delaunay(points)\n    nachbarn = [set() for _ in range(n_points)]\n    for a, b, c in tri.simplices:\n        nachbarn[a] |= {int(b), int(c)}\n        nachbarn[b] |= {int(a), int(c)}\n        nachbarn[c] |= {int(a), int(b)}\n    rand = set(int(i) for i in tri.convex_hull.flatten())\n    return points, tri.simplices, nachbarn, rand\n\n\ndef baue_system(nachbarn, randwert):\n    \"\"\"randwert: dict Randknoten -> Spannung. Liefert L (CSC), b, Liste der inneren Knoten\"\"\"\n    innen = [i for i in range(len(nachbarn)) if i not in randwert]\n    nummer = {knoten: k for k, knoten in enumerate(innen)}\n    n = len(innen)\n    L = sp.lil_matrix((n, n))\n    b = np.zeros(n)\n    for k, knoten in enumerate(innen):\n        for nb in nachbarn[knoten]:\n            if nb in randwert:\n                # Nachbar am Rand: bekannter Wert, kommt auf die rechte Seite\n                b[k] += randwert[nb]\n            else:\n                # innerer Nachbar: unbekannter Wert\n                L[k, nummer[nb]] = -1.0\n        L[k, k] = len(nachbarn[knoten])\n    return L.tocsc(), b, innen\n\n\npoints, dreiecke, nachbarn, rand = netz(1000)\nrandwert = {i: points[i, 0] for i in rand}\nL, b, innen = baue_system(nachbarn, randwert)\n\nlu = splu(L)\nu_innen = lu.solve(b)\n\nn = L.shape[0]\nfill = (lu.L.nnz + lu.U.nnz) / L.nnz\nprint(f\"n = {n}, nnz(L) = {L.nnz}, Dichte = {L.nnz/n**2:.3%}, pro Zeile {L.nnz/n:.1f}\")\nprint(f\"nnz der LU-Faktoren = {lu.L.nnz + lu.U.nnz}, Fill-in-Faktor {fill:.2f}\")\n\nu = np.zeros(len(points))\nu[innen] = u_innen\nfor i, w in randwert.items():\n    u[i] = w\n\nfig1, ax = plt.subplots(figsize=(6, 5))\ntpc = ax.tripcolor(points[:, 0], points[:, 1], u, triangles=dreiecke, shading='gouraud')\nax.triplot(points[:, 0], points[:, 1], dreiecke, lw=0.3, color='black', alpha=0.2)\nfig1.colorbar(tpc, ax=ax, label='u'); ax.set_aspect('equal')\nfig2, axes = plt.subplots(1, 2, figsize=(10, 5))\naxes[0].spy(L, markersize=0.5, color='black'); axes[0].set_title(f\"Matrix, nnz = {L.nnz}\")\naxes[1].spy(lu.L, markersize=0.5, color='blue'); axes[1].spy(lu.U, markersize=0.5, color='red')\naxes[1].set_title(f\"LU-Faktoren, nnz = {lu.L.nnz + lu.U.nnz}\")\n",
+      "test": {
+        "typ": "werte",
+        "pruefcode": "import numpy as np\n# kleines Netz von Hand: Knoten 0,1,2 innen (Kette), Rand 3 (Wert 2), 4 (Wert 6), 5 (Wert 1)\nnb = [{1, 3, 5}, {0, 2}, {1, 4}, {0}, {2}, {0}]\nLk, bk, ik = baue_system(nb, {3: 2.0, 4: 6.0, 5: 1.0})\nassert ik == [0, 1, 2]\nassert np.allclose(Lk.toarray(), [[3, -1, 0], [-1, 2, -1], [0, -1, 2]]), f'L stimmt nicht fuer ein kleines Netz:\\n{Lk.toarray()}'\nassert np.allclose(bk, [3.0, 0.0, 6.0]), f'b stimmt nicht fuer ein kleines Netz: {bk}'\nassert abs(L - L.T).max() == 0, 'L muss symmetrisch sein'\nassert np.linalg.norm(L @ u_innen - b) < 1e-9, 'u_innen loest L u = b nicht'\nfor k in (0, 100, len(innen) - 1):\n    kn = innen[k]\n    assert abs(u[kn] - np.mean([u[j] for j in nachbarn[kn]])) < 1e-9, 'die Spannung muss der Durchschnitt der Nachbarn sein'\nassert u.min() >= -1 and u.max() <= 1\n"
+      },
+      "referenzPlot": [
+        "assets/ref/ce-w10-transport-1.png",
+        "assets/ref/ce-w10-transport-2.png"
+      ]
+    },
+    {
+      "id": "ce-w10-givens",
+      "titel": "Givens-Rotationen für eine Bandmatrix",
+      "quelle": "codeexpert/NumCS_Serie06-Zeitintegratoren.zip",
+      "skriptRef": {
+        "abschnitt": "7.4.2",
+        "seite": 276,
+        "nummer": "Givens-Rotation, Abb. 7.4.17"
+      },
+      "braucht": [
+        "numpy",
+        "matplotlib"
+      ],
+      "beschreibung": "<p>Sei $A$ die $6\\times8$-Tridiagonalmatrix mit $2$ auf der Hauptdiagonalen und $1$ auf den beiden Nebendiagonalen.</p><ol><li>Bauen Sie $A$ mit <code>np.fill_diagonal</code>.</li><li>Schreiben Sie <code>planerot(i, j, a)</code>: die Givens-Matrix, die in der Ebene $(i,j)$ dreht und den Eintrag $a_j$ zu null macht.</li><li>Führen Sie damit die QR-Zerlegung Schritt für Schritt durch und schauen Sie das Besetzungsmuster an.</li></ol><p><b>Was man sieht.</b> Pro Spalte ist nur <i>ein</i> Eintrag unter der Diagonalen zu eliminieren, also genügen $m-1=5$ Rotationen. $R$ bekommt dabei eine zusätzliche obere Nebendiagonale (Fill-in), bleibt aber eine Bandmatrix. Householder würde hier viel unnötig rechnen.</p>",
+      "luecken_template": "import numpy as np\nimport matplotlib.pyplot as plt\n\nm, n = 6, 8\nA = np.zeros((m, n))\nnp.fill_diagonal(A, 2.0)\nnp.fill_diagonal(«L1», 1.0)      # obere Nebendiagonale\nnp.fill_diagonal(A[1:, :], 1.0)  # untere Nebendiagonale\nprint(A)\nA0 = A.copy()\n\n\ndef planerot(i, j, a):\n    \"\"\"Givens-Matrix G mit (G a)[j] = 0, gedreht wird in der Ebene (i, j)\"\"\"\n    G = np.eye(len(a))\n    r = np.hypot(a[i], a[j])\n    if r != 0:\n        c, s = «L2»\n        G[i, i] = c\n        G[i, j] = «L3»\n        G[j, i] = -s\n        G[j, j] = c\n    return G\n\n\nfig, axes = plt.subplots(2, 3, figsize=(11, 6))\naxes = axes.ravel()\naxes[0].spy(A, precision=1e-12); axes[0].set_title('A')\nQ = np.eye(m)\nfor k in range(min(m - 1, n)):\n    G = planerot(k, k + 1, «L4»)\n    A = G @ A\n    Q = «L5»\n    axes[k + 1].spy(A, precision=1e-12); axes[k + 1].set_title(f'nach Schritt {k+1}')\nplt.tight_layout()\nR = A\nprint(np.round(R, 3))\n",
+      "luecken": [
+        {
+          "id": "L1",
+          "loesung": "A[:, 1:]",
+          "optionen": [
+            "A[:, :-1]",
+            "A[1:, 1:]",
+            "A[1:, :]",
+            "A[:, 1:]"
+          ],
+          "richtig": 3,
+          "erklaerung": "Streicht man die erste Spalte, wird die obere Nebendiagonale zur Hauptdiagonalen der Teilmatrix. <code>fill_diagonal</code> schreibt durch die View direkt in $A$.",
+          "hinweis": "Welche Teilmatrix hat ihre Diagonale auf den Positionen $(i,i+1)$?"
+        },
+        {
+          "id": "L2",
+          "loesung": "a[i] / r, a[j] / r",
+          "optionen": [
+            "a[i] / r, -a[j] / r",
+            "a[i], a[j]",
+            "a[j] / r, a[i] / r",
+            "a[i] / r, a[j] / r"
+          ],
+          "richtig": 3,
+          "erklaerung": "$c=a_i/r$, $s=a_j/r$ mit $r=\\sqrt{a_i^2+a_j^2}$. Dann ist $-sa_i+ca_j=0$ und $ca_i+sa_j=r$. Ohne Division durch $r$ ist $G$ nicht orthogonal.",
+          "hinweis": "Setze $-s\\,a_i+c\\,a_j=0$ und $c^2+s^2=1$."
+        },
+        {
+          "id": "L3",
+          "loesung": "s",
+          "optionen": [
+            "-s",
+            "0.0",
+            "s",
+            "c"
+          ],
+          "richtig": 2,
+          "erklaerung": "Eine Drehmatrix hat $s$ und $-s$ auf der Nebendiagonalen. Mit zweimal $-s$ ist $G$ nicht orthogonal.",
+          "hinweis": "$G$ muss orthogonal sein."
+        },
+        {
+          "id": "L4",
+          "loesung": "A[:, k]",
+          "optionen": [
+            "A[k, :]",
+            "A[:, k]",
+            "A[:, k + 1]",
+            "A0[:, k]"
+          ],
+          "richtig": 1,
+          "erklaerung": "Eliminiert wird in Spalte $k$ der <i>aktuellen</i> Matrix. Die vorige Rotation hat Zeile $k$ schon verändert, darum ist $A_0$ falsch.",
+          "hinweis": "In welcher Spalte soll die Null entstehen, und in welcher Matrix?"
+        },
+        {
+          "id": "L5",
+          "loesung": "Q @ G.T",
+          "optionen": [
+            "G.T @ Q",
+            "G @ Q",
+            "Q @ G",
+            "Q @ G.T"
+          ],
+          "richtig": 3,
+          "erklaerung": "$R=G_5\\cdots G_1A$, also $A=G_1^T\\cdots G_5^TR$ und $Q=G_1^T\\cdots G_5^T$: jedes $G^T$ von rechts anhängen.",
+          "hinweis": "$A=QR$ nach $Q$ auflösen: in welcher Reihenfolge stehen die $G_k^T$?"
+        }
+      ],
+      "template": "import numpy as np\nimport matplotlib.pyplot as plt\n\nm, n = 6, 8\nA = np.zeros((m, n))\n# TODO: Tridiagonalmatrix aufbauen\nprint(A)\nA0 = A.copy()\n\n\ndef planerot(i, j, a):\n    \"\"\"Givens-Matrix G mit (G a)[j] = 0, gedreht wird in der Ebene (i, j)\"\"\"\n    G = np.eye(len(a))\n    # TODO: Rotationsmatrix\n    return G\n\n\nfig, axes = plt.subplots(2, 3, figsize=(11, 6))\naxes = axes.ravel()\naxes[0].spy(A, precision=1e-12); axes[0].set_title('A')\nQ = np.eye(m)\nfor k in range(min(m - 1, n)):\n    # TODO: Rotation berechnen, A und Q aktualisieren\n    axes[k + 1].spy(A, precision=1e-12); axes[k + 1].set_title(f'nach Schritt {k+1}')\nplt.tight_layout()\nR = A\nprint(np.round(R, 3))\n",
+      "loesung": "import numpy as np\nimport matplotlib.pyplot as plt\n\nm, n = 6, 8\nA = np.zeros((m, n))\nnp.fill_diagonal(A, 2.0)\nnp.fill_diagonal(A[:, 1:], 1.0)      # obere Nebendiagonale\nnp.fill_diagonal(A[1:, :], 1.0)  # untere Nebendiagonale\nprint(A)\nA0 = A.copy()\n\n\ndef planerot(i, j, a):\n    \"\"\"Givens-Matrix G mit (G a)[j] = 0, gedreht wird in der Ebene (i, j)\"\"\"\n    G = np.eye(len(a))\n    r = np.hypot(a[i], a[j])\n    if r != 0:\n        c, s = a[i] / r, a[j] / r\n        G[i, i] = c\n        G[i, j] = s\n        G[j, i] = -s\n        G[j, j] = c\n    return G\n\n\nfig, axes = plt.subplots(2, 3, figsize=(11, 6))\naxes = axes.ravel()\naxes[0].spy(A, precision=1e-12); axes[0].set_title('A')\nQ = np.eye(m)\nfor k in range(min(m - 1, n)):\n    G = planerot(k, k + 1, A[:, k])\n    A = G @ A\n    Q = Q @ G.T\n    axes[k + 1].spy(A, precision=1e-12); axes[k + 1].set_title(f'nach Schritt {k+1}')\nplt.tight_layout()\nR = A\nprint(np.round(R, 3))\n",
+      "test": {
+        "typ": "werte",
+        "pruefcode": "import numpy as np\nsoll = 2*np.eye(6, 8) + np.eye(6, 8, 1) + np.eye(6, 8, -1)\nassert np.allclose(A0, soll), 'A muss 2 auf der Haupt- und 1 auf beiden Nebendiagonalen haben'\na = np.array([1.0, 3.0, -2.0, 4.0, 0.5])\nfor i, j in ((1, 3), (0, 1), (2, 4)):\n    G = planerot(i, j, a)\n    assert np.allclose(G @ G.T, np.eye(5)), 'planerot: G ist nicht orthogonal'\n    assert abs((G @ a)[j]) < 1e-12, 'planerot: (G a)[j] muss null sein'\n    assert abs((G @ a)[i]) > abs(a[i]), 'planerot: die Laenge muss in Komponente i landen'\n    rest = [k for k in range(5) if k not in (i, j)]\n    assert np.allclose((G @ a)[rest], a[rest]), 'planerot: die anderen Komponenten duerfen sich nicht aendern'\nassert np.allclose(planerot(0, 1, np.zeros(3)), np.eye(3)), 'planerot: fuer a_i = a_j = 0 die Einheitsmatrix liefern'\nassert np.allclose(np.tril(R, -1), 0, atol=1e-12), 'R muss obere Dreiecksform haben'\nassert np.allclose(Q.T @ Q, np.eye(6)), 'Q muss orthogonal sein'\nassert np.allclose(Q @ R, A0), 'Q R muss wieder A ergeben'\n"
+      },
+      "referenzPlot": "assets/ref/ce-w10-givens.png"
+    }
+  ]
 }

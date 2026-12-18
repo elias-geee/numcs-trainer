@@ -780,5 +780,356 @@
       }
     }
   ],
-  "codeexpert": []
+  "codeexpert": [
+    {
+      "id": "ce-w9-skalar",
+      "titel": "Skalare nicht-lineare Gleichung",
+      "quelle": "codeexpert/NumCS_Serie06-Zeitintegratoren.zip",
+      "skriptRef": {
+        "abschnitt": "6.5",
+        "seite": 232,
+        "nummer": "(6.5.1), Code 6.4.1, Code 6.6.2"
+      },
+      "braucht": [
+        "numpy",
+        "scipy",
+        "matplotlib"
+      ],
+      "beschreibung": "<p><b>Diese Aufgabe kommt auch in der Probeprüfung vor.</b> Berechnen Sie die positive Lösung von $$\\mathrm{e}^{2x}-\\sin(x)=2$$</p><ol type=\"a\"><li>mit einer Funktion aus <code>scipy.optimize</code>,</li><li>mit dem Bisektionsverfahren,</li><li>mit dem Newton-Verfahren,</li><li>mit dem Newton-Verfahren, wobei die Ableitung durch finite Differenzen geschätzt wird,</li><li>mit dem Sekantenverfahren $$x^{(k+1)}=x^{(k)}-\\frac{x^{(k)}-x^{(k-1)}}{f(x^{(k)})-f(x^{(k-1)})}\\,f(x^{(k)}).$$</li></ol><p><b>Vorgehen.</b> Zuerst $f(x)=\\mathrm e^{2x}-\\sin x-2$ plotten: $f(0)=-1$ und $f(1)\\approx4.5$, also liegt die Nullstelle in $(0,1)$. Alle fünf Verfahren müssen denselben Wert $x^*\\approx0.4438$ liefern.</p><p><b>Abbruch.</b> Newton und Sekante stoppen, sobald $|\\Delta x|\\le\\text{atol}+\\text{rtol}\\,|x|$.</p>",
+      "luecken_template": "import numpy as np\nfrom scipy.optimize import root\nimport matplotlib.pyplot as plt\n\n# zu loesende nichtlineare Gleichung\ndef f(x):\n    return «L1»\n\n# deren Ableitung\ndef df(x):\n    return «L2»\n\n# Schaetzung der Ableitung mit finiten Differenzen\ndef df_h(x, h=1e-7):\n    return (f(x + h) - f(x)) / h\n\n# ein Plot hilft uns gute Startwerte zu finden!\nx = np.linspace(0., 1.)\nplt.plot(x, f(x))\nplt.xlabel('x')\nplt.ylabel('y')\nplt.legend(['f(x)'])\nplt.grid()\nplt.savefig(\"./cx_out/abweichungen.png\")\n\n# (a) mit root\nsol = root(fun=f, x0=0.4).x[0]\nprint(\"Root found with root:\", sol)\n\n# (b) mit dem Bisektionsverfahren\ndef bisektion(f, a, b, Nmax):\n    fa = f(a)\n    fb = f(b)\n    if fa*fb > 0:\n        raise ValueError('a und b schliessen keine Nullstelle ein!')\n    for it in range(Nmax):\n        c = 0.5*(a + b)\n        fc = f(c)\n        # Welche Haelfte enthaelt den Vorzeichenwechsel?\n        if «L3»:\n            b, fb = c, fc\n        else:\n            a, fa = c, fc\n    return c\n\nroot_bisection = bisektion(f, 0., 1., 100)\nprint(\"Root found with bisection method:\", root_bisection)\n\n# (c) mit dem Newton-Verfahren\ndef newton(f, df, x0, atol, rtol, Nmax):\n    x = x0\n    for it in range(Nmax):\n        dx = «L4»\n        x = x - dx\n        if «L5»:\n            break\n    return x\n\nroot_newton = newton(f, df, 0.4, 1e-7, 1e-7, 100)\nprint(\"Root found with Newton's method:\", root_newton)\n\n# (d) mit dem Newton-Verfahren und geschaetzter Ableitung\nroot_newton_h = newton(f, df_h, 0.4, 1e-7, 1e-7, 100)\nprint(\"Root found with Newton's method and estimated derivative:\", root_newton_h)\n\n# (e) mit dem Sekantenverfahren\ndef sekanten(f, x0, x1, atol, rtol, Nmax):\n    xk, fxk = x1, f(x1)\n    xkm, fxkm = x0, f(x0)\n    for it in range(Nmax):\n        dx = «L6»\n        # alter Punkt wird zum vorletzten\n        xkm, fxkm = xk, fxk\n        xk = xk - dx\n        if abs(dx) <= atol + rtol*abs(xk):\n            break\n        fxk = f(xk)\n    return xk\n\nroot_secant = sekanten(f, 0., 1., 1e-7, 1e-7, 100)\nprint(\"Root found with secant method:\", root_secant)\n",
+      "luecken": [
+        {
+          "id": "L1",
+          "loesung": "np.exp(2*x) - np.sin(x) - 2",
+          "optionen": [
+            "np.exp(x)**2 - np.sin(2*x) - 2",
+            "np.exp(2*x) - np.sin(x) - 2",
+            "np.exp(2*x) - np.sin(x)",
+            "np.exp(2*x) - np.sin(x) + 2"
+          ],
+          "richtig": 1,
+          "erklaerung": "Nullstellenform: alles auf eine Seite, $f(x)=\\mathrm e^{2x}-\\sin x-2$. Wer die $2$ vergisst, löst $\\mathrm e^{2x}=\\sin x$. Diese Gleichung hat gar keine positive Lösung.",
+          "hinweis": "Form $f(x)=0$: was passiert mit der rechten Seite?"
+        },
+        {
+          "id": "L2",
+          "loesung": "2*np.exp(2*x) - np.cos(x)",
+          "optionen": [
+            "2*x*np.exp(2*x) - np.cos(x)",
+            "2*np.exp(2*x) - np.cos(x)",
+            "np.exp(2*x) - np.cos(x)",
+            "2*np.exp(2*x) + np.cos(x)"
+          ],
+          "richtig": 1,
+          "erklaerung": "Kettenregel: $(\\mathrm e^{2x})'=2\\mathrm e^{2x}$, und $(\\sin x)'=\\cos x$ mit Minus davor. Mit falscher Ableitung konvergiert Newton oft trotzdem, aber nur linear. Darum fällt der Fehler nur im Vergleich mit finiten Differenzen auf.",
+          "hinweis": "Innere Ableitung von $2x$."
+        },
+        {
+          "id": "L3",
+          "loesung": "fa*fc < 0",
+          "optionen": [
+            "fa*fc > 0",
+            "fb*fc < 0",
+            "fa*fc < 0",
+            "fc < 0"
+          ],
+          "richtig": 2,
+          "erklaerung": "Ist $f(a)f(c)&lt;0$, liegt die Nullstelle in $[a,c]$, also wird $b=c$. Die Bedingung $f(c)&lt;0$ allein funktioniert nur für fallende Funktionen.",
+          "hinweis": "In welcher Hälfte wechselt das Vorzeichen, wenn danach $b=c$ gesetzt wird?"
+        },
+        {
+          "id": "L4",
+          "loesung": "f(x)/df(x)",
+          "optionen": [
+            "df(x)/f(x)",
+            "f(x)*df(x)",
+            "-f(x)/df(x)",
+            "f(x)/df(x)"
+          ],
+          "richtig": 3,
+          "erklaerung": "Newton: $x_{k+1}=x_k-f(x_k)/f'(x_k)$. Das Minus steckt schon in der Zeile <code>x = x - dx</code>.",
+          "hinweis": "Nullstelle der Tangente. Auf das Vorzeichen in der nächsten Zeile achten."
+        },
+        {
+          "id": "L5",
+          "loesung": "abs(dx) <= atol + rtol*abs(x)",
+          "optionen": [
+            "abs(dx) <= atol + rtol*abs(x)",
+            "abs(x) <= atol",
+            "dx <= atol",
+            "abs(dx) >= atol + rtol*abs(x)"
+          ],
+          "richtig": 0,
+          "erklaerung": "Kombiniert absolute und relative Toleranz der Korrektur. Ohne Betrag bricht die Schleife ab, sobald $\\Delta x$ negativ ist, auch wenn es noch gross ist.",
+          "hinweis": "Die Korrektur muss dem Betrag nach klein sein, verglichen mit $|x|$."
+        },
+        {
+          "id": "L6",
+          "loesung": "(xk - xkm)/(fxk - fxkm)*fxk",
+          "optionen": [
+            "(xk - xkm)/(fxk + fxkm)*fxk",
+            "(xk - xkm)/(fxk - fxkm)",
+            "(xk - xkm)/(fxk - fxkm)*fxk",
+            "(fxk - fxkm)/(xk - xkm)*fxk"
+          ],
+          "richtig": 2,
+          "erklaerung": "Newton-Korrektur $f/f'$ mit $f'\\approx\\frac{f(x_k)-f(x_{k-1})}{x_k-x_{k-1}}$. Durch die Steigung teilen heisst, mit dem Kehrwert multiplizieren.",
+          "hinweis": "Setze den Differenzenquotienten in $f/f'$ ein."
+        }
+      ],
+      "template": "import numpy as np\nfrom scipy.optimize import root\nimport matplotlib.pyplot as plt\n\n# zu loesende nichtlineare Gleichung\ndef f(x):\n    return 0 * x  # TODO: Definition der zu loesenden Gleichung\n\n# deren Ableitung\ndef df(x):\n    return 0 * x  # TODO: Ableitung\n\n# Schaetzung der Ableitung mit finiten Differenzen\ndef df_h(x, h=1e-7):\n    return 0  # TODO: finite Differenzen\n\n# ein Plot hilft uns gute Startwerte zu finden!\nx = np.linspace(0., 1.)\nplt.plot(x, f(x))\nplt.xlabel('x')\nplt.ylabel('y')\nplt.legend(['f(x)'])\nplt.grid()\nplt.savefig(\"./cx_out/abweichungen.png\")\n\n# (a) mit root\nsol = 0  # TODO: mit root loesen\nprint(\"Root found with root:\", sol)\n\n# (b) mit dem Bisektionsverfahren\ndef bisektion(f, a, b, Nmax):\n    # TODO: Bisektionsverfahren\n    return 0\n\nroot_bisection = bisektion(f, 0., 1., 100)\nprint(\"Root found with bisection method:\", root_bisection)\n\n# (c) mit dem Newton-Verfahren\ndef newton(f, df, x0, atol, rtol, Nmax):\n    # TODO: Newton-Verfahren\n    return 0\n\nroot_newton = newton(f, df, 0.4, 1e-7, 1e-7, 100)\nprint(\"Root found with Newton's method:\", root_newton)\n\n# (d) mit dem Newton-Verfahren und geschaetzter Ableitung\nroot_newton_h = newton(f, df_h, 0.4, 1e-7, 1e-7, 100)\nprint(\"Root found with Newton's method and estimated derivative:\", root_newton_h)\n\n# (e) mit dem Sekantenverfahren\ndef sekanten(f, x0, x1, atol, rtol, Nmax):\n    # TODO: Sekantenverfahren\n    return 0\n\nroot_secant = sekanten(f, 0., 1., 1e-7, 1e-7, 100)\nprint(\"Root found with secant method:\", root_secant)\n",
+      "loesung": "import numpy as np\nfrom scipy.optimize import root\nimport matplotlib.pyplot as plt\n\n# zu loesende nichtlineare Gleichung\ndef f(x):\n    return np.exp(2*x) - np.sin(x) - 2\n\n# deren Ableitung\ndef df(x):\n    return 2*np.exp(2*x) - np.cos(x)\n\n# Schaetzung der Ableitung mit finiten Differenzen\ndef df_h(x, h=1e-7):\n    return (f(x + h) - f(x)) / h\n\n# ein Plot hilft uns gute Startwerte zu finden!\nx = np.linspace(0., 1.)\nplt.plot(x, f(x))\nplt.xlabel('x')\nplt.ylabel('y')\nplt.legend(['f(x)'])\nplt.grid()\nplt.savefig(\"./cx_out/abweichungen.png\")\n\n# (a) mit root\nsol = root(fun=f, x0=0.4).x[0]\nprint(\"Root found with root:\", sol)\n\n# (b) mit dem Bisektionsverfahren\ndef bisektion(f, a, b, Nmax):\n    fa = f(a)\n    fb = f(b)\n    if fa*fb > 0:\n        raise ValueError('a und b schliessen keine Nullstelle ein!')\n    for it in range(Nmax):\n        c = 0.5*(a + b)\n        fc = f(c)\n        # Welche Haelfte enthaelt den Vorzeichenwechsel?\n        if fa*fc < 0:\n            b, fb = c, fc\n        else:\n            a, fa = c, fc\n    return c\n\nroot_bisection = bisektion(f, 0., 1., 100)\nprint(\"Root found with bisection method:\", root_bisection)\n\n# (c) mit dem Newton-Verfahren\ndef newton(f, df, x0, atol, rtol, Nmax):\n    x = x0\n    for it in range(Nmax):\n        dx = f(x)/df(x)\n        x = x - dx\n        if abs(dx) <= atol + rtol*abs(x):\n            break\n    return x\n\nroot_newton = newton(f, df, 0.4, 1e-7, 1e-7, 100)\nprint(\"Root found with Newton's method:\", root_newton)\n\n# (d) mit dem Newton-Verfahren und geschaetzter Ableitung\nroot_newton_h = newton(f, df_h, 0.4, 1e-7, 1e-7, 100)\nprint(\"Root found with Newton's method and estimated derivative:\", root_newton_h)\n\n# (e) mit dem Sekantenverfahren\ndef sekanten(f, x0, x1, atol, rtol, Nmax):\n    xk, fxk = x1, f(x1)\n    xkm, fxkm = x0, f(x0)\n    for it in range(Nmax):\n        dx = (xk - xkm)/(fxk - fxkm)*fxk\n        # alter Punkt wird zum vorletzten\n        xkm, fxkm = xk, fxk\n        xk = xk - dx\n        if abs(dx) <= atol + rtol*abs(xk):\n            break\n        fxk = f(xk)\n    return xk\n\nroot_secant = sekanten(f, 0., 1., 1e-7, 1e-7, 100)\nprint(\"Root found with secant method:\", root_secant)\n",
+      "test": {
+        "typ": "werte",
+        "pruefcode": "import numpy as np\nfrom scipy.optimize import brentq\nref = brentq(lambda t: np.exp(2*t) - np.sin(t) - 2, 0.0, 1.0, xtol=1e-14)\nt = np.array([0.0, 0.3, 1.0])\nassert np.allclose(f(t), np.exp(2*t) - np.sin(t) - 2), 'f stimmt nicht: f(x) = exp(2x) - sin(x) - 2'\nassert np.allclose(df(t), 2*np.exp(2*t) - np.cos(t)), 'df ist nicht die Ableitung von f'\nassert abs(df_h(0.3) - df(0.3)) < 1e-5, 'df_h soll die Ableitung mit finiten Differenzen approximieren'\nfor name, w, tol in (('root', sol, 1e-8), ('Bisektion', root_bisection, 1e-10), ('Newton', root_newton, 1e-10),\n                     ('Newton mit finiten Differenzen', root_newton_h, 1e-9), ('Sekante', root_secant, 1e-8)):\n    assert abs(float(w) - ref) < tol, f'{name}: erwartet {ref:.10f}, erhalten {float(w):.10f}'\n# die Verfahren muessen auch fuer andere Funktionen funktionieren\ng = lambda s: 8.0 - s**3\nassert abs(bisektion(g, 0.0, 5.0, 80) - 2.0) < 1e-10, 'bisektion muss auch bei fallenden Funktionen funktionieren'\nassert abs(newton(g, lambda s: -3*s**2, 5.0, 1e-12, 1e-12, 50) - 2.0) < 1e-10, 'newton: falsches Ergebnis fuer 8 - x^3, Startwert 5'\nassert abs(newton(g, lambda s: -3*s**2, 1.0, 1e-12, 1e-12, 50) - 2.0) < 1e-10, 'newton: falsches Ergebnis fuer 8 - x^3, Startwert 1'\nassert abs(sekanten(g, 1.0, 3.0, 1e-12, 1e-12, 50) - 2.0) < 1e-10, 'sekanten: falsches Ergebnis fuer 8 - x^3'\nzaehler = [0]\ndef gz(s):\n    zaehler[0] += 1\n    return s**2 - 2.0\nnewton(gz, lambda s: 2*s, 1.5, 1e-10, 1e-10, 100)\nassert zaehler[0] <= 8, 'newton bricht nicht ab, wenn die Korrektur klein genug ist'\n"
+      },
+      "referenzPlot": "assets/ref/ce-w9-skalar.png"
+    },
+    {
+      "id": "ce-w9-system",
+      "titel": "Nicht-lineares System",
+      "quelle": "codeexpert/NumCS_Serie06-Zeitintegratoren.zip",
+      "skriptRef": {
+        "abschnitt": "6.7",
+        "seite": 239,
+        "nummer": "Code 6.7.3, Def. 6.1.14"
+      },
+      "braucht": [
+        "numpy"
+      ],
+      "beschreibung": "<p>$$\\mathrm e^{xy}+x^2+y-\\tfrac65=0,\\qquad x^2+y^2+x-\\tfrac{11}{20}=0$$</p><p><b>(a)</b> Implementieren Sie das Newton-Verfahren in 2D und lösen Sie das System mit Startwert $(\\frac35,\\frac12)$.</p><p><b>(b)</b> Bestimmen Sie die beobachtete Konvergenzordnung für die Startwerte $(\\frac35,\\frac12)$, $(\\frac25,\\frac14)$ und $(-\\frac{23}5,\\frac{41}5)$ und vergleichen Sie mit der Theorie: $$p\\approx\\frac{\\log(e_{k+1}/e_k)}{\\log(e_k/e_{k-1})}.$$</p><p><b>Was man sieht.</b> Vom ersten Startwert verdoppeln sich die richtigen Stellen pro Schritt ($p\\approx2$). Weit weg von der Lösung ist von quadratischer Konvergenz lange nichts zu sehen: die Theorie gilt nur lokal.</p>",
+      "luecken_template": "import numpy as np\nfrom numpy.linalg import norm, solve\n\n\ndef F(x):\n    return np.array([np.exp(x[0]*x[1]) + x[0]**2 + x[1] - 1.2,\n                     x[0]**2 + x[1]**2 + x[0] - 0.55])\n\n\ndef DF(x):\n    # Zeile i: Ableitungen von F_i nach x[0] und x[1]\n    return np.array([[«L1», x[0]*np.exp(x[0]*x[1]) + 1.0],\n                     «L2»])\n\n\ndef newton(x0, F, DF, rtol, maxiter):\n    \"\"\"Rueckgabe: Nullstelle, Anzahl Iterationen, Liste aller Iterierten (mit x0)\"\"\"\n    x = np.array(x0, dtype=float)\n    folge = [x]\n    for i in range(1, maxiter + 1):\n        s = «L3»\n        x = x - s\n        folge.append(x)\n        if norm(s) < rtol * norm(x):\n            break\n    return x, i, folge\n\n\ndef ordnung(error):\n    \"\"\"Beobachtete Ordnungen p_k aus den Fehlern e_0, e_1, ...\"\"\"\n    e = np.asarray(error)\n    return «L4»\n\n\ndef examinate(x0):\n    xstar, n, folge = newton(x0, F, DF, 1e-13, 100)\n    fehler = np.array([norm(x - xstar) for x in folge[:-1]])\n    fehler = fehler[fehler > 1e-14]          # darunter nur noch Rundung\n    p = ordnung(fehler)\n    print(\"Startwert (%.2f, %.2f): %d Schritte, Loesung (%.6f, %.6f)\" % (*x0, n, *xstar))\n    print(\"   Fehler :\", \" \".join(\"%.1e\" % e for e in fehler))\n    print(\"   Ordnung:\", \" \".join(\"%.2f\" % q for q in p))\n    return xstar, p\n\n\nx1, p1 = examinate(np.array([3/5, 1/2]))\nx2, p2 = examinate(np.array([2/5, 1/4]))\nx3, p3 = examinate(np.array([-23/5, 41/5]))\n",
+      "luecken": [
+        {
+          "id": "L1",
+          "loesung": "x[1]*np.exp(x[0]*x[1]) + 2*x[0]",
+          "optionen": [
+            "np.exp(x[0]*x[1]) + 2*x[0]",
+            "x[0]*np.exp(x[0]*x[1]) + 2*x[0]",
+            "x[1]*np.exp(x[0]*x[1]) + 2*x[0]",
+            "x[1]*np.exp(x[0]*x[1]) + x[0]**2"
+          ],
+          "richtig": 2,
+          "erklaerung": "$\\partial_x\\mathrm e^{xy}=y\\,\\mathrm e^{xy}$ (innere Ableitung nach $x$ ist $y$), dazu $\\partial_xx^2=2x$.",
+          "hinweis": "Ableitung von $F_1$ nach $x$, $y$ ist konstant."
+        },
+        {
+          "id": "L2",
+          "loesung": "[2*x[0] + 1.0, 2*x[1]]",
+          "optionen": [
+            "[2*x[0] + 1.0, 2*x[1] + 1.0]",
+            "[2*x[0] + 1.0, 2*x[1]]",
+            "[2*x[0], 2*x[1]]",
+            "[2*x[1], 2*x[0] + 1.0]"
+          ],
+          "richtig": 1,
+          "erklaerung": "Zweite Zeile: $F_2=x^2+y^2+x-\\frac{11}{20}$ hat den Gradienten $(2x+1,\\,2y)$. Der einzelne Summand $x$ liefert die $1$.",
+          "hinweis": "Gradient von $x^2+y^2+x$."
+        },
+        {
+          "id": "L3",
+          "loesung": "solve(DF(x), F(x))",
+          "optionen": [
+            "solve(DF(x).T, F(x))",
+            "F(x) / np.diag(DF(x))",
+            "DF(x) @ F(x)",
+            "solve(DF(x), F(x))"
+          ],
+          "richtig": 3,
+          "erklaerung": "$DF(x)\\,s=F(x)$ lösen, nie invertieren. Mit transponierter Matrix oder nur der Diagonale ist $s$ keine Newton-Korrektur.",
+          "hinweis": "Lineares System statt Inverse."
+        },
+        {
+          "id": "L4",
+          "loesung": "np.log(e[2:]/e[1:-1]) / np.log(e[1:-1]/e[:-2])",
+          "optionen": [
+            "np.log(e[2:]/e[1:-1])",
+            "np.log(e[2:]/e[1:-1]) / np.log(e[1:-1]/e[:-2])",
+            "np.log(e[1:-1]/e[:-2]) / np.log(e[2:]/e[1:-1])",
+            "np.log(e[2:]) / np.log(e[:-2])"
+          ],
+          "richtig": 1,
+          "erklaerung": "Aus $e_{k+1}\\approx Ce_k^p$ folgt durch Quotientenbildung $p\\approx\\log(e_{k+1}/e_k)/\\log(e_k/e_{k-1})$; $C$ kürzt sich. Umgekehrt erhält man $1/p$.",
+          "hinweis": "Neuer Quotient durch alter Quotient."
+        }
+      ],
+      "template": "import numpy as np\nfrom numpy.linalg import norm, solve\n\n\ndef F(x):\n    # TODO: Funktion F\n    return np.zeros(2)\n\n\ndef DF(x):\n    # Zeile i: Ableitungen von F_i nach x[0] und x[1]\n    # TODO: Jacobi-Matrix von F\n    return np.eye(2)\n\n\ndef newton(x0, F, DF, rtol, maxiter):\n    \"\"\"Rueckgabe: Nullstelle, Anzahl Iterationen, Liste aller Iterierten (mit x0)\"\"\"\n    # TODO: Newton-Verfahren\n    return np.array(x0, dtype=float), 0, [np.array(x0, dtype=float)]*4\n\n\ndef ordnung(error):\n    \"\"\"Beobachtete Ordnungen p_k aus den Fehlern e_0, e_1, ...\"\"\"\n    e = np.asarray(error)\n    # TODO: beobachtete Konvergenzordnung\n    return np.zeros(len(e) - 2)\n\n\ndef examinate(x0):\n    xstar, n, folge = newton(x0, F, DF, 1e-13, 100)\n    fehler = np.array([norm(x - xstar) for x in folge[:-1]])\n    fehler = fehler[fehler > 1e-14]          # darunter nur noch Rundung\n    p = ordnung(fehler)\n    print(\"Startwert (%.2f, %.2f): %d Schritte, Loesung (%.6f, %.6f)\" % (*x0, n, *xstar))\n    print(\"   Fehler :\", \" \".join(\"%.1e\" % e for e in fehler))\n    print(\"   Ordnung:\", \" \".join(\"%.2f\" % q for q in p))\n    return xstar, p\n\n\nx1, p1 = examinate(np.array([3/5, 1/2]))\nx2, p2 = examinate(np.array([2/5, 1/4]))\nx3, p3 = examinate(np.array([-23/5, 41/5]))\n",
+      "loesung": "import numpy as np\nfrom numpy.linalg import norm, solve\n\n\ndef F(x):\n    return np.array([np.exp(x[0]*x[1]) + x[0]**2 + x[1] - 1.2,\n                     x[0]**2 + x[1]**2 + x[0] - 0.55])\n\n\ndef DF(x):\n    # Zeile i: Ableitungen von F_i nach x[0] und x[1]\n    return np.array([[x[1]*np.exp(x[0]*x[1]) + 2*x[0], x[0]*np.exp(x[0]*x[1]) + 1.0],\n                     [2*x[0] + 1.0, 2*x[1]]])\n\n\ndef newton(x0, F, DF, rtol, maxiter):\n    \"\"\"Rueckgabe: Nullstelle, Anzahl Iterationen, Liste aller Iterierten (mit x0)\"\"\"\n    x = np.array(x0, dtype=float)\n    folge = [x]\n    for i in range(1, maxiter + 1):\n        s = solve(DF(x), F(x))\n        x = x - s\n        folge.append(x)\n        if norm(s) < rtol * norm(x):\n            break\n    return x, i, folge\n\n\ndef ordnung(error):\n    \"\"\"Beobachtete Ordnungen p_k aus den Fehlern e_0, e_1, ...\"\"\"\n    e = np.asarray(error)\n    return np.log(e[2:]/e[1:-1]) / np.log(e[1:-1]/e[:-2])\n\n\ndef examinate(x0):\n    xstar, n, folge = newton(x0, F, DF, 1e-13, 100)\n    fehler = np.array([norm(x - xstar) for x in folge[:-1]])\n    fehler = fehler[fehler > 1e-14]          # darunter nur noch Rundung\n    p = ordnung(fehler)\n    print(\"Startwert (%.2f, %.2f): %d Schritte, Loesung (%.6f, %.6f)\" % (*x0, n, *xstar))\n    print(\"   Fehler :\", \" \".join(\"%.1e\" % e for e in fehler))\n    print(\"   Ordnung:\", \" \".join(\"%.2f\" % q for q in p))\n    return xstar, p\n\n\nx1, p1 = examinate(np.array([3/5, 1/2]))\nx2, p2 = examinate(np.array([2/5, 1/4]))\nx3, p3 = examinate(np.array([-23/5, 41/5]))\n",
+      "test": {
+        "typ": "werte",
+        "pruefcode": "import numpy as np\nz = np.array([0.3, -0.7]); h = 1e-6\nJn = np.column_stack([(F(z + h*e) - F(z - h*e))/(2*h) for e in np.eye(2)])\nassert np.allclose(F(np.array([0.0, 0.2])), [0.0, 0.04 - 0.55]), 'F stimmt nicht mit der Aufgabenstellung ueberein'\nassert np.allclose(DF(z), Jn, atol=1e-6), f'DF ist nicht die Jacobi-Matrix von F. Numerisch:\\n{Jn}'\nfor s, xs in (('(3/5,1/2)', x1), ('(2/5,1/4)', x2), ('(-23/5,41/5)', x3)):\n    assert np.linalg.norm(F(xs)) < 1e-10, f'Startwert {s}: F(x*) ist nicht null'\nG = lambda v: np.array([v[0] + 2*v[1] - 5.0, v[0]*v[1] - 2.0])\nDG = lambda v: np.array([[1.0, 2.0], [v[1], v[0]]])\nxs, n, fo = newton(np.array([0.5, 3.0]), G, DG, 1e-12, 50)\nassert np.allclose(xs, [1.0, 2.0]), 'newton findet die Nullstelle eines anderen Systems nicht'\nassert n <= 10 and len(fo) == n + 1, 'newton: Schrittzahl oder Liste der Iterierten stimmt nicht'\nassert np.allclose(ordnung([1e-1, 1e-2, 1e-4, 1e-8]), 2.0), 'ordnung: fuer 1e-1, 1e-2, 1e-4, 1e-8 muss 2 herauskommen'\nassert np.allclose(ordnung([1.0, 0.5, 0.25, 0.125]), 1.0), 'ordnung: fuer eine geometrische Folge muss 1 herauskommen'\nassert 1.7 < p1[-1] < 2.3, f'Newton konvergiert quadratisch, gemessen {p1[-1]:.2f}'\n"
+      }
+    },
+    {
+      "id": "ce-w9-ellipsoide",
+      "titel": "Ellipsoide",
+      "quelle": "codeexpert/NumCS_Serie06-Zeitintegratoren.zip",
+      "skriptRef": {
+        "abschnitt": "6.7",
+        "seite": 239,
+        "nummer": "Code 6.7.3"
+      },
+      "braucht": [
+        "numpy",
+        "scipy"
+      ],
+      "beschreibung": "<p>Gesucht ist ein Schnittpunkt der drei Ellipsoide</p><p>$$\\frac{x^2}4+\\frac{y^2}9+\\frac{z^2}{25}=1,\\quad (x-2)^2+\\frac{(y-1)^2}2+\\frac{(z-1)^2}2=1,\\quad \\frac{(x+3)^2}{75}+\\frac{(y+1)^2}3+\\frac{(z+1)^2}3=1$$</p><p>einmal mit <code>scipy.optimize.root</code> und einmal mit einem eigenen Newton-Verfahren (Startwert $(1,1,1)$). Geben Sie die Lösung und den Wert der Zielfunktion dort aus.</p><p>Drei Gleichungen, drei Unbekannte: die Jacobi-Matrix ist $3\\times3$, Zeile $i$ ist der Gradient von Gleichung $i$.</p><p><b>Achtung, Lehrstück.</b> Newton findet $(2,0,0)$, braucht dafür aber 18 Schritte, und $\\|F\\|\\approx10^{-9}$ bedeutet hier nur einen Fehler von $\\approx10^{-4}$. Grund: in $(2,0,0)$ ist die Jacobi-Matrix singulär (die Flächen berühren sich nur). Dann konvergiert Newton bloss linear, und ein kleines Residuum garantiert keinen kleinen Fehler.</p>",
+      "hinweisUmgebung": "Die offizielle Lösung leitet mit <code>sympy</code> ab. Hier wird die Jacobi-Matrix von Hand aufgestellt: das übt für die Prüfung mehr und lädt im Browser schneller.",
+      "luecken_template": "import numpy as np\nfrom scipy.optimize import root\n\n\ndef Ziel(w):\n    x, y, z = w\n    return np.array([x**2/4 + y**2/9 + z**2/25 - 1,\n                     «L1»,\n                     (x + 3)**2/75 + (y + 1)**2/3 + (z + 1)**2/3 - 1])\n\n\ndef DZiel(w):\n    x, y, z = w\n    return np.array([[x/2, 2*y/9, 2*z/25],\n                     [2*(x - 2), y - 1, z - 1],\n                     «L2»])\n\n\ndef newton(f, x0, df, tol=1e-8, N=1000):\n    x = np.array(x0, dtype=float)\n    i = 0\n    while «L3»:\n        x = «L4»\n        i += 1\n    print('Newton steps:', i)\n    return x\n\n\nx0 = np.array([1., 1., 1.])\na = root(fun=Ziel, x0=x0).x\nprint('scipy :', a, ' F =', Ziel(a))\n\nx = newton(Ziel, x0, DZiel)\nprint('Newton:', x, ' F =', Ziel(x))\n",
+      "luecken": [
+        {
+          "id": "L1",
+          "loesung": "(x - 2)**2 + 0.5*(y - 1)**2 + 0.5*(z - 1)**2 - 1",
+          "optionen": [
+            "(x - 2)**2 + 0.5*(y - 1)**2 + 0.5*(z - 1)**2 - 1",
+            "(x + 2)**2 + 0.5*(y + 1)**2 + 0.5*(z + 1)**2 - 1",
+            "(x - 2)**2 + 0.5*(y - 1)**2 + 0.5*(z - 1)**2",
+            "(x - 2)**2 + (y - 1)**2 + (z - 1)**2 - 1"
+          ],
+          "richtig": 0,
+          "erklaerung": "Alles auf eine Seite bringen: die $-1$ gehört dazu. Das Zentrum ist $(2,1,1)$, also $x-2$, $y-1$, $z-1$.",
+          "hinweis": "Form $F(w)=0$, Vorzeichen des Zentrums beachten."
+        },
+        {
+          "id": "L2",
+          "loesung": "[2*(x + 3)/75, 2*(y + 1)/3, 2*(z + 1)/3]",
+          "optionen": [
+            "[(x + 3)/75, (y + 1)/3, (z + 1)/3]",
+            "[2*(x + 3)/75, 2*(y + 1)/3, 2*(z + 1)/3]",
+            "[2*x/75, 2*y/3, 2*z/3]",
+            "[2*(x + 3)/75, 2*(y - 1)/3, 2*(z - 1)/3]"
+          ],
+          "richtig": 1,
+          "erklaerung": "Gradient der dritten Gleichung: $\\partial_x\\frac{(x+3)^2}{75}=\\frac{2(x+3)}{75}$ usw. Der Faktor $2$ und die Verschiebung bleiben.",
+          "hinweis": "Jedes Quadrat einzeln ableiten."
+        },
+        {
+          "id": "L3",
+          "loesung": "np.linalg.norm(f(x)) > tol and i < N",
+          "optionen": [
+            "np.linalg.norm(x) > 10 and i < N",
+            "i > N",
+            "np.linalg.norm(f(x)) > tol and i < N",
+            "np.linalg.norm(f(x)) < tol and i < N"
+          ],
+          "richtig": 2,
+          "erklaerung": "Weiterrechnen, solange das Residuum zu gross ist und die Höchstzahl nicht erreicht ist. Mit <code>&lt;</code> läuft die Schleife nie los.",
+          "hinweis": "Solange noch nicht gut genug."
+        },
+        {
+          "id": "L4",
+          "loesung": "x - np.linalg.solve(df(x), f(x))",
+          "optionen": [
+            "x + np.linalg.solve(df(x), f(x))",
+            "x - df(x) @ f(x)",
+            "np.linalg.solve(df(x), -f(x))",
+            "x - np.linalg.solve(df(x), f(x))"
+          ],
+          "richtig": 3,
+          "erklaerung": "$x^{(k+1)}=x^{(k)}-DF^{-1}F$, als LGS gelöst. Ohne <code>x</code> davor steht nur die Korrektur, nicht die neue Iterierte.",
+          "hinweis": "Alte Iterierte minus Newton-Korrektur."
+        }
+      ],
+      "template": "import numpy as np\nfrom scipy.optimize import root\n\n\ndef Ziel(w):\n    x, y, z = w\n    # TODO: die drei Gleichungen in der Form F(w) = 0\n    return np.zeros(3)\n\n\ndef DZiel(w):\n    x, y, z = w\n    # TODO: Jacobi-Matrix (3x3)\n    return np.eye(3)\n\n\ndef newton(f, x0, df, tol=1e-8, N=1000):\n    x = np.array(x0, dtype=float)\n    i = 0\n    # TODO: Newton-Iteration, Abbruch wenn ||f(x)|| <= tol\n    print('Newton steps:', i)\n    return x\n\n\nx0 = np.array([1., 1., 1.])\na = x0  # TODO: mit scipy loesen\nprint('scipy :', a, ' F =', Ziel(a))\n\nx = newton(Ziel, x0, DZiel)\nprint('Newton:', x, ' F =', Ziel(x))\n",
+      "loesung": "import numpy as np\nfrom scipy.optimize import root\n\n\ndef Ziel(w):\n    x, y, z = w\n    return np.array([x**2/4 + y**2/9 + z**2/25 - 1,\n                     (x - 2)**2 + 0.5*(y - 1)**2 + 0.5*(z - 1)**2 - 1,\n                     (x + 3)**2/75 + (y + 1)**2/3 + (z + 1)**2/3 - 1])\n\n\ndef DZiel(w):\n    x, y, z = w\n    return np.array([[x/2, 2*y/9, 2*z/25],\n                     [2*(x - 2), y - 1, z - 1],\n                     [2*(x + 3)/75, 2*(y + 1)/3, 2*(z + 1)/3]])\n\n\ndef newton(f, x0, df, tol=1e-8, N=1000):\n    x = np.array(x0, dtype=float)\n    i = 0\n    while np.linalg.norm(f(x)) > tol and i < N:\n        x = x - np.linalg.solve(df(x), f(x))\n        i += 1\n    print('Newton steps:', i)\n    return x\n\n\nx0 = np.array([1., 1., 1.])\na = root(fun=Ziel, x0=x0).x\nprint('scipy :', a, ' F =', Ziel(a))\n\nx = newton(Ziel, x0, DZiel)\nprint('Newton:', x, ' F =', Ziel(x))\n",
+      "test": {
+        "typ": "werte",
+        "pruefcode": "import numpy as np\nassert np.allclose(Ziel(np.array([2.0, 1.0, 1.0])), [1 + 1/9 + 1/25 - 1, -1.0, 25/75 + 4/3 + 4/3 - 1]), 'Ziel stimmt nicht mit den drei Ellipsoiden ueberein'\nw = np.array([0.4, -0.3, 1.7]); h = 1e-6\nJn = np.column_stack([(Ziel(w + h*e) - Ziel(w - h*e))/(2*h) for e in np.eye(3)])\nassert np.allclose(DZiel(w), Jn, atol=1e-6), f'DZiel ist nicht die Jacobi-Matrix von Ziel. Numerisch:\\n{Jn}'\nassert np.linalg.norm(Ziel(a)) < 1e-6, 'a (scipy) ist kein Schnittpunkt'\nassert np.linalg.norm(Ziel(x)) < 1e-6, 'x (Newton) ist kein Schnittpunkt'\nxs = newton(lambda v: np.array([v[0]**2 - 4.0, v[0]*v[1] - 6.0, v[2] - 1.0]), [1.0, 1.0, 0.0],\n            lambda v: np.array([[2*v[0], 0, 0], [v[1], v[0], 0], [0, 0, 1.0]]), tol=1e-10)\nassert np.allclose(xs, [2.0, 3.0, 1.0]), 'newton funktioniert fuer ein anderes System nicht'\n"
+      }
+    },
+    {
+      "id": "ce-w9-broyden",
+      "titel": "Broyden-Verfahren",
+      "quelle": "codeexpert/NumCS_Serie06-Zeitintegratoren.zip",
+      "skriptRef": {
+        "abschnitt": "6.9",
+        "seite": 252,
+        "nummer": "Code 6.9.4, Bem. 6.9.1"
+      },
+      "braucht": [
+        "numpy",
+        "scipy",
+        "matplotlib"
+      ],
+      "beschreibung": "<p>Reproduzieren Sie die Konvergenzplots aus Beispiel 6.9.2 (2D-System) und Beispiel 6.9.5 (grosses System, $n=100$). Implementieren Sie dazu</p><ol><li><b>Newton</b>: Jacobi-Matrix in jedem Schritt neu zerlegen,</li><li><b>vereinfachtes Newton</b>: $DF(x^{(0)})$ einmal zerlegen und immer wiederverwenden,</li><li><b>schnelles Broyden</b>: eine LU-Zerlegung, danach Rang-1-Updates mit der Sherman-Morrison-Woodbury-Formel.</li></ol><p><b>Schnelles Broyden.</b> Gespeichert werden nur die Korrekturen $s_0,s_1,\\dots$ und $\\|s_j\\|^2$. Aus $w=J_0^{-1}F(x^{(k)})$ entsteht die neue Korrektur durch</p><p>$$w\\leftarrow w+s_r\\frac{s_{r-1}^Tw}{\\|s_{r-1}\\|^2}\\ \\ (r=1,\\dots,k-1),\\qquad z=s_{k-1}^Tw,\\qquad s_k=\\Big(1+\\frac{z}{\\|s_{k-1}\\|^2-z}\\Big)w.$$</p><p><b>Ergebnis.</b> Newton konvergiert quadratisch, Broyden superlinear. Vereinfachtes Newton ist im grossen System linear und kommt im 2D-Beispiel gar nicht voran: die Jacobi-Matrix in $(0.7,0.7)$ ist zu weit weg von der in $(1,1)$. Für $n=100$ braucht Broyden 8 statt 5 Schritte, aber nur <i>eine</i> LU-Zerlegung.</p><p class=\"faint\">Hinweis: wie im Skript bricht Broyden ab, sobald das <i>Quadrat</i> $\\|s\\|^2$ unter <code>tol</code> liegt.</p>",
+      "luecken_template": "import numpy as np\nimport matplotlib.pyplot as plt\nfrom numpy.linalg import norm\nfrom scipy.linalg import lu_factor, lu_solve\nfrom scipy.optimize import root\n\n\ndef newton(x0, F, DF, tol=1e-12, maxit=50):\n    \"\"\"Newton: LU-Zerlegung von DF(x) in jedem Schritt\"\"\"\n    x = x0.copy()\n    dx = np.ones(len(x))\n    k = 0\n    while norm(dx) > tol and k < maxit:\n        lup = «L1»\n        dx = lu_solve(lup, F(x))\n        x -= dx\n        k += 1\n    return x, k\n\n\ndef vernewton(x0, F, J, tol=1e-12, maxit=20):\n    \"\"\"Vereinfachtes Newton: nur eine LU-Zerlegung\"\"\"\n    x = x0.copy()\n    dx = np.ones(len(x))\n    k = 0\n    lup = lu_factor(J(x))\n    while norm(dx) > tol and k < maxit:\n        dx = «L2»\n        x -= dx\n        k += 1\n    return x, k\n\n\ndef fastbroyd(x0, F, J, tol=1e-12, maxit=20):\n    \"\"\"Schnelles Broyden-Verfahren mit Sherman-Morrison-Woodbury\"\"\"\n    x = x0.copy()\n    lup = lu_factor(J(x))\n    # Start mit einem vollen Newton-Schritt\n    s = lu_solve(lup, F(x))\n    sn = s @ s\n    x -= s\n    f = F(x)\n    # Speicher fuer alle Korrekturen und ihre quadrierten Normen\n    dx = np.zeros((maxit, len(x)))\n    dxn = np.zeros(maxit)\n    dx[0], dxn[0] = s, sn\n    k = 1\n    while sn > tol and k < maxit:\n        w = lu_solve(lup, f)\n        for r in range(1, k):\n            w += «L3»\n        z = s @ w\n        s = «L4»\n        sn = s @ s\n        dx[k], dxn[k] = s, sn\n        x -= s\n        f = F(x)\n        k += 1\n    return x, k\n\n\ndef PerformTests(F, J, x0, x_exact, tol, titel):\n    plt.figure()\n    fehler = {}\n    for method, label, Nit in ((newton, \"Newton\", 6), (vernewton, \"vereinf. Newton\", 11), (fastbroyd, \"Broyden\", 11)):\n        k = np.zeros(Nit); err = np.zeros(Nit); Fn = np.zeros(Nit)\n        for i in range(Nit):\n            x, k[i] = method(x0, F, J, tol, i + 1)\n            err[i] = norm(x - x_exact)\n            Fn[i] = norm(F(x))\n        plt.semilogy(k, err, \"-*\", label=label)\n        plt.semilogy(k, Fn, \".\", label=label + r\" $\\|F(x^{(k)})\\|$\")\n        fehler[label] = err\n    plt.grid(True); plt.legend(loc=\"best\"); plt.title(titel); plt.xlabel(\"Iteration\")\n    return fehler\n\n\ndef aufgabe_a():\n    F = lambda x: np.array([x[0]**2 - x[1]**4, x[0] - x[1]**3])\n    J = lambda x: np.array([[2*x[0], -4*x[1]**3], [1, -3*x[1]**2]])\n    return PerformTests(F, J, np.array([0.7, 0.7]), np.ones(2), 1e-10, \"Beispiel 6.9.2\")\n\n\ndef aufgabe_b():\n    n = 100\n    e = np.ones(n)\n    b = np.arange(1, n + 1)\n    a = (b - e) / np.sqrt(e @ b - 1)\n    A = np.eye(n) + np.outer(a, a)\n    F = lambda x: x * (A @ x) - b\n    J = lambda x: «L5»\n    x0 = 2*e + np.arange(n) * 2/n\n    xe = root(fun=F, jac=J, x0=x0).x\n    return PerformTests(F, J, x0, xe, n * 2e-5, \"Beispiel 6.9.5\"), F, J, x0, xe\n\n\nfa = aufgabe_a()\nfb, Fb, Jb, x0b, xeb = aufgabe_b()\n",
+      "luecken": [
+        {
+          "id": "L1",
+          "loesung": "lu_factor(DF(x))",
+          "optionen": [
+            "lu_factor(DF(x0))",
+            "lu_factor(F(x))",
+            "lu_factor(DF(x).T)",
+            "lu_factor(DF(x))"
+          ],
+          "richtig": 3,
+          "erklaerung": "Newton wertet die Jacobi-Matrix in jedem Schritt an der <i>aktuellen</i> Stelle aus. Mit $x^{(0)}$ ist es das vereinfachte Newton-Verfahren.",
+          "hinweis": "Was unterscheidet Newton vom vereinfachten Newton?"
+        },
+        {
+          "id": "L2",
+          "loesung": "lu_solve(lup, F(x))",
+          "optionen": [
+            "lup[0] @ F(x)",
+            "lu_solve(lup, F(x0))",
+            "lu_solve(lu_factor(J(x)), F(x))",
+            "lu_solve(lup, F(x))"
+          ],
+          "richtig": 3,
+          "erklaerung": "Die Zerlegung bleibt, die rechte Seite ändert sich. Neu zu zerlegen wäre richtig, aber dann ist es wieder das normale Newton-Verfahren.",
+          "hinweis": "Alte Matrix, neues Residuum."
+        },
+        {
+          "id": "L3",
+          "loesung": "dx[r] * (dx[r-1] @ w) / dxn[r-1]",
+          "optionen": [
+            "dx[r] * (dx[r-1] @ w)",
+            "dx[r] * (dx[r-1] @ w) / dxn[r-1]",
+            "dx[r-1] * (dx[r] @ w) / dxn[r]",
+            "dx[r] * (dx[r] @ w) / dxn[r]"
+          ],
+          "richtig": 1,
+          "erklaerung": "Jedes Update wendet eine Rang-1-Korrektur an: Skalarprodukt mit $s_{r-1}$, normiert mit $\\|s_{r-1}\\|^2$, in Richtung $s_r$. Nur Skalarprodukte, also $\\mathcal O(n)$ pro Update.",
+          "hinweis": "Formel im Text: welcher Vektor steht im Skalarprodukt, welcher gibt die Richtung?"
+        },
+        {
+          "id": "L4",
+          "loesung": "(1 + z/(sn - z)) * w",
+          "optionen": [
+            "(1 - z/(sn - z)) * w",
+            "(1 + z/(sn - z)) * w",
+            "w",
+            "(1 + z/(sn + z)) * w"
+          ],
+          "richtig": 1,
+          "erklaerung": "Letzte Sherman-Morrison-Korrektur für das neueste Update. Mit nur <code>w</code> fehlt das aktuellste Rang-1-Update.",
+          "hinweis": "Nenner: $\\|s\\|^2-z$."
+        },
+        {
+          "id": "L5",
+          "loesung": "np.diag(x) @ A + np.diag(A @ x)",
+          "optionen": [
+            "A + np.diag(A @ x)",
+            "np.diag(x) @ A + np.diag(A @ x)",
+            "np.diag(x) @ A",
+            "A @ np.diag(x) + np.diag(A @ x)"
+          ],
+          "richtig": 1,
+          "erklaerung": "Produktregel auf $F_i=x_i(Ax)_i-b_i$: $\\partial_jF_i=\\delta_{ij}(Ax)_i+x_iA_{ij}$, also $\\operatorname{diag}(x)A+\\operatorname{diag}(Ax)$.",
+          "hinweis": "Produktregel für $x_i\\cdot(Ax)_i$."
+        }
+      ],
+      "template": "import numpy as np\nimport matplotlib.pyplot as plt\nfrom numpy.linalg import norm\nfrom scipy.linalg import lu_factor, lu_solve\nfrom scipy.optimize import root\n\n\ndef newton(x0, F, DF, tol=1e-12, maxit=50):\n    \"\"\"Newton: LU-Zerlegung von DF(x) in jedem Schritt\"\"\"\n    x = x0.copy()\n    dx = np.ones(len(x))\n    k = 0\n    while norm(dx) > tol and k < maxit:\n        # TODO: Newton-Schritt\n        k += 1\n    return x, k\n\n\ndef vernewton(x0, F, J, tol=1e-12, maxit=20):\n    \"\"\"Vereinfachtes Newton: nur eine LU-Zerlegung\"\"\"\n    x = x0.copy()\n    dx = np.ones(len(x))\n    k = 0\n    lup = lu_factor(J(x))\n    while norm(dx) > tol and k < maxit:\n        # TODO: Schritt mit der gespeicherten Zerlegung\n        k += 1\n    return x, k\n\n\ndef fastbroyd(x0, F, J, tol=1e-12, maxit=20):\n    \"\"\"Schnelles Broyden-Verfahren mit Sherman-Morrison-Woodbury\"\"\"\n    x = x0.copy()\n    # TODO: schnelles Broyden-Verfahren\n    return x, 0\n\n\ndef PerformTests(F, J, x0, x_exact, tol, titel):\n    plt.figure()\n    fehler = {}\n    for method, label, Nit in ((newton, \"Newton\", 6), (vernewton, \"vereinf. Newton\", 11), (fastbroyd, \"Broyden\", 11)):\n        k = np.zeros(Nit); err = np.zeros(Nit); Fn = np.zeros(Nit)\n        for i in range(Nit):\n            x, k[i] = method(x0, F, J, tol, i + 1)\n            err[i] = norm(x - x_exact)\n            Fn[i] = norm(F(x))\n        plt.semilogy(k, err, \"-*\", label=label)\n        plt.semilogy(k, Fn, \".\", label=label + r\" $\\|F(x^{(k)})\\|$\")\n        fehler[label] = err\n    plt.grid(True); plt.legend(loc=\"best\"); plt.title(titel); plt.xlabel(\"Iteration\")\n    return fehler\n\n\ndef aufgabe_a():\n    F = lambda x: np.array([x[0]**2 - x[1]**4, x[0] - x[1]**3])\n    J = lambda x: np.array([[2*x[0], -4*x[1]**3], [1, -3*x[1]**2]])\n    return PerformTests(F, J, np.array([0.7, 0.7]), np.ones(2), 1e-10, \"Beispiel 6.9.2\")\n\n\ndef aufgabe_b():\n    n = 100\n    e = np.ones(n)\n    b = np.arange(1, n + 1)\n    a = (b - e) / np.sqrt(e @ b - 1)\n    A = np.eye(n) + np.outer(a, a)\n    F = lambda x: x * (A @ x) - b\n    J = lambda x: np.eye(n)  # TODO: Jacobi-Matrix von F(x) = diag(x) A x - b\n    x0 = 2*e + np.arange(n) * 2/n\n    xe = root(fun=F, jac=J, x0=x0).x\n    return PerformTests(F, J, x0, xe, n * 2e-5, \"Beispiel 6.9.5\"), F, J, x0, xe\n\n\nfa = aufgabe_a()\nfb, Fb, Jb, x0b, xeb = aufgabe_b()\n",
+      "loesung": "import numpy as np\nimport matplotlib.pyplot as plt\nfrom numpy.linalg import norm\nfrom scipy.linalg import lu_factor, lu_solve\nfrom scipy.optimize import root\n\n\ndef newton(x0, F, DF, tol=1e-12, maxit=50):\n    \"\"\"Newton: LU-Zerlegung von DF(x) in jedem Schritt\"\"\"\n    x = x0.copy()\n    dx = np.ones(len(x))\n    k = 0\n    while norm(dx) > tol and k < maxit:\n        lup = lu_factor(DF(x))\n        dx = lu_solve(lup, F(x))\n        x -= dx\n        k += 1\n    return x, k\n\n\ndef vernewton(x0, F, J, tol=1e-12, maxit=20):\n    \"\"\"Vereinfachtes Newton: nur eine LU-Zerlegung\"\"\"\n    x = x0.copy()\n    dx = np.ones(len(x))\n    k = 0\n    lup = lu_factor(J(x))\n    while norm(dx) > tol and k < maxit:\n        dx = lu_solve(lup, F(x))\n        x -= dx\n        k += 1\n    return x, k\n\n\ndef fastbroyd(x0, F, J, tol=1e-12, maxit=20):\n    \"\"\"Schnelles Broyden-Verfahren mit Sherman-Morrison-Woodbury\"\"\"\n    x = x0.copy()\n    lup = lu_factor(J(x))\n    # Start mit einem vollen Newton-Schritt\n    s = lu_solve(lup, F(x))\n    sn = s @ s\n    x -= s\n    f = F(x)\n    # Speicher fuer alle Korrekturen und ihre quadrierten Normen\n    dx = np.zeros((maxit, len(x)))\n    dxn = np.zeros(maxit)\n    dx[0], dxn[0] = s, sn\n    k = 1\n    while sn > tol and k < maxit:\n        w = lu_solve(lup, f)\n        for r in range(1, k):\n            w += dx[r] * (dx[r-1] @ w) / dxn[r-1]\n        z = s @ w\n        s = (1 + z/(sn - z)) * w\n        sn = s @ s\n        dx[k], dxn[k] = s, sn\n        x -= s\n        f = F(x)\n        k += 1\n    return x, k\n\n\ndef PerformTests(F, J, x0, x_exact, tol, titel):\n    plt.figure()\n    fehler = {}\n    for method, label, Nit in ((newton, \"Newton\", 6), (vernewton, \"vereinf. Newton\", 11), (fastbroyd, \"Broyden\", 11)):\n        k = np.zeros(Nit); err = np.zeros(Nit); Fn = np.zeros(Nit)\n        for i in range(Nit):\n            x, k[i] = method(x0, F, J, tol, i + 1)\n            err[i] = norm(x - x_exact)\n            Fn[i] = norm(F(x))\n        plt.semilogy(k, err, \"-*\", label=label)\n        plt.semilogy(k, Fn, \".\", label=label + r\" $\\|F(x^{(k)})\\|$\")\n        fehler[label] = err\n    plt.grid(True); plt.legend(loc=\"best\"); plt.title(titel); plt.xlabel(\"Iteration\")\n    return fehler\n\n\ndef aufgabe_a():\n    F = lambda x: np.array([x[0]**2 - x[1]**4, x[0] - x[1]**3])\n    J = lambda x: np.array([[2*x[0], -4*x[1]**3], [1, -3*x[1]**2]])\n    return PerformTests(F, J, np.array([0.7, 0.7]), np.ones(2), 1e-10, \"Beispiel 6.9.2\")\n\n\ndef aufgabe_b():\n    n = 100\n    e = np.ones(n)\n    b = np.arange(1, n + 1)\n    a = (b - e) / np.sqrt(e @ b - 1)\n    A = np.eye(n) + np.outer(a, a)\n    F = lambda x: x * (A @ x) - b\n    J = lambda x: np.diag(x) @ A + np.diag(A @ x)\n    x0 = 2*e + np.arange(n) * 2/n\n    xe = root(fun=F, jac=J, x0=x0).x\n    return PerformTests(F, J, x0, xe, n * 2e-5, \"Beispiel 6.9.5\"), F, J, x0, xe\n\n\nfa = aufgabe_a()\nfb, Fb, Jb, x0b, xeb = aufgabe_b()\n",
+      "test": {
+        "typ": "werte",
+        "pruefcode": "import numpy as np\nN_, V_, B_ = fa[\"Newton\"], fa[\"vereinf. Newton\"], fa[\"Broyden\"]\nassert N_[5] < 1e-9, f'Newton: nach 6 Schritten muss der Fehler unter 1e-9 liegen, ist {N_[5]:.1e}'\nassert B_[10] < 5e-6, f'Broyden: nach 11 Schritten erwartet < 5e-6, ist {B_[10]:.1e}'\nassert V_[10] > 1e-3, 'vereinfachtes Newton kommt im 2D-Beispiel nicht voran: wird DF in jedem Schritt neu zerlegt?'\nVb = fb[\"vereinf. Newton\"]\nassert Vb[10] < 0.5 and 0.5 < Vb[10]/Vb[9] < 0.95 and 0.5 < Vb[9]/Vb[8] < 0.95, 'vereinfachtes Newton: der Fehler faellt pro Schritt nur um einen festen Faktor'\nh = 1e-6; E = np.eye(100)[:, :4]\nJn = np.column_stack([(Fb(x0b + h*E[:, j]) - Fb(x0b - h*E[:, j]))/(2*h) for j in range(4)])\nassert np.allclose(Jb(x0b)[:, :4], Jn, atol=1e-4), 'Jacobi-Matrix in aufgabe_b stimmt nicht'\nassert np.linalg.norm(Fb(xeb)) < 1e-6\n# Broyden gegen direkte Rang-1-Updates der Jacobi-Matrix\nF = lambda x: np.array([x[0]**2 - x[1]**4, x[0] - x[1]**3])\nJ = lambda x: np.array([[2*x[0], -4*x[1]**3], [1, -3*x[1]**2]])\nx = np.array([0.7, 0.7]); Jk = J(x).astype(float)\nfor _ in range(5):\n    s = np.linalg.solve(Jk, -F(x)); x = x + s; Jk = Jk + np.outer(F(x), s)/(s @ s)\nxb, kb = fastbroyd(np.array([0.7, 0.7]), F, J, 1e-30, 5)\nassert np.allclose(xb, x, atol=1e-9), 'fastbroyd liefert nicht dieselben Iterierten wie Broyden mit explizitem Rang-1-Update'\naufrufe = [0]\ndef Jz(x):\n    aufrufe[0] += 1\n    return J(x)\nvernewton(np.array([0.9, 0.9]), F, Jz, 1e-10, 8)\nassert aufrufe[0] == 1, 'vereinfachtes Newton wertet die Jacobi-Matrix nur einmal aus'\n"
+      },
+      "referenzPlot": [
+        "assets/ref/ce-w9-broyden-1.png",
+        "assets/ref/ce-w9-broyden-2.png"
+      ]
+    }
+  ]
 }

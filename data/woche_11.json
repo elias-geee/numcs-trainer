@@ -1,7 +1,7 @@
 {
   "woche": 11,
   "titel": "Numerische lineare Algebra II: Singulärwertzerlegung",
-  "status": "nur_zusammenfassung",
+  "status": "vollstaendig",
   "skript": {
     "kapitel": "7.4.3–7.4.4",
     "seiten": "297–307"
@@ -502,5 +502,87 @@
       }
     }
   ],
-  "codeexpert": []
+  "codeexpert": [
+    {
+      "id": "ce-w11-pca",
+      "titel": "Bildkompression mit PCA",
+      "quelle": "codeexpert/NumCS_Serie06-Zeitintegratoren.zip",
+      "skriptRef": {
+        "abschnitt": "7.4.4",
+        "seite": 305,
+        "nummer": "Thm. 7.4.47, Bem. 7.4.48"
+      },
+      "braucht": [
+        "numpy",
+        "matplotlib"
+      ],
+      "beschreibung": "<p>Komprimieren Sie ein Graustufenbild mit der abgeschnittenen SVD $$A_k=\\sum_{i=1}^k\\sigma_iu_iv_i^T$$ und beobachten Sie, wie die Zahl $k$ der Hauptkomponenten das Ergebnis verändert.</p><ol><li><code>trucated_svd(A, k)</code>: die Faktoren $U$ ($m\\times k$), $S$ ($k$), $V$ ($k\\times n$) in minimaler Form,</li><li>den relativen Fehler $\\frac{\\|A-A_k\\|_F}{\\|A\\|_F}$ <i>nur aus den Singulärwerten</i> berechnen,</li><li>das kleinste $k$ finden, mit dem der relative Fehler unter einer Schranke liegt,</li><li>den Speicherbedarf vergleichen: $k(m+n+1)$ statt $mn$ Zahlen.</li></ol><p><b>Merken.</b> Nach Eckart-Young ist $A_k$ die <i>beste</i> Rang-$k$-Näherung, und der Fehler steht direkt in den weggelassenen Singulärwerten.</p>",
+      "hinweisUmgebung": "Im Original wird ein Foto von Gauss geladen. Die Bilddatei liegt dem Material nicht bei, deshalb wird hier ein Testbild mit NumPy erzeugt. Teile 2 bis 4 gehen über die Originalaufgabe hinaus.",
+      "luecken_template": "import numpy as np\nimport matplotlib.pyplot as plt\n\n\ndef testbild(m=240, n=180):\n    \"\"\"Synthetisches Graustufenbild: Verlauf, Kreis, Streifen, etwas Rauschen\"\"\"\n    y, x = np.mgrid[0:1:m*1j, 0:1:n*1j]\n    img = 90 + 80*x*y\n    img += 70 * ((x - 0.5)**2 + (y - 0.4)**2 < 0.07)\n    img += 25 * np.sin(40*x + 15*y) * (y > 0.65)\n    img += np.random.default_rng(1903).normal(0, 3, (m, n))\n    return np.clip(img, 0, 255)\n\n\ndef trucated_svd(A, k):\n    \"\"\"Abgeschnittene SVD in minimaler Form: U (m x k), S (k), V (k x n)\"\"\"\n    U, S, V = np.linalg.svd(A, full_matrices=False)\n    return «L1»\n\n\ndef rel_fehler(S, k):\n    \"\"\"||A - A_k||_F / ||A||_F aus allen Singulaerwerten S\"\"\"\n    return «L2»\n\n\ndef kleinstes_k(S, tol):\n    \"\"\"kleinstes k mit rel_fehler(S, k) <= tol\"\"\"\n    k = 0\n    while «L3»:\n        k += 1\n    return k\n\n\nimg = testbild()\nm, n = img.shape\nS_alle = np.linalg.svd(img, compute_uv=False)\n\nk = 20\nU, S, V = trucated_svd(img, k)\nimg_k = «L4»\n\nprint(f\"Rang {k}: rel. Fehler {rel_fehler(S_alle, k):.3%}\")\nprint(f\"Speicher: {k*(m+n+1)} statt {m*n} Zahlen ({k*(m+n+1)/(m*n):.1%})\")\nfor tol in (0.1, 0.05, 0.03):\n    print(f\"rel. Fehler <= {tol:.0%}: k = {kleinstes_k(S_alle, tol)}\")\n\nfig, ax = plt.subplots(1, 4, figsize=(12, 4))\nfor a, kk in zip(ax, (2, 8, k, None)):\n    if kk is None:\n        bild, titel = img, 'Original'\n    else:\n        Uk, Sk, Vk = trucated_svd(img, kk)\n        bild, titel = Uk @ np.diag(Sk) @ Vk, f'k = {kk}'\n    a.imshow(bild, cmap='gray', vmin=0, vmax=255); a.set_title(titel); a.axis('off')\nplt.figure()\nplt.semilogy(S_alle, '.'); plt.grid(True); plt.xlabel('i'); plt.title('Singulärwerte')\n",
+      "luecken": [
+        {
+          "id": "L1",
+          "loesung": "U[:, :k], S[:k], V[:k, :]",
+          "optionen": [
+            "U[:k, :], S[:k], V[:, :k]",
+            "U[:, :k], S[:k], V[:k, :]",
+            "U[:, :k], S[:k], V[:, :k]",
+            "U[:, -k:], S[-k:], V[-k:, :]"
+          ],
+          "richtig": 1,
+          "erklaerung": "Von $U$ die ersten $k$ <i>Spalten</i>, von $V$ die ersten $k$ <i>Zeilen</i>, denn NumPy liefert $V^T$. Die Singulärwerte sind absteigend sortiert, also vorne abschneiden.",
+          "hinweis": "NumPy gibt $V^T$ zurück."
+        },
+        {
+          "id": "L2",
+          "loesung": "np.sqrt(np.sum(S[k:]**2) / np.sum(S**2))",
+          "optionen": [
+            "np.sqrt(np.sum(S[k:]**2) / np.sum(S**2))",
+            "np.sqrt(np.sum(S[:k]**2) / np.sum(S**2))",
+            "S[k] / S[0]",
+            "np.sum(S[k:]) / np.sum(S)"
+          ],
+          "richtig": 0,
+          "erklaerung": "$\\|A\\|_F^2=\\sum\\sigma_i^2$ und $\\|A-A_k\\|_F^2=\\sum_{i>k}\\sigma_i^2$. Die letzte Form $\\sigma_{k+1}/\\sigma_1$ ist der relative Fehler in der <i>2-Norm</i>.",
+          "hinweis": "Frobenius-Norm durch Singulärwerte ausdrücken."
+        },
+        {
+          "id": "L3",
+          "loesung": "rel_fehler(S, k) > tol",
+          "optionen": [
+            "S[k] > tol",
+            "rel_fehler(S, k + 1) > tol",
+            "rel_fehler(S, k) <= tol",
+            "rel_fehler(S, k) > tol"
+          ],
+          "richtig": 3,
+          "erklaerung": "Solange der Fehler noch zu gross ist, $k$ erhöhen. Mit $k+1$ in der Bedingung ist das Ergebnis um eins zu klein.",
+          "hinweis": "Wann muss man noch weitermachen?"
+        },
+        {
+          "id": "L4",
+          "loesung": "U @ np.diag(S) @ V",
+          "optionen": [
+            "U @ np.diag(S) @ V.T",
+            "np.diag(S) @ U @ V",
+            "U @ np.diag(S) @ V",
+            "U @ S @ V"
+          ],
+          "richtig": 2,
+          "erklaerung": "$U\\Sigma V^T$, wobei <code>V</code> schon $V^T$ ist. <code>S</code> ist ein Vektor und muss zur Diagonalmatrix werden (schneller: <code>(U*S) @ V</code>).",
+          "hinweis": "Dimensionen prüfen: $(m\\times k)(k\\times k)(k\\times n)$."
+        }
+      ],
+      "template": "import numpy as np\nimport matplotlib.pyplot as plt\n\n\ndef testbild(m=240, n=180):\n    \"\"\"Synthetisches Graustufenbild: Verlauf, Kreis, Streifen, etwas Rauschen\"\"\"\n    y, x = np.mgrid[0:1:m*1j, 0:1:n*1j]\n    img = 90 + 80*x*y\n    img += 70 * ((x - 0.5)**2 + (y - 0.4)**2 < 0.07)\n    img += 25 * np.sin(40*x + 15*y) * (y > 0.65)\n    img += np.random.default_rng(1903).normal(0, 3, (m, n))\n    return np.clip(img, 0, 255)\n\n\ndef trucated_svd(A, k):\n    \"\"\"Abgeschnittene SVD in minimaler Form: U (m x k), S (k), V (k x n)\"\"\"\n    # TODO: abgeschnittene SVD\n    return np.zeros((A.shape[0], k)), np.zeros(k), np.zeros((k, A.shape[1]))\n\n\ndef rel_fehler(S, k):\n    \"\"\"||A - A_k||_F / ||A||_F aus allen Singulaerwerten S\"\"\"\n    return 1.0  # TODO\n\n\ndef kleinstes_k(S, tol):\n    \"\"\"kleinstes k mit rel_fehler(S, k) <= tol\"\"\"\n    k = 0\n    # TODO\n    return k\n\n\nimg = testbild()\nm, n = img.shape\nS_alle = np.linalg.svd(img, compute_uv=False)\n\nk = 20\nU, S, V = trucated_svd(img, k)\nimg_k = 0*img  # TODO: Bild aus U, S, V rekonstruieren\n\nprint(f\"Rang {k}: rel. Fehler {rel_fehler(S_alle, k):.3%}\")\nprint(f\"Speicher: {k*(m+n+1)} statt {m*n} Zahlen ({k*(m+n+1)/(m*n):.1%})\")\nfor tol in (0.1, 0.05, 0.03):\n    print(f\"rel. Fehler <= {tol:.0%}: k = {kleinstes_k(S_alle, tol)}\")\n\nfig, ax = plt.subplots(1, 4, figsize=(12, 4))\nfor a, kk in zip(ax, (2, 8, k, None)):\n    if kk is None:\n        bild, titel = img, 'Original'\n    else:\n        Uk, Sk, Vk = trucated_svd(img, kk)\n        bild, titel = Uk @ np.diag(Sk) @ Vk, f'k = {kk}'\n    a.imshow(bild, cmap='gray', vmin=0, vmax=255); a.set_title(titel); a.axis('off')\nplt.figure()\nplt.semilogy(S_alle, '.'); plt.grid(True); plt.xlabel('i'); plt.title('Singulärwerte')\n",
+      "loesung": "import numpy as np\nimport matplotlib.pyplot as plt\n\n\ndef testbild(m=240, n=180):\n    \"\"\"Synthetisches Graustufenbild: Verlauf, Kreis, Streifen, etwas Rauschen\"\"\"\n    y, x = np.mgrid[0:1:m*1j, 0:1:n*1j]\n    img = 90 + 80*x*y\n    img += 70 * ((x - 0.5)**2 + (y - 0.4)**2 < 0.07)\n    img += 25 * np.sin(40*x + 15*y) * (y > 0.65)\n    img += np.random.default_rng(1903).normal(0, 3, (m, n))\n    return np.clip(img, 0, 255)\n\n\ndef trucated_svd(A, k):\n    \"\"\"Abgeschnittene SVD in minimaler Form: U (m x k), S (k), V (k x n)\"\"\"\n    U, S, V = np.linalg.svd(A, full_matrices=False)\n    return U[:, :k], S[:k], V[:k, :]\n\n\ndef rel_fehler(S, k):\n    \"\"\"||A - A_k||_F / ||A||_F aus allen Singulaerwerten S\"\"\"\n    return np.sqrt(np.sum(S[k:]**2) / np.sum(S**2))\n\n\ndef kleinstes_k(S, tol):\n    \"\"\"kleinstes k mit rel_fehler(S, k) <= tol\"\"\"\n    k = 0\n    while rel_fehler(S, k) > tol:\n        k += 1\n    return k\n\n\nimg = testbild()\nm, n = img.shape\nS_alle = np.linalg.svd(img, compute_uv=False)\n\nk = 20\nU, S, V = trucated_svd(img, k)\nimg_k = U @ np.diag(S) @ V\n\nprint(f\"Rang {k}: rel. Fehler {rel_fehler(S_alle, k):.3%}\")\nprint(f\"Speicher: {k*(m+n+1)} statt {m*n} Zahlen ({k*(m+n+1)/(m*n):.1%})\")\nfor tol in (0.1, 0.05, 0.03):\n    print(f\"rel. Fehler <= {tol:.0%}: k = {kleinstes_k(S_alle, tol)}\")\n\nfig, ax = plt.subplots(1, 4, figsize=(12, 4))\nfor a, kk in zip(ax, (2, 8, k, None)):\n    if kk is None:\n        bild, titel = img, 'Original'\n    else:\n        Uk, Sk, Vk = trucated_svd(img, kk)\n        bild, titel = Uk @ np.diag(Sk) @ Vk, f'k = {kk}'\n    a.imshow(bild, cmap='gray', vmin=0, vmax=255); a.set_title(titel); a.axis('off')\nplt.figure()\nplt.semilogy(S_alle, '.'); plt.grid(True); plt.xlabel('i'); plt.title('Singulärwerte')\n",
+      "test": {
+        "typ": "werte",
+        "pruefcode": "import numpy as np\nrng = np.random.default_rng(8); A = rng.random((7, 5))\nS0 = np.linalg.svd(A, compute_uv=False)\nfor kk in (1, 3, 5):\n    Uk, Sk, Vk = trucated_svd(A, kk)\n    assert Uk.shape == (7, kk) and Sk.shape == (kk,) and Vk.shape == (kk, 5), f'Formen stimmen nicht: {Uk.shape}, {Sk.shape}, {Vk.shape}'\n    D = A - Uk @ np.diag(Sk) @ Vk\n    assert abs(np.linalg.norm(D, 2) - (S0[kk] if kk < 5 else 0)) < 1e-10, 'das ist nicht die beste Rang-k-Approximation'\n    assert abs(rel_fehler(S0, kk) - np.linalg.norm(D)/np.linalg.norm(A)) < 1e-10, 'rel_fehler stimmt nicht mit ||A - A_k||_F / ||A||_F ueberein'\nassert kleinstes_k(np.array([4.0, 3.0, 0.0]), 0.7) == 1 and kleinstes_k(np.array([4.0, 3.0, 0.0]), 0.5) == 2, 'kleinstes_k stimmt nicht'\nassert img_k.shape == img.shape and np.linalg.matrix_rank(img_k) == k, 'img_k muss Rang k haben'\nassert abs(np.linalg.norm(img - img_k)/np.linalg.norm(img) - rel_fehler(S_alle, k)) < 1e-10, 'img_k ist nicht die Rang-k-Approximation des Bildes'\n"
+      },
+      "referenzPlot": [
+        "assets/ref/ce-w11-pca-1.png",
+        "assets/ref/ce-w11-pca-2.png"
+      ]
+    }
+  ]
 }

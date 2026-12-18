@@ -71,21 +71,21 @@
       "titel": "Numerische lineare Algebra I: LU, QR, dünnbesetzte Matrizen",
       "kapitel": "7.2–7.5",
       "seiten": "256–334",
-      "status": "nur_zusammenfassung"
+      "status": "vollstaendig"
     },
     {
       "woche": 11,
       "titel": "Numerische lineare Algebra II: Singulärwertzerlegung",
       "kapitel": "7.4.3–7.4.4",
       "seiten": "297–307",
-      "status": "nur_zusammenfassung"
+      "status": "vollstaendig"
     },
     {
       "woche": 12,
       "titel": "Lineare Ausgleichsrechnung",
       "kapitel": "8.1",
       "seiten": "335–343",
-      "status": "nur_zusammenfassung"
+      "status": "vollstaendig"
     },
     {
       "woche": 13,

@@ -1,7 +1,7 @@
 {
   "woche": 12,
   "titel": "Lineare Ausgleichsrechnung",
-  "status": "nur_zusammenfassung",
+  "status": "vollstaendig",
   "skript": {
     "kapitel": "8.1",
     "seiten": "335–343"
@@ -16,7 +16,7 @@
     "Modell → Matrix: aus $y\\approx c_1+c_2t+c_3e^t$ die Spalten von $A$ aufschreiben. Ist das Modell linear in den Parametern?",
     "Normalengleichung vs. QR: $\\operatorname{cond}(A^TA)=\\operatorname{cond}(A)^2$ (CodeExpert „Normalengleichungen und Kondition“).",
     "Polynomfit mit hohem Grad: Vandermonde schlecht konditioniert, <code>lstsq</code>/QR statt Normalengleichung (CodeExpert „Runge-Fit“).",
-    "Ausgleich mit linearer Nebenbedingung (CodeExpert 11-1): erweitertes System bzw. Elimination."
+    "Ausgleich mit linearer Nebenbedingung (CodeExpert 11-1): Nullraum von $C$ über die SVD."
   ],
   "vergleich": {
     "titel": "Lösungswege für $\\min\\|Ax-b\\|_2$, $A\\in\\mathbb{R}^{m\\times n}$",
@@ -174,12 +174,13 @@
       "id": "w12-k6",
       "titel": "Ausgleich mit Nebenbedingung",
       "ref": {
-        "abschnitt": "8.1.1",
-        "seite": 338,
-        "nummer": "nur in CodeExpert, vgl. 8.1"
+        "abschnitt": "8.1.2",
+        "seite": 341,
+        "nummer": "nur in CodeExpert 11-1, vgl. (8.1.9)"
       },
-      "kern": "$\\min\\|Ax-b\\|$ unter $Cx=d$. Lagrange-Multiplikatoren geben ein symmetrisches Blocksystem (KKT). Alternative: Nebenbedingung nach einer Variablen auflösen und einsetzen.",
+      "kern": "$\\min\\|Ax-b\\|$ unter $Cx=d$. Nullraum-Methode (SVD von $C$): alle zulässigen $x$ sind $x_0+V_2y$, $V_2$ spannt den Kern von $C$ auf. Bleibt ein gewöhnliches Ausgleichsproblem für $y$. Alternative: Lagrange-Multiplikatoren, also ein symmetrisches Blocksystem.",
       "formeln": [
+        "x=x_0+V_2y,\\qquad \\min_y\\|(AV_2)\\,y-(b-Ax_0)\\|_2,\\qquad x_0=V_1\\Sigma_r^{-1}U_1^Td",
         "\\begin{bmatrix}A^TA&C^T\\\\C&0\\end{bmatrix}\\begin{bmatrix}x\\\\\\lambda\\end{bmatrix}=\\begin{bmatrix}A^Tb\\\\d\\end{bmatrix}"
       ],
       "fallen": [
@@ -486,5 +487,262 @@
       }
     }
   ],
-  "codeexpert": []
+  "codeexpert": [
+    {
+      "id": "ce-w12-normal",
+      "titel": "Die Normalengleichungen sind schlecht konditioniert",
+      "quelle": "codeexpert/NumCS_Serie06-Zeitintegratoren.zip",
+      "skriptRef": {
+        "abschnitt": "8.1.1",
+        "seite": 338,
+        "nummer": "Bem. 8.1.11, Code 8.1.14"
+      },
+      "braucht": [
+        "numpy",
+        "matplotlib"
+      ],
+      "beschreibung": "<p>Für $$A=\\begin{bmatrix}1+\\varepsilon&1\\\\1-\\varepsilon&1\\\\\\varepsilon&\\varepsilon\\end{bmatrix}$$ ist die Normalengleichung $A^TAx=A^Tb$ äquivalent zum erweiterten System $$B_\\alpha\\begin{bmatrix}r\\\\x\\end{bmatrix}=\\begin{bmatrix}-\\alpha I&A\\\\A^T&0\\end{bmatrix}\\begin{bmatrix}r\\\\x\\end{bmatrix}=\\begin{bmatrix}b\\\\0\\end{bmatrix}.$$</p><p>Plotten Sie die Kondition von $A$, $A^TA$, $B_1$ und $B_\\alpha$ mit $\\alpha=\\varepsilon\\|A\\|_2/\\sqrt2$ für $10^{-5}\\le\\varepsilon\\le1$.</p><p><b>Steigungen ablesen.</b> $\\operatorname{cond}(A)\\sim\\varepsilon^{-1}$, aber $\\operatorname{cond}(A^TA)=\\operatorname{cond}(A)^2\\sim\\varepsilon^{-2}$. $B_1$ ist ebenfalls $\\sim\\varepsilon^{-2}$. Erst die Skalierung mit $\\alpha$ bringt das erweiterte System auf $\\sim\\varepsilon^{-1}$ zurück.</p>",
+      "luecken_template": "import numpy as np\nimport matplotlib.pyplot as plt\nfrom numpy.linalg import cond, norm\n\n\ndef matrix_A(eps):\n    return np.array([[1 + eps, 1.0],\n                     [1 - eps, 1.0],\n                     [eps, eps]])\n\n\ndef B_alpha(A, alpha):\n    \"\"\"Erweitertes System [[-alpha I, A], [A^T, 0]]\"\"\"\n    m, n = A.shape\n    return np.block([[«L1», A],\n                     [A.T, «L2»]])\n\n\ndef konditionen(eps):\n    A = matrix_A(eps)\n    alpha = «L3»\n    return cond(A), «L4», cond(B_alpha(A, 1.0)), cond(B_alpha(A, alpha))\n\n\nepsilons = np.logspace(0, -5, 20)\nK = np.array([konditionen(e) for e in epsilons])\n\nplt.figure()\nfor k, label in enumerate((r'$A$', r'$A^TA$', r'$B_1$', r'$B_\\alpha$')):\n    plt.loglog(epsilons, K[:, k], '.-', label='cond(' + label + ')')\nplt.grid(True); plt.legend(); plt.xlabel(r'$\\varepsilon$')\n\n# Steigungen im loglog-Plot fuer kleine eps\nsteig = [np.polyfit(np.log(epsilons[8:]), np.log(K[8:, k]), 1)[0] for k in range(4)]\nprint(\"Steigungen (A, ATA, B1, Balpha):\", np.round(steig, 2))\n",
+      "luecken": [
+        {
+          "id": "L1",
+          "loesung": "-alpha * np.eye(m)",
+          "optionen": [
+            "alpha * np.eye(m)",
+            "-alpha * np.eye(n)",
+            "-alpha * np.eye(m)",
+            "-np.eye(m) / alpha"
+          ],
+          "richtig": 2,
+          "erklaerung": "Erste Blockzeile: $-\\alpha r+Ax=b$. Der Block ist $m\\times m$, weil $r$ das Residuum mit $m$ Einträgen ist.",
+          "hinweis": "Wie viele Einträge hat $r$, und welches Vorzeichen steht in der Definition?"
+        },
+        {
+          "id": "L2",
+          "loesung": "np.zeros((n, n))",
+          "optionen": [
+            "A.T @ A",
+            "np.zeros((n, n))",
+            "np.eye(n)",
+            "np.zeros((m, m))"
+          ],
+          "richtig": 1,
+          "erklaerung": "Zweite Blockzeile: $A^Tr+0\\cdot x=0$, also ein $n\\times n$-Nullblock. Mit $A^TA$ wäre die schlechte Kondition wieder da.",
+          "hinweis": "Dimension von $x$."
+        },
+        {
+          "id": "L3",
+          "loesung": "eps * norm(A, 2) / np.sqrt(2)",
+          "optionen": [
+            "eps * norm(A, 2) / np.sqrt(2)",
+            "norm(A, 2) / np.sqrt(2)",
+            "eps / (norm(A, 2) * np.sqrt(2))",
+            "eps * norm(A, 'fro') / np.sqrt(2)"
+          ],
+          "richtig": 0,
+          "erklaerung": "$\\alpha\\approx\\sigma_{\\min}(A)/\\sqrt2$ ist nahezu optimal. Hier ist $\\sigma_{\\min}\\sim\\varepsilon$, darum der Faktor $\\varepsilon$. <code>norm(A)</code> ohne Argument wäre die Frobenius-Norm.",
+          "hinweis": "$\\|A\\|_2$ ist die Spektralnorm."
+        },
+        {
+          "id": "L4",
+          "loesung": "cond(A.T @ A)",
+          "optionen": [
+            "cond(A.T @ A)",
+            "cond(A @ A.T)",
+            "cond(A.T)",
+            "cond(A.T * A.T)"
+          ],
+          "richtig": 0,
+          "erklaerung": "$A^TA$ ist $2\\times2$ und regulär. $AA^T$ ist $3\\times3$ vom Rang $2$, also singulär. $A^T$ hat dieselbe Kondition wie $A$.",
+          "hinweis": "Matrix der Normalengleichung."
+        }
+      ],
+      "template": "import numpy as np\nimport matplotlib.pyplot as plt\nfrom numpy.linalg import cond, norm\n\n\ndef matrix_A(eps):\n    return np.ones((3, 2)) + eps  # TODO\n\n\ndef B_alpha(A, alpha):\n    \"\"\"Erweitertes System [[-alpha I, A], [A^T, 0]]\"\"\"\n    m, n = A.shape\n    return np.eye(m + n)  # TODO\n\n\ndef konditionen(eps):\n    A = matrix_A(eps)\n    # TODO: Kondition von A, A^T A, B_1, B_alpha\n    return 1.0, 1.0, 1.0, 1.0\n\n\nepsilons = np.logspace(0, -5, 20)\nK = np.array([konditionen(e) for e in epsilons])\n\nplt.figure()\nfor k, label in enumerate((r'$A$', r'$A^TA$', r'$B_1$', r'$B_\\alpha$')):\n    plt.loglog(epsilons, K[:, k], '.-', label='cond(' + label + ')')\nplt.grid(True); plt.legend(); plt.xlabel(r'$\\varepsilon$')\n\n# Steigungen im loglog-Plot fuer kleine eps\nsteig = [np.polyfit(np.log(epsilons[8:]), np.log(K[8:, k]), 1)[0] for k in range(4)]\nprint(\"Steigungen (A, ATA, B1, Balpha):\", np.round(steig, 2))\n",
+      "loesung": "import numpy as np\nimport matplotlib.pyplot as plt\nfrom numpy.linalg import cond, norm\n\n\ndef matrix_A(eps):\n    return np.array([[1 + eps, 1.0],\n                     [1 - eps, 1.0],\n                     [eps, eps]])\n\n\ndef B_alpha(A, alpha):\n    \"\"\"Erweitertes System [[-alpha I, A], [A^T, 0]]\"\"\"\n    m, n = A.shape\n    return np.block([[-alpha * np.eye(m), A],\n                     [A.T, np.zeros((n, n))]])\n\n\ndef konditionen(eps):\n    A = matrix_A(eps)\n    alpha = eps * norm(A, 2) / np.sqrt(2)\n    return cond(A), cond(A.T @ A), cond(B_alpha(A, 1.0)), cond(B_alpha(A, alpha))\n\n\nepsilons = np.logspace(0, -5, 20)\nK = np.array([konditionen(e) for e in epsilons])\n\nplt.figure()\nfor k, label in enumerate((r'$A$', r'$A^TA$', r'$B_1$', r'$B_\\alpha$')):\n    plt.loglog(epsilons, K[:, k], '.-', label='cond(' + label + ')')\nplt.grid(True); plt.legend(); plt.xlabel(r'$\\varepsilon$')\n\n# Steigungen im loglog-Plot fuer kleine eps\nsteig = [np.polyfit(np.log(epsilons[8:]), np.log(K[8:, k]), 1)[0] for k in range(4)]\nprint(\"Steigungen (A, ATA, B1, Balpha):\", np.round(steig, 2))\n",
+      "test": {
+        "typ": "werte",
+        "pruefcode": "import numpy as np\nassert np.allclose(matrix_A(0.1), [[1.1, 1], [0.9, 1], [0.1, 0.1]]), 'A stimmt nicht'\nM = np.arange(6.0).reshape(3, 2) + np.eye(3, 2)\nB = B_alpha(M, 0.25)\nassert B.shape == (5, 5), f'B_alpha muss (m+n)x(m+n) sein, ist {B.shape}'\nassert np.allclose(B, np.vstack([np.hstack([-0.25*np.eye(3), M]), np.hstack([M.T, np.zeros((2, 2))])])), 'B_alpha falsch aufgebaut'\na = matrix_A(1e-2); c = konditionen(1e-2)\nassert abs(c[0] - np.linalg.cond(a)) < 1e-6*c[0] and abs(c[1]/c[0]**2 - 1) < 1e-6, 'cond(A^T A) muss cond(A)^2 sein'\nal = 1e-2*np.linalg.norm(a, 2)/np.sqrt(2)\nassert abs(c[3] / np.linalg.cond(B_alpha(a, al)) - 1) < 1e-9, 'alpha = eps * ||A||_2 / sqrt(2) mit der Spektralnorm'\nassert np.allclose(steig, [-1, -2, -2, -1], atol=0.15), f'Steigungen muessen etwa -1, -2, -2, -1 sein, sind {np.round(steig, 2)}'\n"
+      },
+      "referenzPlot": "assets/ref/ce-w12-normal.png"
+    },
+    {
+      "id": "ce-w12-runge",
+      "titel": "Polynomfit und die Runge-Funktion",
+      "quelle": "codeexpert/NumCS_Serie06-Zeitintegratoren.zip",
+      "skriptRef": {
+        "abschnitt": "8.1.2",
+        "seite": 340,
+        "nummer": "(8.1.6), Code 8.1.16"
+      },
+      "braucht": [
+        "numpy",
+        "scipy",
+        "matplotlib"
+      ],
+      "beschreibung": "<p>Die Runge-Funktion $f(x)=\\frac1{1+x^2}$ soll auf $[-5,5]$ durch ein Polynom $P_n$ vom Grad $n$ approximiert werden, und zwar als lineares Ausgleichsproblem $Ac\\approx b$ mit $m>n+1$ äquidistanten Punkten.</p><p><b>(a)</b> Stellen Sie $A$ (Grösse $m\\times(n+1)$, Spalte $j$ ist $x^j$) und $b$ auf.</p><p><b>(b)</b> Lösen Sie für $2\\le n\\le14$ und $m=20,\\,40$ mit QR, SVD und <code>lstsq</code>.</p><p><b>Was man sieht.</b> Mit $m=20$ beginnt der Fit bei hohem Grad am Rand zu schwingen (Runge, denn er ist fast eine Interpolation). Mit $m=40$ sind die Schwingungen deutlich kleiner: Ausgleich mit vielen Punkten dämpft das Runge-Phänomen. Alle drei Löser liefern dasselbe.</p>",
+      "luecken_template": "import numpy as np\nimport scipy.linalg\nimport matplotlib.pyplot as plt\n\na, b_ = -5.0, 5.0\n\n\ndef runge(x):\n    return 1.0 / (1.0 + x*x)\n\n\ndef build_system(degree, m):\n    \"\"\"Matrix A (m x (degree+1)) in der Monombasis und rechte Seite\"\"\"\n    x = np.linspace(a, b_, m)\n    A = «L1»\n    return A, runge(x)\n\n\ndef solve_qr(A, b):\n    Q, R = scipy.linalg.qr(A, mode=\"«L2»\")\n    return scipy.linalg.solve_triangular(R, «L3»)\n\n\ndef solve_svd(A, b):\n    U, s, Vh = scipy.linalg.svd(A, full_matrices=False)\n    return «L4»\n\n\ndef solve_lstsq(A, b):\n    return scipy.linalg.lstsq(A, b)[0]\n\n\ndef auswerten(c, x):\n    \"\"\"P_n(x), c[j] gehoert zu x^j\"\"\"\n    return «L5»\n\n\nxx = np.linspace(a, b_, 400)\nfig, axes = plt.subplots(1, 2, figsize=(12, 5), sharey=True)\nmaxfehler = {}\nfor ax, m in zip(axes, (20, 40)):\n    for n in range(2, 15):\n        A, b = build_system(n, m)\n        c_qr, c_svd, c_ls = solve_qr(A, b), solve_svd(A, b), solve_lstsq(A, b)\n        p = auswerten(c_qr, xx)\n        maxfehler[m, n] = np.max(np.abs(p - runge(xx)))\n        if n % 4 == 2:\n            ax.plot(xx, p, label=f'n = {n}')\n    ax.plot(xx, runge(xx), 'k', lw=2, label='f'); ax.set_ylim(-1, 1.5)\n    ax.set_title(f'm = {m}'); ax.grid(True); ax.legend()\nprint(\"max. Fehler fuer n = 14: m = 20:\", round(maxfehler[20, 14], 3), \"  m = 40:\", round(maxfehler[40, 14], 3))\n",
+      "luecken": [
+        {
+          "id": "L1",
+          "loesung": "x[:, None] ** np.arange(degree + 1)",
+          "optionen": [
+            "x[:, None] ** np.arange(degree)",
+            "x ** np.arange(degree + 1)[:, None]",
+            "x[:, None] ** np.arange(degree + 1)",
+            "np.arange(degree + 1) ** x[:, None]"
+          ],
+          "richtig": 2,
+          "erklaerung": "Broadcasting: Spaltenvektor $x$ ($m\\times1$) hoch Zeile der Exponenten $0..n$ ergibt $m\\times(n+1)$. Grad $n$ hat $n+1$ Koeffizienten.",
+          "hinweis": "Messungen in den Zeilen, Basisfunktionen in den Spalten."
+        },
+        {
+          "id": "L2",
+          "loesung": "economic",
+          "optionen": [
+            "full",
+            "raw",
+            "economic",
+            "r"
+          ],
+          "richtig": 2,
+          "erklaerung": "Ökonomisch: $Q$ ist $m\\times(n+1)$ und $R$ quadratisch. Mit der vollen Form ist $R$ rechteckig und <code>solve_triangular</code> schlägt fehl.",
+          "hinweis": "$R$ muss quadratisch sein."
+        },
+        {
+          "id": "L3",
+          "loesung": "Q.T @ b",
+          "optionen": [
+            "Q.T @ b[:Q.shape[1]]",
+            "b",
+            "Q @ b",
+            "Q.T @ b"
+          ],
+          "richtig": 3,
+          "erklaerung": "$\\min\\|Ax-b\\|$ mit $A=QR$ führt auf $Rx=Q^Tb$.",
+          "hinweis": "Residuum mit $Q^T$ drehen."
+        },
+        {
+          "id": "L4",
+          "loesung": "Vh.T @ ((U.T @ b) / s)",
+          "optionen": [
+            "Vh @ ((U.T @ b) / s)",
+            "U @ ((Vh @ b) / s)",
+            "Vh.T @ ((U.T @ b) / s)",
+            "Vh.T @ ((U.T @ b) * s)"
+          ],
+          "richtig": 2,
+          "erklaerung": "$x=V\\Sigma^{-1}U^Tb$ von rechts nach links lesen: drehen, durch $\\sigma_i$ teilen, zurückdrehen. <code>Vh</code> ist $V^T$, also noch transponieren.",
+          "hinweis": "$x=V\\Sigma^{-1}U^Tb$."
+        },
+        {
+          "id": "L5",
+          "loesung": "np.polyval(c[::-1], x)",
+          "optionen": [
+            "np.polyval(c, x)",
+            "np.polyval(c[::-1], x)",
+            "np.polyval(c[::-1], x[::-1])",
+            "c @ x"
+          ],
+          "richtig": 1,
+          "erklaerung": "<code>np.polyval</code> erwartet den höchsten Koeffizienten zuerst. Hier steht $c_0$ vorne, also umdrehen.",
+          "hinweis": "Reihenfolge der Koeffizienten bei <code>polyval</code>."
+        }
+      ],
+      "template": "import numpy as np\nimport scipy.linalg\nimport matplotlib.pyplot as plt\n\na, b_ = -5.0, 5.0\n\n\ndef runge(x):\n    return 1.0 / (1.0 + x*x)\n\n\ndef build_system(degree, m):\n    \"\"\"Matrix A (m x (degree+1)) in der Monombasis und rechte Seite\"\"\"\n    x = np.linspace(a, b_, m)\n    return np.eye(m, degree + 1), 0*x  # TODO\n\n\ndef solve_qr(A, b):\n    return np.zeros(A.shape[1])  # TODO\n\n\ndef solve_svd(A, b):\n    return np.zeros(A.shape[1])  # TODO\n\n\ndef solve_lstsq(A, b):\n    return scipy.linalg.lstsq(A, b)[0]\n\n\ndef auswerten(c, x):\n    \"\"\"P_n(x), c[j] gehoert zu x^j\"\"\"\n    return 0*x  # TODO\n\n\nxx = np.linspace(a, b_, 400)\nfig, axes = plt.subplots(1, 2, figsize=(12, 5), sharey=True)\nmaxfehler = {}\nfor ax, m in zip(axes, (20, 40)):\n    for n in range(2, 15):\n        A, b = build_system(n, m)\n        c_qr, c_svd, c_ls = solve_qr(A, b), solve_svd(A, b), solve_lstsq(A, b)\n        p = auswerten(c_qr, xx)\n        maxfehler[m, n] = np.max(np.abs(p - runge(xx)))\n        if n % 4 == 2:\n            ax.plot(xx, p, label=f'n = {n}')\n    ax.plot(xx, runge(xx), 'k', lw=2, label='f'); ax.set_ylim(-1, 1.5)\n    ax.set_title(f'm = {m}'); ax.grid(True); ax.legend()\nprint(\"max. Fehler fuer n = 14: m = 20:\", round(maxfehler[20, 14], 3), \"  m = 40:\", round(maxfehler[40, 14], 3))\n",
+      "loesung": "import numpy as np\nimport scipy.linalg\nimport matplotlib.pyplot as plt\n\na, b_ = -5.0, 5.0\n\n\ndef runge(x):\n    return 1.0 / (1.0 + x*x)\n\n\ndef build_system(degree, m):\n    \"\"\"Matrix A (m x (degree+1)) in der Monombasis und rechte Seite\"\"\"\n    x = np.linspace(a, b_, m)\n    A = x[:, None] ** np.arange(degree + 1)\n    return A, runge(x)\n\n\ndef solve_qr(A, b):\n    Q, R = scipy.linalg.qr(A, mode=\"economic\")\n    return scipy.linalg.solve_triangular(R, Q.T @ b)\n\n\ndef solve_svd(A, b):\n    U, s, Vh = scipy.linalg.svd(A, full_matrices=False)\n    return Vh.T @ ((U.T @ b) / s)\n\n\ndef solve_lstsq(A, b):\n    return scipy.linalg.lstsq(A, b)[0]\n\n\ndef auswerten(c, x):\n    \"\"\"P_n(x), c[j] gehoert zu x^j\"\"\"\n    return np.polyval(c[::-1], x)\n\n\nxx = np.linspace(a, b_, 400)\nfig, axes = plt.subplots(1, 2, figsize=(12, 5), sharey=True)\nmaxfehler = {}\nfor ax, m in zip(axes, (20, 40)):\n    for n in range(2, 15):\n        A, b = build_system(n, m)\n        c_qr, c_svd, c_ls = solve_qr(A, b), solve_svd(A, b), solve_lstsq(A, b)\n        p = auswerten(c_qr, xx)\n        maxfehler[m, n] = np.max(np.abs(p - runge(xx)))\n        if n % 4 == 2:\n            ax.plot(xx, p, label=f'n = {n}')\n    ax.plot(xx, runge(xx), 'k', lw=2, label='f'); ax.set_ylim(-1, 1.5)\n    ax.set_title(f'm = {m}'); ax.grid(True); ax.legend()\nprint(\"max. Fehler fuer n = 14: m = 20:\", round(maxfehler[20, 14], 3), \"  m = 40:\", round(maxfehler[40, 14], 3))\n",
+      "test": {
+        "typ": "werte",
+        "pruefcode": "import numpy as np\nA, b = build_system(3, 7)\nxs = np.linspace(-5, 5, 7)\nassert A.shape == (7, 4), f'A muss m x (n+1) sein, ist {A.shape}'\nassert np.allclose(A, np.vander(xs, 4, increasing=True)) and np.allclose(b, 1/(1 + xs**2)), 'A oder b falsch'\nrng = np.random.default_rng(6); M = rng.random((9, 4)); y = rng.random(9)\nref = np.linalg.lstsq(M, y, rcond=None)[0]\nassert np.allclose(solve_qr(M, y), ref), 'solve_qr liefert nicht die Kleinste-Quadrate-Loesung'\nassert np.allclose(solve_svd(M, y), ref), 'solve_svd liefert nicht die Kleinste-Quadrate-Loesung'\nassert np.allclose(auswerten(np.array([1.0, 0.0, 2.0]), np.array([0.0, 1.0, 3.0])), [1, 3, 19]), 'auswerten: c = (1, 0, 2) ist das Polynom 1 + 2x^2'\nassert maxfehler[40, 14] < maxfehler[20, 14], 'mehr Punkte muessen die Schwingungen am Rand daempfen'\nassert maxfehler[40, 14] < 0.5\n"
+      },
+      "referenzPlot": "assets/ref/ce-w12-runge.png"
+    },
+    {
+      "id": "ce-w12-nebenbedingung",
+      "titel": "Lineare Ausgleichsrechnung mit Nebenbedingung",
+      "quelle": "codeexpert/NumCS_Serie06-Zeitintegratoren.zip",
+      "skriptRef": {
+        "abschnitt": "8.1.2",
+        "seite": 341,
+        "nummer": "(8.1.9), Def. 8.1.15"
+      },
+      "braucht": [
+        "numpy"
+      ],
+      "beschreibung": "<p>Gegeben sind $A\\in\\mathbb R^{9\\times6}$, $b$, $C\\in\\mathbb R^{3\\times6}$, $d$. Berechnen Sie</p><ul><li>$x_0$: Lösung des Ausgleichsproblems $Cx\\approx d$ mit minimaler Norm,</li><li>$x_g$: eine andere Lösung von $Cx\\approx d$,</li><li>$x_a$: Lösung des Ausgleichsproblems $Ax\\approx b$,</li><li>$x_m$: Lösung von $\\min\\|Ax-b\\|_2$ <i>unter der Nebenbedingung</i>, dass $\\|Cx-d\\|_2$ minimal bleibt.</li></ul><p><b>Nullraum-Methode.</b> Mit der SVD $C=U_1\\Sigma_1V_1^T$ (Rang $r$) spannt $V_2$ den Kern von $C$ auf. Alle Lösungen haben die Form $$x=x_0+V_2y,\\qquad x_0=V_1\\Sigma_1^{-1}U_1^Td.$$ Einsetzen gibt ein gewöhnliches Ausgleichsproblem für $y$: $\\min_y\\|(AV_2)y-(b-Ax_0)\\|_2$.</p><p><b>Achtung.</b> Hier ist Zeile 3 von $C$ die Summe der ersten beiden, aber $d_3\\ne d_1+d_2$. $C$ hat Rang $2$ und $Cx=d$ ist nicht exakt lösbar.</p><p><b>Eigenschaften.</b> $x_0$: kleinste Norm. $x_0,x_g,x_m$: gleiches Residuum in $C$. $x_a$: kleinstes Residuum in $A$, verletzt aber die Nebenbedingung. $x_m$: kleinstes Residuum in $A$ unter der Nebenbedingung. Hier erreicht es sogar denselben Wert $5.31$ wie $x_a$, denn $A$ hat nur Rang $3$ und damit viele Minimierer. $x_a$ ist davon nur der mit der kleinsten Norm.</p>",
+      "luecken_template": "import numpy as np\nfrom numpy.linalg import matrix_rank, svd, lstsq, norm\n\nA = np.array([[5, -1, -1, 6, 4, 0],\n              [-3, 1, 4, -7, -2, -3],\n              [1, 3, -4, 5, 4, 7],\n              [0, 4, -1, 1, 4, 5],\n              [4, 2, 3, 1, 6, -1],\n              [3, -3, -5, 8, 0, 2],\n              [0, -1, -4, 4, -1, 3],\n              [-5, 4, -3, -2, -1, 7],\n              [3, 4, -3, 6, 7, 7]], dtype=float)\nb = np.array([-4, 1, -2, 3, 3, 0, -1, 3, 1], dtype=float)\nC = np.array([[1, 3, -2, 3, 8, 0],\n              [-3, 0, 0, 1, 9, 4],\n              [-2, 3, -2, 4, 17, 4]], dtype=float)\nd = np.array([1, 2, -3], dtype=float)\n\n\ndef min_norm_und_kern(C, d):\n    \"\"\"x0 = Loesung minimaler Norm von min ||Cx-d||, Z = Basis des Kerns von C (Spalten)\"\"\"\n    U, s, Vh = svd(C)\n    r = «L1»\n    x0 = «L2»\n    Z = «L3»\n    return x0, Z\n\n\ndef ausgleich_mit_nb(A, b, C, d):\n    \"\"\"min ||Ax-b|| unter der Nebenbedingung, dass ||Cx-d|| minimal ist\"\"\"\n    x0, Z = min_norm_und_kern(C, d)\n    y = lstsq(«L4», «L5», rcond=None)[0]\n    return x0 + Z @ y\n\n\nprint(\"Rang von C:\", matrix_rank(C), \"  Rang von [C d]:\", matrix_rank(np.column_stack([C, d])))\nx0, Z = min_norm_und_kern(C, d)\nxg = x0 + Z @ np.arange(1, Z.shape[1] + 1)     # eine andere Loesung von Cx = d\nxa = lstsq(A, b, rcond=None)[0]                # ohne Nebenbedingung\nxm = ausgleich_mit_nb(A, b, C, d)\n\nprint(\"%4s %10s %10s %8s\" % (\"\", \"|b-Ax|\", \"|d-Cx|\", \"|x|\"))\nfor name, x in ((\"x0\", x0), (\"xg\", xg), (\"xa\", xa), (\"xm\", xm)):\n    print(\"%4s %10.4f %10.4f %8.4f\" % (name, norm(b - A @ x), norm(d - C @ x), norm(x)))\n",
+      "luecken": [
+        {
+          "id": "L1",
+          "loesung": "matrix_rank(C)",
+          "optionen": [
+            "C.shape[0]",
+            "matrix_rank(C)",
+            "min(C.shape)",
+            "len(s)"
+          ],
+          "richtig": 1,
+          "erklaerung": "$C$ hat nur Rang $2$, obwohl es drei Zeilen hat. Mit $r=3$ teilt man durch $\\sigma_3\\approx10^{-16}$ und das Ergebnis explodiert.",
+          "hinweis": "Nicht jede Zeile von $C$ ist unabhängig."
+        },
+        {
+          "id": "L2",
+          "loesung": "Vh[:r].T @ ((U[:, :r].T @ d) / s[:r])",
+          "optionen": [
+            "Vh[:r].T @ ((U[:, :r].T @ d) * s[:r])",
+            "Vh[:r] @ ((U[:, :r].T @ d) / s[:r])",
+            "Vh[r:].T @ (Vh[r:] @ np.ones(C.shape[1]))",
+            "Vh[:r].T @ ((U[:, :r].T @ d) / s[:r])"
+          ],
+          "richtig": 3,
+          "erklaerung": "$x_0=V_1\\Sigma_1^{-1}U_1^Td$, die Pseudoinverse angewandt auf $d$. $V_1$ sind die ersten $r$ Zeilen von <code>Vh</code>, transponiert.",
+          "hinweis": "$x_0=V_1\\Sigma_1^{-1}U_1^Td$."
+        },
+        {
+          "id": "L3",
+          "loesung": "Vh[r:].T",
+          "optionen": [
+            "U[:, r:]",
+            "Vh[r:].T",
+            "Vh[:, r:]",
+            "Vh[:r].T"
+          ],
+          "richtig": 1,
+          "erklaerung": "Der Kern wird von den rechten Singulärvektoren zu $\\sigma=0$ aufgespannt: die <i>letzten Zeilen</i> von <code>Vh</code>.",
+          "hinweis": "Welche $v_i$ erfüllen $Cv_i=0$?"
+        },
+        {
+          "id": "L4",
+          "loesung": "A @ Z",
+          "optionen": [
+            "C @ Z",
+            "A @ Z",
+            "Z.T @ A.T",
+            "A"
+          ],
+          "richtig": 1,
+          "erklaerung": "$A(x_0+Zy)-b=(AZ)y-(b-Ax_0)$. Die Matrix für $y$ ist $AZ$. $CZ$ ist null.",
+          "hinweis": "$x=x_0+Zy$ in $\\|Ax-b\\|$ einsetzen."
+        },
+        {
+          "id": "L5",
+          "loesung": "b - A @ x0",
+          "optionen": [
+            "b + A @ x0",
+            "A @ x0 - b",
+            "b - A @ x0",
+            "b"
+          ],
+          "richtig": 2,
+          "erklaerung": "Der feste Anteil $Ax_0$ wandert auf die rechte Seite.",
+          "hinweis": "Was von $Ax-b$ hängt nicht von $y$ ab?"
+        }
+      ],
+      "template": "import numpy as np\nfrom numpy.linalg import matrix_rank, svd, lstsq, norm\n\nA = np.array([[5, -1, -1, 6, 4, 0],\n              [-3, 1, 4, -7, -2, -3],\n              [1, 3, -4, 5, 4, 7],\n              [0, 4, -1, 1, 4, 5],\n              [4, 2, 3, 1, 6, -1],\n              [3, -3, -5, 8, 0, 2],\n              [0, -1, -4, 4, -1, 3],\n              [-5, 4, -3, -2, -1, 7],\n              [3, 4, -3, 6, 7, 7]], dtype=float)\nb = np.array([-4, 1, -2, 3, 3, 0, -1, 3, 1], dtype=float)\nC = np.array([[1, 3, -2, 3, 8, 0],\n              [-3, 0, 0, 1, 9, 4],\n              [-2, 3, -2, 4, 17, 4]], dtype=float)\nd = np.array([1, 2, -3], dtype=float)\n\n\ndef min_norm_und_kern(C, d):\n    \"\"\"x0 = Loesung minimaler Norm von min ||Cx-d||, Z = Basis des Kerns von C (Spalten)\"\"\"\n    # TODO: mit der SVD von C\n    return np.zeros(C.shape[1]), np.zeros((C.shape[1], 1))\n\n\ndef ausgleich_mit_nb(A, b, C, d):\n    \"\"\"min ||Ax-b|| unter der Nebenbedingung, dass ||Cx-d|| minimal ist\"\"\"\n    x0, Z = min_norm_und_kern(C, d)\n    # TODO: reduziertes Ausgleichsproblem fuer y\n    return x0\n\n\nprint(\"Rang von C:\", matrix_rank(C), \"  Rang von [C d]:\", matrix_rank(np.column_stack([C, d])))\nx0, Z = min_norm_und_kern(C, d)\nxg = x0 + Z @ np.arange(1, Z.shape[1] + 1)     # eine andere Loesung von Cx = d\nxa = lstsq(A, b, rcond=None)[0]                # ohne Nebenbedingung\nxm = ausgleich_mit_nb(A, b, C, d)\n\nprint(\"%4s %10s %10s %8s\" % (\"\", \"|b-Ax|\", \"|d-Cx|\", \"|x|\"))\nfor name, x in ((\"x0\", x0), (\"xg\", xg), (\"xa\", xa), (\"xm\", xm)):\n    print(\"%4s %10.4f %10.4f %8.4f\" % (name, norm(b - A @ x), norm(d - C @ x), norm(x)))\n",
+      "loesung": "import numpy as np\nfrom numpy.linalg import matrix_rank, svd, lstsq, norm\n\nA = np.array([[5, -1, -1, 6, 4, 0],\n              [-3, 1, 4, -7, -2, -3],\n              [1, 3, -4, 5, 4, 7],\n              [0, 4, -1, 1, 4, 5],\n              [4, 2, 3, 1, 6, -1],\n              [3, -3, -5, 8, 0, 2],\n              [0, -1, -4, 4, -1, 3],\n              [-5, 4, -3, -2, -1, 7],\n              [3, 4, -3, 6, 7, 7]], dtype=float)\nb = np.array([-4, 1, -2, 3, 3, 0, -1, 3, 1], dtype=float)\nC = np.array([[1, 3, -2, 3, 8, 0],\n              [-3, 0, 0, 1, 9, 4],\n              [-2, 3, -2, 4, 17, 4]], dtype=float)\nd = np.array([1, 2, -3], dtype=float)\n\n\ndef min_norm_und_kern(C, d):\n    \"\"\"x0 = Loesung minimaler Norm von min ||Cx-d||, Z = Basis des Kerns von C (Spalten)\"\"\"\n    U, s, Vh = svd(C)\n    r = matrix_rank(C)\n    x0 = Vh[:r].T @ ((U[:, :r].T @ d) / s[:r])\n    Z = Vh[r:].T\n    return x0, Z\n\n\ndef ausgleich_mit_nb(A, b, C, d):\n    \"\"\"min ||Ax-b|| unter der Nebenbedingung, dass ||Cx-d|| minimal ist\"\"\"\n    x0, Z = min_norm_und_kern(C, d)\n    y = lstsq(A @ Z, b - A @ x0, rcond=None)[0]\n    return x0 + Z @ y\n\n\nprint(\"Rang von C:\", matrix_rank(C), \"  Rang von [C d]:\", matrix_rank(np.column_stack([C, d])))\nx0, Z = min_norm_und_kern(C, d)\nxg = x0 + Z @ np.arange(1, Z.shape[1] + 1)     # eine andere Loesung von Cx = d\nxa = lstsq(A, b, rcond=None)[0]                # ohne Nebenbedingung\nxm = ausgleich_mit_nb(A, b, C, d)\n\nprint(\"%4s %10s %10s %8s\" % (\"\", \"|b-Ax|\", \"|d-Cx|\", \"|x|\"))\nfor name, x in ((\"x0\", x0), (\"xg\", xg), (\"xa\", xa), (\"xm\", xm)):\n    print(\"%4s %10.4f %10.4f %8.4f\" % (name, norm(b - A @ x), norm(d - C @ x), norm(x)))\n",
+      "test": {
+        "typ": "werte",
+        "pruefcode": "import numpy as np\nfrom numpy.linalg import norm, pinv\nassert np.allclose(x0, pinv(C, rcond=1e-10) @ d), 'x0 muss die Loesung minimaler Norm von min ||Cx-d|| sein'\nassert Z.shape == (6, 4) and np.allclose(C @ Z, 0, atol=1e-10) and np.linalg.matrix_rank(Z) == 4, 'Z muss den vierdimensionalen Kern von C aufspannen'\nrC = norm(C @ x0 - d)\nassert abs(norm(C @ xm - d) - rC) < 1e-9, 'xm verletzt die Nebenbedingung'\nassert np.allclose((A @ Z).T @ (A @ xm - b), 0, atol=1e-8), 'xm ist unter der Nebenbedingung nicht optimal'\nrng = np.random.default_rng(9)\nA2, b2, C2 = rng.random((8, 4)), rng.random(8), rng.random((2, 4)); d2 = rng.random(2)\nK = np.block([[A2.T @ A2, C2.T], [C2, np.zeros((2, 2))]])\nref = np.linalg.solve(K, np.concatenate([A2.T @ b2, d2]))[:4]\nassert np.allclose(ausgleich_mit_nb(A2, b2, C2, d2), ref), 'ausgleich_mit_nb stimmt nicht mit der Lagrange-Loesung ueberein'\n"
+      }
+    }
+  ]
 }

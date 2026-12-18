@@ -391,5 +391,359 @@
     }
   ],
   "moodle": [],
-  "codeexpert": []
+  "codeexpert": [
+    {
+      "id": "ce-w15-pendel",
+      "titel": "Pendelsimulation",
+      "quelle": "codeexpert/NumCS_Serie06-Zeitintegratoren.zip",
+      "skriptRef": {
+        "abschnitt": "9.3.1",
+        "seite": 390,
+        "nummer": "(eE), (iE), (iM)"
+      },
+      "braucht": [
+        "numpy",
+        "scipy",
+        "matplotlib"
+      ],
+      "beschreibung": "<p>Das mathematische Pendel $\\ddot\\alpha=-\\frac gl\\sin\\alpha$ mit $l=0.6$, $g=9.81$ wird als System erster Ordnung $y=(\\alpha,\\dot\\alpha)$ geschrieben.</p><ol><li>Implementieren Sie je einen Schritt von: explizites Euler, implizites Euler, implizite Mittelpunktsregel, velocity-Verlet. Für die impliziten Verfahren lösen Sie die nichtlineare Gleichung mit <code>scipy.optimize.root</code>, Startwert ist ein expliziter Euler-Schritt.</li><li>Bestimmen Sie die Konvergenzordnung bei $T=0.2$ gegen eine Referenzlösung mit <code>solve_ivp</code>.</li><li>Vergleichen Sie das Energieverhalten für $T=4$, $N=500$.</li></ol><p>$$x_1=x_0+hv_0+\\tfrac{h^2}2a(x_0),\\qquad v_1=v_0+\\tfrac h2\\big(a(x_0)+a(x_1)\\big)\\qquad\\text{(velocity-Verlet)}$$</p><p><b>Was man sieht.</b> Ordnungen $1,1,2,2$. Die Energie wächst bei eE, fällt bei iE und bleibt bei iM und Verlet über lange Zeit fast konstant.</p>",
+      "hinweisUmgebung": "Das Aufgabenblatt <code>afgabependel.pdf</code> liegt dem Material nicht bei. Der Text ist aus dem Code rekonstruiert. Verlet arbeitet hier auf demselben Zustandsvektor $(\\alpha,\\dot\\alpha)$ wie die anderen Verfahren, und die vielen Einzelbilder sind zu zwei Grafiken zusammengefasst.",
+      "luecken_template": "import numpy as np\nimport matplotlib.pyplot as plt\nfrom scipy.integrate import solve_ivp\nfrom scipy.optimize import root\n\nOM2 = 9.81 / 0.6       # g / l\n\n\ndef beschleunigung(t, alpha):\n    return -OM2 * np.sin(alpha)\n\n\ndef pendel_rhs(t, y):\n    \"\"\"y = (Winkel, Winkelgeschwindigkeit)\"\"\"\n    return np.array(«L1»)\n\n\ndef ee_step(f, y0, t0, h):\n    return y0 + h * f(t0, y0)\n\n\ndef ie_step(f, y0, t0, h):\n    F = lambda y1: «L2»\n    return root(F, ee_step(f, y0, t0, h), tol=1e-12).x\n\n\ndef im_step(f, y0, t0, h):\n    F = lambda y1: y1 - y0 - h * «L3»\n    return root(F, ee_step(f, y0, t0, h), tol=1e-12).x\n\n\ndef vv_step(a, y0, t0, h):\n    \"\"\"velocity-Verlet, a ist die Beschleunigung (nicht die rechte Seite!)\"\"\"\n    x0, v0 = y0\n    x1 = x0 + h * v0 + 0.5 * h**2 * a(t0, x0)\n    v1 = v0 + «L4»\n    return np.array([x1, v1])\n\n\ndef integrate(step, f, y0, T, N):\n    h = T / N\n    y = np.zeros((N + 1, len(y0)))\n    y[0] = y0\n    for i in range(N):\n        y[i + 1] = step(f, y[i], i * h, h)\n    return np.linspace(0, T, N + 1), y\n\n\ndef energie(y):\n    \"\"\"Gesamtenergie (pro m l^2) fuer jede Zeile (alpha, alpha')\"\"\"\n    return «L5»\n\n\nverfahren = {'ee': (ee_step, pendel_rhs), 'ie': (ie_step, pendel_rhs),\n             'im': (im_step, pendel_rhs), 'vv': (vv_step, beschleunigung)}\ny0 = np.array([1.4855, 0.0])\n\n# Konvergenzordnung\nT = 0.2\nref = solve_ivp(pendel_rhs, (0, T), y0, rtol=1e-12, atol=1e-12).y[:, -1]\nNs = 2 ** np.arange(4, 9)\nordnung = {}\nplt.figure()\nfor name, (step, f) in verfahren.items():\n    err = np.array([np.linalg.norm(integrate(step, f, y0, T, N)[1][-1] - ref) for N in Ns])\n    ordnung[name] = -np.polyfit(np.log(Ns), np.log(np.maximum(err, 1e-16)), 1)[0]\n    plt.loglog(Ns, err, 'o-', label=f'{name}: Ordnung {ordnung[name]:.2f}')\nplt.grid(True); plt.legend(); plt.xlabel('N'); plt.ylabel('Fehler bei T')\nprint({k: round(float(v), 2) for k, v in ordnung.items()})\n\n# Energie\nplt.figure()\nE = {}\nfor name, (step, f) in verfahren.items():\n    t, y = integrate(step, f, y0, 4.0, 500)\n    E[name] = energie(y)\n    plt.plot(t, E[name], label=name)\nplt.grid(True); plt.legend(); plt.xlabel('t'); plt.ylabel('Gesamtenergie')\n",
+      "luecken": [
+        {
+          "id": "L1",
+          "loesung": "[y[1], beschleunigung(t, y[0])]",
+          "optionen": [
+            "[y[1], -beschleunigung(t, y[0])]",
+            "[beschleunigung(t, y[0]), y[1]]",
+            "[y[0], beschleunigung(t, y[1])]",
+            "[y[1], beschleunigung(t, y[0])]"
+          ],
+          "richtig": 3,
+          "erklaerung": "$\\dot y_0=y_1$ (Winkelgeschwindigkeit) und $\\dot y_1=-\\frac gl\\sin y_0$. Das Minus steckt schon in <code>beschleunigung</code>.",
+          "hinweis": "Ableitung von (Winkel, Geschwindigkeit) ist (Geschwindigkeit, Beschleunigung)."
+        },
+        {
+          "id": "L2",
+          "loesung": "y1 - y0 - h * f(t0 + h, y1)",
+          "optionen": [
+            "y1 - y0 - h * f(t0 + h, y1)",
+            "y0 + h * f(t0 + h, y1)",
+            "y1 - y0 - h * f(t0, y0)",
+            "y1 - y0 + h * f(t0 + h, y1)"
+          ],
+          "richtig": 0,
+          "erklaerung": "$y_1=y_0+hf(t_1,y_1)$ in Nullstellenform. Mit $f(t_0,y_0)$ ist es das explizite Verfahren.",
+          "hinweis": "Alles auf eine Seite bringen, Steigung am <i>Ende</i> des Schritts."
+        },
+        {
+          "id": "L3",
+          "loesung": "f(t0 + 0.5*h, 0.5*(y0 + y1))",
+          "optionen": [
+            "f(t0 + h, y1)",
+            "f(t0 + 0.5*h, y0)",
+            "f(t0 + 0.5*h, 0.5*(y0 + y1))",
+            "0.5 * f(t0 + h, y0 + y1)"
+          ],
+          "richtig": 2,
+          "erklaerung": "Steigung in der Mitte: Zeit $t_0+\\frac h2$ und Mittelwert $\\frac{y_0+y_1}2$.",
+          "hinweis": "Mittelpunkt in der Zeit und im Zustand."
+        },
+        {
+          "id": "L4",
+          "loesung": "0.5 * h * (a(t0, x0) + a(t0 + h, x1))",
+          "optionen": [
+            "h * a(t0, x0)",
+            "h * (a(t0, x0) + a(t0 + h, x1))",
+            "0.5 * h * (a(t0, x0) + a(t0 + h, x1))",
+            "0.5 * h * (a(t0, x0) + a(t0, x0))"
+          ],
+          "richtig": 2,
+          "erklaerung": "Trapezregel für die Geschwindigkeit: Mittel aus alter und <i>neuer</i> Beschleunigung. Nur mit der alten fällt die Ordnung und die Energie driftet.",
+          "hinweis": "Die neue Position $x_1$ ist schon bekannt."
+        },
+        {
+          "id": "L5",
+          "loesung": "0.5 * y[:, 1]**2 + OM2 * (1 - np.cos(y[:, 0]))",
+          "optionen": [
+            "0.5 * y[:, 1]**2 - OM2 * (1 - np.cos(y[:, 0]))",
+            "0.5 * y[:, 0]**2 + OM2 * (1 - np.cos(y[:, 1]))",
+            "0.5 * y[:, 1]**2 + OM2 * (1 - np.cos(y[:, 0]))",
+            "0.5 * y[:, 1]**2 + OM2 * np.sin(y[:, 0])"
+          ],
+          "richtig": 2,
+          "erklaerung": "$E=\\frac12\\dot\\alpha^2+\\frac gl(1-\\cos\\alpha)$. Kontrolle: $\\dot E=\\dot\\alpha(\\ddot\\alpha+\\frac gl\\sin\\alpha)=0$.",
+          "hinweis": "Ableiten und prüfen, ob $\\dot E=0$ herauskommt."
+        }
+      ],
+      "template": "import numpy as np\nimport matplotlib.pyplot as plt\nfrom scipy.integrate import solve_ivp\nfrom scipy.optimize import root\n\nOM2 = 9.81 / 0.6       # g / l\n\n\ndef beschleunigung(t, alpha):\n    return -OM2 * np.sin(alpha)\n\n\ndef pendel_rhs(t, y):\n    \"\"\"y = (Winkel, Winkelgeschwindigkeit)\"\"\"\n    return 0*y  # TODO: rechte Seite als System 1. Ordnung\n\n\ndef ee_step(f, y0, t0, h):\n    return y0  # TODO: explizites Euler\n\n\ndef ie_step(f, y0, t0, h):\n    return y0  # TODO: implizites Euler\n\n\ndef im_step(f, y0, t0, h):\n    return y0  # TODO: implizite Mittelpunktsregel\n\n\ndef vv_step(a, y0, t0, h):\n    \"\"\"velocity-Verlet, a ist die Beschleunigung (nicht die rechte Seite!)\"\"\"\n    x0, v0 = y0\n    return y0  # TODO: velocity-Verlet\n\n\ndef integrate(step, f, y0, T, N):\n    h = T / N\n    y = np.zeros((N + 1, len(y0)))\n    y[0] = y0\n    for i in range(N):\n        y[i + 1] = step(f, y[i], i * h, h)\n    return np.linspace(0, T, N + 1), y\n\n\ndef energie(y):\n    \"\"\"Gesamtenergie (pro m l^2) fuer jede Zeile (alpha, alpha')\"\"\"\n    return 0*y[:, 0] + 1.0  # TODO: kinetische + potentielle Energie\n\n\nverfahren = {'ee': (ee_step, pendel_rhs), 'ie': (ie_step, pendel_rhs),\n             'im': (im_step, pendel_rhs), 'vv': (vv_step, beschleunigung)}\ny0 = np.array([1.4855, 0.0])\n\n# Konvergenzordnung\nT = 0.2\nref = solve_ivp(pendel_rhs, (0, T), y0, rtol=1e-12, atol=1e-12).y[:, -1]\nNs = 2 ** np.arange(4, 9)\nordnung = {}\nplt.figure()\nfor name, (step, f) in verfahren.items():\n    err = np.array([np.linalg.norm(integrate(step, f, y0, T, N)[1][-1] - ref) for N in Ns])\n    ordnung[name] = -np.polyfit(np.log(Ns), np.log(np.maximum(err, 1e-16)), 1)[0]\n    plt.loglog(Ns, err, 'o-', label=f'{name}: Ordnung {ordnung[name]:.2f}')\nplt.grid(True); plt.legend(); plt.xlabel('N'); plt.ylabel('Fehler bei T')\nprint({k: round(float(v), 2) for k, v in ordnung.items()})\n\n# Energie\nplt.figure()\nE = {}\nfor name, (step, f) in verfahren.items():\n    t, y = integrate(step, f, y0, 4.0, 500)\n    E[name] = energie(y)\n    plt.plot(t, E[name], label=name)\nplt.grid(True); plt.legend(); plt.xlabel('t'); plt.ylabel('Gesamtenergie')\n",
+      "loesung": "import numpy as np\nimport matplotlib.pyplot as plt\nfrom scipy.integrate import solve_ivp\nfrom scipy.optimize import root\n\nOM2 = 9.81 / 0.6       # g / l\n\n\ndef beschleunigung(t, alpha):\n    return -OM2 * np.sin(alpha)\n\n\ndef pendel_rhs(t, y):\n    \"\"\"y = (Winkel, Winkelgeschwindigkeit)\"\"\"\n    return np.array([y[1], beschleunigung(t, y[0])])\n\n\ndef ee_step(f, y0, t0, h):\n    return y0 + h * f(t0, y0)\n\n\ndef ie_step(f, y0, t0, h):\n    F = lambda y1: y1 - y0 - h * f(t0 + h, y1)\n    return root(F, ee_step(f, y0, t0, h), tol=1e-12).x\n\n\ndef im_step(f, y0, t0, h):\n    F = lambda y1: y1 - y0 - h * f(t0 + 0.5*h, 0.5*(y0 + y1))\n    return root(F, ee_step(f, y0, t0, h), tol=1e-12).x\n\n\ndef vv_step(a, y0, t0, h):\n    \"\"\"velocity-Verlet, a ist die Beschleunigung (nicht die rechte Seite!)\"\"\"\n    x0, v0 = y0\n    x1 = x0 + h * v0 + 0.5 * h**2 * a(t0, x0)\n    v1 = v0 + 0.5 * h * (a(t0, x0) + a(t0 + h, x1))\n    return np.array([x1, v1])\n\n\ndef integrate(step, f, y0, T, N):\n    h = T / N\n    y = np.zeros((N + 1, len(y0)))\n    y[0] = y0\n    for i in range(N):\n        y[i + 1] = step(f, y[i], i * h, h)\n    return np.linspace(0, T, N + 1), y\n\n\ndef energie(y):\n    \"\"\"Gesamtenergie (pro m l^2) fuer jede Zeile (alpha, alpha')\"\"\"\n    return 0.5 * y[:, 1]**2 + OM2 * (1 - np.cos(y[:, 0]))\n\n\nverfahren = {'ee': (ee_step, pendel_rhs), 'ie': (ie_step, pendel_rhs),\n             'im': (im_step, pendel_rhs), 'vv': (vv_step, beschleunigung)}\ny0 = np.array([1.4855, 0.0])\n\n# Konvergenzordnung\nT = 0.2\nref = solve_ivp(pendel_rhs, (0, T), y0, rtol=1e-12, atol=1e-12).y[:, -1]\nNs = 2 ** np.arange(4, 9)\nordnung = {}\nplt.figure()\nfor name, (step, f) in verfahren.items():\n    err = np.array([np.linalg.norm(integrate(step, f, y0, T, N)[1][-1] - ref) for N in Ns])\n    ordnung[name] = -np.polyfit(np.log(Ns), np.log(np.maximum(err, 1e-16)), 1)[0]\n    plt.loglog(Ns, err, 'o-', label=f'{name}: Ordnung {ordnung[name]:.2f}')\nplt.grid(True); plt.legend(); plt.xlabel('N'); plt.ylabel('Fehler bei T')\nprint({k: round(float(v), 2) for k, v in ordnung.items()})\n\n# Energie\nplt.figure()\nE = {}\nfor name, (step, f) in verfahren.items():\n    t, y = integrate(step, f, y0, 4.0, 500)\n    E[name] = energie(y)\n    plt.plot(t, E[name], label=name)\nplt.grid(True); plt.legend(); plt.xlabel('t'); plt.ylabel('Gesamtenergie')\n",
+      "test": {
+        "typ": "werte",
+        "pruefcode": "import numpy as np\nassert np.allclose(pendel_rhs(0.0, np.array([0.5, 2.0])), [2.0, -9.81/0.6*np.sin(0.5)]), 'rechte Seite falsch'\ng = lambda t, y: np.array([t - 3.0*y[0]])\nz, h = np.array([1.0]), 0.1\nassert np.allclose(ee_step(g, z, 0.2, h), 1 + h*(0.2 - 3)), 'explizites Euler: ein Schritt fuer y\\' = t - 3y stimmt nicht'\nassert np.allclose(ie_step(g, z, 0.2, h), (1 + h*0.3)/(1 + 3*h)), 'implizites Euler: ein Schritt fuer y\\' = t - 3y stimmt nicht'\nassert np.allclose(im_step(g, z, 0.2, h), (1 + h*(0.25 - 1.5))/(1 + 1.5*h)), 'implizite Mittelpunktsregel: ein Schritt fuer y\\' = t - 3y stimmt nicht'\nfor n, p in (('ee', 1), ('ie', 1), ('im', 2), ('vv', 2)):\n    assert abs(ordnung[n] - p) < 0.15, f'{n}: Ordnung {p} erwartet, gemessen {ordnung[n]:.2f}'\nyt = np.array([[0.3, 1.2], [1.0, -0.4]])\nassert np.allclose(energie(yt), 0.5*yt[:, 1]**2 + 9.81/0.6*(1 - np.cos(yt[:, 0]))), 'Energie falsch'\nassert E['ee'][-1] > 1.1*E['ee'][0] and E['ie'][-1] < 0.9*E['ie'][0], 'eE gewinnt, iE verliert Energie'\nassert max(abs(E['vv'] - E['vv'][0])) < 0.01*E['vv'][0] and max(abs(E['im'] - E['im'][0])) < 0.01*E['im'][0], 'iM und Verlet erhalten die Energie fast'\n"
+      },
+      "referenzPlot": [
+        "assets/ref/ce-w15-pendel-1.png",
+        "assets/ref/ce-w15-pendel-2.png"
+      ]
+    },
+    {
+      "id": "ce-w15-streuung",
+      "titel": "Trajektorie bei Streuung",
+      "quelle": "codeexpert/NumCS_Serie06-Zeitintegratoren.zip",
+      "skriptRef": {
+        "abschnitt": "9.2",
+        "seite": 383,
+        "nummer": "Störmer-Verlet (Aufschrieb S. 317–319)"
+      },
+      "braucht": [
+        "numpy",
+        "matplotlib"
+      ],
+      "beschreibung": "<p>Ein Teilchen wird an einem Lennard-Jones-Potential gestreut: $$\\ddot{\\vec r}=-\\nabla U,\\qquad U=4\\Big(\\frac1{r^{12}}-\\frac1{r^6}\\Big),\\qquad r^2=x^2+y^2.$$</p><p>Simulieren Sie die Trajektorien mit dem Störmer-Verlet-Verfahren, einmal als Einschritt- und einmal als Zweischrittverfahren. Start $(-10,b)$ mit $b=0.15,0.3,\\dots,3$, Geschwindigkeit $(1,0)$, $\\Delta t=0.02$, $T=15$.</p><p><b>Beschleunigung.</b> $-\\frac{dU}{dr}=\\frac{48}{r^{13}}-\\frac{24}{r^7}$ in Richtung $\\frac{\\vec r}r$, also $\\ddot{\\vec r}=24\\,\\vec r\\,\\big(\\frac2{r^{14}}-\\frac1{r^8}\\big)$.</p><p><b>Zweischritt.</b> $\\vec r_{k+1}=2\\vec r_k-\\vec r_{k-1}+h^2a(\\vec r_k)$. Der erste Schritt braucht die Anfangsgeschwindigkeit: $\\vec r_1=\\vec r_0+h\\vec v_0+\\frac{h^2}2a(\\vec r_0)$. Beide Formen liefern (bis auf Rundung) dieselben Positionen, das Zweischrittverfahren braucht halb so viele Auswertungen und speichert keine Geschwindigkeit.</p>",
+      "luecken_template": "import numpy as np\nimport matplotlib.pyplot as plt\n\n\ndef lennard_acceleration(xy):\n    \"\"\"Beschleunigung im Lennard-Jones-Potential, xy = [x, y]\"\"\"\n    r = np.linalg.norm(xy)\n    return «L1»\n\n\ndef einschritt_stoermer_verlet(rhs, xy0, v0, n_steps, t_end):\n    \"\"\"Einschritt-Form. Rueckgabe: t, Positionen (n_steps+1, 2)\"\"\"\n    t, dt = np.linspace(0, t_end, n_steps + 1, retstep=True)\n    xy = np.zeros((n_steps + 1, 2))\n    xy[0] = xy0\n    v = np.array(v0, dtype=float)\n    for i in range(n_steps):\n        v12 = v + «L2»\n        xy[i + 1] = xy[i] + dt * v12\n        v = v12 + 0.5 * dt * «L3»\n    return t, xy\n\n\ndef zweischritt_stoermer_verlet(rhs, xy0, v0, n_steps, t_end):\n    \"\"\"Zweischritt-Form, ohne Geschwindigkeit\"\"\"\n    t, dt = np.linspace(0, t_end, n_steps + 1, retstep=True)\n    xy = np.zeros((n_steps + 1, 2))\n    xy[0] = xy0\n    xy[1] = «L4»\n    for i in range(1, n_steps):\n        xy[i + 1] = «L5»\n    return t, xy\n\n\nt_end, dt = 15.0, 0.02\nn_steps = int(round(t_end / dt))\nv0 = np.array([1.0, 0.0])\nfig, axes = plt.subplots(1, 2, figsize=(12, 5), sharey=True)\nbahnen = {}\nfor ax, solver in zip(axes, (einschritt_stoermer_verlet, zweischritt_stoermer_verlet)):\n    for b in 0.15 * np.arange(1, 21):\n        t, xy = solver(lennard_acceleration, np.array([-10.0, b]), v0, n_steps, t_end)\n        ax.plot(xy[:, 0], xy[:, 1])\n        bahnen[solver.__name__, round(b, 2)] = xy\n    ax.set_title(solver.__name__); ax.grid(True); ax.set_xlabel('$x$'); ax.set_ylabel('$y$')\n",
+      "luecken": [
+        {
+          "id": "L1",
+          "loesung": "24.0 * xy * (2.0 / r**14 - 1.0 / r**8)",
+          "optionen": [
+            "-24.0 * xy * (2.0 / r**14 - 1.0 / r**8)",
+            "4.0 * xy * (1.0 / r**12 - 1.0 / r**6)",
+            "24.0 * xy * (2.0 / r**14 - 1.0 / r**8)",
+            "24.0 * xy * (2.0 / r**13 - 1.0 / r**7)"
+          ],
+          "richtig": 2,
+          "erklaerung": "$-U'(r)=\\frac{48}{r^{13}}-\\frac{24}{r^7}$, dazu der Richtungsvektor $\\vec r/r$. Das $1/r$ der Normierung erhöht die Exponenten auf $14$ und $8$. Für kleine $r$ muss die Kraft abstossend sein.",
+          "hinweis": "Kettenregel: $\\nabla U=U'(r)\\,\\frac{\\vec r}r$."
+        },
+        {
+          "id": "L2",
+          "loesung": "0.5 * dt * rhs(xy[i])",
+          "optionen": [
+            "0.5 * dt**2 * rhs(xy[i])",
+            "0.5 * dt * rhs(xy[i])",
+            "dt * rhs(xy[i])",
+            "0.5 * dt * rhs(xy[0])"
+          ],
+          "richtig": 1,
+          "erklaerung": "Halber Geschwindigkeitsschritt mit der Kraft am alten Ort. $\\frac{h^2}2$ gehört zur Position, nicht zur Geschwindigkeit.",
+          "hinweis": "$v_{k+1/2}=v_k+\\frac h2a(x_k)$."
+        },
+        {
+          "id": "L3",
+          "loesung": "rhs(xy[i + 1])",
+          "optionen": [
+            "rhs(xy[i])",
+            "rhs(0.5*(xy[i] + xy[i + 1]))",
+            "rhs(xy[i + 1])",
+            "v12"
+          ],
+          "richtig": 2,
+          "erklaerung": "Die zweite Hälfte verwendet die Kraft am <i>neuen</i> Ort. Nur so ist das Verfahren symmetrisch und von Ordnung 2.",
+          "hinweis": "Wo ist das Teilchen nach dem Positionsschritt?"
+        },
+        {
+          "id": "L4",
+          "loesung": "xy[0] + dt * v0 + 0.5 * dt**2 * rhs(xy[0])",
+          "optionen": [
+            "xy[0] + dt * v0 + dt**2 * rhs(xy[0])",
+            "xy[0] + dt * v0",
+            "2 * xy[0] + dt**2 * rhs(xy[0])",
+            "xy[0] + dt * v0 + 0.5 * dt**2 * rhs(xy[0])"
+          ],
+          "richtig": 3,
+          "erklaerung": "Taylor bis zur zweiten Ordnung. Ein blosser Euler-Schritt hat einen Startfehler $\\mathcal O(h^2)$, der sich linear fortpflanzt, und stimmt nicht mit der Einschritt-Form überein.",
+          "hinweis": "Anfangsgeschwindigkeit und Beschleunigung verwenden."
+        },
+        {
+          "id": "L5",
+          "loesung": "2*xy[i] - xy[i - 1] + dt**2 * rhs(xy[i])",
+          "optionen": [
+            "2*xy[i] - xy[i - 1] + dt * rhs(xy[i])",
+            "2*xy[i] + xy[i - 1] + dt**2 * rhs(xy[i])",
+            "2*xy[i] - xy[i - 1] + dt**2 * rhs(xy[i])",
+            "2*xy[i] - xy[i - 1] + 0.5 * dt**2 * rhs(xy[i])"
+          ],
+          "richtig": 2,
+          "erklaerung": "Zentrale zweite Differenz: $\\frac{r_{k+1}-2r_k+r_{k-1}}{h^2}=a(r_k)$, nach $r_{k+1}$ aufgelöst.",
+          "hinweis": "Zweite Ableitung durch zentrale Differenz ersetzen und auflösen."
+        }
+      ],
+      "template": "import numpy as np\nimport matplotlib.pyplot as plt\n\n\ndef lennard_acceleration(xy):\n    \"\"\"Beschleunigung im Lennard-Jones-Potential, xy = [x, y]\"\"\"\n    return 0*xy  # TODO: -grad U\n\n\ndef einschritt_stoermer_verlet(rhs, xy0, v0, n_steps, t_end):\n    \"\"\"Einschritt-Form. Rueckgabe: t, Positionen (n_steps+1, 2)\"\"\"\n    t, dt = np.linspace(0, t_end, n_steps + 1, retstep=True)\n    xy = np.zeros((n_steps + 1, 2))\n    xy[0] = xy0\n    v = np.array(v0, dtype=float)\n    # TODO: halber Schritt v, ganzer Schritt xy, halber Schritt v\n    return t, xy\n\n\ndef zweischritt_stoermer_verlet(rhs, xy0, v0, n_steps, t_end):\n    \"\"\"Zweischritt-Form, ohne Geschwindigkeit\"\"\"\n    t, dt = np.linspace(0, t_end, n_steps + 1, retstep=True)\n    xy = np.zeros((n_steps + 1, 2))\n    xy[0] = xy0\n    # TODO: Startschritt und Rekursion\n    return t, xy\n\n\nt_end, dt = 15.0, 0.02\nn_steps = int(round(t_end / dt))\nv0 = np.array([1.0, 0.0])\nfig, axes = plt.subplots(1, 2, figsize=(12, 5), sharey=True)\nbahnen = {}\nfor ax, solver in zip(axes, (einschritt_stoermer_verlet, zweischritt_stoermer_verlet)):\n    for b in 0.15 * np.arange(1, 21):\n        t, xy = solver(lennard_acceleration, np.array([-10.0, b]), v0, n_steps, t_end)\n        ax.plot(xy[:, 0], xy[:, 1])\n        bahnen[solver.__name__, round(b, 2)] = xy\n    ax.set_title(solver.__name__); ax.grid(True); ax.set_xlabel('$x$'); ax.set_ylabel('$y$')\n",
+      "loesung": "import numpy as np\nimport matplotlib.pyplot as plt\n\n\ndef lennard_acceleration(xy):\n    \"\"\"Beschleunigung im Lennard-Jones-Potential, xy = [x, y]\"\"\"\n    r = np.linalg.norm(xy)\n    return 24.0 * xy * (2.0 / r**14 - 1.0 / r**8)\n\n\ndef einschritt_stoermer_verlet(rhs, xy0, v0, n_steps, t_end):\n    \"\"\"Einschritt-Form. Rueckgabe: t, Positionen (n_steps+1, 2)\"\"\"\n    t, dt = np.linspace(0, t_end, n_steps + 1, retstep=True)\n    xy = np.zeros((n_steps + 1, 2))\n    xy[0] = xy0\n    v = np.array(v0, dtype=float)\n    for i in range(n_steps):\n        v12 = v + 0.5 * dt * rhs(xy[i])\n        xy[i + 1] = xy[i] + dt * v12\n        v = v12 + 0.5 * dt * rhs(xy[i + 1])\n    return t, xy\n\n\ndef zweischritt_stoermer_verlet(rhs, xy0, v0, n_steps, t_end):\n    \"\"\"Zweischritt-Form, ohne Geschwindigkeit\"\"\"\n    t, dt = np.linspace(0, t_end, n_steps + 1, retstep=True)\n    xy = np.zeros((n_steps + 1, 2))\n    xy[0] = xy0\n    xy[1] = xy[0] + dt * v0 + 0.5 * dt**2 * rhs(xy[0])\n    for i in range(1, n_steps):\n        xy[i + 1] = 2*xy[i] - xy[i - 1] + dt**2 * rhs(xy[i])\n    return t, xy\n\n\nt_end, dt = 15.0, 0.02\nn_steps = int(round(t_end / dt))\nv0 = np.array([1.0, 0.0])\nfig, axes = plt.subplots(1, 2, figsize=(12, 5), sharey=True)\nbahnen = {}\nfor ax, solver in zip(axes, (einschritt_stoermer_verlet, zweischritt_stoermer_verlet)):\n    for b in 0.15 * np.arange(1, 21):\n        t, xy = solver(lennard_acceleration, np.array([-10.0, b]), v0, n_steps, t_end)\n        ax.plot(xy[:, 0], xy[:, 1])\n        bahnen[solver.__name__, round(b, 2)] = xy\n    ax.set_title(solver.__name__); ax.grid(True); ax.set_xlabel('$x$'); ax.set_ylabel('$y$')\n",
+      "test": {
+        "typ": "werte",
+        "pruefcode": "import numpy as np\nU = lambda p: 4*((p @ p)**-6 - (p @ p)**-3)\nfor p in (np.array([1.1, 0.3]), np.array([-0.9, 0.7])):\n    h = 1e-6\n    g = np.array([(U(p + h*e) - U(p - h*e))/(2*h) for e in np.eye(2)])\n    assert np.allclose(lennard_acceleration(p), -g, rtol=1e-5), 'lennard_acceleration ist nicht -grad U'\n# harmonischer Oszillator: exakte Loesung bekannt, Ordnung 2\nf = lambda q: -q\ndef fehler(sol, N): return np.linalg.norm(sol(f, np.array([1.0, 0.0]), np.array([0.0, 1.0]), N, 2.0)[1][-1] - [np.cos(2.0), np.sin(2.0)])\nfor s in (einschritt_stoermer_verlet, zweischritt_stoermer_verlet):\n    e1, e2 = fehler(s, 100), fehler(s, 200)\n    assert e1 < 1e-3, f'{s.__name__}: Loesung des harmonischen Oszillators ist falsch'\n    assert 1.8 < np.log2(e1/e2) < 2.2, f'{s.__name__}: Ordnung 2 erwartet, gemessen {np.log2(e1/e2):.2f}'\nk1 = bahnen['einschritt_stoermer_verlet', 1.5]; k2 = bahnen['zweischritt_stoermer_verlet', 1.5]\nassert np.allclose(k1, k2, atol=1e-6), 'beide Formen muessen dieselben Positionen liefern'\n"
+      },
+      "referenzPlot": "assets/ref/ce-w15-streuung.png"
+    },
+    {
+      "id": "ce-w15-logistisch",
+      "titel": "Exakte Lösungen der logistischen Differentialgleichung",
+      "quelle": "codeexpert/NumCS_Serie06-Zeitintegratoren.zip",
+      "skriptRef": {
+        "abschnitt": "9.2.2",
+        "seite": 388,
+        "nummer": "Bsp. 9.2.15, (9.2.7)"
+      },
+      "braucht": [
+        "numpy",
+        "matplotlib"
+      ],
+      "beschreibung": "<p>Reproduzieren Sie Abbildung 9.2.16: Richtungsfeld und Lösungskurven von $$\\dot y=y(\\alpha-\\beta y),\\qquad\\alpha=\\beta=5.$$</p><p>Verwenden Sie <code>plt.quiver</code>. An jedem Gitterpunkt $(t,y)$ zeigt der Pfeil in Richtung $(1,f(y))$, auf Länge $1$ normiert. Dazu 16 exakte Lösungen $$y(t)=\\frac{\\alpha y_0}{\\beta y_0+(\\alpha-\\beta y_0)\\mathrm e^{-\\alpha t}}.$$</p><p><b>Ablesen.</b> $y=\\alpha/\\beta=1$ zieht an, $y=0$ stösst ab. Alle Lösungen mit $y_0>0$ streben gegen $1$.</p>",
+      "luecken_template": "import numpy as np\nimport matplotlib.pyplot as plt\n\n\ndef f(y, alpha=5.0, beta=5.0):\n    return «L1»\n\n\ndef exactsolLE(t, y0, alpha=5.0, beta=5.0):\n    return «L2»\n\n\n# Gitter: t fuer die Zeit, y fuer den Zustand\nt_range = np.linspace(0, 1.2, 12)\ny_range = np.linspace(0., 1.5, 16)\nT, Y = «L3»\n\n# Richtungsvektoren, auf Laenge 1 normiert\ndt = np.ones(T.shape)\ndy = «L4»\nnorm = np.sqrt(dt**2 + dy**2)\ndt, dy = dt / norm, dy / norm\n\nplt.figure(figsize=(9, 5))\nplt.quiver(T, Y, dt, dy, color='tab:cyan', alpha=0.6, pivot='tail')\nt = np.linspace(t_range[0], t_range[-1], 100)\nfor y0 in np.linspace(y_range[0], y_range[-1], 16):\n    plt.plot(t, exactsolLE(t, y0), 'm-')\nplt.axhline(0, color='black', lw=1)\nplt.axhline(1, color='red', linestyle='--', label=r'Fixpunkt $\\alpha/\\beta$')\nplt.xlabel('$t$'); plt.ylabel('$y$'); plt.legend(); plt.grid(alpha=0.3)\nplt.title(r'Logistische Gleichung, $\\alpha=\\beta=5$')\n",
+      "luecken": [
+        {
+          "id": "L1",
+          "loesung": "y * (alpha - beta*y)",
+          "optionen": [
+            "y * (alpha - beta*y)",
+            "y * (beta - alpha*y)",
+            "alpha - beta*y",
+            "alpha*y + beta*y**2"
+          ],
+          "richtig": 0,
+          "erklaerung": "Wachstum proportional zu $y$, gebremst durch $-\\beta y^2$. Nullstellen (Fixpunkte) sind $0$ und $\\alpha/\\beta$.",
+          "hinweis": "Die Fixpunkte müssen $0$ und $\\alpha/\\beta$ sein."
+        },
+        {
+          "id": "L2",
+          "loesung": "alpha*y0 / (beta*y0 + (alpha - beta*y0)*np.exp(-alpha*t))",
+          "optionen": [
+            "alpha*y0 / (beta*y0 + (alpha - beta*y0)*np.exp(-alpha*t))",
+            "alpha*y0 / (beta*y0 + (alpha - beta*y0)*np.exp(alpha*t))",
+            "y0 * np.exp(alpha*t)",
+            "alpha*y0 / (beta*y0 + (alpha + beta*y0)*np.exp(-alpha*t))"
+          ],
+          "richtig": 0,
+          "erklaerung": "Probe: bei $t=0$ kommt $y_0$ heraus, für $t\\to\\infty$ bleibt $\\alpha/\\beta$. Mit $\\mathrm e^{+\\alpha t}$ strebt alles gegen $0$.",
+          "hinweis": "Teste $t=0$ und $t\\to\\infty$."
+        },
+        {
+          "id": "L3",
+          "loesung": "np.meshgrid(t_range, y_range)",
+          "optionen": [
+            "np.meshgrid(y_range, t_range)",
+            "(t_range, y_range)",
+            "np.meshgrid(t_range, y_range)",
+            "np.outer(t_range, y_range), np.outer(y_range, t_range)"
+          ],
+          "richtig": 2,
+          "erklaerung": "<code>meshgrid(x, y)</code> gibt zwei Matrizen der Form (Anzahl $y$, Anzahl $x$) zurück: erste Koordinate waagrecht.",
+          "hinweis": "Waagrechte Koordinate zuerst."
+        },
+        {
+          "id": "L4",
+          "loesung": "f(Y)",
+          "optionen": [
+            "f(T)",
+            "np.ones(T.shape)",
+            "exactsolLE(T, Y)",
+            "f(Y)"
+          ],
+          "richtig": 3,
+          "erklaerung": "Die Steigung der Lösungskurve durch $(t,y)$ ist $\\dot y=f(y)$. Sie hängt hier nur von $y$ ab (autonom).",
+          "hinweis": "Was ist die Steigung der Lösung im Punkt $(t,y)$?"
+        }
+      ],
+      "template": "import numpy as np\nimport matplotlib.pyplot as plt\n\n\ndef f(y, alpha=5.0, beta=5.0):\n    return 0*y  # TODO\n\n\ndef exactsolLE(t, y0, alpha=5.0, beta=5.0):\n    return 0*t + y0  # TODO\n\n\n# Gitter: t fuer die Zeit, y fuer den Zustand\nt_range = np.linspace(0, 1.2, 12)\ny_range = np.linspace(0., 1.5, 16)\nT, Y = np.zeros((16, 12)), np.zeros((16, 12))  # TODO\n\n# Richtungsvektoren, auf Laenge 1 normiert\ndt, dy = np.ones(T.shape), np.ones(T.shape)  # TODO\n\nplt.figure(figsize=(9, 5))\nplt.quiver(T, Y, dt, dy, color='tab:cyan', alpha=0.6, pivot='tail')\nt = np.linspace(t_range[0], t_range[-1], 100)\nfor y0 in np.linspace(y_range[0], y_range[-1], 16):\n    plt.plot(t, exactsolLE(t, y0), 'm-')\nplt.axhline(0, color='black', lw=1)\nplt.axhline(1, color='red', linestyle='--', label=r'Fixpunkt $\\alpha/\\beta$')\nplt.xlabel('$t$'); plt.ylabel('$y$'); plt.legend(); plt.grid(alpha=0.3)\nplt.title(r'Logistische Gleichung, $\\alpha=\\beta=5$')\n",
+      "loesung": "import numpy as np\nimport matplotlib.pyplot as plt\n\n\ndef f(y, alpha=5.0, beta=5.0):\n    return y * (alpha - beta*y)\n\n\ndef exactsolLE(t, y0, alpha=5.0, beta=5.0):\n    return alpha*y0 / (beta*y0 + (alpha - beta*y0)*np.exp(-alpha*t))\n\n\n# Gitter: t fuer die Zeit, y fuer den Zustand\nt_range = np.linspace(0, 1.2, 12)\ny_range = np.linspace(0., 1.5, 16)\nT, Y = np.meshgrid(t_range, y_range)\n\n# Richtungsvektoren, auf Laenge 1 normiert\ndt = np.ones(T.shape)\ndy = f(Y)\nnorm = np.sqrt(dt**2 + dy**2)\ndt, dy = dt / norm, dy / norm\n\nplt.figure(figsize=(9, 5))\nplt.quiver(T, Y, dt, dy, color='tab:cyan', alpha=0.6, pivot='tail')\nt = np.linspace(t_range[0], t_range[-1], 100)\nfor y0 in np.linspace(y_range[0], y_range[-1], 16):\n    plt.plot(t, exactsolLE(t, y0), 'm-')\nplt.axhline(0, color='black', lw=1)\nplt.axhline(1, color='red', linestyle='--', label=r'Fixpunkt $\\alpha/\\beta$')\nplt.xlabel('$t$'); plt.ylabel('$y$'); plt.legend(); plt.grid(alpha=0.3)\nplt.title(r'Logistische Gleichung, $\\alpha=\\beta=5$')\n",
+      "test": {
+        "typ": "werte",
+        "pruefcode": "import numpy as np\ny = np.array([0.0, 0.3, 1.0, 1.4])\nassert np.allclose(f(y), 5*y*(1 - y)) and np.allclose(f(y, 2.0, 4.0), y*(2 - 4*y)), 'f(y) = y (alpha - beta y)'\nassert abs(exactsolLE(0.0, 0.37) - 0.37) < 1e-14, 'exactsolLE muss bei t = 0 den Anfangswert liefern'\nfor a, b, y0 in ((5.0, 5.0, 0.2), (2.0, 4.0, 1.3)):\n    h = 1e-6; d = (exactsolLE(0.4 + h, y0, a, b) - exactsolLE(0.4 - h, y0, a, b))/(2*h)\n    w = exactsolLE(0.4, y0, a, b)\n    assert abs(d - w*(a - b*w)) < 1e-6, 'exactsolLE erfuellt die Differentialgleichung nicht'\nassert T.shape == (16, 12) and np.allclose(T[0], t_range) and np.allclose(Y[:, 0], y_range), 'Gitter: t waagrecht, y senkrecht'\nassert np.allclose(dt**2 + dy**2, 1), 'Pfeile muessen Laenge 1 haben'\nassert np.allclose(dy/dt, 5*Y*(1 - Y)), 'die Pfeile muessen Steigung f(y) haben'\n"
+      },
+      "referenzPlot": "assets/ref/ce-w15-logistisch.png"
+    },
+    {
+      "id": "ce-w15-explosion",
+      "titel": "Explosionsgleichung",
+      "quelle": "codeexpert/NumCS_Serie06-Zeitintegratoren.zip",
+      "skriptRef": {
+        "abschnitt": "9.2.2",
+        "seite": 387,
+        "nummer": "Bsp. 9.2.11, Abb. 9.2.12"
+      },
+      "braucht": [
+        "numpy",
+        "scipy",
+        "matplotlib"
+      ],
+      "beschreibung": "<p>Reproduzieren Sie Abbildung 9.2.12 für $\\dot y=\\lambda y^2$, $\\lambda=1$, mit numerischen Lösungen aus <code>scipy.integrate.solve_ivp</code> (<code>atol=1e-10, rtol=1e-10</code>). Startwerte $y(0)\\in\\{-0.5,-1,1,0.5\\}$, Zeitbereich $[-3,3]$.</p><p><b>Rückwärts in der Zeit.</b> $z(\\tau)=y(-\\tau)$ erfüllt $\\dot z=-\\lambda z^2$. Also dieselbe Funktion mit $\\lambda=-1$ lösen und gegen $-t$ auftragen (<code>args=(-1,)</code>). Alternativ erlaubt <code>solve_ivp</code> auch <code>t_span=(0, -3)</code>.</p><p><b>Explosion.</b> Die exakte Lösung $y=\\frac{y_0}{1-\\lambda y_0t}$ hat eine Polstelle bei $t^*=\\frac1{\\lambda y_0}$. Der Löser kommt nicht darüber hinaus: die Schrittweite wird winzig und er bricht mit <code>status = -1</code> ab. Das letzte <code>sol.t</code> ist damit eine gute Schätzung von $t^*$.</p>",
+      "luecken_template": "import numpy as np\nimport matplotlib.pyplot as plt\nfrom scipy.integrate import solve_ivp\n\n\ndef explosion_rhs(t, y, lam=1):\n    return «L1»\n\n\nt0, T = 0., 3.\nystart = [-0.5, -1, 1, 0.5]\ncolors = ['b', 'g', 'r', 'm']\nloesungen = {}\n\nfig, ax = plt.subplots()\nfor y0, col in zip(ystart, colors):\n    vor = solve_ivp(explosion_rhs, «L2», [y0], atol=1e-10, rtol=1e-10)\n    zur = solve_ivp(explosion_rhs, (t0, T), [y0], atol=1e-10, rtol=1e-10, args=«L3»)\n    ax.plot(vor.t, «L4», color=col, label=f'$y(0) = {y0}$')\n    ax.plot(«L5», zur.y[0], color=col)\n    loesungen[y0] = (vor, zur)\n\nax.set_xlim([-3, 3]); ax.set_ylim([-10, 10])\nax.set_xlabel('$t$'); ax.set_ylabel('$y(t)$'); ax.grid(); ax.legend(); ax.set_title('Explosion')\nfor y0, (vor, zur) in loesungen.items():\n    print(f\"y0 = {y0:5}: vorwaerts bis t = {vor.t[-1]:.6f} (status {vor.status}), rueckwaerts bis t = {-zur.t[-1]:.6f} (status {zur.status})\")\n",
+      "luecken": [
+        {
+          "id": "L1",
+          "loesung": "lam * y**2",
+          "optionen": [
+            "(lam * y)**2",
+            "lam / y",
+            "lam * y",
+            "lam * y**2"
+          ],
+          "richtig": 3,
+          "erklaerung": "$\\dot y=\\lambda y^2$. Bei $(\\lambda y)^2$ geht das Vorzeichen von $\\lambda$ verloren, das man für die Rückwärtslösung braucht.",
+          "hinweis": "Funktioniert die Formel auch für $\\lambda=-1$?"
+        },
+        {
+          "id": "L2",
+          "loesung": "(t0, T)",
+          "optionen": [
+            "[t0, T, 100]",
+            "(T, t0)",
+            "(t0, T)",
+            "np.linspace(t0, T, 100)"
+          ],
+          "richtig": 2,
+          "erklaerung": "<code>t_span</code> ist das Paar (Anfang, Ende). Ausgabezeiten gehören in <code>t_eval</code>. Mit <code>(T, t0)</code> gälte der Startwert bei $t=3$.",
+          "hinweis": "Signatur: <code>solve_ivp(fun, t_span, y0)</code>."
+        },
+        {
+          "id": "L3",
+          "loesung": "(-1,)",
+          "optionen": [
+            "(1,)",
+            "(-1,)",
+            "(0,)",
+            "(-T,)"
+          ],
+          "richtig": 1,
+          "erklaerung": "Zeitumkehr dreht das Vorzeichen der rechten Seite um. Das Komma macht daraus ein Tupel.",
+          "hinweis": "$\\frac{d}{d\\tau}y(-\\tau)=-f(y)$."
+        },
+        {
+          "id": "L4",
+          "loesung": "vor.y[0]",
+          "optionen": [
+            "vor.t",
+            "vor.y",
+            "vor.y[:, 0]",
+            "vor.y[0]"
+          ],
+          "richtig": 3,
+          "erklaerung": "<code>sol.y</code> hat die Form (Dimension, Zeitpunkte). Zeile $0$ ist die erste Komponente über die Zeit.",
+          "hinweis": "<code>sol.y.shape == (d, N)</code>."
+        },
+        {
+          "id": "L5",
+          "loesung": "-zur.t",
+          "optionen": [
+            "zur.t[::-1]",
+            "T - zur.t",
+            "zur.t",
+            "-zur.t"
+          ],
+          "richtig": 3,
+          "erklaerung": "Die Rückwärtslösung lebt bei $t=-\\tau$. Umdrehen der Reihenfolge spiegelt die Zeitachse nicht.",
+          "hinweis": "$z(\\tau)=y(-\\tau)$."
+        }
+      ],
+      "template": "import numpy as np\nimport matplotlib.pyplot as plt\nfrom scipy.integrate import solve_ivp\n\n\ndef explosion_rhs(t, y, lam=1):\n    return 0*y  # TODO\n\n\nt0, T = 0., 3.\nystart = [-0.5, -1, 1, 0.5]\ncolors = ['b', 'g', 'r', 'm']\nloesungen = {}\n\nfig, ax = plt.subplots()\nfor y0, col in zip(ystart, colors):\n    pass  # TODO: vorwaerts und rueckwaerts loesen, plotten, in loesungen[y0] = (vor, zur) speichern\n\nax.set_xlim([-3, 3]); ax.set_ylim([-10, 10])\nax.set_xlabel('$t$'); ax.set_ylabel('$y(t)$'); ax.grid(); ax.legend(); ax.set_title('Explosion')\nfor y0, (vor, zur) in loesungen.items():\n    print(f\"y0 = {y0:5}: vorwaerts bis t = {vor.t[-1]:.6f} (status {vor.status}), rueckwaerts bis t = {-zur.t[-1]:.6f} (status {zur.status})\")\n",
+      "loesung": "import numpy as np\nimport matplotlib.pyplot as plt\nfrom scipy.integrate import solve_ivp\n\n\ndef explosion_rhs(t, y, lam=1):\n    return lam * y**2\n\n\nt0, T = 0., 3.\nystart = [-0.5, -1, 1, 0.5]\ncolors = ['b', 'g', 'r', 'm']\nloesungen = {}\n\nfig, ax = plt.subplots()\nfor y0, col in zip(ystart, colors):\n    vor = solve_ivp(explosion_rhs, (t0, T), [y0], atol=1e-10, rtol=1e-10)\n    zur = solve_ivp(explosion_rhs, (t0, T), [y0], atol=1e-10, rtol=1e-10, args=(-1,))\n    ax.plot(vor.t, vor.y[0], color=col, label=f'$y(0) = {y0}$')\n    ax.plot(-zur.t, zur.y[0], color=col)\n    loesungen[y0] = (vor, zur)\n\nax.set_xlim([-3, 3]); ax.set_ylim([-10, 10])\nax.set_xlabel('$t$'); ax.set_ylabel('$y(t)$'); ax.grid(); ax.legend(); ax.set_title('Explosion')\nfor y0, (vor, zur) in loesungen.items():\n    print(f\"y0 = {y0:5}: vorwaerts bis t = {vor.t[-1]:.6f} (status {vor.status}), rueckwaerts bis t = {-zur.t[-1]:.6f} (status {zur.status})\")\n",
+      "test": {
+        "typ": "werte",
+        "pruefcode": "import numpy as np\nassert np.allclose(explosion_rhs(0, np.array([3.0]), -1), -9) and np.allclose(explosion_rhs(0, np.array([2.0])), 4), 'explosion_rhs: lam * y^2'\nassert set(loesungen) == {-0.5, -1, 1, 0.5}, 'loesungen muss einen Eintrag pro Startwert haben'\nfor y0, (vor, zur) in loesungen.items():\n    m = np.abs(vor.y[0]) < 50\n    assert np.allclose(vor.y[0][m], y0/(1 - y0*vor.t[m]), rtol=1e-6), f'Vorwaertsloesung fuer y0 = {y0} ist falsch'\n    m = np.abs(zur.y[0]) < 50\n    assert np.allclose(zur.y[0][m], y0/(1 + y0*zur.t[m]), rtol=1e-6), f'Rueckwaertsloesung fuer y0 = {y0} ist falsch'\n    if 0 < y0: assert abs(vor.t[-1] - min(3, 1/y0)) < 1e-4, 'vorwaerts muss bis zur Explosion (oder T) gerechnet werden'\n    if y0 < 0: assert abs(vor.t[-1] - 3) < 1e-12, 'fuer y0 < 0 existiert die Loesung bis T'\n# die Kurven im Plot\nL = plt.figure(1).axes[0].get_lines()\nassert len(L) == 8, f'es sollten 8 Kurven gezeichnet sein (4 vorwaerts, 4 rueckwaerts), sind {len(L)}'\nfor l in L:\n    t_, y_ = np.asarray(l.get_xdata(), float), np.asarray(l.get_ydata(), float)\n    y0 = y_[np.argmin(abs(t_))]\n    m = abs(y_) < 50\n    assert min(abs(t_)) < 1e-12 and np.allclose(y_[m], y0/(1 - y0*t_[m]), rtol=1e-5), 'eine gezeichnete Kurve ist nicht y0/(1 - y0 t)'\n"
+      },
+      "referenzPlot": "assets/ref/ce-w15-explosion.png"
+    }
+  ]
 }
