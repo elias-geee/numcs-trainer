@@ -138,6 +138,11 @@ Checker meckert, wenn beide auseinanderlaufen.
 }
 ```
 
+`"pruefungsrelevant": false` markiert Stoff, der an der Prüfung nicht drankommt,
+auf einer Karte, einer Moodle-Frage oder der ganzen Woche. Aktuell sind das dünne
+Gitter (Woche 8) und Deep Neural Networks (Woche 14). Der Checker meldet, wenn
+solcher Stoff in einer Probeprüfung auftaucht.
+
 Auf Wochenebene dazu: `kurzueberblick`, `vergleich` (Tabelle), `pruefungsfokus`
 (Liste), `aufschrieb`. Der Reiter «Abfragen» zeigt alle Abfragen der Woche als Stapel.
 

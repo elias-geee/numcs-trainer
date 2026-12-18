@@ -30,6 +30,10 @@ const App = (() => {
     const r = await fetch(file);
     if (!r.ok) throw new Error(file + ' konnte nicht geladen werden (HTTP ' + r.status + ')');
     const data = await r.json();
+    // Ist die ganze Woche nicht prüfungsrelevant, gilt das für jede ihrer Fragen.
+    if (data.pruefungsrelevant === false) {
+      (data.moodle || []).forEach(q => { q.pruefungsrelevant = false; });
+    }
     weekCache.set(n, data);
     return data;
   }
@@ -57,13 +61,14 @@ const App = (() => {
 
   /* ---------------- Kursübersicht ---------------- */
 
-  function zeile({ href, art, klein, titel, meta, ok, total, kap }) {
-    return el('a', { class: 'zeile', href, 'data-kap': kap }, [
+  function zeile({ href, art, klein, titel, meta, ok, total, kap, egal }) {
+    return el('a', { class: 'zeile' + (egal ? ' ist-egal' : ''), href, 'data-kap': kap }, [
       art,
       el('span', { class: 'zeile-text' }, [
         el('span', { class: 'zeile-klein' }, klein),
         el('span', { class: 'zeile-titel' }, titel),
-        el('span', { class: 'zeile-meta' }, meta)
+        el('span', { class: 'zeile-meta' }, meta),
+        egal ? egalMarke({ pruefungsrelevant: false }) : null
       ]),
       total ? el('span', { class: 'zeile-stand' + (ok === total ? ' voll' : '') }, [
         el('span', {}, ok === total ? 'Fertig' : ok + ' / ' + total),
@@ -79,7 +84,7 @@ const App = (() => {
     // Wo geht es weiter: zuletzt offene Woche, sonst die erste unfertige.
     let last = null;
     try { last = JSON.parse(localStorage.getItem('numcs.zuletzt')); } catch { /* egal */ }
-    const unfertig = w => { const t = Progress.tally(weekIds(w)); return t.richtig < t.total; };
+    const unfertig = w => { const t = Progress.tally(weekIds(w)); return w.pruefungsrelevant !== false && t.richtig < t.total; };
     const ziel = wochen.find(w => last && w.woche === last.woche) || wochen.find(unfertig) || wochen[0];
     const zielHref = '#/woche/' + ziel.woche + (last && last.woche === ziel.woche ? '/' + last.tab : '');
 
@@ -114,7 +119,7 @@ const App = (() => {
             href: '#/woche/' + w.woche, art: Art.woche(w.woche), klein: 'Woche ' + w.woche, titel: w.titel,
             meta: zahl((w.zusammenfassung || []).length, 'Thema', 'Themen') + ', ' +
               zahl((w.moodle || []).length, 'Frage', 'Fragen') + (nc ? ', ' + zahl(nc, 'Code-Aufgabe', 'Code-Aufgaben') : ''),
-            ok: t.richtig, total: t.total
+            ok: t.richtig, total: t.total, egal: w.pruefungsrelevant === false
           });
         })
       ]));
@@ -152,7 +157,7 @@ const App = (() => {
 
     host.appendChild(el('header', { class: 'wochenkopf' }, [
       Art.woche(n),
-      el('div', {}, [await wochenMenu(n), el('h1', {}, week.titel)])
+      el('div', {}, [await wochenMenu(n), el('h1', {}, week.titel), egalMarke(week)])
     ]));
 
     const nAbfr = Summary.alleAbfragen(week).length;
@@ -175,8 +180,10 @@ const App = (() => {
     host.appendChild(body);
     const idx = await getIndex();
     const gibtEs = k => idx.wochen.some(w => w.woche === k);
-    const naechste = gibtEs(n + 1)
-      ? { href: '#/woche/' + (n + 1), text: 'Weiter mit Woche ' + (n + 1) } : { href: '#/pruefung', text: 'Zu den Probeprüfungen' };
+    let nf = n + 1;                   // nicht prüfungsrelevante Wochen überspringen
+    while (gibtEs(nf) && (await getWeek(nf)).pruefungsrelevant === false) nf++;
+    const naechste = gibtEs(nf)
+      ? { href: '#/woche/' + nf, text: 'Weiter mit Woche ' + nf } : { href: '#/pruefung', text: 'Zu den Probeprüfungen' };
     const knopf = (href, text, primaer) => el('a', { class: 'btn' + (primaer ? ' btn-primary' : ''), href }, text);
 
     if (tab === 'moodle') {

@@ -1,6 +1,7 @@
 {
   "woche": 14,
   "titel": "Deep Neural Networks",
+  "pruefungsrelevant": false,
   "status": "vollstaendig",
   "skript": {
     "kapitel": "8.3",

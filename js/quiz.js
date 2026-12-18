@@ -281,7 +281,7 @@ const Quiz = (() => {
 
     let pill = statusPill(Progress.get(q.id).status);
     const head = el('div', { class: 'q-head' }, [
-      q.nr ? el('b', { class: 'q-no' }, 'Frage ' + q.nr) : null, herkunft(q), pill
+      q.nr ? el('b', { class: 'q-no' }, 'Frage ' + q.nr) : null, herkunft(q), egalMarke(q), pill
     ]);
     card.appendChild(head);
 

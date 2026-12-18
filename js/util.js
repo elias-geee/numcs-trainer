@@ -80,6 +80,11 @@ function refChip(ref) {
   return el('span', { class: 'ref', title: 'Fundstelle im Vorlesungsskript' }, parts.join(' · '));
 }
 
+/** Markierung für Stoff, der an der Prüfung nicht drankommt (Feld in den Daten). */
+function egalMarke(x) {
+  return x && x.pruefungsrelevant === false ? el('span', { class: 'egal' }, 'Nicht prüfungsrelevant') : null;
+}
+
 /** Status einer Aufgabe: Punkt und Wort. */
 function statusPill(status) {
   const s = status === 'richtig' || status === 'falsch' ? status : 'offen';

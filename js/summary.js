@@ -19,7 +19,7 @@ const Summary = (() => {
 
   function item(z) {
     const box = el('section', { class: 'thema', id: z.id });
-    box.appendChild(el('div', { class: 'thema-head' }, [el('h2', { html: z.titel }), refChip(z.ref)]));
+    box.appendChild(el('div', { class: 'thema-head' }, [el('h2', { html: z.titel }), egalMarke(z), refChip(z.ref)]));
     if (z.kern) box.appendChild(el('div', { class: 'kern', html: z.kern }));
 
     if (z.formeln && z.formeln.length) {
@@ -54,8 +54,9 @@ const Summary = (() => {
       el('button', { onclick: () => document.getElementById(z.id).scrollIntoView({ behavior: 'smooth' }), html: z.titel }))));
 
     if (week.pruefungsfokus && week.pruefungsfokus.length) {
-      wrap.appendChild(el('section', { class: 'fokus' }, [
-        el('h2', {}, 'Das kommt gern an der Prüfung'),
+      const egal = week.pruefungsrelevant === false;
+      wrap.appendChild(el('section', { class: 'fokus' + (egal ? ' ruhig' : '') }, [
+        el('h2', {}, egal ? 'Das Wichtigste aus dieser Woche' : 'Das kommt gern an der Prüfung'),
         el('ul', {}, week.pruefungsfokus.map(p => el('li', { html: p })))
       ]));
     }
@@ -84,7 +85,10 @@ const Summary = (() => {
 
   function alleAbfragen(week) {
     return (week.zusammenfassung || []).flatMap(z =>
-      (z.abfrage || []).map(x => ({ ...x, thema: z.titel, ref: z.ref })));
+      (z.abfrage || []).map(x => ({
+        ...x, thema: z.titel, ref: z.ref,
+        pruefungsrelevant: z.pruefungsrelevant ?? week.pruefungsrelevant
+      })));
   }
 
   function renderAbfragen(week, host) {
@@ -126,7 +130,7 @@ const Summary = (() => {
       const ja = el('button', { class: 'btn btn-primary', 'data-taste': '2' }, 'Gewusst');
       const row = el('div', { class: 'step-nav' }, [auf]);
       const card = el('section', { class: 'card karteikarte rein', tabindex: '-1' }, [
-        el('div', { class: 'q-head' }, [el('span', { class: 'q-src', html: x.thema }), refChip(x.ref)]),
+        el('div', { class: 'q-head' }, [el('span', { class: 'q-src', html: x.thema }), refChip(x.ref), egalMarke(x)]),
         el('div', { class: 'frage', html: x.f }), antwort
       ]);
       auf.addEventListener('click', () => { antwort.hidden = false; row.replaceChildren(nochmal, ja); card.focus({ preventScroll: true }); });

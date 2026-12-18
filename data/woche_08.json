@@ -11,7 +11,7 @@
     "datei": "wochenplan_aufschrieb/AlleAufschriebe.pdf",
     "seiten": "142–188"
   },
-  "kurzueberblick": "<p>In $d$ Dimensionen braucht ein Tensorprodukt-Gitter $n^d$ Punkte, die Konvergenz in der Punktzahl $N$ fällt auf $N^{-r/d}$ (<b>Fluch der Dimension</b>). Dünne Gitter mildern das. <b>Monte-Carlo</b> konvergiert immer wie $N^{-1/2}$, unabhängig von $d$, aber langsam. Schneller wird MC nur durch kleinere Varianz: <b>Control Variates</b>, <b>Importance Sampling</b>, oder durch Quasi-Monte-Carlo-Punkte.</p>",
+  "kurzueberblick": "<p>In $d$ Dimensionen braucht ein Tensorprodukt-Gitter $n^d$ Punkte, die Konvergenz in der Punktzahl $N$ fällt auf $N^{-r/d}$ (<b>Fluch der Dimension</b>). Dünne Gitter mildern das (nicht prüfungsrelevant). <b>Monte-Carlo</b> konvergiert immer wie $N^{-1/2}$, unabhängig von $d$, aber langsam. Schneller wird MC nur durch kleinere Varianz: <b>Control Variates</b>, <b>Importance Sampling</b>, oder durch Quasi-Monte-Carlo-Punkte.</p>",
   "pruefungsfokus": [
     "Probeprüfung: «Wie schnell fällt der MC-Fehler mit $N$?» ($\\mathcal{O}(N^{-1/2})$) und «Wie hängt die MC-Konvergenz von der Dimension ab?» (Rate gar nicht, nur die Konstante $\\sigma$).",
     "Rate in $d$ Dimensionen: Tensorprodukt der Ordnung $r$ gibt $N^{-r/d}$. Ab welchem $d$ ist MC besser? ($r/d&lt;1/2$, also $d&gt;2r$.)",
@@ -20,7 +20,7 @@
   ],
   "vergleich": {
     "titel": "Quadratur in $d$ Dimensionen mit $N$ Auswertungen",
-    "html": "\n<table>\n<tr><th>Methode</th><th>Fehler</th><th>Abhängig von $d$?</th><th>Bemerkung</th></tr>\n<tr><td>Tensorprodukt, 1D-Ordnung $r$</td><td>$\\mathcal{O}(N^{-r/d})$</td><td>stark</td><td>nur kleine $d$</td></tr>\n<tr><td>Dünnes Gitter (Smolyak)</td><td>$\\approx\\mathcal{O}(N^{-r}(\\log N)^{c(d)})$</td><td>schwach (log-Faktor)</td><td>braucht gemischte Glattheit</td></tr>\n<tr><td>Monte-Carlo</td><td>$\\mathcal{O}(\\sigma N^{-1/2})$</td><td>nein (nur $\\sigma$)</td><td>Fehler ist zufällig</td></tr>\n<tr><td>Quasi-MC (Halton, Sobol)</td><td>$\\approx\\mathcal{O}((\\log N)^dN^{-1})$</td><td>schwach</td><td>deterministische Punkte</td></tr>\n<tr><td>MC + Varianzreduktion</td><td>$\\mathcal{O}(\\tilde\\sigma N^{-1/2})$, $\\tilde\\sigma\\ll\\sigma$</td><td>nein</td><td>gleiche Rate, kleinere Konstante</td></tr>\n</table>"
+    "html": "\n<table>\n<tr><th>Methode</th><th>Fehler</th><th>Abhängig von $d$?</th><th>Bemerkung</th></tr>\n<tr><td>Tensorprodukt, 1D-Ordnung $r$</td><td>$\\mathcal{O}(N^{-r/d})$</td><td>stark</td><td>nur kleine $d$</td></tr>\n<tr><td>Dünnes Gitter (Smolyak), nicht prüfungsrelevant</td><td>$\\approx\\mathcal{O}(N^{-r}(\\log N)^{c(d)})$</td><td>schwach (log-Faktor)</td><td>braucht gemischte Glattheit</td></tr>\n<tr><td>Monte-Carlo</td><td>$\\mathcal{O}(\\sigma N^{-1/2})$</td><td>nein (nur $\\sigma$)</td><td>Fehler ist zufällig</td></tr>\n<tr><td>Quasi-MC (Halton, Sobol)</td><td>$\\approx\\mathcal{O}((\\log N)^dN^{-1})$</td><td>schwach</td><td>deterministische Punkte</td></tr>\n<tr><td>MC + Varianzreduktion</td><td>$\\mathcal{O}(\\tilde\\sigma N^{-1/2})$, $\\tilde\\sigma\\ll\\sigma$</td><td>nein</td><td>gleiche Rate, kleinere Konstante</td></tr>\n</table>"
   },
   "zusammenfassung": [
     {
@@ -55,6 +55,7 @@
     {
       "id": "w8-k2",
       "titel": "Dünne Gitter (Smolyak)",
+      "pruefungsrelevant": false,
       "ref": {
         "abschnitt": "5.7",
         "seite": 169,
@@ -215,11 +216,11 @@
         "seite": 191,
         "nummer": "Abschnitt 5.9"
       },
-      "kern": "Ein Lichtweg mit $d$ Streurichtungen ist ein $d$-dimensionales Integral pro Pixel. Vergleich im Skript: Vollgitter brechen ab $d\\approx6$ ein, Kombinationstechnik (dünne Gitter) und Halton bleiben brauchbar, MC konvergiert langsam aber stabil in jeder Dimension.",
+      "kern": "Ein Lichtweg mit $d$ Streurichtungen ist ein $d$-dimensionales Integral pro Pixel. Vergleich im Skript: Vollgitter brechen ab $d\\approx6$ ein, Kombinationstechnik (dünne Gitter, nicht prüfungsrelevant) und Halton bleiben brauchbar, MC konvergiert langsam aber stabil in jeder Dimension.",
       "abfrage": [
         {
           "f": "Welche Methode bleibt im Rendering-Beispiel für $d=16$ noch praktikabel?",
-          "a": "Dünngitter-Kombinationstechnik, Halton (QMC) und Monte-Carlo; Vollgitter nicht."
+          "a": "Halton (QMC) und Monte-Carlo; Vollgitter nicht. (Auch die Dünngitter-Kombinationstechnik, aber die ist nicht prüfungsrelevant.)"
         }
       ]
     },
@@ -457,6 +458,7 @@
       },
       "typ": "mc-single",
       "thema": "Dünne Gitter",
+      "pruefungsrelevant": false,
       "frageHtml": "<p>Wie viele Punkte braucht die klassische Dünngitter-Quadratur nach Smolyak auf Level $\\ell$ in $d$ Dimensionen, verglichen mit dem vollen Gitter?</p>",
       "optionen": [
         "Dünn $\\mathcal{O}(2^{\\ell}\\ell^{d-1})$ gegenüber voll $\\mathcal{O}(2^{d\\ell})$ — die Dimension steht nicht mehr im Exponenten von $2^{\\ell}$, sondern nur noch im Faktor $\\ell^{d-1}$.",

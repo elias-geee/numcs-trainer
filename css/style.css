@@ -177,6 +177,15 @@ body[data-route="kurs"] .main { max-width: 1120px; }
 .fortschritt { height: 14px; margin: 0; }
 .bar > i, .fortschritt > i { display: block; height: 100%; border-radius: inherit; background: var(--k); transition: width .3s; }
 
+/* Nicht prüfungsrelevant: zurückgenommen, aber lesbar */
+.egal { display: inline-block; align-self: flex-start; padding: 4px 11px; border: 2px dashed var(--text-3); border-radius: 99px; font: 600 14px/1.2 var(--display); color: var(--text-2); }
+.thema-head .egal { align-self: center; margin-right: auto; }
+.zeile .egal { margin-top: 6px; }
+.wochenkopf .egal { margin-top: 9px; }
+.ist-egal .art { opacity: .45; }
+.ist-egal .zeile-titel { color: var(--text-2); }
+.fokus.ruhig { background: var(--flaeche); color: var(--text); --flaeche-2: #8883; }
+
 /* ---------- Wochenkopf ---------- */
 
 .wochenkopf { display: flex; align-items: center; gap: 22px; margin-bottom: 20px; }

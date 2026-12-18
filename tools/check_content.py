@@ -19,6 +19,8 @@ die man sonst nur im Browser sieht:
   7. Originalfragen: loesungsStatus "eigene" und ein Screenshot-Pfad,
      der existiert
   8. unbekannte Schlüssel (Tippfehler wie "loesungStatus")
+  9. Probeprüfungen enthalten keinen Stoff, der nicht prüfungsrelevant ist
+     (dünne Gitter, neuronale Netze)
 
 Aufruf:
     python3 tools/check_content.py
@@ -59,13 +61,15 @@ ALLOWED = {
     "week": {"woche", "titel", "status", "skript", "vorlage", "einleitung",
              "material", "moodleHinweis", "aufgabenUebersicht",
              "zusammenfassung", "moodle", "codeexpert",
-             "kurzueberblick", "vergleich", "pruefungsfokus", "aufschrieb"},
+             "kurzueberblick", "vergleich", "pruefungsfokus", "aufschrieb",
+             "pruefungsrelevant"},
     "zus": {"id", "titel", "ref", "text", "formeln", "merke",
-            "kern", "fakten", "code", "fallen", "abfrage"},
+            "kern", "fakten", "code", "fallen", "abfrage", "pruefungsrelevant"},
     "moodle": {"id", "quelle", "typ", "thema", "frageHtml", "hinweisOriginal",
                "optionen", "loesung", "felder", "loesungsStatus",
                "damaligeAuswahl", "erklaerung", "skriptRef",
-               "bilder", "auswahl", "musterloesung", "kriterien", "auchRichtig"},
+               "bilder", "auswahl", "musterloesung", "kriterien", "auchRichtig",
+               "pruefungsrelevant"},
     "examfrage": {"id", "nr", "typ", "punkte", "woche", "frageHtml", "optionen",
                   "loesung", "felder", "bilder", "auswahl", "musterloesung",
                   "kriterien", "erklaerung", "skriptRef", "hinweisOriginal", "thema"},
@@ -305,6 +309,10 @@ def check_week(path: Path, seen: dict) -> None:
                     f"luecken {sorted(ids)}")
 
 
+NICHT_RELEVANT = re.compile(
+    r"dünn\w* ?gitter|sparse.?grid|smolyak|neuronal|neural|\bDNNs?\b|\bPINNs?\b|backprop", re.I)
+
+
 def check_exams(seen: dict) -> None:
     global checked
     lst_path = DATA / "pruefungen.json"
@@ -313,6 +321,9 @@ def check_exams(seen: dict) -> None:
     lst = json.loads(lst_path.read_text(encoding="utf-8"))
     walk_html(lst, "pruefungen.json")
     codes = {}
+    unwichtig = {w["woche"] for w in (json.loads(f.read_text(encoding="utf-8"))
+                                      for f in DATA.glob("woche_*.json"))
+                 if w.get("pruefungsrelevant") is False}
     for wp in DATA.glob("woche_*.json"):
         for t in json.loads(wp.read_text(encoding="utf-8")).get("codeexpert", []):
             codes[t["id"]] = int(wp.stem.split("_")[1])
@@ -324,6 +335,11 @@ def check_exams(seen: dict) -> None:
             continue
         ex = json.loads(path.read_text(encoding="utf-8"))
         keys(path.name, ex, ALLOWED["exam"])
+        for m in NICHT_RELEVANT.finditer(json.dumps(ex, ensure_ascii=False)):
+            fail(path.name, f"nicht prüfungsrelevanter Stoff: {m.group(0)!r}")
+        for x in ex.get("teile", []) + ex.get("coding", []):
+            if x.get("woche") in unwichtig:
+                fail(path.name, f"Teil verweist auf nicht prüfungsrelevante Woche {x['woche']}")
         if ex.get("id") != p["id"]:
             fail(path.name, "id passt nicht zum Dateinamen")
         walk_html({k: v for k, v in ex.items() if k != "coding"}, path.name)
