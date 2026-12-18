@@ -7,169 +7,206 @@
     "seiten": "297–307"
   },
   "vorlage": "wochenplan/Vorlage11_ILAp2.pdf",
-  "einleitung": "<p>Die <b>Singulärwertzerlegung</b> ist die mächtigste Zerlegung des Kapitels und die einzige, die ohne jede Voraussetzung auskommt: $\\mathbf{A}=\\mathbf{U}\\boldsymbol\\Sigma\\mathbf{V}^{H}$ existiert für <i>jede</i> Matrix — rechteckig, singulär, beliebig.</p><p>Sie beantwortet mit einer einzigen Rechnung eine ganze Reihe von Fragen, die sonst einzeln angegangen werden müssten: Rang, Kern, Bild, Norm, Konditionszahl, beste Näherung niedrigen Rangs, Hauptkomponenten. Und sie beantwortet sie <b>numerisch belastbar</b> — anders als die Determinante, die über den Rang nichts aussagt, sobald Gleitkomma im Spiel ist.</p><p>Der rote Faden: $\\mathbf{A}=\\sum_j\\sigma_j\\mathbf{u}_j\\mathbf{v}_j^{H}$ zerlegt die Matrix in nach Wichtigkeit geordnete Rang-1-Bausteine. Bricht man die Summe ab, bekommt man nach dem Satz von Eckart und Young die <b>beste</b> Näherung dieses Rangs — mit einem Fehler, den man vorher kennt. Darauf beruhen Datenkompression, PCA, Rauschunterdrückung und in Woche 12 die Pseudoinverse.</p>",
-  "moodleHinweis": "Für diese Woche liegt <b>noch kein</b> Moodle-Quiz vor — es kommt im Lauf des Semesters dazu und wird dann hier ergänzt. Bis dahin sind alle Fragen von mir im Stil der Originalfragen geschrieben und mit Skript-Verweis begründet. Alle Zahlenwerte sind mit NumPy nachgerechnet.",
-  "aufgabenUebersicht": {
-    "moodle": 10,
-    "codeexpert": 0
+  "aufschrieb": {
+    "datei": "wochenplan_aufschrieb/AlleAufschriebe.pdf",
+    "seiten": "254–270"
+  },
+  "kurzueberblick": "<p>Jede Matrix zerfällt in $A=U\\Sigma V^T$: Drehung, Streckung entlang der Achsen, Drehung. Die <b>Singulärwerte</b> $\\sigma_1\\ge\\dots\\ge\\sigma_r&gt;0$ liefern Norm, Kondition und (numerischen) Rang. Abschneiden nach $k$ Termen gibt die <b>beste Rang-$k$-Approximation</b> (Eckart-Young). Anwendungen: PCA, Datenkompression, Ausgleich bei Rangdefekt.</p>",
+  "pruefungsfokus": [
+    "$\\|A\\|_2=\\sigma_1$, $\\operatorname{cond}_2(A)=\\sigma_1/\\sigma_n$, $\\|A\\|_F^2=\\sum\\sigma_i^2$ — in Kurzantworten abgefragt.",
+    "Fehler der Rang-$k$-Approximation: $\\|A-A_k\\|_2=\\sigma_{k+1}$, $\\|A-A_k\\|_F=\\sqrt{\\sum_{i&gt;k}\\sigma_i^2}$.",
+    "PCA in Code: Daten zentrieren, <code>svd(..., full_matrices=False)</code>, Hauptachsen = Spalten von $U$ bzw. Zeilen von $V^T$ (CodeExpert „Bild-PCA“).",
+    "Speicherbedarf einer Rang-$k$-Kompression: $k(m+n+1)$ statt $mn$."
+  ],
+  "vergleich": {
+    "titel": "SVD-Funktionen ($A\\in\\mathbb{R}^{m\\times n}$, $m\\ge n$)",
+    "html": "\n<table>\n<tr><th>Aufruf</th><th>liefert</th><th>Kosten</th><th>wann</th></tr>\n<tr><td><code>np.linalg.svd(A)</code></td><td>$U$ ($m\\times m$), $s$, $V^T$</td><td>$\\mathcal{O}(m^2n)$</td><td>selten nötig</td></tr>\n<tr><td><code>svd(A, full_matrices=False)</code></td><td>$U$ ($m\\times n$), $s$, $V^T$</td><td>$\\mathcal{O}(mn^2)$</td><td>Standard: PCA, Kompression</td></tr>\n<tr><td><code>scipy.linalg.svdvals(A)</code></td><td>nur $s$</td><td>billiger</td><td>Norm, Kondition, Rang</td></tr>\n<tr><td><code>scipy.sparse.linalg.svds(A, k)</code></td><td>$k$ grösste Tripel</td><td>iterativ</td><td>grosse/dünne $A$, kleines $k$</td></tr>\n<tr><td><code>np.linalg.matrix_rank(A)</code></td><td>numerischer Rang</td><td>SVD</td><td>Rangtest mit Toleranz</td></tr>\n</table>"
   },
   "zusammenfassung": [
     {
-      "id": "w11-z1",
-      "titel": "Die Frage, aus der die SVD entsteht: PCA",
+      "id": "w11-k1",
+      "titel": "Singulärwertzerlegung",
       "ref": {
-        "abschnitt": "7.1.2",
-        "seite": 255,
-        "nummer": "Bsp. 7.1.36, Bem. 7.1.37"
+        "abschnitt": "7.4.3",
+        "seite": 297,
+        "nummer": "Thm. 7.4.31"
       },
-      "text": "<p>Gegeben sind $n$ Messpunkte $\\mathbf{a}_1,\\dots,\\mathbf{a}_n\\in\\mathbb{R}^{m}$, zusammengestellt als Spalten einer Matrix $\\mathbf{A}\\in\\mathbb{R}^{m\\times n}$.</p><p>«Ziel der <b>PCA</b> ist es, nur so viel Information aus den Messungen zu behalten wie notwendig; mathematisch bedeutet dies: Wenn $\\mathbf{a}_1,\\dots,\\mathbf{a}_n$ linear abhängig sind, d.h. wenn sie in einem $r$-dimensionalen Raum liegen, liefert die PCA die Zahl $r=\\operatorname{rank}(\\mathbf{A})$ und eine <b>orthonormale Basis</b> von $\\operatorname{Im}\\mathbf{A}$. Auf diese deterministische Art und Weise werden einige Messfehler eliminiert und alle Daten komprimiert.»</p><p>Bem. 7.1.37 schiebt die Warnung hinterher: die PCA ist eine Aufgabe der linearen Algebra, und «analog wie beim Lösen linearer Gleichungssysteme ist es wichtig, dass wir <b>stabile</b> Algorithmen zur Ermittlung von $r$ und der Basis verwenden». Den Rang über die Determinante oder über Gauss-Elimination zu bestimmen, ist in Gleitkomma sinnlos — dafür braucht es die SVD.</p>"
+      "kern": "Für jede Matrix existieren orthogonale $U,V$ und eine Diagonalmatrix $\\Sigma$ mit nichtnegativen, absteigenden Einträgen. Die Singulärwerte sind eindeutig, $U$ und $V$ nicht (Vorzeichen, gleiche $\\sigma$).",
+      "formeln": [
+        "A=U\\Sigma V^T=\\sum_{i=1}^r\\sigma_i\\,u_iv_i^T,\\qquad Av_i=\\sigma_iu_i"
+      ],
+      "fakten": [
+        {
+          "k": "Rang",
+          "v": "$r=$ Anzahl $\\sigma_i&gt;0$"
+        },
+        {
+          "k": "Bild / Kern",
+          "v": "$\\operatorname{Bild}A=\\operatorname{span}(u_1..u_r)$, $\\operatorname{Kern}A=\\operatorname{span}(v_{r+1}..v_n)$"
+        }
+      ],
+      "fallen": [
+        "NumPy gibt $V^T$ zurück (<code>Vh</code>), nicht $V$.",
+        "<code>s</code> ist ein Vektor; $\\Sigma$ ist <code>np.diag(s)</code>."
+      ],
+      "abfrage": [
+        {
+          "f": "Wie rekonstruiert man $A$ aus <code>U, s, Vh = svd(A, full_matrices=False)</code>?",
+          "a": "<code>U @ np.diag(s) @ Vh</code> bzw. <code>(U * s) @ Vh</code>."
+        }
+      ]
     },
     {
-      "id": "w11-z2",
-      "titel": "Theorem 7.1.38: die Zerlegung",
+      "id": "w11-k2",
+      "titel": "SVD und Eigenwerte",
       "ref": {
-        "abschnitt": "7.1.2",
-        "seite": 255,
-        "nummer": "Thm. 7.1.38, Def. 7.1.39"
+        "abschnitt": "7.4.3",
+        "seite": 298,
+        "nummer": "Bem. 7.4.35"
       },
-      "text": "<p>Sei $\\mathbf{A}\\in\\mathbb{C}^{m\\times n}$ <b>beliebig</b>. Dann gibt es unitäre Matrizen $\\mathbf{U}\\in\\mathbb{C}^{m\\times m}$ und $\\mathbf{V}\\in\\mathbb{C}^{n\\times n}$ und eine $m\\times n$-Diagonalmatrix $\\boldsymbol\\Sigma=\\operatorname{diag}(\\sigma_1,\\dots,\\sigma_p)$ mit $p=\\min\\{m,n\\}$ und</p><p>$$\\sigma_1\\ge\\sigma_2\\ge\\dots\\ge\\sigma_p\\ge0,\\qquad \\mathbf{A}=\\mathbf{U}\\boldsymbol\\Sigma\\mathbf{V}^{H}.$$</p><p>Das Wort <b>beliebig</b> ist der ganze Punkt. Keine Quadratheit, keine Regularität, keine Symmetrie, kein voller Rang — jede Matrix hat eine SVD. Keine andere Zerlegung des Kapitels ist so anspruchslos: LU braucht Regularität, Cholesky positive Definitheit, die Eigenwertzerlegung Diagonalisierbarkeit.</p><p>Die Deutung: <b>jede</b> lineare Abbildung ist eine Drehung/Spiegelung ($\\mathbf{V}^{H}$), gefolgt von einer achsenweisen Streckung ($\\boldsymbol\\Sigma$), gefolgt von einer weiteren Drehung/Spiegelung ($\\mathbf{U}$). Das Bild der Einheitskugel ist deshalb immer ein Ellipsoid mit den Halbachsen $\\sigma_i$.</p>",
-      "merke": "Jede Matrix hat eine SVD — ohne jede Voraussetzung."
+      "kern": "$\\sigma_i^2$ sind die Eigenwerte von $A^TA$ (und $AA^T$), $V$ und $U$ deren Eigenvektoren. Zum Rechnen trotzdem nie $A^TA$ bilden: die Kondition wird quadriert, kleine $\\sigma$ gehen verloren.",
+      "formeln": [
+        "A^TA=V\\Sigma^2V^T,\\qquad \\operatorname{cond}(A^TA)=\\operatorname{cond}(A)^2"
+      ],
+      "fakten": [
+        {
+          "k": "symmetrisch, s.p.d.",
+          "v": "Singulärwerte = Eigenwerte"
+        },
+        {
+          "k": "symmetrisch",
+          "v": "$\\sigma_i=|\\lambda_i|$"
+        }
+      ],
+      "abfrage": [
+        {
+          "f": "Warum berechnet man die SVD nicht über <code>eig(A.T @ A)</code>?",
+          "a": "$\\operatorname{cond}$ wird quadriert: $\\sigma_i&lt;\\sqrt\\varepsilon\\,\\sigma_1$ sind dann nicht mehr auflösbar."
+        }
+      ]
     },
     {
-      "id": "w11-z3",
-      "titel": "Die SVD als Summe von Rang-1-Matrizen",
+      "id": "w11-k3",
+      "titel": "Norm und Kondition aus der SVD",
       "ref": {
-        "abschnitt": "7.1.2",
-        "seite": 256,
-        "nummer": "Bem. 7.1.40"
+        "abschnitt": "7.4.3",
+        "seite": 304,
+        "nummer": "Thm. 7.4.44"
       },
-      "text": "<p>Ausmultipliziert wird aus der Zerlegung eine Summe:</p><p>$$\\mathbf{A}=\\sum_{j=1}^{p}\\sigma_j\\,\\mathbf{u}_j\\mathbf{v}_j^{H}$$</p><p>$\\mathbf{u}_1,\\dots,\\mathbf{u}_p$ sind die <b>linken</b> Singulärvektoren (Spalten von $\\mathbf{U}$), $\\mathbf{v}_1,\\dots,\\mathbf{v}_p$ die <b>rechten</b> (Spalten von $\\mathbf{V}$).</p><p>Jeder Summand $\\mathbf{u}_j\\mathbf{v}_j^{H}$ ist ein äusseres Produkt, hat also <b>Rang 1</b> und braucht nur $m+n$ Zahlen statt $mn$. Die Summe ist nach Wichtigkeit geordnet, weil die $\\sigma_j$ fallen.</p><p>Daraus folgt fast alles Weitere: bricht man die Summe nach $k$ Termen ab, bekommt man die <i>bestmögliche</i> Rang-$k$-Näherung (Thm. 7.1.53), und der weggeworfene Rest hat die Grösse $\\sigma_{k+1}$.</p>"
+      "kern": "Die grösste Streckung ist $\\sigma_1$, die kleinste $\\sigma_n$. Darum sind Spektralnorm und Kondition direkt ablesbar.",
+      "formeln": [
+        "\\|A\\|_2=\\sigma_1,\\qquad \\|A^{-1}\\|_2=\\frac1{\\sigma_n},\\qquad \\operatorname{cond}_2(A)=\\frac{\\sigma_1}{\\sigma_n}",
+        "\\|A\\|_F=\\sqrt{\\sum_{i,j}a_{ij}^2}=\\sqrt{\\sum_i\\sigma_i^2}"
+      ],
+      "fakten": [
+        {
+          "k": "Extremaleigenschaft",
+          "v": "$\\max_{\\|x\\|=1}\\|Ax\\|=\\sigma_1$ bei $x=v_1$; $\\min$ ist $\\sigma_n$ bei $x=v_n$"
+        }
+      ],
+      "abfrage": [
+        {
+          "f": "Singulärwerte $10,2,0.01$. Was sind $\\|A\\|_2$, $\\|A\\|_F$, $\\operatorname{cond}_2$?",
+          "a": "$10$, $\\sqrt{104.0001}\\approx10.2$, $1000$."
+        },
+        {
+          "f": "Welches $x$ mit $\\|x\\|_2=1$ minimiert $\\|Ax\\|_2$?",
+          "a": "$x=v_n$, der letzte rechte Singulärvektor; Minimum $\\sigma_n$."
+        }
+      ]
     },
     {
-      "id": "w11-z4",
-      "titel": "Eindeutigkeit",
-      "ref": {
-        "abschnitt": "7.1.2",
-        "seite": 256,
-        "nummer": "Bem. 7.1.41"
-      },
-      "text": "<p>«Die SVD ist <b>nicht eindeutig</b>, aber die Singulärwerte sind es.»</p><p>Man kann etwa $\\mathbf{u}_j$ und $\\mathbf{v}_j$ gleichzeitig mit $-1$ multiplizieren, ohne $\\mathbf{A}$ zu ändern; bei mehrfachen Singulärwerten ist sogar eine beliebige unitäre Drehung innerhalb des zugehörigen Unterraums erlaubt.</p><p>Praktische Konsequenz: wer zwei SVD-Implementierungen vergleicht, darf nicht $\\mathbf{U}$ und $\\mathbf{V}$ gegeneinander halten — nur $\\boldsymbol\\Sigma$ und das Produkt $\\mathbf{U}\\boldsymbol\\Sigma\\mathbf{V}^{H}$. Im PCA-Code des Skripts sieht man das an der Zeile <code>plot(r, -Vh[0,:], ...)</code>: das Minuszeichen steht nur da, damit die Hauptkomponente im Plot dieselbe Orientierung hat wie der Modellvektor.</p>",
-      "merke": "Singulärwerte eindeutig, Singulärvektoren nicht."
-    },
-    {
-      "id": "w11-z5",
-      "titel": "Zusammenhang mit Eigenwerten",
-      "ref": {
-        "abschnitt": "7.1.2",
-        "seite": 257,
-        "nummer": "Bem. 7.1.42"
-      },
-      "text": "<p>$\\sigma_1^{2}\\ge\\dots\\ge\\sigma_r^{2}&gt;0$ sind die Eigenwerte von $\\mathbf{A}^{H}\\mathbf{A}$ und $\\mathbf{A}\\mathbf{A}^{H}$, zu den Eigenvektoren $\\mathbf{v}_j$ bzw. $\\mathbf{u}_j$. Der Beweis steht in einer Zeile:</p><p>$$\\mathbf{A}\\mathbf{A}^{H}=\\mathbf{U}\\boldsymbol\\Sigma\\mathbf{V}^{H}\\mathbf{V}\\boldsymbol\\Sigma^{H}\\mathbf{U}^{H}=\\mathbf{U}\\boldsymbol\\Sigma\\boldsymbol\\Sigma^{H}\\mathbf{U}^{H}$$</p><p>Auch die Blockmatrix $\\begin{pmatrix}\\mathbf{0}&\\mathbf{A}^{H}\\\\\\mathbf{A}&\\mathbf{0}\\end{pmatrix}$ hat die $\\pm\\sigma_j$ als Eigenwerte, zu den Eigenvektoren $\\binom{\\mathbf{u}_j}{\\mathbf{v}_j}$.</p><p><b>Numerisch darf man daraus kein Rezept machen.</b> Die Singulärwerte über die Eigenwerte von $\\mathbf{A}^{H}\\mathbf{A}$ zu berechnen heisst, mit $\\operatorname{cond}(\\mathbf{A}^{H}\\mathbf{A})=\\operatorname{cond}(\\mathbf{A})^{2}$ zu arbeiten — die Kondition wird quadriert, die halbe Genauigkeit ist weg. Genau dieses Argument kehrt in Woche 12 bei den Normalengleichungen wieder.</p>"
-    },
-    {
-      "id": "w11-z6",
-      "titel": "Was die SVD über die Matrix verrät",
-      "ref": {
-        "abschnitt": "7.1.2",
-        "seite": 257,
-        "nummer": "Thm. 7.1.43"
-      },
-      "text": "<p>Gilt $\\sigma_1\\ge\\dots\\ge\\sigma_r&gt;\\sigma_{r+1}=\\dots=\\sigma_p=0$, so ist</p><p>$$\\operatorname{rank}\\mathbf{A}=r,\\qquad \\ker\\mathbf{A}=\\operatorname{span}\\{\\mathbf{v}_{r+1},\\dots,\\mathbf{v}_n\\},\\qquad \\operatorname{Im}\\mathbf{A}=\\operatorname{span}\\{\\mathbf{u}_1,\\dots,\\mathbf{u}_r\\}.$$</p><p>Dazu die Grundrelationen</p><p>$$\\mathbf{A}\\mathbf{v}_j=\\sigma_j\\mathbf{u}_j\\ (j\\le r),\\qquad \\mathbf{A}\\mathbf{v}_j=\\mathbf{0}\\ (j&gt;r),\\qquad \\mathbf{A}^{T}\\mathbf{u}_j=\\sigma_j\\mathbf{v}_j\\ (j\\le r).$$</p><p>Eine einzige Zerlegung liefert also Rang, Kern und Bild — <b>mit Orthonormalbasen</b>. Das ist genau das Programm der PCA aus Punkt 1, und es ist der Grund, warum man für alle diese Fragen zur SVD greift statt zur Gauss-Elimination.</p>"
-    },
-    {
-      "id": "w11-z7",
+      "id": "w11-k4",
       "titel": "Numerischer Rang",
       "ref": {
-        "abschnitt": "7.1.2",
-        "seite": 258,
-        "nummer": "Bem. 7.1.44"
+        "abschnitt": "7.4.3",
+        "seite": 301,
+        "nummer": "Thm. 7.4.37"
       },
-      "text": "<p>«Wenn Messfehler oder Rundungsfehler auftreten, dann hat man typischerweise</p><p>$$\\sigma_1\\ge\\sigma_2\\ge\\dots\\ge\\sigma_r\\gg\\sigma_{r+1}\\approx\\dots\\approx\\sigma_p\\approx0.$$</p><p>Der <b>numerische Rang</b> $r$ ist hier gegeben durch den <b>Sprung</b> $\\sigma_r\\gg\\sigma_{r+1}\\approx0$ und ist in den Anwendungen relevant.»</p><p>In echten Daten ist nichts exakt null. Statt «ist dieser Wert null?» fragt man «wo fällt die Kurve der Singulärwerte um Grössenordnungen ab?» — ein Lückenkriterium statt eines Nulltests. Genau deshalb plottet man die Singulärwerte, bevor man über den Rang entscheidet.</p><p>In NumPy macht das <code>np.linalg.matrix_rank(A)</code>, mit der Vorgabetoleranz $\\sigma_1\\cdot\\max(m,n)\\cdot\\varepsilon_{\\text{mach}}$. Man kann sie über <code>tol=</code> selbst setzen — und sollte das tun, wenn man das Rauschniveau der Messung kennt.</p>",
-      "merke": "Rang ist in Gleitkomma keine Ja/Nein-Frage, sondern eine Frage nach der Lücke im Spektrum."
+      "kern": "Mit Rundungs- oder Messfehlern ist kein $\\sigma_i$ exakt null. Man zählt die $\\sigma_i$ über einer Toleranz, typischerweise $\\text{tol}=\\max(m,n)\\,\\varepsilon\\,\\sigma_1$. Eine deutliche Lücke im Spektrum zeigt den effektiven Rang.",
+      "code": "s = scipy.linalg.svdvals(A)\nr = np.sum(s > max(A.shape) * np.finfo(float).eps * s[0])",
+      "abfrage": [
+        {
+          "f": "Singulärwerte $5,3,10^{-14},10^{-15}$. Numerischer Rang?",
+          "a": "$2$."
+        }
+      ]
     },
     {
-      "id": "w11-z8",
-      "titel": "Das PCA-Experiment des Skripts",
+      "id": "w11-k5",
+      "titel": "Beste Rang-$k$-Approximation",
       "ref": {
-        "abschnitt": "7.1.2",
-        "seite": 258,
-        "nummer": "Bsp. 7.1.45, Abb. 7.1.46–7.1.47"
+        "abschnitt": "7.4.4",
+        "seite": 305,
+        "nummer": "Thm. 7.4.47"
       },
-      "text": "<p>Zwei Signale $\\sin(\\pi t)$ und $\\cos(\\pi t)$ werden an $m=50$ Orten gemessen, das «Experiment» $n=10$-mal wiederholt — mit simuliertem Messfehler, multiplikativ beim einen, additiv (Dämpfung $0.1$) beim anderen. Das ergibt 20 Vektoren der Länge 50.</p><p>Die Rohdaten (Abb. 7.1.46) sehen nach Rauschen aus. Die SVD beantwortet zwei Fragen:</p><ol><li><i>Wie viele Abhängigkeiten von $t$ existieren?</i> — der Plot der Singulärwerte zeigt <b>zwei dominierende</b>, der Rest fällt ab. Numerischer Rang 2.</li><li><i>Welches sind die wichtigen Komponenten?</i> — die ersten beiden Zeilen von $\\mathbf{V}^{H}$ legen sich im Plot auf die normierten Modellvektoren $\\cos$ und $\\sin$. Die SVD hat die beiden Signale aus dem Rauschen zurückgeholt, ohne dass man ihnen gesagt hätte, wonach sie suchen soll.</li></ol><p>Die Beiträge $|\\mathbf{U}_{:,1}|$ und $|\\mathbf{U}_{:,2}|$ zeigen schliesslich, welche der 20 Messungen zu welcher Komponente gehört.</p><p>Bem. 7.1.48 rät von Spezialmodulen ab: es gibt <code>sklearn.decomposition.PCA</code>, «die bessere Vorgehensweise ist jedoch, keine spezialisierten Module nur deswegen zu importieren, sondern zu wissen, was man tut, und dies effizient mit scipy zu implementieren».</p>"
+      "kern": "Nach $k$ Termen abschneiden liefert unter allen Matrizen vom Rang $\\le k$ die beste Näherung, in der 2-Norm wie in der Frobenius-Norm (Eckart-Young). Der Fehler steht direkt in den weggelassenen Singulärwerten.",
+      "formeln": [
+        "A_k=\\sum_{i=1}^k\\sigma_iu_iv_i^T,\\qquad \\|A-A_k\\|_2=\\sigma_{k+1},\\quad \\|A-A_k\\|_F=\\Big(\\sum_{i&gt;k}\\sigma_i^2\\Big)^{1/2}"
+      ],
+      "fakten": [
+        {
+          "k": "Speicher",
+          "v": "$k(m+n+1)$ statt $mn$"
+        }
+      ],
+      "code": "U, s, Vh = np.linalg.svd(A, full_matrices=False)\nAk = U[:, :k] @ np.diag(s[:k]) @ Vh[:k, :]",
+      "abfrage": [
+        {
+          "f": "Lohnt sich Rang-$20$ für ein $1000\\times800$ Bild?",
+          "a": "$20\\cdot1801=36\\,020$ statt $800\\,000$ Zahlen, also etwa $4.5\\%$."
+        },
+        {
+          "f": "Fehler $\\|A-A_2\\|_2$ bei $\\sigma=(9,4,1,0.5)$?",
+          "a": "$\\sigma_3=1$."
+        }
+      ]
     },
     {
-      "id": "w11-z9",
-      "titel": "Extremaleigenschaften: $\\sigma_1$ und $\\sigma_n$",
+      "id": "w11-k6",
+      "titel": "Hauptkomponentenanalyse (PCA)",
       "ref": {
-        "abschnitt": "7.1.2",
-        "seite": 261,
-        "nummer": "Bem. 7.1.49"
+        "abschnitt": "7.4.3",
+        "seite": 297,
+        "nummer": "Bsp. 7.4.29"
       },
-      "text": "<p>Gesucht ist $\\mathbf{x}$ mit $\\|\\mathbf{x}\\|_2=1$, das $\\|\\mathbf{A}\\mathbf{x}\\|_2$ <b>minimiert</b>. Weil unitäre Matrizen die 2-Norm erhalten, lässt sich alles auf $\\boldsymbol\\Sigma$ zurückführen:</p><p>$$\\min_{\\|\\mathbf{x}\\|_2=1}\\|\\mathbf{A}\\mathbf{x}\\|_2^{2}=\\min_{\\|\\mathbf{y}\\|_2=1}\\|\\boldsymbol\\Sigma\\mathbf{y}\\|_2^{2}=\\min_{\\|\\mathbf{y}\\|_2=1}\\left(\\sigma_1^{2}y_1^{2}+\\dots+\\sigma_n^{2}y_n^{2}\\right)\\ge\\sigma_n^{2}$$</p><p>Das Minimum wird für $\\mathbf{y}=(0,\\dots,0,1)^{T}$ angenommen, also für $\\mathbf{x}=\\mathbf{v}_n$. Analog ist $\\sigma_1=\\max_{\\|\\mathbf{x}\\|_2=1}\\|\\mathbf{A}\\mathbf{x}\\|_2$ mit $\\mathbf{v}_1$ als Maximierer.</p><p>Die $\\sigma_i$ sind also die <b>Streckungsfaktoren</b> der Abbildung: $\\sigma_1$ in die stärkste, $\\sigma_n$ in die schwächste Richtung. Das Problem «minimiere $\\|\\mathbf{A}\\mathbf{x}\\|$ unter $\\|\\mathbf{x}\\|=1$» ist übrigens genau die <b>totale Ausgleichsrechnung</b> aus Abschnitt 8.1.3.</p>"
+      "kern": "Datenpunkte als Spalten (oder Zeilen) einer Matrix, Mittelwert abziehen, SVD. Die linken Singulärvektoren sind die Richtungen grösster Varianz, $\\sigma_i^2/(N-1)$ die Varianz entlang $u_i$. Wenige grosse $\\sigma_i$ heissen: die Daten liegen nahe einem niedrigdimensionalen Unterraum.",
+      "code": "X = daten - daten.mean(axis=1, keepdims=True)   # Punkte als Spalten\nU, s, Vh = np.linalg.svd(X, full_matrices=False)\nhauptachsen = U[:, :k]\nkoordinaten = np.diag(s[:k]) @ Vh[:k]           # = U[:, :k].T @ X",
+      "fallen": [
+        "Nicht zentriert: die erste Hauptachse zeigt dann zum Mittelwert statt in die Streurichtung.",
+        "Punkte als Zeilen: dann sind die Hauptachsen die Zeilen von <code>Vh</code>, nicht die Spalten von <code>U</code>."
+      ],
+      "abfrage": [
+        {
+          "f": "Welcher Anteil der Gesamtvarianz liegt in den ersten $k$ Komponenten?",
+          "a": "$\\sum_{i\\le k}\\sigma_i^2\\big/\\sum_i\\sigma_i^2$."
+        }
+      ]
     },
     {
-      "id": "w11-z10",
-      "titel": "Theorem 7.1.50: Norm und Kondition aus der SVD",
+      "id": "w11-k7",
+      "titel": "SVD für Ausgleich und Pseudoinverse",
       "ref": {
-        "abschnitt": "7.1.2",
-        "seite": 262,
-        "nummer": "Thm. 7.1.50, Bem. 7.1.51"
+        "abschnitt": "7.4.3",
+        "seite": 304,
+        "nummer": "Bem. 7.4.43"
       },
-      "text": "<p>$$\\|\\mathbf{A}\\|_2=\\sigma_1(\\mathbf{A}),\\qquad \\operatorname{cond}_2(\\mathbf{A})=\\frac{\\sigma_1}{\\sigma_m}\\ \\text{(falls invertierbar)}$$</p><p>Damit schliesst sich der Kreis zu Woche 10: die abstrakte Definition $\\operatorname{cond}(\\mathbf{A})=\\|\\mathbf{A}^{-1}\\|\\|\\mathbf{A}\\|$ bekommt eine Formel, die man ausrechnen kann — und gleichzeitig eine Anschauung. $\\operatorname{cond}_2$ ist das Verhältnis der längsten zur kürzesten Halbachse des Bildellipsoids. Eine schlecht konditionierte Matrix bildet die Kugel auf eine Zigarre ab.</p><p>Bem. 7.1.51: «Die Python-Funktionen <code>norm(A)</code> und <code>cond(A)</code> verwenden <code>svd(A)</code>.» Wer also <code>np.linalg.cond</code> aufruft, hat die SVD ohnehin schon bezahlt.</p><p>Und für eine <i>singuläre</i> Matrix ist $\\sigma_m=0$, also $\\operatorname{cond}_2=\\infty$ — konsistent mit der Anschauung, dass das Ellipsoid in eine Richtung flachgedrückt ist.</p>",
-      "merke": "$\\|\\mathbf{A}\\|_2=\\sigma_1$ und $\\operatorname{cond}_2=\\sigma_1/\\sigma_{\\min}$."
-    },
-    {
-      "id": "w11-z11",
-      "titel": "Frobenius-Norm",
-      "ref": {
-        "abschnitt": "7.1.2",
-        "seite": 262,
-        "nummer": "Def. 7.1.52, (7.1.4)"
-      },
-      "text": "<p>$$\\|\\mathbf{A}\\|_F^{2}:=\\sum_{i=1}^{m}\\sum_{j=1}^{n}|a_{ij}|^{2}=\\sum_{j=1}^{p}\\sigma_j^{2}$$</p><p>Die Frobenius-Norm ist die euklidische Norm der Matrix als «langer Vektor». Sie ist <b>invariant unter unitären Transformationen</b> — das folgt sofort aus der zweiten Darstellung, denn die Singulärwerte ändern sich dabei nicht.</p><p>Der Unterschied zur 2-Norm ist instruktiv: $\\|\\mathbf{A}\\|_2=\\sigma_1$ sieht nur den <i>grössten</i> Singulärwert, $\\|\\mathbf{A}\\|_F=\\sqrt{\\sum\\sigma_j^{2}}$ sieht alle. Für $\\mathbf{I}_n$ ist $\\|\\mathbf{I}\\|_2=1$, aber $\\|\\mathbf{I}\\|_F=\\sqrt n$. Die Frobenius-Norm ist <i>keine</i> induzierte Matrixnorm.</p><p>In NumPy: <code>np.linalg.norm(A)</code> ist voreingestellt die Frobenius-Norm, <code>np.linalg.norm(A, 2)</code> die Spektralnorm. Eine Verwechslung, die leicht passiert.</p>"
-    },
-    {
-      "id": "w11-z12",
-      "titel": "Theorem 7.1.53: Bestapproximation durch Niedrigrangmatrizen",
-      "ref": {
-        "abschnitt": "7.1.2",
-        "seite": 262,
-        "nummer": "Thm. 7.1.53 (Eckart–Young)"
-      },
-      "text": "<p>Für $\\mathbf{A}=\\mathbf{U}\\boldsymbol\\Sigma\\mathbf{V}^{H}$ vom Rang $r$ und $k\\in\\{1,\\dots,r\\}$ sei $\\mathbf{A}_k=\\mathbf{U}_k\\boldsymbol\\Sigma_k\\mathbf{V}_k^{H}$ die nach $k$ Termen abgebrochene Summe. Dann gilt <b>für beide Normen</b> $\\|\\cdot\\|_2$ und $\\|\\cdot\\|_F$:</p><p>$$\\|\\mathbf{A}-\\mathbf{A}_k\\|\\le\\|\\mathbf{A}-\\mathbf{B}\\|\\quad \\text{für alle } m\\times n\\text{-Matrizen }\\mathbf{B}\\text{ vom Rang }k$$</p><p>und der Fehler lässt sich exakt angeben:</p><p>$$\\|\\mathbf{A}-\\mathbf{A}_k\\|_2=\\sigma_{k+1},\\qquad \\|\\mathbf{A}-\\mathbf{A}_k\\|_F=\\sqrt{\\sigma_{k+1}^{2}+\\dots+\\sigma_r^{2}}$$</p><p>Das ist eines der nützlichsten Resultate der ganzen Vorlesung: ein <b>Optimierungsproblem über alle Matrizen vom Rang $k$</b> — eine riesige, nicht konvexe Menge — hat eine geschlossene Lösung, und man liest sie einfach aus der SVD ab. Abschneiden ist optimal.</p><p>Und der Fehler ist <i>vorher</i> bekannt: man schaut sich die Singulärwerte an und wählt $k$ so, dass $\\sigma_{k+1}$ klein genug ist. Kein Ausprobieren.</p>",
-      "merke": "Die ersten $k$ Terme der SVD sind die beste Rang-$k$-Näherung, und der Fehler ist $\\sigma_{k+1}$."
-    },
-    {
-      "id": "w11-z13",
-      "titel": "Datenkompression",
-      "ref": {
-        "abschnitt": "7.1.2",
-        "seite": 263,
-        "nummer": "Bem. 7.1.54"
-      },
-      "text": "<p>«Die Information, die in einer $m\\times n$-Matrix vom Rang $k$ steckt, kann durch <b>$k(m+n)$ Zahlen</b> dargestellt werden. Die Approximation mittels Matrizen niedrigen Rangs dient zur Datenkomprimierung.»</p><p>Man speichert nicht $\\mathbf{A}_k$, sondern die $k$ Tripel $(\\sigma_j,\\mathbf{u}_j,\\mathbf{v}_j)$ — das sind $k$ Vektoren der Länge $m$ plus $k$ der Länge $n$.</p><p>Beispiel Graustufenbild $1920\\times1080$: voll sind das $2\\,073\\,600$ Zahlen. Eine Rang-$50$-Näherung braucht $50\\cdot3000=150\\,000$, also <b>7.2 %</b>. Ob das reicht, liest man vorher an $\\sigma_{51}$ ab.</p><p>Die Rechnung lohnt sich nur für $k&lt;\\frac{mn}{m+n}$ — bei $1920\\times1080$ also bis $k\\approx691$. Danach speichert man mehr als das Original.</p><p>Dasselbe Prinzip steckt hinter Rang-$k$-Approximationen grosser Matrizen in Gleichungslösern: eine Rang-1-Korrektur kostet $m+n$ statt $mn$ — genau das Argument beim Broyden-Verfahren in Woche 9.</p>"
-    },
-    {
-      "id": "w11-z14",
-      "titel": "Welche SVD-Funktion wann",
-      "ref": {
-        "abschnitt": "7.1.2",
-        "seite": 257,
-        "nummer": "Bem. 7.1.42, Komplexitäten S. 257"
-      },
-      "text": "<p>$$\\texttt{scipy.linalg.svd}\\quad\\texttt{numpy.linalg.svd(A, full\\_matrices=True, compute\\_uv=True)}\\quad\\texttt{scipy.linalg.svdvals}$$</p><p>Die Varianten unterscheiden sich erheblich im Aufwand:</p><table><thead><tr><th>Aufruf</th><th>Komplexität</th></tr></thead><tbody><tr><td><code>s = svdvals(A)</code></td><td>$2mn^{2}+2n^{3}+\\mathcal{O}(n^{2})+\\mathcal{O}(mn)$</td></tr><tr><td><code>U,S,V = svd(A)</code></td><td>$4m^{2}n+22n^{3}+\\mathcal{O}(mn)+\\mathcal{O}(n^{2})$</td></tr><tr><td><code>svd(A, full_matrices=False)</code>, $m\\gg n$</td><td>$\\mathcal{O}(mn^{2})+\\mathcal{O}(n^{3})$</td></tr></tbody></table><p>Drei Regeln folgen daraus:</p><ul><li>Braucht man <b>nur die Singulärwerte</b> (Rang, Norm, Kondition), ist <code>svdvals</code> deutlich billiger — der $4m^{2}n$-Term entfällt ganz.</li><li>Bei $m\\gg n$ ist <code>full_matrices=False</code> Pflicht: die volle Variante baut ein $m\\times m$-$\\mathbf{U}$ auf, von dem nur die ersten $n$ Spalten gebraucht werden.</li><li><code>scipy.linalg.svd</code> hat Optionen zum Überschreiben der Matrix und zum Abschalten der Eingabeprüfung — <code>numpy.linalg.svd</code> «kann das nicht».</li></ul>"
-    },
-    {
-      "id": "w11-z15",
-      "titel": "Ausgewählte Funktionen aus numpy und scipy",
-      "ref": {
-        "abschnitt": "7.1.3",
-        "seite": 263,
-        "nummer": "Abschnitt 7.1.3"
-      },
-      "text": "<p>Der letzte Abschnitt des Kapitels ist eine kommentierte Liste — gedacht zum Nachschlagen an der Prüfung. Unter NumPy (das intern BLAS und LAPACK aufruft):</p><ul><li>Produkte: <code>dot</code>, <code>vdot</code> (komplexes Skalarprodukt, Frobenius-Produkt zweier 2D-Arrays), <code>inner</code>, <code>matmul</code> bzw. <code>@</code>, <code>outer</code></li><li>Struktur: <code>trace</code>, <code>diag</code>, <code>diagonal</code>, <code>sum</code>, <code>transpose</code></li><li>Tensoren: <code>kron</code> (Kronecker-Produkt, siehe Woche 2), <code>tensordot</code>, <code>einsum</code> — das Skript zeigt, dass sich <code>kron(A,B)</code> als <code>einsum('ij,kl-&gt;ikjl',A,B).reshape(4,4)</code> schreiben lässt</li></ul><p>Dazu <code>numpy.linalg</code> und <code>scipy.linalg</code> mit den Zerlegungen aus Woche 10 und 11. Faustregel: <code>scipy.linalg</code> bietet mehr Optionen (<code>overwrite_a</code>, <code>check_finite</code>, <code>pivoting</code>, <code>mode</code>) und ist damit für Rechenzeit-kritischen Code die bessere Wahl; <code>numpy.linalg</code> ist bequemer und arbeitet auf Batches.</p>"
+      "kern": "Bei Rangdefekt ist die Kleinste-Quadrate-Lösung nicht eindeutig; die SVD liefert die mit minimaler Norm. Ausserdem löst $v_n$ das Problem $\\min\\|Ax\\|$ mit $\\|x\\|=1$ (z. B. Ebene durch Punkte fitten).",
+      "formeln": [
+        "x^\\dagger=A^\\dagger b=\\sum_{i=1}^r\\frac{u_i^Tb}{\\sigma_i}v_i"
+      ],
+      "fallen": [
+        "Durch winzige $\\sigma_i$ teilen verstärkt Rauschen: abschneiden (Toleranz wie beim Rang)."
+      ],
+      "abfrage": [
+        {
+          "f": "Wie fittet man eine Ebene $n^Tx=0$ durch zentrierte Punkte?",
+          "a": "$n=$ rechter Singulärvektor zum kleinsten Singulärwert der Punktmatrix (Punkte als Zeilen)."
+        }
+      ]
     }
   ],
+  "moodleHinweis": "Für diese Woche liegt <b>noch kein</b> Moodle-Quiz vor — es kommt im Lauf des Semesters dazu und wird dann hier ergänzt. Bis dahin sind alle Fragen von mir im Stil der Originalfragen geschrieben und mit Skript-Verweis begründet. Alle Zahlenwerte sind mit NumPy nachgerechnet.",
   "moodle": [
     {
       "id": "m-w11-01",
@@ -465,9 +502,5 @@
       }
     }
   ],
-  "codeexpert": [],
-  "aufschrieb": {
-    "datei": "wochenplan_aufschrieb/AlleAufschriebe.pdf",
-    "seiten": "254–270"
-  }
+  "codeexpert": []
 }

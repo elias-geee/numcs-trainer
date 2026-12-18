@@ -138,7 +138,7 @@
       ],
       "fakten": [
         {
-          "k": "Fehler bei $f\notin C^q$",
+          "k": "Fehler bei $f\\notin C^q$",
           "v": "Ordnung fällt, z. B. $\\int_0^1\\sqrt x$: nur $h^{1.5}$"
         }
       ],

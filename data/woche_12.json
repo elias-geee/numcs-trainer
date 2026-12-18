@@ -7,209 +7,228 @@
     "seiten": "335–343"
   },
   "vorlage": "wochenplan/Vorlage12_LinAusgleich_V0.pdf",
-  "einleitung": "<p>Mehr Messungen als Parameter — das überbestimmte System $\\mathbf{A}\\mathbf{x}=\\mathbf{b}$ mit $m&gt;n$. Exakt lösbar ist es nicht, also minimiert man das Residuum in der 2-Norm: die <b>Methode der kleinsten Quadrate</b>.</p><p>Das Kapitel bietet drei Wege dorthin, und die Wahl ist eine echte Entscheidung:</p><table><thead><tr><th>Weg</th><th>Kondition</th><th>geeignet für</th></tr></thead><tbody><tr><td>Normalengleichungen</td><td>$\\operatorname{cond}(\\mathbf{A})^{2}$</td><td>dünn besetzt, $m,n$ gross</td></tr><tr><td>QR-Zerlegung</td><td>$\\operatorname{cond}(\\mathbf{A})$</td><td>voll besetzt, $m\\gg n$ — der Standard</td></tr><tr><td>SVD / Pseudoinverse</td><td>$\\operatorname{cond}(\\mathbf{A})$</td><td>Rangdefekt, sehr schlechte Kondition</td></tr></tbody></table><p>Der rote Faden ist derselbe wie in Woche 10: <b>normerhaltende Transformationen kosten Rechenzeit und sparen Genauigkeit</b>. Die Normalengleichungen sind der kürzeste Weg und quadrieren dabei die Konditionszahl — bei $\\operatorname{cond}(\\mathbf{A})=10^{8}$ bleibt davon nichts mehr übrig.</p><p>Am Ende steht mit der totalen Ausgleichsrechnung ein Problem, das direkt auf Eckart–Young aus Woche 11 zurückfällt — und mit $I(t)=\\alpha\\pm\\beta e^{-\\gamma t}$ die Überleitung zur nichtlinearen Variante in Woche 13.</p>",
-  "moodleHinweis": "Für diese Woche liegt <b>noch kein</b> Moodle-Quiz vor — es kommt im Lauf des Semesters dazu und wird dann hier ergänzt. Bis dahin sind alle Fragen von mir im Stil der Originalfragen geschrieben und mit Skript-Verweis begründet. Alle Zahlenwerte sind mit NumPy nachgerechnet.",
-  "aufgabenUebersicht": {
-    "moodle": 10,
-    "codeexpert": 0
+  "aufschrieb": {
+    "datei": "wochenplan_aufschrieb/AlleAufschriebe.pdf",
+    "seiten": "271–286"
+  },
+  "kurzueberblick": "<p>Mehr Gleichungen als Unbekannte ($m&gt;n$), keine exakte Lösung: man minimiert das Residuum $\\|Ax-b\\|_2$. Linear heisst <i>linear in den Parametern</i>, die Basisfunktionen dürfen beliebig sein. Drei Lösungswege: <b>Normalengleichung</b> (schnell, quadriert die Kondition), <b>QR</b> (Standard, stabil), <b>SVD</b> (Rangdefekt, minimale Norm). Totale Ausgleichsrechnung, wenn auch $A$ fehlerbehaftet ist.</p>",
+  "pruefungsfokus": [
+    "Modell → Matrix: aus $y\\approx c_1+c_2t+c_3e^t$ die Spalten von $A$ aufschreiben. Ist das Modell linear in den Parametern?",
+    "Normalengleichung vs. QR: $\\operatorname{cond}(A^TA)=\\operatorname{cond}(A)^2$ (CodeExpert „Normalengleichungen und Kondition“).",
+    "Polynomfit mit hohem Grad: Vandermonde schlecht konditioniert, <code>lstsq</code>/QR statt Normalengleichung (CodeExpert „Runge-Fit“).",
+    "Ausgleich mit linearer Nebenbedingung (CodeExpert 11-1): erweitertes System bzw. Elimination."
+  ],
+  "vergleich": {
+    "titel": "Lösungswege für $\\min\\|Ax-b\\|_2$, $A\\in\\mathbb{R}^{m\\times n}$",
+    "html": "\n<table>\n<tr><th>Methode</th><th>Kosten</th><th>Genauigkeit</th><th>wann</th></tr>\n<tr><td>Normalengleichung + Cholesky</td><td>$mn^2+\\frac13n^3$</td><td>Fehler $\\sim\\operatorname{cond}(A)^2\\varepsilon$</td><td>gut konditioniert, $m\\gg n$</td></tr>\n<tr><td>Erweitertes System</td><td>sparse LU</td><td>$\\sim\\operatorname{cond}(A)\\varepsilon$</td><td>dünnbesetztes $A$</td></tr>\n<tr><td>QR (Householder)</td><td>$2mn^2$</td><td>$\\sim\\operatorname{cond}(A)\\varepsilon$</td><td>Standard, voller Rang</td></tr>\n<tr><td>SVD / <code>lstsq</code></td><td>$\\approx 4mn^2+8n^3$</td><td>stabil, Rang mit Toleranz</td><td>Rangdefekt, minimale Norm</td></tr>\n</table>"
   },
   "zusammenfassung": [
     {
-      "id": "w12-z1",
-      "titel": "Die Aufgabe der Ausgleichsrechnung",
-      "ref": {
-        "abschnitt": "8.0",
-        "seite": 266,
-        "nummer": "Kapiteleinleitung"
-      },
-      "text": "<p>Gegeben ein Modell $y=\\Psi(\\mathbf{a},x)$ mit $n$ Parametern $\\mathbf{a}=(a_1,\\dots,a_n)$ und $m$ Messungen $(x_i,y_i)$. Gesucht ist das $\\mathbf{a}$, das</p><p>$$\\sum_{i=1}^{m}\\|\\Psi(\\mathbf{a},x_i)-y_i\\|^{2}$$</p><p>minimiert. «Wenn die Funktion $\\Psi$ <b>linear vom Parameter $\\mathbf{a}$</b> abhängt, dann haben wir mit linearer Ausgleichsrechnung zu tun.»</p><p>Die Unterscheidung ist feiner, als sie klingt: es geht um Linearität in den <b>Parametern</b>, nicht in $x$. Ein Ausgleichs<i>polynom</i> $f(t)=\\sum_jx_jt^{j-1}$ ist in $t$ hochgradig nichtlinear, in den Koeffizienten $x_j$ aber linear — also ein <b>lineares</b> Ausgleichsproblem. Dagegen ist $I(t)=\\alpha\\pm\\beta e^{-\\gamma t}$ wegen des $\\gamma$ im Exponenten nichtlinear, und das ist Woche 13.</p>",
-      "merke": "Linear heisst: linear in den <i>Parametern</i>. Ein Polynomfit ist deshalb ein lineares Problem."
-    },
-    {
-      "id": "w12-z2",
-      "titel": "Die beiden Physikbeispiele",
-      "ref": {
-        "abschnitt": "8.0",
-        "seite": 266,
-        "nummer": "Kapiteleinleitung, Tabellen S. 266–267"
-      },
-      "text": "<p>Das Kapitel beginnt mit zwei Messreihen aus dem Anfängerpraktikum — eine für jeden Fall.</p><p><b>Nichtlinear (Woche 13):</b> die Wärmeleitfähigkeit von Nickel. Ein Stück Nickelstab wirkt als wärmevariabler Widerstand in einer Kompensationsschaltung; gemessen wird die Stromstärke über 25 Minuten, je einmal beim Abkühlen und beim Heizen. Das bekannte Modell ist $I(t)=\\alpha\\pm\\beta e^{-\\gamma t}$ — nichtlinear in $\\gamma$.</p><p><b>Linear (diese Woche):</b> der absolute Nullpunkt. Ein mit Helium gefüllter Gaskolben wird bei $20^{\\circ}$C auf Luftdruck normiert; dann misst man den Druck bei drei Temperaturen (kochendes Wasser $98.269^{\\circ}$C, Gefrierpunkt $0^{\\circ}$C, kochender Stickstoff $-194.96^{\\circ}$C). Nach dem Gesetz von Gay-Lussac ist der Zusammenhang affin, also schätzt man eine Gerade und extrapoliert sie auf Druck null.</p><p>Drei Messungen, zwei Parameter — ein überbestimmtes System. Genau darum geht es im ganzen Kapitel.</p>"
-    },
-    {
-      "id": "w12-z3",
-      "titel": "Methode der kleinsten Quadrate",
+      "id": "w12-k1",
+      "titel": "Lineares Ausgleichsproblem",
       "ref": {
         "abschnitt": "8.1",
-        "seite": 267,
-        "nummer": "Bsp. 8.1.1, (8.1.1), Abb. 8.1.2"
+        "seite": 337,
+        "nummer": "Bsp. 8.1.3"
       },
-      "text": "<p>Modell: eine affine Beziehung $y=\\mathbf{a}^{T}\\mathbf{x}+c$. «Typischerweise führt man mehr Messungen durch, als es Parameter gibt, also $m\\ge n+1$. Da die Messungen fehlerbehaftet sind, können die gemessenen Werte $y_i$ nicht in einer Ebene liegen. Wir können aber eine solche Ebene konstruieren, so dass die Summe der Abstände minimal ist.»</p><p>$$(\\mathbf{a},c)=\\operatorname*{argmin}_{\\mathbf{p}\\in\\mathbb{R}^{n},q\\in\\mathbb{R}}\\ \\sum_{i=1}^{m}\\left|y_i-\\mathbf{p}^{T}\\mathbf{x}_i-q\\right|^{2}$$</p><p>Dass <b>quadriert</b> wird und nicht etwa der Betrag genommen, hat zwei Gründe: die Zielfunktion wird differenzierbar (man kann ableiten und null setzen, siehe Punkt 7), und es entsteht ein <i>lineares</i> Gleichungssystem statt eines Optimierungsproblems. Der Preis sind Ausreisser — sie gehen quadratisch ein und ziehen die Gerade stark zu sich.</p>"
+      "kern": "Modell $y\\approx\\sum_jx_j\\varphi_j(t)$ mit bekannten Basisfunktionen. Jede Messung ist eine Zeile, jede Basisfunktion eine Spalte. Gesucht: $x$ mit kleinster Summe der Fehlerquadrate.",
+      "formeln": [
+        "A_{ij}=\\varphi_j(t_i),\\qquad x^*=\\arg\\min_x\\|Ax-b\\|_2^2=\\arg\\min_x\\sum_i\\Big(b_i-\\sum_jx_j\\varphi_j(t_i)\\Big)^2"
+      ],
+      "fakten": [
+        {
+          "k": "linear?",
+          "v": "linear in $x$; $y=ae^{bt}$ ist nichtlinear, wird mit $\\log y=\\log a+bt$ linear"
+        },
+        {
+          "k": "Qualität",
+          "v": "Residuumsnorm $\\|b-Ax^*\\|_2$"
+        }
+      ],
+      "code": "A = np.column_stack([np.ones_like(t), t, np.exp(t)])\nx, res, rank, s = np.linalg.lstsq(A, y, rcond=None)",
+      "abfrage": [
+        {
+          "f": "Ist $y=a\\sin t+b\\,t^2$ ein lineares Ausgleichsproblem?",
+          "a": "Ja: linear in $a,b$; Spalten $\\sin t_i$ und $t_i^2$."
+        },
+        {
+          "f": "Ist $y=a\\,e^{bt}$ linear?",
+          "a": "Nein (in $b$); nach Logarithmieren ja, aber mit anders gewichteten Fehlern."
+        }
+      ]
     },
     {
-      "id": "w12-z4",
-      "titel": "Daten-Fit mit Basisfunktionen",
-      "ref": {
-        "abschnitt": "8.1",
-        "seite": 268,
-        "nummer": "Bsp. 8.1.3, (8.1.2)"
-      },
-      "text": "<p>Die affine Relation lässt sich verallgemeinern. Gegeben $m$ Knoten $(t_i,y_i)$ und $n$ Basisfunktionen $b_j\\colon I\\to\\mathbb{K}$, suche Koeffizienten $x_j$ mit</p><p>$$\\sum_{i=1}^{m}|f(t_i)-y_i|\\to\\min,\\qquad f(t):=\\sum_{j=1}^{n}x_j\\,b_j(t).$$</p><p>«Im Fall der Polynome $b_j(t)=t^{j-1}$ spricht man von <b>Ausgleichspolynomen</b>. In Python verwenden wir die Funktion <code>numpy.polyfit</code>.»</p><p>Der Unterschied zur Interpolation aus den Wochen 3–6 ist genau einer: dort war $m=n$ und die Kurve ging <i>durch</i> alle Punkte, hier ist $m&gt;n$ und sie geht <i>neben</i> ihnen vorbei. Bei verrauschten Daten ist das ein Vorteil — ein Interpolationspolynom hohen Grades würde dem Rauschen folgen statt dem Signal.</p>"
-    },
-    {
-      "id": "w12-z5",
-      "titel": "Die saubere Formulierung (8.1.3)",
-      "ref": {
-        "abschnitt": "8.1",
-        "seite": 268,
-        "nummer": "(8.1.3)"
-      },
-      "text": "<p><b>Gegeben:</b> $\\mathbf{A}\\in\\mathbb{K}^{m,n}$, $\\mathbf{b}\\in\\mathbb{K}^{m}$.<br><b>Finde:</b> $\\mathbf{x}\\in\\mathbb{K}^{n}$, so dass</p><ol><li>$\\|\\mathbf{A}\\mathbf{x}-\\mathbf{b}\\|_2=\\inf\\{\\|\\mathbf{A}\\mathbf{y}-\\mathbf{b}\\|_2:\\mathbf{y}\\in\\mathbb{K}^{n}\\}$ und</li><li>$\\|\\mathbf{x}\\|_2$ <b>minimal</b> ist.</li></ol><p>Bedingung (ii) ist kein Schönheitsfehler, sondern notwendig. Hat $\\mathbf{A}$ keinen vollen Spaltenrang, so löst mit $\\mathbf{x}$ auch jedes $\\mathbf{x}+\\mathbf{x}_n$ mit $\\mathbf{x}_n\\in\\ker\\mathbf{A}$ das Problem (i) — die Lösung ist dann nicht eindeutig. Erst die Forderung nach minimaler Norm pickt genau eine heraus: diejenige, die <b>senkrecht auf dem Kern</b> steht.</p><p>Mit beiden Bedingungen ist die Lösung immer eindeutig (Bem. 8.1.8) — und genau das erlaubt es, die Pseudoinverse zu definieren.</p>",
-      "merke": "Bedingung (ii) macht die Lösung eindeutig, auch wenn $\\mathbf{A}$ keinen vollen Rang hat."
-    },
-    {
-      "id": "w12-z6",
-      "titel": "Das Residuum als Qualitätsmass",
-      "ref": {
-        "abschnitt": "8.1",
-        "seite": 269,
-        "nummer": "Bem. 8.1.6–8.1.7"
-      },
-      "text": "<p>«Die Norm des Residuums $\\|\\mathbf{b}-\\mathbf{A}\\mathbf{x}\\|_2$ erlaubt es uns, die <b>Qualität des Modells</b> zu beurteilen.»</p><p>Das ist eine andere Aussage als in Woche 10. Dort war das Residuum ein Hinweis auf die Genauigkeit des <i>Algorithmus</i>; hier misst es, wie gut das <i>Modell</i> zu den Daten passt. Ein grosses Residuum heisst: die gewählten Basisfunktionen können die Daten nicht beschreiben — mehr Parameter oder ein anderes Modell.</p><p>Bem. 8.1.7: «In Python verwenden wir die Funktion <code>numpy.linalg.lstsq</code>.» Sie gibt neben der Lösung auch die Residuenquadratsumme, den numerischen Rang und die Singulärwerte zurück — alles, was man zur Beurteilung braucht.</p>"
-    },
-    {
-      "id": "w12-z7",
-      "titel": "Die Normalengleichung",
+      "id": "w12-k2",
+      "titel": "Normalengleichung",
       "ref": {
         "abschnitt": "8.1.1",
-        "seite": 269,
-        "nummer": "Def. 8.1.9, (8.1.4)"
+        "seite": 338,
+        "nummer": "Def. 8.1.9"
       },
-      "text": "<p>Ausmultiplizieren von $f(\\mathbf{x})=\\|\\mathbf{b}-\\mathbf{A}\\mathbf{x}\\|_2^{2}$ gibt</p><p>$$f(\\mathbf{x})=\\mathbf{b}^{H}\\mathbf{b}-2\\mathbf{b}^{H}\\mathbf{A}\\mathbf{x}+\\mathbf{x}^{H}\\mathbf{A}^{H}\\mathbf{A}\\mathbf{x}.$$</p><p>Im Minimum muss $\\mathrm{D}f(\\mathbf{x})=0$ gelten, also $2(\\mathbf{A}^{H}\\mathbf{A})\\mathbf{x}-2\\mathbf{A}^{H}\\mathbf{b}=0$ und damit</p><p>$$\\boxed{\\ \\mathbf{A}^{H}\\mathbf{A}\\,\\mathbf{x}=\\mathbf{A}^{H}\\mathbf{b}\\ }$$</p><p>Aus $m$ Gleichungen in $n$ Unbekannten sind $n$ Gleichungen in $n$ Unbekannten geworden — ein gewöhnliches quadratisches System. Geometrisch sagt die Gleichung, dass das Residuum <b>senkrecht</b> auf dem Spaltenraum von $\\mathbf{A}$ steht: $\\mathbf{A}^{H}(\\mathbf{b}-\\mathbf{A}\\mathbf{x})=\\mathbf{0}$. Daher der Name.</p>"
+      "kern": "Im Optimum steht das Residuum senkrecht auf dem Bild von $A$. Das gibt ein $n\\times n$ System. Bei vollem Spaltenrang ist $A^TA$ s.p.d., also Cholesky. Problem: die Kondition wird quadriert.",
+      "formeln": [
+        "A^T(b-Ax)=0\\iff A^TAx=A^Tb"
+      ],
+      "fakten": [
+        {
+          "k": "Kondition",
+          "v": "$\\operatorname{cond}_2(A^TA)=\\operatorname{cond}_2(A)^2$"
+        },
+        {
+          "k": "Dünnbesetztheit",
+          "v": "$A^TA$ kann voll sein, obwohl $A$ dünn ist"
+        }
+      ],
+      "fallen": [
+        "$\\operatorname{cond}(A)=10^8$: Normalengleichung liefert keine einzige richtige Stelle mehr."
+      ],
+      "abfrage": [
+        {
+          "f": "Geometrische Bedeutung der Normalengleichung?",
+          "a": "Das Residuum $b-Ax$ ist orthogonal zu allen Spalten von $A$; $Ax$ ist die Orthogonalprojektion von $b$."
+        },
+        {
+          "f": "$\\operatorname{cond}(A)=10^5$. Wie viele Stellen bringt die Normalengleichung ungefähr?",
+          "a": "$16-10=6$."
+        }
+      ]
     },
     {
-      "id": "w12-z8",
-      "titel": "Normalengleichungen lösen",
+      "id": "w12-k3",
+      "titel": "Erweitertes System",
       "ref": {
         "abschnitt": "8.1.1",
-        "seite": 269,
-        "nummer": "Bem. 8.1.10"
+        "seite": 338,
+        "nummer": "Bem. 8.1.11"
       },
-      "text": "<p>«Die Matrix $\\mathbf{A}^{H}\\mathbf{A}$ ist hermitesch symmetrisch und, wenn $\\mathbf{A}$ vollen Rang hat, dann auch <b>positiv definit</b>; somit besitzt das System eine eindeutige Lösung. Sie lässt sich mithilfe der LU-Zerlegung oder, <b>noch besser</b>, der Cholesky-Zerlegung bestimmen.»</p><p>Hier zahlt sich Woche 10 aus: s.p.d. heisst Cholesky, und Cholesky heisst halber Aufwand und keine Pivotisierung. Der Gesamtaufwand ist $\\mathcal{O}(mn^{2})$ für das Aufstellen von $\\mathbf{A}^{H}\\mathbf{A}$ plus $\\mathcal{O}(n^{3}/3)$ für Cholesky — bei $m\\gg n$ dominiert der erste Term.</p><p>Das ist der <b>schnellste</b> der drei Wege. Nur leider auch der ungenaueste, siehe Punkt 9.</p>"
+      "kern": "Residuum $r=b-Ax$ als zusätzliche Unbekannte. Das grössere System enthält $A^TA$ nicht, behält die Dünnbesetztheit und ist besser konditioniert.",
+      "formeln": [
+        "\\begin{bmatrix}-I&A\\\\A^T&0\\end{bmatrix}\\begin{bmatrix}r\\\\x\\end{bmatrix}=\\begin{bmatrix}b\\\\0\\end{bmatrix}"
+      ],
+      "fakten": [
+        {
+          "k": "Grösse",
+          "v": "$(m+n)\\times(m+n)$, symmetrisch, indefinit"
+        }
+      ],
+      "abfrage": [
+        {
+          "f": "Wann lohnt sich das erweiterte System?",
+          "a": "Bei grossem, dünnbesetztem $A$: sparse LU statt dichtem $A^TA$."
+        }
+      ]
     },
     {
-      "id": "w12-z9",
-      "titel": "Der Haken: die Kondition wird quadriert",
-      "ref": {
-        "abschnitt": "8.1.1",
-        "seite": 270,
-        "nummer": "S. 270"
-      },
-      "text": "<p>«Der Nachteil der Normalengleichungen ist vor allem ihre <b>schlechte Konditionierung</b> und die damit verbundene numerische Instabilität.» Die Rechnung geht über die SVD:</p><p>$$\\operatorname{cond}(\\mathbf{A}^{H}\\mathbf{A})=\\operatorname{cond}(\\mathbf{V}\\boldsymbol\\Sigma\\mathbf{U}^{H}\\mathbf{U}\\boldsymbol\\Sigma\\mathbf{V}^{H})=\\operatorname{cond}(\\boldsymbol\\Sigma^{2})=\\frac{\\sigma_1^{2}}{\\sigma_n^{2}}=\\operatorname{cond}(\\mathbf{A})^{2}$$</p><p>Das ist dieselbe Falle wie in Woche 11 bei der Berechnung der Singulärwerte über $\\mathbf{A}^{H}\\mathbf{A}$ — und sie ist hier genauso teuer. Bei $\\operatorname{cond}(\\mathbf{A})=10^{8}$ wird daraus $10^{16}$, und in doppelter Genauigkeit ist nichts mehr übrig. «In diesem Fall läuft man Gefahr, im Verlauf der Berechnungen eine <b>enorme Vergrösserung der Rundungsfehler</b> auftreten zu lassen, was zu einer falschen Lösung führen würde.»</p><p>Für das Beispiel des Skripts mit $\\mathbf{A}(\\epsilon)$ und $\\epsilon=10^{-3}$: $\\operatorname{cond}(\\mathbf{A})=2\\cdot10^{3}$, $\\operatorname{cond}(\\mathbf{A}^{H}\\mathbf{A})=4\\cdot10^{6}$.</p>",
-      "merke": "$\\operatorname{cond}(\\mathbf{A}^{H}\\mathbf{A})=\\operatorname{cond}(\\mathbf{A})^{2}$ — die halbe Genauigkeit, für nichts."
-    },
-    {
-      "id": "w12-z10",
-      "titel": "Der zweite Haken: Dünnbesetztheit geht verloren",
-      "ref": {
-        "abschnitt": "8.1.1",
-        "seite": 270,
-        "nummer": "S. 270"
-      },
-      "text": "<p>«Wenn $\\mathbf{A}$ dünn besetzt ist, so ist es $\\mathbf{A}^{H}\\mathbf{A}$ <b>im Allgemeinen nicht</b>. Dies kann bei grossem $\\mathbf{A}$ zu einem Speicherüberlauf oder zu sehr langen Rechenzeiten führen. Weiterhin wird so die Möglichkeit der Anwendung effizienter direkter Lösungsmethoden für dünn besetzte Matrizen verschwendet.»</p><p>Der Grund ist leicht einzusehen: $(\\mathbf{A}^{H}\\mathbf{A})_{jk}$ ist genau dann ungleich null, wenn die Spalten $j$ und $k$ <i>irgendeine</i> gemeinsame Zeile mit Nichtnull-Einträgen haben. Schon wenige dichte Zeilen in $\\mathbf{A}$ füllen $\\mathbf{A}^{H}\\mathbf{A}$ vollständig auf.</p><p>Das ist der Grund, warum es Punkt 11 überhaupt gibt.</p>"
-    },
-    {
-      "id": "w12-z11",
-      "titel": "Das erweiterte System: Normalengleichungen ohne $\\mathbf{A}^{H}\\mathbf{A}$",
-      "ref": {
-        "abschnitt": "8.1.1",
-        "seite": 270,
-        "nummer": "Bem. 8.1.11, (8.1.5)"
-      },
-      "text": "<p>Man behandelt das Residuum $\\mathbf{r}=\\mathbf{A}\\mathbf{x}-\\mathbf{b}$ als <b>weitere Unbekannte</b> und schreibt die Normalengleichung als ein grösseres, aber dünn besetztes System:</p><p>$$\\mathbf{A}^{H}\\mathbf{A}\\mathbf{x}=\\mathbf{A}^{H}\\mathbf{b}\\iff \\begin{pmatrix}-\\mathbf{I}&\\mathbf{A}\\\\ \\mathbf{A}^{H}&\\mathbf{0}\\end{pmatrix}\\begin{pmatrix}\\mathbf{r}\\\\ \\mathbf{x}\\end{pmatrix}=\\begin{pmatrix}\\mathbf{b}\\\\ \\mathbf{0}\\end{pmatrix}$$</p><p>Die Matrix $\\mathbf{B}$ hat die Grösse $(m+n)\\times(m+n)$, enthält $\\mathbf{A}$ aber <b>unverändert</b> — die Dünnbesetztheit bleibt also erhalten, und man kann die effizienten Sparse-Löser benutzen.</p><p>Allgemeiner setzt man $\\mathbf{r}:=\\tfrac1a(\\mathbf{A}\\mathbf{x}-\\mathbf{b})$ mit $a&gt;0$ und ersetzt $-\\mathbf{I}$ durch $-a\\mathbf{I}$. «Dabei wählt man $a$ so, dass $\\kappa(\\mathbf{B}_a)$ minimal wird.» Für das Beispiel 8.1.13 nennt das Skript (ohne Beweis) $a=\\epsilon\\|\\mathbf{A}\\|/\\sqrt2$.</p>"
-    },
-    {
-      "id": "w12-z12",
-      "titel": "Der Konditionsvergleich",
-      "ref": {
-        "abschnitt": "8.1.1",
-        "seite": 271,
-        "nummer": "Bsp. 8.1.13, Abb. 8.1.12"
-      },
-      "text": "<p>$$\\mathbf{A}(\\epsilon)=\\begin{pmatrix}1+\\epsilon&1\\\\1-\\epsilon&1\\\\\\epsilon&\\epsilon\\end{pmatrix}$$</p><p>Abb. 8.1.12 trägt vier Konditionszahlen über $\\epsilon$ von $10^{-5}$ bis $1$ auf: $\\operatorname{cond}(\\mathbf{A})$, $\\operatorname{cond}_2(\\mathbf{A}^{H}\\mathbf{A})$, $\\operatorname{cond}_2(\\mathbf{B})$ und $\\operatorname{cond}_2(\\mathbf{B}_a)$.</p><p>Das Bild ist eindeutig: $\\operatorname{cond}(\\mathbf{A}^{H}\\mathbf{A})$ liegt durchweg bei $\\operatorname{cond}(\\mathbf{A})^{2}$ — bei $\\epsilon=10^{-5}$ sind das $4\\cdot10^{10}$ gegen $2\\cdot10^{5}$. Die erweiterten Systeme $\\mathbf{B}$ und besonders $\\mathbf{B}_a$ bleiben <b>deutlich darunter</b>.</p><p>Der Preis: ein $(m+n)\\times(m+n)$-System statt eines $n\\times n$-Systems. Das lohnt nur, wenn $\\mathbf{A}$ dünn besetzt ist — sonst nimmt man gleich QR oder SVD.</p>"
-    },
-    {
-      "id": "w12-z13",
-      "titel": "Lösung über die QR-Zerlegung",
+      "id": "w12-k4",
+      "titel": "Lösung mit QR",
       "ref": {
         "abschnitt": "8.1.2",
-        "seite": 272,
+        "seite": 340,
         "nummer": "(8.1.6)"
       },
-      "text": "<p>«Aus Beispiel 8.1.13 sieht man, dass die Normalengleichungen zur numerischen Lösung des Ausgleichsproblems schlecht geeignet sind. Auch das LU-Verfahren kann für eine Matrix mit $m&gt;n$ nicht sinnvoll angewandt werden.»</p><p>Mit der vollen QR-Zerlegung $\\mathbf{A}=\\mathbf{Q}\\mathbf{R}=\\mathbf{Q}\\binom{\\tilde{\\mathbf{R}}}{\\mathbf{0}}$ und der Normerhaltung:</p><p>$$\\|\\mathbf{A}\\mathbf{x}-\\mathbf{b}\\|_2^{2}=\\|\\mathbf{Q}\\mathbf{R}\\mathbf{x}-\\mathbf{Q}\\mathbf{Q}^{H}\\mathbf{b}\\|_2^{2}=\\|\\mathbf{Q}(\\mathbf{R}\\mathbf{x}-\\mathbf{Q}^{H}\\mathbf{b})\\|_2^{2}=\\|\\mathbf{R}\\mathbf{x}-\\tilde{\\mathbf{b}}\\|_2^{2},\\qquad \\tilde{\\mathbf{b}}=\\mathbf{Q}^{H}\\mathbf{b}$$</p><p>Weil $\\mathbf{R}$ unterhalb der ersten $n$ Zeilen nur Nullen hat, zerfällt das in zwei Teile: die oberen $n$ Komponenten lassen sich durch $\\tilde{\\mathbf{R}}\\mathbf{x}=\\tilde{\\mathbf{b}}_{1:n}$ exakt auf null bringen (Rückwärtssubstitution!), die unteren $m-n$ sind von $\\mathbf{x}$ <b>unabhängig</b> und bilden das unvermeidbare Residuum.</p><p>Entscheidend: die Konditionszahl von $\\mathbf{A}$ bleibt erhalten (Bem. 7.1.24), es wird nichts quadriert. Das ist «der Lösungsansatz, der stabiler als die Normalengleichungen ist» — und er steckt «auch hinter professionellen Lösern wie <code>numpy.linalg.lstsq</code>».</p>",
-      "merke": "QR: $\\|\\mathbf{A}\\mathbf{x}-\\mathbf{b}\\|$ minimieren heisst $\\tilde{\\mathbf{R}}\\mathbf{x}=(\\mathbf{Q}^{H}\\mathbf{b})_{1:n}$ rückwärts auflösen."
+      "kern": "Orthogonale Matrizen ändern die 2-Norm nicht. Mit $A=QR$ (ökonomisch) zerfällt das Residuum in einen Teil, den man null machen kann, und einen Rest. Also nur ein Dreieckssystem lösen.",
+      "formeln": [
+        "\\|Ax-b\\|_2^2=\\|Rx-Q^Tb\\|_2^2+\\|(I-QQ^T)b\\|_2^2\\ \\Rightarrow\\ Rx=Q^Tb"
+      ],
+      "fakten": [
+        {
+          "k": "Residuum",
+          "v": "$\\|b-Ax^*\\|=\\|(I-QQ^T)b\\|$"
+        }
+      ],
+      "code": "Q, R = np.linalg.qr(A)                 # ökonomisch\nx = scipy.linalg.solve_triangular(R, Q.T @ b)",
+      "abfrage": [
+        {
+          "f": "Welches System löst man nach <code>Q, R = qr(A)</code>?",
+          "a": "$Rx=Q^Tb$ (Rückwärtseinsetzen)."
+        }
+      ]
     },
     {
-      "id": "w12-z14",
-      "titel": "Lösung über die SVD",
+      "id": "w12-k5",
+      "titel": "Lösung mit SVD und Pseudoinverse",
       "ref": {
         "abschnitt": "8.1.2",
-        "seite": 274,
-        "nummer": "(8.1.7)–(8.1.9)"
-      },
-      "text": "<p>Dasselbe Argument mit der SVD, aber allgemeiner — es funktioniert auch bei <b>Rangdefekt</b>. Mit $\\operatorname{rank}\\mathbf{A}=r&lt;\\min(m,n)$ und der Blockaufteilung $\\mathbf{A}=[\\mathbf{U}_1\\ \\mathbf{U}_2]\\left(\\begin{smallmatrix}\\boldsymbol\\Sigma_r&0\\\\0&0\\end{smallmatrix}\\right)\\left(\\begin{smallmatrix}\\mathbf{V}_1^{H}\\\\\\mathbf{V}_2^{H}\\end{smallmatrix}\\right)$ wird</p><p>$$\\|\\mathbf{A}\\mathbf{x}-\\mathbf{b}\\|_2=\\left\\|\\binom{\\boldsymbol\\Sigma_r\\mathbf{V}_1^{H}\\mathbf{x}}{\\mathbf{0}}-\\binom{\\mathbf{U}_1^{H}\\mathbf{b}}{\\mathbf{U}_2^{H}\\mathbf{b}}\\right\\|_2.$$</p><p>Der untere Block lässt sich nicht beeinflussen — er ist das minimale Residuum $\\|\\mathbf{U}_2^{H}\\mathbf{b}\\|_2$. Der obere wird null für</p><p>$$\\mathbf{x}=\\mathbf{V}_1\\boldsymbol\\Sigma_r^{+}\\mathbf{U}_1^{H}\\mathbf{b},\\qquad \\boldsymbol\\Sigma_r^{+}=\\operatorname{diag}\\!\\left(\\tfrac1{\\sigma_1},\\dots,\\tfrac1{\\sigma_r}\\right).$$</p><p>Dieses $\\mathbf{x}$ liegt in $\\operatorname{Im}(\\mathbf{A}^{H})=\\operatorname{span}\\{\\mathbf{v}_1,\\dots,\\mathbf{v}_r\\}$ und steht damit <b>senkrecht auf $\\ker\\mathbf{A}$</b> — es erfüllt also auch Bedingung (ii) und ist die eindeutige Lösung von (8.1.3). Jedes $\\mathbf{x}+\\mathbf{x}_n$ mit $\\mathbf{x}_n\\in\\ker\\mathbf{A}$ löst zwar (i) genauso, hat aber grössere Norm.</p>"
-    },
-    {
-      "id": "w12-z15",
-      "titel": "Die Pseudoinverse",
-      "ref": {
-        "abschnitt": "8.1.2",
-        "seite": 275,
+        "seite": 342,
         "nummer": "Def. 8.1.15"
       },
-      "text": "<p>$$\\mathbf{A}^{+}=\\left(\\mathbf{A}^{H}\\mathbf{A}\\right)^{-1}\\mathbf{A}^{H}=\\mathbf{V}_1\\boldsymbol\\Sigma_r^{+}\\mathbf{U}_1^{H}$$</p><p>Die <b>Moore-Penrose-Pseudoinverse</b>. Die erste Darstellung gilt nur bei vollem Spaltenrang (sonst ist $\\mathbf{A}^{H}\\mathbf{A}$ singulär), die zweite immer — und sie ist auch die numerisch brauchbare.</p><p>Damit schreibt sich die Lösung einfach als $\\mathbf{x}=\\mathbf{A}^{+}\\mathbf{b}$, genau wie $\\mathbf{x}=\\mathbf{A}^{-1}\\mathbf{b}$ im quadratischen Fall. In Python: <code>numpy.linalg.pinv</code> und <code>scipy.linalg.pinv</code>.</p><p><b>Aber:</b> dieselbe Warnung wie in Woche 10 gilt auch hier. Die Pseudoinverse <i>explizit</i> aufzustellen, um sie einmal mit $\\mathbf{b}$ zu multiplizieren, ist Verschwendung — <code>lstsq</code> ist schneller und genauer. Die Pseudoinverse lohnt, wenn man dieselbe Matrix mit vielen rechten Seiten braucht oder sie als Objekt untersuchen will.</p>"
+      "kern": "Bei Rangdefekt gibt es unendlich viele Minimierer. Die SVD liefert den mit kleinster Norm $\\|x\\|_2$. Singulärwerte unter einer Toleranz werden als null behandelt, sonst explodiert das Ergebnis.",
+      "formeln": [
+        "x^\\dagger=V_1\\Sigma_r^{-1}U_1^Tb=A^\\dagger b,\\qquad A^\\dagger=V_1\\Sigma_r^{-1}U_1^T"
+      ],
+      "fakten": [
+        {
+          "k": "NumPy",
+          "v": "<code>np.linalg.pinv</code>, <code>np.linalg.lstsq(A, b, rcond=None)</code>"
+        }
+      ],
+      "code": "U, s, Vh = np.linalg.svd(A, full_matrices=False)\nr = np.sum(s > tol * s[0])\nx = Vh[:r].T @ ((U[:, :r].T @ b) / s[:r])",
+      "abfrage": [
+        {
+          "f": "Was ist $A^\\dagger$ bei vollem Spaltenrang?",
+          "a": "$(A^TA)^{-1}A^T$."
+        }
+      ]
     },
     {
-      "id": "w12-z16",
-      "titel": "Numerischer Rang in der Praxis",
+      "id": "w12-k6",
+      "titel": "Ausgleich mit Nebenbedingung",
+      "ref": {
+        "abschnitt": "8.1.1",
+        "seite": 338,
+        "nummer": "nur in CodeExpert, vgl. 8.1"
+      },
+      "kern": "$\\min\\|Ax-b\\|$ unter $Cx=d$. Lagrange-Multiplikatoren geben ein symmetrisches Blocksystem (KKT). Alternative: Nebenbedingung nach einer Variablen auflösen und einsetzen.",
+      "formeln": [
+        "\\begin{bmatrix}A^TA&C^T\\\\C&0\\end{bmatrix}\\begin{bmatrix}x\\\\\\lambda\\end{bmatrix}=\\begin{bmatrix}A^Tb\\\\d\\end{bmatrix}"
+      ],
+      "fallen": [
+        "Die Nebenbedingung als zusätzliche Zeile von $A$ anhängen erfüllt sie nur näherungsweise."
+      ],
+      "abfrage": [
+        {
+          "f": "Wie gross ist das KKT-System bei $n$ Parametern und $p$ Nebenbedingungen?",
+          "a": "$(n+p)\\times(n+p)$."
+        }
+      ]
+    },
+    {
+      "id": "w12-k7",
+      "titel": "Beispiel: absoluter Nullpunkt",
       "ref": {
         "abschnitt": "8.1.2",
-        "seite": 275,
-        "nummer": "Code 8.1.16"
+        "seite": 342,
+        "nummer": "Bsp. 8.1.17"
       },
-      "text": "<p>Der SVD-Löser des Skripts bestimmt den Rang über ein <b>relatives</b> Kriterium:</p><p>$$r=\\max\\{i:\\sigma_i/\\sigma_1&gt;\\texttt{tol}\\}$$</p><pre><code>def lsqsvd(A, b, eps=1e-6):\n    U, s, Vh = svd(A)\n    r = 1 + where(s/s[0] &gt; eps)[0].max()   # numerischer Rang\n    y = dot(Vh[:r,:].T, dot(U[:,:r].T, b)/s[:r])\n    return y</code></pre><p>Die Division durch $\\sigma_1$ macht das Kriterium <b>skalierungsinvariant</b>: multipliziert man alle Messwerte mit $1000$, ändert sich der ermittelte Rang nicht. Ein absoluter Schwellenwert hätte diese Eigenschaft nicht.</p><p>Die Wahl von <code>tol</code> ist eine Modellentscheidung, keine numerische: sie sagt, ab welchem Verhältnis man einen Singulärwert als Rauschen betrachtet. Zu klein gewählt nimmt man Rauschen als Signal (und teilt durch winzige $\\sigma_i$), zu gross wirft man Information weg.</p>"
+      "kern": "Gay-Lussac: $V=V_0(1+\\alpha T)$ ist nichtlinear in $(V_0,\\alpha)$, aber mit $c_1=V_0$, $c_2=V_0\\alpha$ linear: $V=c_1+c_2T$. Den Nullpunkt liefert $T_0=-c_1/c_2$.",
+      "abfrage": [
+        {
+          "f": "Wie macht man $V=V_0(1+\\alpha T)$ linear?",
+          "a": "Neue Parameter $c_1=V_0$, $c_2=V_0\\alpha$; danach $\\alpha=c_2/c_1$."
+        }
+      ]
     },
     {
-      "id": "w12-z17",
-      "titel": "Welches Verfahren wann",
-      "ref": {
-        "abschnitt": "8.1.2",
-        "seite": 275,
-        "nummer": "S. 275"
-      },
-      "text": "<p>Das Skript ordnet die drei Verfahren zwei Fällen zu:</p><table><thead><tr><th>Fall</th><th>Verfahren</th><th>Grund</th></tr></thead><tbody><tr><td><b>1.</b> $\\mathbf{A}$ voll besetzt, $n$ klein ($m\\gg n$)</td><td>QR oder SVD</td><td>«aufgrund ihrer numerischen Stabilität»</td></tr><tr><td><b>2.</b> $\\mathbf{A}$ dünn besetzt, $m,n$ gross</td><td>Normalengleichungen (ggf. als erweitertes System)</td><td>QR und SVD «können die spezifische Struktur dünn besetzter Matrizen nicht ausnutzen»</td></tr></tbody></table><p>Es ist also <i>nicht</i> so, dass Normalengleichungen immer falsch wären — sie sind die richtige Wahl, wenn Dünnbesetztheit wichtiger ist als die letzten Stellen. Innerhalb von Fall 1 ist QR der Standard (schneller) und SVD die Reserve für rangdefiziente oder sehr schlecht konditionierte Probleme.</p>"
-    },
-    {
-      "id": "w12-z18",
-      "titel": "Das durchgerechnete Beispiel: der absolute Nullpunkt",
-      "ref": {
-        "abschnitt": "8.1.2",
-        "seite": 275,
-        "nummer": "Bsp. 8.1.17, Code 8.1.18"
-      },
-      "text": "<p>$$\\mathbf{A}=\\begin{pmatrix}98.269&1\\\\0&1\\\\-194.96&1\\end{pmatrix},\\qquad \\mathbf{b}=\\begin{pmatrix}852.7\\\\624.5\\\\172.7\\end{pmatrix}$$</p><p>Die QR-Zerlegung liefert</p><p>$$\\mathbf{Q}=\\begin{pmatrix}0.45010&0.71625\\\\0&0.59720\\\\-0.89298&0.36102\\end{pmatrix},\\qquad \\mathbf{R}=\\begin{pmatrix}218.32590&-0.44287\\\\0&1.67447\\end{pmatrix},$$</p><p>und nach $\\tilde{\\mathbf{b}}=\\mathbf{Q}^{T}\\mathbf{b}$ und Rückwärtseinsetzen</p><p>$$m=x_1=2.3188,\\qquad c=x_2=624.7017.$$</p><p>Die Nullstelle von $f(t)=mt+c$ liegt bei $t=-269.41$ — «eine relativ gute Approximation» an $T_0=-273.15\\,^{\\circ}$C, mit drei Messpunkten und einer Extrapolation weit über den Messbereich hinaus.</p><p>Code 8.1.18 rechnet dasselbe auf drei Wegen (QR, <code>lsqsvd</code>, <code>lstsq</code>) und bekommt dreimal dasselbe. <i>Kleine Beobachtung beim Nachrechnen:</i> <code>numpy.linalg.qr</code> liefert $\\mathbf{Q}$ und $\\mathbf{R}$ mit umgekehrten Vorzeichen in beiden Spalten — das ist die bekannte Vorzeichenfreiheit der QR-Zerlegung und ändert an $\\mathbf{x}$ nichts.</p>"
-    },
-    {
-      "id": "w12-z19",
+      "id": "w12-k8",
       "titel": "Totale Ausgleichsrechnung",
       "ref": {
         "abschnitt": "8.1.3",
-        "seite": 276,
+        "seite": 343,
         "nummer": "Abschnitt 8.1.3"
       },
-      "text": "<p>«Was soll man tun, wenn <b>auch die Matrix</b> und die rechte Seite in $\\mathbf{A}\\mathbf{x}=\\mathbf{b}$ fehlerbehaftet sind?»</p><p>Bisher wurde unterstellt, dass nur $\\mathbf{b}$ Messfehler enthält — bei den Temperaturmessungen ist aber auch die Temperatur selbst ungenau. Dann sucht man $\\hat{\\mathbf{A}}$ und $\\hat{\\mathbf{b}}$ mit $\\hat{\\mathbf{b}}\\in\\operatorname{Im}\\hat{\\mathbf{A}}$, die</p><p>$$\\left\\|[\\mathbf{A}\\ \\mathbf{b}]-[\\hat{\\mathbf{A}}\\ \\hat{\\mathbf{b}}]\\right\\|_F\\ \\to\\ \\min$$</p><p>minimieren. Mit $\\mathbf{C}=[\\mathbf{A}\\ \\mathbf{b}]$ bedeutet die Bedingung «$\\hat{\\mathbf{b}}$ liegt im Bild von $\\hat{\\mathbf{A}}$» genau, dass $\\hat{\\mathbf{C}}$ den Rang $n$ statt $n+1$ hat. Das Problem lautet also</p><p>$$\\min_{\\operatorname{rank}\\hat{\\mathbf{C}}=n}\\|\\mathbf{C}-\\hat{\\mathbf{C}}\\|_F$$</p><p>— und «<b>Theorem 7.1.53 weist uns den Weg zur Lösung</b>». Das ist exakt Eckart–Young aus Woche 11: man nimmt die SVD von $\\mathbf{C}$ und streicht den kleinsten Singulärwert $\\sigma_{n+1}$.</p><p>Geometrisch ist der Unterschied anschaulich: gewöhnliche kleinste Quadrate minimieren die <b>vertikalen</b> Abstände zur Geraden, die totale Ausgleichsrechnung die <b>senkrechten</b>.</p>",
-      "merke": "Totale Ausgleichsrechnung = beste Rang-$n$-Näherung von $[\\mathbf{A}\\ \\mathbf{b}]$, also Eckart–Young."
+      "kern": "Sind auch die Einträge von $A$ fehlerbehaftet, sucht man die kleinste Störung von $[A\\ b]$, die das System lösbar macht. Lösung über die SVD von $[A\\ b]$: der rechte Singulärvektor zum kleinsten Singulärwert.",
+      "formeln": [
+        "[A\\ b]=U\\Sigma V^T,\\quad v=V_{:,n+1}\\ \\Rightarrow\\ x=-\\frac{v_{1:n}}{v_{n+1}}"
+      ],
+      "abfrage": [
+        {
+          "f": "Unterschied normaler und totaler Ausgleich?",
+          "a": "Normal: nur $b$ fehlerbehaftet, vertikale Abstände. Total: $A$ und $b$, orthogonale Abstände."
+        }
+      ]
     }
   ],
+  "moodleHinweis": "Für diese Woche liegt <b>noch kein</b> Moodle-Quiz vor — es kommt im Lauf des Semesters dazu und wird dann hier ergänzt. Bis dahin sind alle Fragen von mir im Stil der Originalfragen geschrieben und mit Skript-Verweis begründet. Alle Zahlenwerte sind mit NumPy nachgerechnet.",
   "moodle": [
     {
       "id": "m-w12-01",
@@ -467,9 +486,5 @@
       }
     }
   ],
-  "codeexpert": [],
-  "aufschrieb": {
-    "datei": "wochenplan_aufschrieb/AlleAufschriebe.pdf",
-    "seiten": "271–286"
-  }
+  "codeexpert": []
 }
