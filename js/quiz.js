@@ -91,7 +91,7 @@ const Quiz = (() => {
       zeigen: a => opts.forEach(o => {
         o.label.classList.add('locked');
         o.input.disabled = true;
-        if (o.i === q.loesung) {
+        if (o.i === q.loesung || (q.auchRichtig || []).includes(o.i)) {
           o.label.classList.add('is-correct');
           o.label.appendChild(el('span', { class: 'opt-mark ok' }, '✓'));
         } else if (o.i === a) {
@@ -165,7 +165,8 @@ const Quiz = (() => {
   /**
    * Zuordnung: q.bilder = [{src, alt}], q.auswahl = [HTML], q.loesung = [Index in auswahl je Bild].
    * Die Auswahl steht als Legende A, B, C … über den Bildern (KaTeX rendert
-   * nicht in <option>), pro Bild wählt man einen Buchstaben.
+   * nicht in <option>), pro Bild wählt man einen Buchstaben. Statt src kann ein
+   * Eintrag auch {text: HTML} sein (Aussagen mit Dropdown wie in Moodle).
    */
   function wZuordnung(q, host, onChange) {
     host.appendChild(el('ul', { class: 'zu-legende' }, q.auswahl.map((a, i) =>
@@ -178,13 +179,19 @@ const Quiz = (() => {
       q.auswahl.forEach((_, i) => sel.appendChild(el('option', { value: String(i) }, BUCHSTABEN[i])));
       sel.addEventListener('change', onChange);
       const mark = el('span', { class: 'verdict' });
+      if (b.text) {
+        host.appendChild(el('div', { class: 'zu-zeile' }, [
+          el('div', { html: b.text }), el('div', {}, [sel, mark])
+        ]));
+        return { sel, mark };
+      }
       grid.appendChild(el('figure', { class: 'zu-fig' }, [
         el('img', { src: b.src, alt: b.alt || ('Plot ' + (k + 1)), loading: 'lazy' }),
         el('figcaption', {}, [el('span', {}, 'Plot ' + (k + 1) + ':  '), sel, mark])
       ]));
       return { sel, mark };
     });
-    host.appendChild(grid);
+    if (grid.childNodes.length) host.appendChild(grid);
     return {
       get: () => sels.map(s => s.sel.value === '' ? null : Number(s.sel.value)),
       set: a => sels.forEach((s, k) => { const v = (a || [])[k]; s.sel.value = v === null || v === undefined ? '' : String(v); }),
@@ -225,7 +232,7 @@ const Quiz = (() => {
    */
   function bewerte(q, a) {
     switch (q.typ) {
-      case 'mc-single': return a === q.loesung ? 1 : 0;
+      case 'mc-single': return a === q.loesung || (q.auchRichtig || []).includes(a) ? 1 : 0;
       case 'mc-multi': {
         const s = new Set(q.loesung), g = a || [];
         return g.length === s.size && g.every(i => s.has(i)) ? 1 : 0;

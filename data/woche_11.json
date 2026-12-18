@@ -206,8 +206,152 @@
       ]
     }
   ],
-  "moodleHinweis": "Für diese Woche liegt <b>noch kein</b> Moodle-Quiz vor — es kommt im Lauf des Semesters dazu und wird dann hier ergänzt. Bis dahin sind alle Fragen von mir im Stil der Originalfragen geschrieben und mit Skript-Verweis begründet. Alle Zahlenwerte sind mit NumPy nachgerechnet.",
+  "moodleHinweis": "Die ersten <b>sechs</b> Fragen sind das Moodle-Quiz 9, wörtlich und samt Tippfehlern. Im Original ist keine Lösung markiert, die Antworten und Begründungen sind von mir. Danach folgen Zusatzfragen im gleichen Stil.",
   "moodle": [
+    {
+      "id": "m-w11-11",
+      "quelle": {
+        "typ": "original",
+        "datei": "moodle quizes/Quiz9/Bildschirmfoto 2026-11-23 um 17.16.09.png"
+      },
+      "typ": "mc-single",
+      "thema": "Fundamentalsatz",
+      "frageHtml": "<p>Sei $A\\in\\mathbb R^{m\\times n}$ eine Matrix mit Rang $r$. Welche Aussage beschreibt die orthogonale Zerlegung des $\\mathbb R^n$ gemäss dem <b>Fundamentalsatz der linearen Algebra</b> korrekt?</p><p>$N(A)=\\operatorname{Kern}A,\\ R(A)=\\operatorname{Bild}A$</p>",
+      "optionen": [
+        "$\\mathbb R^n=N(A)\\oplus N(A^T)$",
+        "$\\mathbb R^n=R(A^T)\\oplus R(A)$",
+        "$\\mathbb R^n=N(A)\\oplus R(A^T)$ und $N(A)\\perp R(A^T)$",
+        "$\\mathbb R^n=R(A)\\oplus N(A)$"
+      ],
+      "loesung": 2,
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p>$Ax=0$ heisst: $x$ steht senkrecht auf allen Zeilen von $A$, also auf $R(A^T)$. Dimensionen: $(n-r)+r=n$. $R(A)$ und $N(A^T)$ liegen im $\\mathbb R^m$ und scheiden schon deshalb aus. In der SVD: $v_1..v_r$ spannen $R(A^T)$ auf, $v_{r+1}..v_n$ den Kern.</p>",
+      "skriptRef": {
+        "abschnitt": "7.4.4",
+        "seite": 297,
+        "nummer": "Thm. 7.4.31"
+      }
+    },
+    {
+      "id": "m-w11-12",
+      "quelle": {
+        "typ": "original",
+        "datei": "moodle quizes/Quiz9/Bildschirmfoto 2026-11-23 um 17.17.02.png"
+      },
+      "typ": "mc-single",
+      "thema": "Kompression",
+      "frageHtml": "<p>Angenommen eine $1000\\times1000$ Matrix wird mit dem Eckart-Young-Theorem nur mit $10$ Singularwerte und entsprechenden Singularvektoren komprimiert. Was komprimiert diese Methode am effektivsten?</p>",
+      "optionen": [
+        "Den Speicherbedarf und die Komplexität von Matrix-Vektor-Multiplikationen.",
+        "Die Anzahl der Zeilen und Spalten von $A$.",
+        "Die Konditionszahl der Matrix $A$.",
+        "Nur den Speicherbedarf."
+      ],
+      "loesung": 0,
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p>Speicher: $10\\cdot(1000+1000+1)=20\\,010$ statt $10^6$ Zahlen. Matrix-Vektor-Produkt: $U(\\Sigma(V^Tx))$ kostet auch nur rund $20\\,000$ statt $10^6$ Multiplikationen. Es wird also <b>beides</b> um etwa Faktor $50$ kleiner. Die Grösse der Matrix bleibt gleich.</p>",
+      "skriptRef": {
+        "abschnitt": "7.4.4",
+        "seite": 305,
+        "nummer": "Thm. 7.4.47, Bem. 7.4.48"
+      }
+    },
+    {
+      "id": "m-w11-13",
+      "quelle": {
+        "typ": "original",
+        "datei": "moodle quizes/Quiz9/Bildschirmfoto 2026-11-23 um 17.18.06.png"
+      },
+      "typ": "mc-single",
+      "thema": "Eckart-Young",
+      "frageHtml": "<p>Gegeben sei eine Matrix $A$ mit den Singulärwerten $\\sigma_1\\ge\\sigma_2\\ge\\dots\\ge\\sigma_r>0$.<br>Sei $A_k$ die beste Rang-$k$-Approximation von $A$ für $k&lt;r$ bezüglich der Spektralnorm ($\\|\\cdot\\|_2$).</p><p>Was ist der genaue Wert der Abweichung $\\|A-A_k\\|_2$?</p>",
+      "optionen": [
+        "$\\sigma_r$",
+        "$\\sum_{i=k+1}^r\\sigma_i$",
+        "$\\sigma_{k+1}$",
+        "$0$"
+      ],
+      "loesung": 2,
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p>$A-A_k=\\sum_{i>k}\\sigma_iu_iv_i^T$ hat als grössten Singulärwert $\\sigma_{k+1}$, und die $2$-Norm ist der grösste Singulärwert. In der Frobenius-Norm wäre es $\\sqrt{\\sum_{i>k}\\sigma_i^2}$.</p>",
+      "skriptRef": {
+        "abschnitt": "7.4.4",
+        "seite": 305,
+        "nummer": "Thm. 7.4.47"
+      }
+    },
+    {
+      "id": "m-w11-14",
+      "quelle": {
+        "typ": "original",
+        "datei": "moodle quizes/Quiz9/Bildschirmfoto 2026-11-23 um 17.18.56.png"
+      },
+      "typ": "mc-single",
+      "thema": "Rechte Singulärvektoren",
+      "frageHtml": "<p>Sei $A=U\\Sigma V^T$ die <b>Singulärwertzerlegung</b> einer Matrix $A\\in\\mathbb R^{m\\times n}$ vom Rang $r$. Welche Aussage über die rechten Singulärvektoren $\\mathbf v_1,\\dots,\\mathbf v_r$ (Spalten von $V$) ist korrekt?</p>",
+      "optionen": [
+        "Sie bilden eine orthonormale Basis für das Bild von $A^T$.",
+        "Sie sind die Eigenvektoren von $A$.",
+        "Sie sind die Eigenvektoren von $AA^T$.",
+        "Sie bilden eine Basis für den Kern der Matrix $A$."
+      ],
+      "loesung": 0,
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p>$A^T=V\\Sigma^TU^T$, also $A^Tu_i=\\sigma_iv_i$: die $v_1..v_r$ liegen im Bild von $A^T$ und sind orthonormal. Eigenvektoren sind sie von $A^TA$. Zu $AA^T$ gehören die $u_i$. Den Kern von $A$ bilden die <i>übrigen</i> $v_{r+1}..v_n$.</p>",
+      "skriptRef": {
+        "abschnitt": "7.4.4",
+        "seite": 298,
+        "nummer": "Bem. 7.4.35"
+      }
+    },
+    {
+      "id": "m-w11-15",
+      "quelle": {
+        "typ": "original",
+        "datei": "moodle quizes/Quiz9/Bildschirmfoto 2026-11-23 um 17.19.41.png"
+      },
+      "typ": "mc-single",
+      "thema": "Pseudoinverse",
+      "frageHtml": "<p>Die <b>Moore-Penrose-Pseudoinverse</b> $A^+$ von $A$ kann mithilfe der SVD $A=U\\Sigma V^T$ bestimmt werden. Wie lautet die Formel für $A^+$ am präzisesten?</p>",
+      "optionen": [
+        "$A^+=U^T\\Sigma^+V$",
+        "$A^+=V\\Sigma^{-1}U^T$ wenn $\\Sigma$ invertierbar ist",
+        "$A^+=U\\Sigma^TV$",
+        "$A^+=V\\Sigma^+U^T$, wobei $\\Sigma^+$ die Kehrwerte der positiven Singulärwerte und Nullen auf der Diagonale enthält."
+      ],
+      "loesung": 3,
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p>Man kehrt um, was umkehrbar ist: $\\sigma_i\\mapsto1/\\sigma_i$ für $\\sigma_i>0$, Nullen bleiben null. Die Formel mit $\\Sigma^{-1}$ ist nur der Spezialfall einer quadratischen regulären Matrix und dann einfach $A^{-1}$.</p>",
+      "skriptRef": {
+        "abschnitt": "8.1.2",
+        "seite": 342,
+        "nummer": "Def. 8.1.15"
+      }
+    },
+    {
+      "id": "m-w11-16",
+      "quelle": {
+        "typ": "original",
+        "datei": "moodle quizes/Quiz9/Bildschirmfoto 2026-11-23 um 17.20.40.png"
+      },
+      "typ": "mc-single",
+      "thema": "Singulärwerte und Eigenwerte",
+      "frageHtml": "<p>Wie ist der Zusammenhang zwischen den <b>Singulärwerten</b> von $A\\in\\mathbb R^{m\\times n}$ und den Eigenwerten der symmetrischen Matrix $A^TA$?</p>",
+      "optionen": [
+        "Es gibt keinen direkten mathematischen Zusammenhang, ausser wenn $A$ symmetrisch ist.",
+        "Die Quadrate der Singulärwerte $\\sigma_i^2$ sind die Eigenwerte von $A^TA$",
+        "Die Singulärwerte $\\sigma_i$ sind die quadrierten Eigenwerte von $A^TA$.",
+        "Die Singulärwerte $\\sigma_i$ sind die Eigenwerte von $A^TA$."
+      ],
+      "loesung": 1,
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p>$A^TA=V\\Sigma^T\\Sigma V^T$ ist schon die Eigenwertzerlegung mit Eigenwerten $\\sigma_i^2$. Zum Rechnen taugt der Weg trotzdem nicht: durch das Quadrieren gehen kleine Singulärwerte unter $\\sqrt{\\varepsilon}\\,\\sigma_1$ im Rundungsfehler unter.</p>",
+      "skriptRef": {
+        "abschnitt": "7.4.4",
+        "seite": 298,
+        "nummer": "Bem. 7.4.35/7.4.36"
+      }
+    },
     {
       "id": "m-w11-01",
       "quelle": {

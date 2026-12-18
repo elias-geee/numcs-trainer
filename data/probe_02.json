@@ -1,0 +1,384 @@
+{
+  "id": "probe_02",
+  "titel": "Probeprüfung 2",
+  "quelle": {
+    "typ": "eigene"
+  },
+  "dauerMin": 90,
+  "einleitung": "<p>Eigene Prüfung im Aufbau der Originalprobe: drei Theorieblöcke, eine Handrechnung, zwei Aufgaben zum Plotlesen und zwei Coding-Aufgaben. Schwerpunkt: DFT, lineare Algebra und Ausgleich, Runge-Kutta.</p><p>Die Fragen sind nicht offiziell. Punkte und Zeit sind wie bei der Originalprobe geschätzt.</p>",
+  "teile": [
+    {
+      "titel": "1. Trigonometrische Interpolation",
+      "woche": 5,
+      "fragen": [
+        {
+          "id": "p2-1a",
+          "typ": "kurzantwort",
+          "punkte": 2,
+          "woche": 5,
+          "thema": "Periodizität",
+          "frageHtml": "<p>Die Funktion $f(x)=x$ ist auf $[0,1[$ beliebig oft differenzierbar. Warum konvergiert die trigonometrische Interpolation trotzdem nur sehr langsam?</p>",
+          "musterloesung": "<p>Es zählt die periodische Fortsetzung. Sie hat an den ganzen Zahlen einen Sprung von $1$ nach $0$. Die Fourier-Koeffizienten fallen darum nur wie $\\frac1{|k|}$, und an der Sprungstelle bleibt das Überschwingen (Gibbs-Phänomen).</p>",
+          "kriterien": [
+            "periodische Fortsetzung ist unstetig (Sprung)",
+            "Koeffizienten fallen langsam ($1/k$) oder Gibbs-Phänomen"
+          ],
+          "skriptRef": {
+            "abschnitt": "3.5",
+            "seite": 98,
+            "nummer": "Abb. 3.5.3"
+          }
+        },
+        {
+          "id": "p2-1b",
+          "typ": "kurzantwort",
+          "punkte": 2,
+          "woche": 5,
+          "thema": "Aufwand der DFT",
+          "frageHtml": "<p>Wie viele Operationen braucht die DFT eines Vektors der Länge $N$ als Matrix-Vektor-Produkt, und wie viele mit der FFT? Welche Idee steckt hinter der FFT?</p>",
+          "musterloesung": "<p>Direkt $\\mathcal O(N^2)$, mit FFT $\\mathcal O(N\\log N)$. Man zerlegt in gerade und ungerade Indizes: zwei DFTs der halben Länge plus $\\mathcal O(N)$ zum Zusammensetzen, rekursiv (Divide and Conquer).</p>",
+          "kriterien": [
+            "$\\mathcal O(N^2)$ und $\\mathcal O(N\\log N)$",
+            "rekursives Halbieren (gerade/ungerade)"
+          ],
+          "skriptRef": {
+            "abschnitt": "3.3",
+            "seite": 84,
+            "nummer": "FFT"
+          }
+        }
+      ]
+    },
+    {
+      "titel": "2. Lineare Algebra und Ausgleich",
+      "woche": 12,
+      "fragen": [
+        {
+          "id": "p2-2a",
+          "typ": "kurzantwort",
+          "punkte": 2,
+          "woche": 12,
+          "thema": "Normalengleichung",
+          "frageHtml": "<p>Warum löst man ein lineares Ausgleichsproblem $\\min\\|Ax-b\\|_2$ in der Regel mit der QR-Zerlegung und nicht über die Normalengleichung?</p>",
+          "musterloesung": "<p>Die Normalengleichung hat die Matrix $A^TA$ mit $\\operatorname{cond}(A^TA)=\\operatorname{cond}(A)^2$. Rundungsfehler werden viel stärker verstärkt, kleine Singulärwerte gehen schon beim Bilden von $A^TA$ verloren. Orthogonale Transformationen ändern die Kondition nicht.</p>",
+          "kriterien": [
+            "$\\operatorname{cond}(A^TA)=\\operatorname{cond}(A)^2$",
+            "QR verstärkt die Kondition nicht / ist stabiler"
+          ],
+          "skriptRef": {
+            "abschnitt": "8.1.1",
+            "seite": 338,
+            "nummer": "Bem. 8.1.11"
+          }
+        },
+        {
+          "id": "p2-2b",
+          "typ": "kurzantwort",
+          "punkte": 2,
+          "woche": 10,
+          "thema": "Givens oder Householder",
+          "frageHtml": "<p>Sie wollen eine obere Hessenberg-Matrix (nur eine Nebendiagonale unter der Diagonale) mit orthogonalen Transformationen auf Dreiecksform bringen. Welche Transformation nehmen Sie und warum?</p>",
+          "musterloesung": "<p>Givens-Rotationen. Pro Spalte ist nur ein einziger Eintrag zu eliminieren, eine Rotation auf zwei benachbarten Zeilen reicht. Das sind $n-1$ Rotationen zu je $\\mathcal O(n)$, zusammen $\\mathcal O(n^2)$ statt $\\mathcal O(n^3)$.</p>",
+          "kriterien": [
+            "Givens-Rotationen",
+            "löscht gezielt einzelne Einträge und ändert nur zwei Zeilen"
+          ],
+          "skriptRef": {
+            "abschnitt": "7.4.2",
+            "seite": 275,
+            "nummer": "(7.4.1)"
+          }
+        }
+      ]
+    },
+    {
+      "titel": "3. Differentialgleichungen",
+      "woche": 15,
+      "fragen": [
+        {
+          "id": "p2-3a",
+          "typ": "kurzantwort",
+          "punkte": 2,
+          "woche": 15,
+          "thema": "Implizit und explizit",
+          "frageHtml": "<p>Was ist der Unterschied zwischen dem expliziten und dem impliziten Euler-Verfahren, und wann lohnt sich das implizite?</p>",
+          "musterloesung": "<p>Explizit: $y_1=y_0+hf(t_0,y_0)$, direkt auswertbar. Implizit: $y_1=y_0+hf(t_1,y_1)$, pro Schritt ist ein (meist nichtlineares) Gleichungssystem zu lösen. Es lohnt sich bei steifen Problemen, weil es auch mit grossen Schritten stabil bleibt.</p>",
+          "kriterien": [
+            "Steigung am Anfang gegen Steigung am Ende, Gleichungssystem pro Schritt",
+            "steife Probleme / Stabilität bei grossen Schritten"
+          ],
+          "skriptRef": {
+            "abschnitt": "9.3.1",
+            "seite": 390,
+            "nummer": "(eE), (iE)"
+          }
+        },
+        {
+          "id": "p2-3b",
+          "typ": "numeric-multi",
+          "punkte": 2,
+          "woche": 15,
+          "thema": "Schrittweite halbieren",
+          "frageHtml": "<p>Der Fehler eines Verfahrens zur Endzeit $T$ ist $1.6\\cdot10^{-3}$. Wie gross ist er ungefähr nach <b>zweimaligem</b> Halbieren der Schrittweite, wenn das Verfahren Ordnung $1$, $2$ bzw. $4$ hat?</p>",
+          "felder": [
+            {
+              "label": "q=1",
+              "wert": 0.0004,
+              "tol": 0.02,
+              "tolTyp": "rel",
+              "anzeige": "4\\cdot10^{-4}"
+            },
+            {
+              "label": "q=2",
+              "wert": 0.0001,
+              "tol": 0.02,
+              "tolTyp": "rel",
+              "anzeige": "10^{-4}"
+            },
+            {
+              "label": "q=4",
+              "wert": 6.25e-06,
+              "tol": 0.02,
+              "tolTyp": "rel",
+              "anzeige": "6.25\\cdot10^{-6}"
+            }
+          ],
+          "erklaerung": "<p>Ordnung $q$: Fehler $\\sim h^q$, bei Schrittweite $h/4$ also Faktor $4^{-q}$. Das gibt $\\frac14$, $\\frac1{16}$ und $\\frac1{256}$.</p>",
+          "skriptRef": {
+            "abschnitt": "9.4.1",
+            "seite": 401,
+            "nummer": "Def. 9.4.13"
+          }
+        }
+      ]
+    },
+    {
+      "titel": "4. Ausgleichsgerade",
+      "woche": 12,
+      "fragen": [
+        {
+          "id": "p2-4",
+          "typ": "numeric-multi",
+          "punkte": 4,
+          "woche": 12,
+          "thema": "Handrechnung",
+          "frageHtml": "<p>Bestimmen Sie die Ausgleichsgerade $y=\\alpha+\\beta x$ zu den Punkten $(0,1),\\ (1,2),\\ (2,2),\\ (3,4)$ im Sinne der kleinsten Quadrate, und die Fehlerquadratsumme $\\|r\\|_2^2$.</p>",
+          "felder": [
+            {
+              "label": "\\alpha",
+              "wert": 0.9,
+              "tol": 0.001,
+              "tolTyp": "rel"
+            },
+            {
+              "label": "\\beta",
+              "wert": 0.9,
+              "tol": 0.001,
+              "tolTyp": "rel"
+            },
+            {
+              "label": "\\|r\\|_2^2",
+              "wert": 0.7,
+              "tol": 0.001,
+              "tolTyp": "rel"
+            }
+          ],
+          "erklaerung": "<p>$A=\\begin{bmatrix}1&0\\\\1&1\\\\1&2\\\\1&3\\end{bmatrix}$, $A^TA=\\begin{bmatrix}4&6\\\\6&14\\end{bmatrix}$, $A^Tb=\\begin{bmatrix}9\\\\18\\end{bmatrix}$.</p><p>$\\beta=\\frac{4\\cdot18-6\\cdot9}{4\\cdot14-36}=\\frac{18}{20}=0.9$ und $\\alpha=\\frac{9-6\\cdot0.9}4=0.9$.</p><p>Residuen $b-Ax=(0.1,\\,0.2,\\,-0.7,\\,0.4)$, Quadratsumme $0.01+0.04+0.49+0.16=0.7$.</p><p><b>Kontrolle:</b> $r$ steht senkrecht auf den Spalten: $\\sum r_i=0$ und $\\sum x_ir_i=0.2-1.4+1.2=0$.</p>",
+          "skriptRef": {
+            "abschnitt": "8.1.1",
+            "seite": 338,
+            "nummer": "Def. 8.1.9"
+          }
+        }
+      ]
+    },
+    {
+      "titel": "5. Zusammengesetzte Quadratur",
+      "woche": 7,
+      "fragen": [
+        {
+          "id": "p2-5",
+          "typ": "zuordnung",
+          "punkte": 4,
+          "woche": 7,
+          "thema": "Plots zuordnen",
+          "frageHtml": "<p>Vier Plots zeigen den Fehler einer zusammengesetzten Quadraturformel gegen die Anzahl Teilintervalle $N$. Ordnen Sie jedem Plot Formel und Integral zu. Eine Möglichkeit bleibt übrig.</p>",
+          "auswahl": [
+            "Mittelpunktsregel, $\\int_0^2\\frac{dx}{1+x^2}$",
+            "Simpson-Regel, $\\int_0^2\\frac{dx}{1+x^2}$",
+            "Gauss-Legendre mit 3 Knoten, $\\int_0^2\\frac{dx}{1+x^2}$",
+            "Simpson-Regel, $\\int_0^1\\sqrt x\\,dx$",
+            "Monte-Carlo mit $N$ Punkten, $\\int_0^1\\sqrt x\\,dx$"
+          ],
+          "bilder": [
+            {
+              "src": "assets/exam/p2-quad-1.png",
+              "alt": "Quadraturfehler gegen Anzahl Teilintervalle, Plot 1"
+            },
+            {
+              "src": "assets/exam/p2-quad-2.png",
+              "alt": "Quadraturfehler gegen Anzahl Teilintervalle, Plot 2"
+            },
+            {
+              "src": "assets/exam/p2-quad-3.png",
+              "alt": "Quadraturfehler gegen Anzahl Teilintervalle, Plot 3"
+            },
+            {
+              "src": "assets/exam/p2-quad-4.png",
+              "alt": "Quadraturfehler gegen Anzahl Teilintervalle, Plot 4"
+            }
+          ],
+          "loesung": [
+            1,
+            0,
+            2,
+            3
+          ],
+          "erklaerung": "<p>Glatter Integrand: Steigung ist die Ordnung der Formel. Zwischen $N=10$ und $N=100$ fällt der Fehler um $2$ Dekaden bei der Mittelpunktsregel (Plot 2), um $4$ bei Simpson (Plot 1) und um $6$ bei Gauss mit drei Knoten, bis er bei $10^{-16}$ anstösst (Plot 3).</p><p>$\\sqrt x$ hat bei $0$ eine unendliche Ableitung. Simpson erreicht dort nur Steigung $1.5$ (Plot 4): der Fehler fällt um anderthalb Dekaden. Monte-Carlo hätte Steigung $\\frac12$ und wäre verrauscht.</p>",
+          "skriptRef": {
+            "abschnitt": "5.4",
+            "seite": 140,
+            "nummer": "Thm. 5.4.4"
+          }
+        }
+      ]
+    },
+    {
+      "titel": "6. Nullstellensuche",
+      "woche": 9,
+      "fragen": [
+        {
+          "id": "p2-6a",
+          "typ": "zuordnung",
+          "punkte": 3,
+          "woche": 9,
+          "thema": "Iterationsplot",
+          "frageHtml": "<p>Das Bild zeigt den Fehler $|x^{(k)}-x^*|$ dreier Verfahren für $x\\mathrm e^x=1$.</p><p><img src='assets/exam/p2-iter.png' alt='Fehler dreier Iterationsverfahren, halblogarithmisch' class='exam-img'></p>",
+          "auswahl": [
+            "Bisektion",
+            "Newton-Verfahren",
+            "Sekantenverfahren"
+          ],
+          "bilder": [
+            {
+              "text": "Verfahren 1"
+            },
+            {
+              "text": "Verfahren 2"
+            },
+            {
+              "text": "Verfahren 3"
+            }
+          ],
+          "loesung": [
+            0,
+            1,
+            2
+          ],
+          "erklaerung": "<p>Halblogarithmisch ist lineare Konvergenz eine Gerade, hier mit Zacken und Steigung $\\log_{10}\\frac12\\approx-0.3$: Bisektion, zehn Schritte für drei Stellen. Newton verdoppelt die Stellen pro Schritt ($10^{-2},10^{-4},10^{-8}$). Die Sekante liegt dazwischen, Ordnung $1.618$, biegt sich ebenfalls nach unten.</p>",
+          "skriptRef": {
+            "abschnitt": "6.1",
+            "seite": 219,
+            "nummer": "Def. 6.1.14"
+          }
+        },
+        {
+          "id": "p2-6b",
+          "typ": "numeric-multi",
+          "punkte": 1,
+          "woche": 9,
+          "thema": "Bisektionsschritte",
+          "frageHtml": "<p>Die Bisektion startet mit $[0,1]$. Nach wie vielen Halbierungen ist das Intervall erstmals höchstens $10^{-6}$ lang?</p>",
+          "felder": [
+            {
+              "label": "k",
+              "wert": 20,
+              "tol": 0.01,
+              "tolTyp": "abs"
+            }
+          ],
+          "erklaerung": "<p>$2^{-k}\\le10^{-6}$, also $k\\ge6\\log_2 10=19.93$. Es braucht $k=20$ ($2^{20}=1\\,048\\,576$). Merkregel: zehn Schritte für drei Dezimalstellen.</p>",
+          "skriptRef": {
+            "abschnitt": "6.4",
+            "seite": 232,
+            "nummer": "Bisektion"
+          }
+        },
+        {
+          "id": "p2-6c",
+          "typ": "kurzantwort",
+          "punkte": 2,
+          "woche": 9,
+          "thema": "Broyden",
+          "frageHtml": "<p>Was spart das Broyden-Verfahren gegenüber dem Newton-Verfahren, und was bezahlt man dafür?</p>",
+          "musterloesung": "<p>Man braucht keine Jacobi-Matrix in jedem Schritt (nur eine Startnäherung) und muss nicht jedes Mal neu zerlegen: das Rang-1-Update lässt sich mit Sherman-Morrison in $\\mathcal O(n^2)$ statt $\\mathcal O(n^3)$ verarbeiten. Dafür konvergiert es nur superlinear statt quadratisch.</p>",
+          "kriterien": [
+            "keine Ableitungen / keine neue LU-Zerlegung pro Schritt, Rang-1-Update",
+            "superlinear statt quadratisch, also mehr Schritte"
+          ],
+          "skriptRef": {
+            "abschnitt": "6.9",
+            "seite": 251,
+            "nummer": "(6.9.3)"
+          }
+        }
+      ]
+    }
+  ],
+  "coding": [
+    {
+      "task": {
+        "id": "p2-quad",
+        "titel": "Zusammengesetzte Quadratur mit beliebiger Formel",
+        "skriptRef": {
+          "abschnitt": "5.4",
+          "seite": 140,
+          "nummer": "Thm. 5.4.4"
+        },
+        "braucht": [
+          "numpy",
+          "matplotlib"
+        ],
+        "beschreibung": "<p>Eine Quadraturformel auf dem Referenzintervall $[0,1]$ ist durch Knoten $c$ und Gewichte $b$ gegeben. Die <b>zusammengesetzte</b> Formel auf $[a,b]$ mit $N$ Teilintervallen der Länge $h=\\frac{b-a}N$ ist $$Q_N(f)=h\\sum_{k=0}^{N-1}\\sum_{i=1}^sb_i\\,f(a+kh+c_ih).$$</p><ol type=\"a\"><li>Implementieren Sie <code>zus_quadratur(f, a, b, N, c, w)</code>. Für volle Punkte ohne Python-Schleife über die Teilintervalle.</li><li>Geben Sie in <code>gauss2()</code> Knoten und Gewichte der Gauss-Quadratur mit zwei Knoten auf $[0,1]$ zurück.</li><li><code>ordnung(Ns, fehler)</code> schätzt die Konvergenzordnung aus der Steigung der Ausgleichsgeraden im loglog-Plot.</li><li>Bestimmen Sie die Ordnungen von Trapez, Simpson und Gauss mit zwei Knoten für $\\int_0^2\\mathrm e^{-x}\\sin(3x)\\,dx$ und plotten Sie die Fehler.</li></ol>",
+        "luecken_template": "import numpy as np\nimport matplotlib.pyplot as plt\n\n\ndef zus_quadratur(f, a, b, N, c, w):\n    \"\"\"Zusammengesetzte Quadratur, Knoten c und Gewichte w auf [0, 1]\"\"\"\n    h = (b - a) / N\n    links = a + h * np.arange(N)\n    x = links[:, None] + h * np.asarray(c)[None, :]      # (N, s)\n    return h * np.sum(f(x) @ np.asarray(w))\n\n\ndef gauss2():\n    \"\"\"Knoten und Gewichte der Gauss-Quadratur mit 2 Knoten auf [0, 1]\"\"\"\n    d = 0.5 / np.sqrt(3)\n    return np.array([0.5 - d, 0.5 + d]), np.array([0.5, 0.5])\n\n\ndef ordnung(Ns, fehler):\n    \"\"\"geschaetzte Konvergenzordnung (positive Zahl)\"\"\"\n    return -np.polyfit(np.log(Ns), np.log(fehler), 1)[0]\n\n\nf = lambda x: np.exp(-x) * np.sin(3 * x)\nF = lambda x: -np.exp(-x) * (np.sin(3 * x) + 3 * np.cos(3 * x)) / 10     # Stammfunktion\nexakt = F(2.0) - F(0.0)\n\nformeln = {\n    \"Trapez\": (np.array([0.0, 1.0]), np.array([0.5, 0.5])),\n    \"Simpson\": (np.array([0.0, 0.5, 1.0]), np.array([1, 4, 1]) / 6),\n    \"Gauss 2\": gauss2(),\n}\nNs = 2 ** np.arange(2, 8)\nordnungen = {}\nplt.figure()\nfor name, (c, w) in formeln.items():\n    err = np.array([abs(zus_quadratur(f, 0.0, 2.0, N, c, w) - exakt) for N in Ns])\n    ordnungen[name] = ordnung(Ns, err)\n    plt.loglog(Ns, err, \"o-\", label=f\"{name}: Ordnung {ordnungen[name]:.2f}\")\nplt.grid(True); plt.legend(); plt.xlabel(\"N\"); plt.ylabel(\"Fehler\")\nprint(ordnungen)\n",
+        "luecken": [],
+        "template": "import numpy as np\nimport matplotlib.pyplot as plt\n\n\ndef zus_quadratur(f, a, b, N, c, w):\n    \"\"\"Zusammengesetzte Quadratur, Knoten c und Gewichte w auf [0, 1]\"\"\"\n    # TODO\n    return 0.0\n\n\ndef gauss2():\n    \"\"\"Knoten und Gewichte der Gauss-Quadratur mit 2 Knoten auf [0, 1]\"\"\"\n    # TODO\n    return np.array([0.0, 1.0]), np.array([0.5, 0.5])\n\n\ndef ordnung(Ns, fehler):\n    \"\"\"geschaetzte Konvergenzordnung (positive Zahl)\"\"\"\n    # TODO\n    return 0.0\n\n\nf = lambda x: np.exp(-x) * np.sin(3 * x)\nF = lambda x: -np.exp(-x) * (np.sin(3 * x) + 3 * np.cos(3 * x)) / 10     # Stammfunktion\nexakt = F(2.0) - F(0.0)\n\nformeln = {\n    \"Trapez\": (np.array([0.0, 1.0]), np.array([0.5, 0.5])),\n    \"Simpson\": (np.array([0.0, 0.5, 1.0]), np.array([1, 4, 1]) / 6),\n    \"Gauss 2\": gauss2(),\n}\nNs = 2 ** np.arange(2, 8)\nordnungen = {}\nplt.figure()\nfor name, (c, w) in formeln.items():\n    # TODO: Fehler fuer alle N berechnen, Ordnung schaetzen, loglog-Plot\n    ordnungen[name] = 0.0\nplt.grid(True); plt.legend(); plt.xlabel(\"N\"); plt.ylabel(\"Fehler\")\nprint(ordnungen)\n",
+        "loesung": "import numpy as np\nimport matplotlib.pyplot as plt\n\n\ndef zus_quadratur(f, a, b, N, c, w):\n    \"\"\"Zusammengesetzte Quadratur, Knoten c und Gewichte w auf [0, 1]\"\"\"\n    h = (b - a) / N\n    links = a + h * np.arange(N)\n    x = links[:, None] + h * np.asarray(c)[None, :]      # (N, s)\n    return h * np.sum(f(x) @ np.asarray(w))\n\n\ndef gauss2():\n    \"\"\"Knoten und Gewichte der Gauss-Quadratur mit 2 Knoten auf [0, 1]\"\"\"\n    d = 0.5 / np.sqrt(3)\n    return np.array([0.5 - d, 0.5 + d]), np.array([0.5, 0.5])\n\n\ndef ordnung(Ns, fehler):\n    \"\"\"geschaetzte Konvergenzordnung (positive Zahl)\"\"\"\n    return -np.polyfit(np.log(Ns), np.log(fehler), 1)[0]\n\n\nf = lambda x: np.exp(-x) * np.sin(3 * x)\nF = lambda x: -np.exp(-x) * (np.sin(3 * x) + 3 * np.cos(3 * x)) / 10     # Stammfunktion\nexakt = F(2.0) - F(0.0)\n\nformeln = {\n    \"Trapez\": (np.array([0.0, 1.0]), np.array([0.5, 0.5])),\n    \"Simpson\": (np.array([0.0, 0.5, 1.0]), np.array([1, 4, 1]) / 6),\n    \"Gauss 2\": gauss2(),\n}\nNs = 2 ** np.arange(2, 8)\nordnungen = {}\nplt.figure()\nfor name, (c, w) in formeln.items():\n    err = np.array([abs(zus_quadratur(f, 0.0, 2.0, N, c, w) - exakt) for N in Ns])\n    ordnungen[name] = ordnung(Ns, err)\n    plt.loglog(Ns, err, \"o-\", label=f\"{name}: Ordnung {ordnungen[name]:.2f}\")\nplt.grid(True); plt.legend(); plt.xlabel(\"N\"); plt.ylabel(\"Fehler\")\nprint(ordnungen)\n",
+        "test": {
+          "typ": "werte",
+          "pruefcode": "import numpy as np\ng = lambda x: x**3 - 2*x\nc, w = np.array([0, .5, 1]), np.array([1, 4, 1])/6\nassert abs(zus_quadratur(g, -1.0, 3.0, 5, c, w) - 12) < 1e-12, 'Simpson muss Polynome vom Grad 3 exakt integrieren (Intervall [-1, 3], N = 5)'\nassert abs(zus_quadratur(lambda x: 1 + 0*x, 2.0, 5.0, 7, c, w) - 3) < 1e-13, 'das Integral der 1 muss b - a sein'\nassert abs(zus_quadratur(np.exp, 0.0, 1.0, 1, np.array([0.5]), np.array([1.0])) - np.exp(.5)) < 1e-14, 'die Formel muss auch mit einem Knoten (Mittelpunktsregel) und N = 1 gehen'\nc2, w2 = gauss2()\nfor k in range(4):\n    assert abs(np.dot(w2, np.asarray(c2)**k) - 1/(k+1)) < 1e-14, f'gauss2 integriert x^{k} auf [0, 1] nicht exakt'\nassert abs(ordnung(np.array([1, 2, 4]), np.array([1, 1/8, 1/64])) - 3) < 1e-10, 'ordnung muss fuer Fehler ~ N^-3 den Wert +3 liefern'\nfor n, p in (('Trapez', 2), ('Simpson', 4), ('Gauss 2', 4)):\n    assert abs(ordnungen[n] - p) < 0.25, f'{n}: Ordnung {p} erwartet, gefunden {ordnungen[n]:.2f}'\n"
+        },
+        "referenzPlot": "assets/ref/p2-quad.png"
+      },
+      "woche": 7,
+      "punkte": 10
+    },
+    {
+      "task": {
+        "id": "p2-rk",
+        "titel": "Explizites Runge-Kutta-Verfahren aus dem Butcher-Tableau",
+        "skriptRef": {
+          "abschnitt": "9.4.1",
+          "seite": 393,
+          "nummer": "Def. 9.4.2"
+        },
+        "braucht": [
+          "numpy",
+          "matplotlib"
+        ],
+        "beschreibung": "<p>Ein explizites $s$-stufiges Runge-Kutta-Verfahren ist durch $A\\in\\mathbb R^{s\\times s}$ (strikt untere Dreiecksmatrix), $b,c\\in\\mathbb R^s$ gegeben: $$k_i=f\\Big(t_0+c_ih,\\;y_0+h\\sum_{j&lt;i}a_{ij}k_j\\Big),\\qquad y_1=y_0+h\\sum_{i=1}^sb_ik_i.$$</p><ol type=\"a\"><li>Implementieren Sie <code>rk_schritt</code> für Systeme ($y_0$ ist ein Vektor der Länge $d$).</li><li>Implementieren Sie <code>rk_loesen</code>: $N$ gleich grosse Schritte, Rückgabe <code>t</code> der Länge $N+1$ und <code>y</code> der Form $(N+1,d)$.</li><li>Tragen Sie das Tableau des klassischen RK4-Verfahrens ein.</li><li>Schreiben Sie $\\ddot x+x=\\cos(2t)$, $x(0)=1$, $\\dot x(0)=0$ als System erster Ordnung.</li></ol><p>Der restliche Code plottet die Lösung und schätzt die Ordnung. Die exakte Lösung ist $x(t)=\\frac43\\cos t-\\frac13\\cos 2t$.</p>",
+        "luecken_template": "import numpy as np\nimport matplotlib.pyplot as plt\n\n\ndef rk_schritt(f, t0, y0, h, A, b, c):\n    \"\"\"ein Schritt eines expliziten Runge-Kutta-Verfahrens, y0 hat Laenge d\"\"\"\n    s = len(b)\n    k = np.zeros((s, len(y0)))\n    for i in range(s):\n        k[i] = f(t0 + c[i] * h, y0 + h * A[i, :i] @ k[:i])\n    return y0 + h * b @ k\n\n\ndef rk_loesen(f, t0, T, y0, N, A, b, c):\n    \"\"\"N Schritte von t0 bis T. Rueckgabe: t (N+1), y (N+1, d)\"\"\"\n    y0 = np.asarray(y0, dtype=float)\n    t = np.linspace(t0, T, N + 1)\n    y = np.zeros((N + 1, len(y0)))\n    h = (T - t0) / N\n    y[0] = y0\n    for n in range(N):\n        y[n + 1] = rk_schritt(f, t[n], y[n], h, A, b, c)\n    return t, y\n\n\ndef rk4_tableau():\n    A = np.array([[0, 0, 0, 0], [0.5, 0, 0, 0], [0, 0.5, 0, 0], [0, 0, 1, 0]], dtype=float)\n    b = np.array([1, 2, 2, 1]) / 6\n    c = np.array([0, 0.5, 0.5, 1])\n    return A, b, c\n\n\ndef rhs(t, y):\n    \"\"\"y = (x, x')\"\"\"\n    return np.array([y[1], np.cos(2 * t) - y[0]])\n\n\nexakt = lambda t: 4 / 3 * np.cos(t) - np.cos(2 * t) / 3\nA, b, c = rk4_tableau()\nt, y = rk_loesen(rhs, 0.0, 10.0, [1.0, 0.0], 100, A, b, c)\nplt.figure()\nplt.plot(t, exakt(t), 'k-', label='exakt'); plt.plot(t, y[:, 0], 'r.', label='RK4')\nplt.grid(True); plt.legend(); plt.xlabel('t'); plt.ylabel('x(t)')\n\nNs = np.array([20, 40, 80, 160])\nerr = np.array([abs(rk_loesen(rhs, 0.0, 5.0, [1.0, 0.0], N, A, b, c)[1][-1, 0] - exakt(5.0)) for N in Ns])\nprint(\"Fehler:\", err)\nprint(\"Faktoren beim Halbieren:\", err[:-1] / np.maximum(err[1:], 1e-300))\n",
+        "luecken": [],
+        "template": "import numpy as np\nimport matplotlib.pyplot as plt\n\n\ndef rk_schritt(f, t0, y0, h, A, b, c):\n    \"\"\"ein Schritt eines expliziten Runge-Kutta-Verfahrens, y0 hat Laenge d\"\"\"\n    # TODO\n    return y0\n\n\ndef rk_loesen(f, t0, T, y0, N, A, b, c):\n    \"\"\"N Schritte von t0 bis T. Rueckgabe: t (N+1), y (N+1, d)\"\"\"\n    y0 = np.asarray(y0, dtype=float)\n    t = np.linspace(t0, T, N + 1)\n    y = np.zeros((N + 1, len(y0)))\n    # TODO\n    return t, y\n\n\ndef rk4_tableau():\n    # TODO\n    return np.zeros((4, 4)), np.zeros(4), np.zeros(4)\n\n\ndef rhs(t, y):\n    \"\"\"y = (x, x')\"\"\"\n    return 0 * y  # TODO\n\n\nexakt = lambda t: 4 / 3 * np.cos(t) - np.cos(2 * t) / 3\nA, b, c = rk4_tableau()\nt, y = rk_loesen(rhs, 0.0, 10.0, [1.0, 0.0], 100, A, b, c)\nplt.figure()\nplt.plot(t, exakt(t), 'k-', label='exakt'); plt.plot(t, y[:, 0], 'r.', label='RK4')\nplt.grid(True); plt.legend(); plt.xlabel('t'); plt.ylabel('x(t)')\n\nNs = np.array([20, 40, 80, 160])\nerr = np.array([abs(rk_loesen(rhs, 0.0, 5.0, [1.0, 0.0], N, A, b, c)[1][-1, 0] - exakt(5.0)) for N in Ns])\nprint(\"Fehler:\", err)\nprint(\"Faktoren beim Halbieren:\", err[:-1] / np.maximum(err[1:], 1e-300))\n",
+        "loesung": "import numpy as np\nimport matplotlib.pyplot as plt\n\n\ndef rk_schritt(f, t0, y0, h, A, b, c):\n    \"\"\"ein Schritt eines expliziten Runge-Kutta-Verfahrens, y0 hat Laenge d\"\"\"\n    s = len(b)\n    k = np.zeros((s, len(y0)))\n    for i in range(s):\n        k[i] = f(t0 + c[i] * h, y0 + h * A[i, :i] @ k[:i])\n    return y0 + h * b @ k\n\n\ndef rk_loesen(f, t0, T, y0, N, A, b, c):\n    \"\"\"N Schritte von t0 bis T. Rueckgabe: t (N+1), y (N+1, d)\"\"\"\n    y0 = np.asarray(y0, dtype=float)\n    t = np.linspace(t0, T, N + 1)\n    y = np.zeros((N + 1, len(y0)))\n    h = (T - t0) / N\n    y[0] = y0\n    for n in range(N):\n        y[n + 1] = rk_schritt(f, t[n], y[n], h, A, b, c)\n    return t, y\n\n\ndef rk4_tableau():\n    A = np.array([[0, 0, 0, 0], [0.5, 0, 0, 0], [0, 0.5, 0, 0], [0, 0, 1, 0]], dtype=float)\n    b = np.array([1, 2, 2, 1]) / 6\n    c = np.array([0, 0.5, 0.5, 1])\n    return A, b, c\n\n\ndef rhs(t, y):\n    \"\"\"y = (x, x')\"\"\"\n    return np.array([y[1], np.cos(2 * t) - y[0]])\n\n\nexakt = lambda t: 4 / 3 * np.cos(t) - np.cos(2 * t) / 3\nA, b, c = rk4_tableau()\nt, y = rk_loesen(rhs, 0.0, 10.0, [1.0, 0.0], 100, A, b, c)\nplt.figure()\nplt.plot(t, exakt(t), 'k-', label='exakt'); plt.plot(t, y[:, 0], 'r.', label='RK4')\nplt.grid(True); plt.legend(); plt.xlabel('t'); plt.ylabel('x(t)')\n\nNs = np.array([20, 40, 80, 160])\nerr = np.array([abs(rk_loesen(rhs, 0.0, 5.0, [1.0, 0.0], N, A, b, c)[1][-1, 0] - exakt(5.0)) for N in Ns])\nprint(\"Fehler:\", err)\nprint(\"Faktoren beim Halbieren:\", err[:-1] / np.maximum(err[1:], 1e-300))\n",
+        "test": {
+          "typ": "werte",
+          "pruefcode": "import numpy as np\nA2, b2, c2 = np.array([[0, 0], [.5, 0]]), np.array([0., 1.]), np.array([0, .5])\ng = lambda t, y: np.array([t * y[1], y[0] - t])\ny0 = np.array([1.0, 2.0]); h = 0.1; t0 = 0.3\nk1 = g(t0, y0); ref = y0 + h*g(t0 + h/2, y0 + h/2*k1)\nassert np.allclose(rk_schritt(g, t0, y0, h, A2, b2, c2), ref), 'ein Schritt der expliziten Mittelpunktsregel stimmt nicht'\nA, b, c = rk4_tableau()\nassert np.shape(A) == (4, 4) and np.allclose(A, np.tril(A, -1)), 'A muss strikt untere Dreiecksmatrix sein'\nfor v, w in ((b.sum(), 1), (b@c, 1/2), (b@c**2, 1/3), (b@A@c, 1/6), (b@c**3, 1/4), ((b*c)@A@c, 1/8), (b@A@c**2, 1/12), (b@A@A@c, 1/24)):\n    assert abs(v - w) < 1e-12, 'das Tableau ist nicht das klassische RK4 (eine Ordnungsbedingung ist verletzt)'\nassert np.allclose(rhs(0.4, np.array([1.5, -2.0])), [-2.0, np.cos(0.8) - 1.5]), 'rhs falsch'\nt_, y_ = rk_loesen(rhs, 1.0, 3.0, [0.5, 0.1], 8, A, b, c)\nassert len(t_) == 9 and y_.shape == (9, 2) and np.allclose(y_[0], [0.5, 0.1]) and abs(t_[0] - 1) < 1e-14 and abs(t_[-1] - 3) < 1e-14, 'Formen oder Startwert von rk_loesen falsch'\ne = [np.linalg.norm(rk_loesen(rhs, 0., 5., [1., 0.], N, A, b, c)[1][-1, 0] - (4/3*np.cos(5) - np.cos(10)/3)) for N in (40, 80)]\nassert e[1] < 1e-5 and 12 < e[0]/e[1] < 20, f'beim Halbieren der Schrittweite muss der Fehler um etwa 16 fallen, nicht {e[0]/e[1]:.1f}'\n"
+        },
+        "referenzPlot": "assets/ref/p2-rk.png"
+      },
+      "woche": 15,
+      "punkte": 10
+    }
+  ]
+}

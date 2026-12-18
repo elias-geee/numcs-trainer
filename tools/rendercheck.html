@@ -2,34 +2,63 @@
 <body><h1 id="h">läuft …</h1><pre id="out"></pre>
 <script>
 /* Laedt jede Wochenseite in einem iframe, wartet, und zaehlt die gerenderten
-   Fragekarten. Meldet das Ergebnis per POST an tools/testserver.py — ohne
+   Fragekarten. Prueft auch Zusammenfassung, Probepruefungen (Start, laufend)
+   und KaTeX-Fehler (.katex-error). Meldet das Ergebnis per POST an tools/testserver.py — ohne
    --virtual-time-budget, das sonst mitten im Rendern abschneidet. */
-const wochen = (new URLSearchParams(location.search).get('weeks') || '1,2,3,4,5,6,7,8,9,10,11,12,13,14')
-  .split(',').map(Number);
+const param = new URLSearchParams(location.search).get('weeks');
 const out = document.getElementById('out');
 const schlaf = ms => new Promise(r => setTimeout(r, ms));
 
 (async () => {
   const zeilen = [];
   let fehler = 0;
-  for (const n of wochen) {
-    const soll = (await (await fetch('../data/woche_' + String(n).padStart(2,'0') + '.json')).json()).moodle.length;
+  const wochen = param ? param.split(',').map(Number)
+    : (await (await fetch('../data/index.json')).json()).wochen.map(w => w.woche);
+
+  async function seite(hash, sel, soll, name, warte = 2500) {
     const f = document.createElement('iframe');
     f.style.cssText = 'width:900px;height:600px';
-    f.src = '../index.html#/woche/' + n + '/moodle';
+    f.src = '../index.html' + hash;
     document.body.appendChild(f);
-    await schlaf(2500);
-    let ist = -1, err = '';
+    await schlaf(warte);
+    let ist = -1, tex = -1, err = '';
     try {
-      ist = f.contentDocument.querySelectorAll('.card.q .q-body').length;
+      const d = f.contentDocument;
+      ist = d.querySelectorAll(sel).length;
+      tex = d.querySelectorAll('.katex-error').length +
+        [...d.querySelectorAll('img')].filter(i => i.loading !== 'lazy' && i.complete && !i.naturalWidth).length;
     } catch (e) { err = e.message; }
     f.remove();
-    const ok = ist === soll;
+    const ok = ist === soll && tex === 0;
     if (!ok) fehler++;
-    zeilen.push(`${ok ? 'OK  ' : 'FAIL'} Woche ${String(n).padStart(2)}: ${ist} von ${soll} Fragen gerendert ${err}`);
+    zeilen.push(`${ok ? 'OK  ' : 'FAIL'} ${name}: ${ist} von ${soll}, ${tex} KaTeX-/Bildfehler ${err}`);
     out.textContent = zeilen.join('\n');
   }
-  const urteil = fehler === 0 ? `ALLE ${wochen.length} WOCHEN OK` : `${fehler} WOCHEN FEHLERHAFT`;
+
+  for (const n of wochen) {
+    const w = await (await fetch('../data/woche_' + String(n).padStart(2,'0') + '.json')).json();
+    await seite('#/woche/' + n + '/moodle', '.card.q .q-body', w.moodle.length, `Woche ${n} Fragen`);
+    await seite('#/woche/' + n, 'h1', 1, `Woche ${n} Zusammenfassung`);
+    await seite('#/woche/' + n + '/codeexpert', 'h1', 1, `Woche ${n} CodeExpert`);
+  }
+  if (!param) {
+    const KEY = 'numcs.exam.v1', alt = localStorage.getItem(KEY);
+    const liste = (await (await fetch('../data/pruefungen.json')).json()).pruefungen;
+    await seite('#/pruefung', 'a.week-card', liste.length, 'Pruefungsliste');
+    try {
+      for (const p of liste) {
+        const ex = await (await fetch('../data/' + p.id + '.json')).json();
+        localStorage.setItem(KEY, '{}');
+        await seite('#/pruefung/' + p.id, '.exam-start', 1, p.id + ' Start');
+        localStorage.setItem(KEY, JSON.stringify({ [p.id]: { start: Date.now(), dauerMin: 0, antworten: {}, code: {}, abgegeben: false, verlauf: [] } }));
+        const soll = ex.teile.reduce((s, t) => s + t.fragen.length, 0);
+        await seite('#/pruefung/' + p.id, '.exam-q .q-body', soll, p.id + ' laufend', 3500);
+      }
+    } finally {
+      if (alt === null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, alt);
+    }
+  }
+  const urteil = fehler === 0 ? `ALLE ${zeilen.length} SEITEN OK` : `${fehler} SEITEN FEHLERHAFT`;
   document.getElementById('h').textContent = urteil;
   fetch('/result', { method: 'POST', body: urteil + '\n' + zeilen.join('\n') }).catch(() => {});
 })();

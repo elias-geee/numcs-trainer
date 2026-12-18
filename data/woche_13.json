@@ -1,7 +1,7 @@
 {
   "woche": 13,
   "titel": "Nichtlineare Ausgleichsrechnung",
-  "status": "nur_zusammenfassung",
+  "status": "vollstaendig",
   "skript": {
     "kapitel": "8.2",
     "seiten": "344–361"
@@ -212,8 +212,330 @@
       ]
     }
   ],
-  "moodleHinweis": "Für diese Woche liegt <b>noch kein</b> Moodle-Quiz vor — es kommt im Lauf des Semesters dazu und wird dann hier ergänzt. Bis dahin sind alle Fragen von mir im Stil der Originalfragen geschrieben und mit Skript-Verweis begründet. Alle Zahlenwerte sind mit NumPy nachgerechnet.",
+  "moodleHinweis": "Die ersten <b>vierzehn</b> Fragen sind das Moodle-Quiz 10, wörtlich. Im Original ist keine Lösung markiert, die Antworten und Begründungen sind von mir. Danach folgen Zusatzfragen im gleichen Stil.",
   "moodle": [
+    {
+      "id": "m-w13-11",
+      "quelle": {
+        "typ": "original",
+        "datei": "moodle quizes/Quiz10/Bildschirmfoto 2026-11-29 um 17.20.54.png"
+      },
+      "typ": "mc-single",
+      "thema": "Residuen",
+      "frageHtml": "<p>Was versteht man unter 'Residuen' in der Ausgleichsrechnung?</p>",
+      "optionen": [
+        "Die statistischen Ausreisser in einem Datensatz.",
+        "Die Differenz zwischen den beobachteten Werten und den Modellwerten.",
+        "Die Ableitungen der Modellfunktion nach der Zeit."
+      ],
+      "loesung": 1,
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p>$F_i(x)=f(t_i;x)-y_i$ für jede Messung $i$. Das Vorzeichen ist Konvention, minimiert wird ja die Quadratsumme.</p>",
+      "skriptRef": {
+        "abschnitt": "8.2",
+        "seite": 344,
+        "nummer": "(8.2.1)"
+      }
+    },
+    {
+      "id": "m-w13-12",
+      "quelle": {
+        "typ": "original",
+        "datei": "moodle quizes/Quiz10/Bildschirmfoto 2026-11-29 um 17.20.54.png"
+      },
+      "typ": "mc-single",
+      "thema": "Ziel",
+      "frageHtml": "<p>Was ist das Hauptziel der nichtlinearen Ausgleichsrechnung?</p>",
+      "optionen": [
+        "Die Interpolation aller Datenpunkte durch ein Polynom hohen Grades.",
+        "Die Minimierung der Summe der Fehlerquadrate zwischen Modell und Beobachtungen.",
+        "Die exakte Lösung eines überbestimmten linearen Gleichungssystems."
+      ],
+      "loesung": 1,
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p>$\\Phi(x)=\\frac12\\|F(x)\\|_2^2\\to\\min$. Exakt treffen lassen sich die Daten im Allgemeinen nicht: es gibt mehr Messungen als Parameter, und sie enthalten Fehler.</p>",
+      "skriptRef": {
+        "abschnitt": "8.2",
+        "seite": 344,
+        "nummer": "(8.2.1)"
+      }
+    },
+    {
+      "id": "m-w13-13",
+      "quelle": {
+        "typ": "original",
+        "datei": "moodle quizes/Quiz10/Bildschirmfoto 2026-11-29 um 17.20.54.png"
+      },
+      "typ": "mc-single",
+      "thema": "Startwerte",
+      "frageHtml": "<p>Warum benötigt man bei der nichtlinearen Optimierung meist Startwerte?</p>",
+      "optionen": [
+        "Um das Problem in ein lineares Problem zu transformieren.",
+        "Um die Matrix-Inversion zu umgehen.",
+        "Weil das Problem lokale Minima besitzen kann und iterativ gelöst wird."
+      ],
+      "loesung": 2,
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p>Im linearen Fall gibt es eine direkte Lösung. Nichtlinear iteriert man, und der Startwert bestimmt, ob und in welches Minimum man läuft (Abb. 8.2.8).</p>",
+      "skriptRef": {
+        "abschnitt": "8.2",
+        "seite": 344,
+        "nummer": "Bem. 8.2.1"
+      }
+    },
+    {
+      "id": "m-w13-14",
+      "quelle": {
+        "typ": "original",
+        "datei": "moodle quizes/Quiz10/Bildschirmfoto 2026-11-29 um 17.21.12.png"
+      },
+      "typ": "mc-single",
+      "thema": "Überbestimmt",
+      "frageHtml": "<p>Wann spricht man von einem 'überbestimmten System'?</p>",
+      "optionen": [
+        "Wenn die Jacobi-Matrix singulär ist.",
+        "Wenn mehr Messungen (Gleichungen) als Unbekannte (Parameter) vorhanden sind.",
+        "Wenn das Modell mehr Parameter als Datenpunkte hat."
+      ],
+      "loesung": 1,
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p>$m>n$. Der umgekehrte Fall (mehr Parameter als Daten) heisst unterbestimmt, das ist die typische Situation bei neuronalen Netzen.</p>",
+      "skriptRef": {
+        "abschnitt": "8.1",
+        "seite": 336,
+        "nummer": "Bsp. 8.1.1"
+      }
+    },
+    {
+      "id": "m-w13-15",
+      "quelle": {
+        "typ": "original",
+        "datei": "moodle quizes/Quiz10/Bildschirmfoto 2026-11-29 um 17.22.14.png"
+      },
+      "typ": "mc-single",
+      "thema": "Gauss-Newton",
+      "frageHtml": "<p>Was ist eine notwendige Voraussetzung für die Anwendung des Gauß-Newton-Verfahrens?</p>",
+      "optionen": [
+        "Das Modell muss linear in den Parametern sein.",
+        "Die Anzahl der Parameter muss größer als die Anzahl der Messpunkte sein.",
+        "Die Modellfunktion muss nach den Parametern differenzierbar sein."
+      ],
+      "loesung": 2,
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p>In jedem Schritt wird $F(x+s)\\approx F(x)+DF(x)s$ linearisiert, dafür braucht man $DF$. Zweite Ableitungen braucht man nicht, das ist der Vorteil gegenüber Newton.</p>",
+      "skriptRef": {
+        "abschnitt": "8.2.1",
+        "seite": 346,
+        "nummer": "Gauss-Newton"
+      }
+    },
+    {
+      "id": "m-w13-16",
+      "quelle": {
+        "typ": "original",
+        "datei": "moodle quizes/Quiz10/Bildschirmfoto 2026-11-29 um 17.22.14.png"
+      },
+      "typ": "mc-single",
+      "thema": "Zentrale Matrix",
+      "frageHtml": "<p>Welche Matrix spielt eine zentrale Rolle im Gauss-Newton-Verfahren?</p>",
+      "optionen": [
+        "Die Matrix der Messwerte.",
+        "Die Jacobi-Matrix der Residuen.",
+        "Die Diagonalmatrix der Eigenwerte."
+      ],
+      "loesung": 1,
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p>Pro Schritt löst man $\\min_s\\|DF(x^{(k)})s-F(x^{(k)})\\|_2$ und setzt $x^{(k+1)}=x^{(k)}-s$.</p>",
+      "skriptRef": {
+        "abschnitt": "8.2.1",
+        "seite": 346,
+        "nummer": "Gauss-Newton"
+      }
+    },
+    {
+      "id": "m-w13-17",
+      "quelle": {
+        "typ": "original",
+        "datei": "moodle quizes/Quiz10/Bildschirmfoto 2026-11-29 um 17.22.14.png"
+      },
+      "typ": "mc-single",
+      "thema": "BFGS",
+      "frageHtml": "<p>Welche Eigenschaft zeichnet das BFGS-Verfahren aus?</p>",
+      "optionen": [
+        "Es benötigt keine Gradienteninformationen.",
+        "Es ist ausschliesslich für lineare Probleme anwendbar.",
+        "Es ist ein Quasi-Newton-Verfahren, das die Inverse der Hesse-Matrix approximiert."
+      ],
+      "loesung": 2,
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p>BFGS baut wie Broyden aus Gradientendifferenzen per Rang-Update eine Näherung auf, hier für die (inverse) Hesse-Matrix. Den Gradienten braucht es also sehr wohl, die zweiten Ableitungen nicht.</p>",
+      "skriptRef": {
+        "abschnitt": "8.2.3",
+        "seite": 354,
+        "nummer": "S. 354"
+      }
+    },
+    {
+      "id": "m-w13-18",
+      "quelle": {
+        "typ": "original",
+        "datei": "moodle quizes/Quiz10/Bildschirmfoto 2026-11-29 um 17.22.32.png"
+      },
+      "typ": "mc-single",
+      "thema": "Levenberg-Marquardt",
+      "frageHtml": "<p>Was beschreibt der Levenberg-Marquardt-Algorithmus?</p>",
+      "optionen": [
+        "Eine Methode zur numerischen Integration.",
+        "Eine Kombination aus Gauß-Newton und dem Gradientenverfahren.",
+        "Ein Verfahren zur rein linearen Regression."
+      ],
+      "loesung": 1,
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p>$(DF^TDF+\\lambda I)s=DF^TF$. Für $\\lambda\\to0$ ist das Gauss-Newton, für grosses $\\lambda$ ein kleiner Schritt in Gradientenrichtung, $s\\approx\\frac1\\lambda DF^TF$.</p>",
+      "skriptRef": {
+        "abschnitt": "8.2.3",
+        "seite": 355,
+        "nummer": "(8.2.14)"
+      }
+    },
+    {
+      "id": "m-w13-19",
+      "quelle": {
+        "typ": "original",
+        "datei": "moodle quizes/Quiz10/Bildschirmfoto 2026-11-29 um 17.22.32.png"
+      },
+      "typ": "mc-single",
+      "thema": "Dämpfung",
+      "frageHtml": "<p>Was bewirkt die Dämpfung (Regularisierung) im Levenberg-Marquardt-Verfahren?</p>",
+      "optionen": [
+        "Sie reduziert die Anzahl der notwendigen Messpunkte.",
+        "Sie verbessert die Konvergenzstabilität bei schlecht konditionierten Problemen.",
+        "Sie erzwingt, dass das Modell linear wird."
+      ],
+      "loesung": 1,
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p>$\\lambda I$ hebt alle Eigenwerte von $DF^TDF$ um $\\lambda$ an. Das System bleibt lösbar, auch wenn $DF$ keinen vollen Rang hat, und grosse Schritte werden bestraft.</p>",
+      "skriptRef": {
+        "abschnitt": "8.2.3",
+        "seite": 355,
+        "nummer": "(8.2.14)"
+      }
+    },
+    {
+      "id": "m-w13-20",
+      "quelle": {
+        "typ": "original",
+        "datei": "moodle quizes/Quiz10/Bildschirmfoto 2026-11-29 um 17.23.58.png"
+      },
+      "typ": "mc-single",
+      "thema": "CG",
+      "frageHtml": "<p>Was ist der zentrale Vorteil der Methode der konjugierten Gradienten (CG)?</p>",
+      "optionen": [
+        "Die Suchrichtungen sind zueinander konjugiert, was 'Zick-Zack-Kurs'-Bewegungen vermeidet.",
+        "Es speichert die vollständige Hesse-Matrix ab.",
+        "Es benötigt nur einen Iterationsschritt für beliebige Funktionen."
+      ],
+      "loesung": 0,
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p>Jede neue Richtung macht die Fortschritte der alten nicht kaputt. Für quadratische Funktionen in $n$ Dimensionen ist man nach höchstens $n$ Schritten fertig, und man braucht nur Produkte $Ap$.</p>",
+      "skriptRef": {
+        "abschnitt": "8.2.3",
+        "seite": 355,
+        "nummer": "S. 355"
+      }
+    },
+    {
+      "id": "m-w13-21",
+      "quelle": {
+        "typ": "original",
+        "datei": "moodle quizes/Quiz10/Bildschirmfoto 2026-11-29 um 17.23.58.png"
+      },
+      "typ": "mc-single",
+      "thema": "GD und SGD",
+      "frageHtml": "<p>Was ist der Hauptunterschied zwischen dem Standard-Gradientenabstieg (GD) und dem stochastischen Gradientenabstieg (SGD)?</p>",
+      "optionen": [
+        "SGD berechnet den Gradienten nur für eine kleine Teilmenge (Batch) oder einen einzelnen Datenpunkt pro Iteration.",
+        "GD ist für nicht-konvexe Probleme besser geeignet als SGD.",
+        "SGD verwendet die zweite Ableitung, während GD nur die erste nutzt."
+      ],
+      "loesung": 0,
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p>$\\Phi$ ist eine Summe über alle Daten. SGD schätzt ihren Gradienten aus einer zufälligen Teilsumme: ein Schritt ist viel billiger, dafür verrauscht.</p>",
+      "skriptRef": {
+        "abschnitt": "8.2.3",
+        "seite": 355,
+        "nummer": "S. 355"
+      }
+    },
+    {
+      "id": "m-w13-22",
+      "quelle": {
+        "typ": "original",
+        "datei": "moodle quizes/Quiz10/Bildschirmfoto 2026-11-29 um 17.23.58.png"
+      },
+      "typ": "mc-single",
+      "thema": "Grosse Datensätze",
+      "frageHtml": "<p>Welche Methode eignet sich am besten für sehr grosse Datensätze (Big Data)?</p>",
+      "optionen": [
+        "Exaktes Newton-Verfahren",
+        "Gauß-Newton-Verfahren mit voller Matrix",
+        "SGD (Stochastic Gradient Descent)"
+      ],
+      "loesung": 2,
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p>Newton braucht die $n\\times n$-Hesse-Matrix, Gauss-Newton die volle $m\\times n$-Jacobi-Matrix. Beides passt bei Millionen Daten und Parametern weder in den Speicher noch ins Zeitbudget.</p>",
+      "skriptRef": {
+        "abschnitt": "8.2.3",
+        "seite": 355,
+        "nummer": "S. 355"
+      }
+    },
+    {
+      "id": "m-w13-23",
+      "quelle": {
+        "typ": "original",
+        "datei": "moodle quizes/Quiz10/Bildschirmfoto 2026-11-29 um 17.24.17.png"
+      },
+      "typ": "mc-single",
+      "thema": "Momentum",
+      "frageHtml": "<p>Was soll durch den Einsatz von 'Momentum' beim Gradientenabstieg primär erreicht werden?</p>",
+      "optionen": [
+        "Die Berechnung der Jacobi-Matrix soll komplett ersetzt werden.",
+        "Die Zielfunktion soll in ein lineares System transformiert werden.",
+        "Oszillationen in engen Tälern sollen gedämpft und die Konvergenz beschleunigt werden."
+      ],
+      "loesung": 2,
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p>$z_k=D\\Phi(x^{(k)})+\\beta z_{k-1}$. Querkomponenten wechseln das Vorzeichen und heben sich auf, die Komponente entlang des Tals summiert sich.</p>",
+      "skriptRef": {
+        "abschnitt": "8.2.3",
+        "seite": 355,
+        "nummer": "S. 355"
+      }
+    },
+    {
+      "id": "m-w13-24",
+      "quelle": {
+        "typ": "original",
+        "datei": "moodle quizes/Quiz10/Bildschirmfoto 2026-11-29 um 17.24.17.png"
+      },
+      "typ": "mc-single",
+      "thema": "ADAM",
+      "frageHtml": "<p>Wie passt der ADAM-Optimierer die Lernrate an?</p>",
+      "optionen": [
+        "Die Lernrate wird nach jeder Iteration starr halbiert.",
+        "Die Lernrate bleibt für alle Parameter über die gesamte Laufzeit konstant.",
+        "Er berechnet adaptive Lernraten für jeden Parameter einzeln basierend auf Schätzungen von Momenten."
+      ],
+      "loesung": 2,
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p>ADAM führt gleitende Mittel des Gradienten (erstes Moment) und seines Quadrats (zweites Moment) und teilt komponentenweise: $x\\leftarrow x-\\lambda\\,\\hat m/(\\sqrt{\\hat v}+\\varepsilon)$. Das Skript zeigt nur die vereinfachte Momentum-Form ohne zweites Moment.</p>",
+      "skriptRef": {
+        "abschnitt": "8.2.3",
+        "seite": 355,
+        "nummer": "S. 355–356"
+      }
+    },
     {
       "id": "m-w13-01",
       "quelle": {

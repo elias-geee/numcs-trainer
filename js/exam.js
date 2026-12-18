@@ -175,7 +175,7 @@ const Exam = (() => {
       el('tbody', {}, rows)
     ])]));
     card.appendChild(el('p', {}, [el('b', {}, 'Total: ' + maxPunkte(ex) + ' Punkte.'),
-      document.createTextNode(' Erlaubt wie an der Prüfung: das Skript. Python-Aufgaben laufen hier im Browser ' +
+      document.createTextNode(' Python-Aufgaben laufen hier im Browser ' +
         '(beim ersten Ausführen wird Python geladen).')]));
 
     const sel = el('select', {}, [

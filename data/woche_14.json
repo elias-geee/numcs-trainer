@@ -1,7 +1,7 @@
 {
   "woche": 14,
   "titel": "Deep Neural Networks",
-  "status": "nur_zusammenfassung",
+  "status": "vollstaendig",
   "skript": {
     "kapitel": "8.3",
     "seiten": "362–382"
@@ -218,7 +218,7 @@
       ]
     }
   ],
-  "moodleHinweis": "Für diese Woche liegt <b>noch kein</b> Moodle-Quiz vor — es kommt im Lauf des Semesters dazu und wird dann hier ergänzt. Bis dahin sind alle Fragen von mir im Stil der Originalfragen geschrieben und mit Skript-Verweis begründet. Alle Zahlenwerte sind nachgerechnet.",
+  "moodleHinweis": "Zu neuronalen Netzen gibt es kein eigenes Moodle-Quiz. SGD, Momentum und ADAM kommen in Quiz 10 vor (Woche 13, Fragen 11 bis 14). Die Fragen hier sind eigene im gleichen Stil.",
   "moodle": [
     {
       "id": "m-w14-01",

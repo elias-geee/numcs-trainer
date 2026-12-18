@@ -202,7 +202,7 @@ def check_codetask(task: dict, make_plots: bool) -> None:
         if opts[idx] != sol:
             bad(f"{tid}/{gid}: optionen[{idx}] != loesung",
                 f"optionen[{idx}] = {opts[idx]!r}\nloesung       = {sol!r}")
-        elif len(set(opts)) != len(opts):
+        elif len(set(opts)) != len(opts) and not q.get("auchRichtig"):
             bad(f"{tid}/{gid}: doppelte Optionen")
         elif len(opts) < 3:
             warn(f"{tid}/{gid}: nur {len(opts)} Optionen")
@@ -238,7 +238,7 @@ def check_moodle(q: dict) -> None:
         opts = q.get("optionen", [])
         if not isinstance(q.get("loesung"), int) or not (0 <= q["loesung"] < len(opts)):
             bad(f"{qid}: 'loesung' ist kein gültiger Index in 'optionen'")
-        elif len(set(opts)) != len(opts):
+        elif len(set(opts)) != len(opts) and not q.get("auchRichtig"):
             bad(f"{qid}: doppelte Antwortoptionen")
         else:
             ok(f"{qid}: Single Choice, Lösung = Option {q['loesung'] + 1} von {len(opts)}")

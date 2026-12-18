@@ -1,0 +1,338 @@
+{
+  "id": "probe_01",
+  "titel": "Probeprüfung HS26 (Original)",
+  "quelle": {
+    "typ": "original",
+    "datei": "probeprüfung/exam_book_ProbepruefungCS_524258536.pdf"
+  },
+  "dauerMin": 90,
+  "einleitung": "<p>Die offizielle Probeprüfung, Text und Plots wörtlich aus dem Prüfungsheft. Teil 1 bis 6 sind Theorie, dazu kommen die zwei CodeExpert-Aufgaben.</p><p><b>Von mir ergänzt:</b> Im Heft steht überall «? Punkte» und keine Dauer. Punkte und Zeit sind also geschätzt, und auch die Lösungen sind nicht offiziell. Die Plot-Zuordnungen habe ich nachgerechnet.</p>",
+  "teile": [
+    {
+      "titel": "1. Interpolation",
+      "woche": 6,
+      "fragen": [
+        {
+          "id": "p1-1a",
+          "typ": "kurzantwort",
+          "punkte": 2,
+          "woche": 6,
+          "thema": "Stückweise Interpolation",
+          "frageHtml": "<p>Was ist der Hauptvorteil der stückweisen Interpolation gegenüber der Interpolation mit einem einzigen Polynom hohen Grades?</p>",
+          "musterloesung": "<p>Die Interpolation bleibt stabil: keine Oszillationen am Rand (Runge-Phänomen) bei vielen, auch äquidistanten Punkten. Man verfeinert das Gitter statt den Grad zu erhöhen, und ein Datenpunkt wirkt nur lokal.</p>",
+          "kriterien": [
+            "keine Oszillationen / kein Runge-Phänomen bei vielen Stützstellen",
+            "Grad bleibt niedrig, genauer wird es durch kleinere Teilintervalle (oder: lokale Wirkung)"
+          ],
+          "skriptRef": {
+            "abschnitt": "4.1",
+            "seite": 110,
+            "nummer": "Kap. 4"
+          }
+        },
+        {
+          "id": "p1-1b",
+          "typ": "kurzantwort",
+          "punkte": 2,
+          "woche": 6,
+          "thema": "Kubischer Spline",
+          "frageHtml": "<p>Welche Bedingung muss ein kubischer Spline an den inneren Stützstellen (Knoten) erfüllen?</p>",
+          "musterloesung": "<p>$s$, $s'$ und $s''$ sind stetig: Wert, Steigung und Krümmung stimmen von links und rechts überein, also $s\\in C^2$. (Interpolation $s(x_j)=y_j$ kommt dazu.)</p>",
+          "kriterien": [
+            "zweimal stetig differenzierbar, also $s,s',s''$ stetig"
+          ],
+          "erklaerung": "<p>Nur $s$ und $s'$ stetig wäre die kubische Hermite-Interpolation.</p>",
+          "skriptRef": {
+            "abschnitt": "4.3",
+            "seite": 114,
+            "nummer": "Def. 4.3.1"
+          }
+        }
+      ]
+    },
+    {
+      "titel": "2. Monte-Carlo Quadratur",
+      "woche": 8,
+      "fragen": [
+        {
+          "id": "p1-2a",
+          "typ": "kurzantwort",
+          "punkte": 2,
+          "woche": 8,
+          "thema": "MC-Konvergenz",
+          "frageHtml": "<p>Wie schnell nimmt der Fehler der Monte-Carlo-Quadratur typischerweise mit der Anzahl der Abtastpunkte $N$ ab?</p>",
+          "musterloesung": "<p>Wie $\\mathcal O(N^{-1/2})$. Für eine zusätzliche Dezimalstelle braucht man hundertmal mehr Punkte.</p>",
+          "kriterien": [
+            "$N^{-1/2}$ bzw. $1/\\sqrt N$"
+          ],
+          "skriptRef": {
+            "abschnitt": "5.8",
+            "seite": 177,
+            "nummer": "Bem. 5.8.1"
+          }
+        },
+        {
+          "id": "p1-2b",
+          "typ": "kurzantwort",
+          "punkte": 2,
+          "woche": 8,
+          "thema": "MC und Dimension",
+          "frageHtml": "<p>Wie hängt die Konvergenz einer Monte-Carlo-Quadratur typischerweise mit der Dimension ab?</p>",
+          "musterloesung": "<p>Die Rate $N^{-1/2}$ hängt <b>nicht</b> von der Dimension ab. (Die Konstante, also die Varianz des Integranden, kann sich ändern.) Gitterformeln der Ordnung $p$ haben dagegen Rate $N^{-p/d}$ und werden in hohen Dimensionen unbrauchbar.</p>",
+          "kriterien": [
+            "Rate unabhängig von der Dimension"
+          ],
+          "skriptRef": {
+            "abschnitt": "5.8",
+            "seite": 178,
+            "nummer": "Bem. 5.8.2"
+          }
+        }
+      ]
+    },
+    {
+      "titel": "3. Nullstellenproblem",
+      "woche": 9,
+      "fragen": [
+        {
+          "id": "p1-3a",
+          "typ": "kurzantwort",
+          "punkte": 2,
+          "woche": 9,
+          "thema": "Ohne Ableitung",
+          "frageHtml": "<p>Welche Methode zur Nullstellensuche braucht im Prinzip weder eine Ableitung noch eine Approximation der Ableitung?</p>",
+          "musterloesung": "<p>Die Fixpunktiteration. (Die Bisektion erfüllt die Beschreibung in einer Dimension auch.)</p>",
+          "kriterien": [
+            "Fixpunktiteration (oder Bisektion in 1D)"
+          ],
+          "erklaerung": "<p>Dieselbe Frage steht als Single Choice im Moodle-Quiz 7, dort ist die Fixpunktiteration die passende Option. Sekante und Broyden fallen weg, weil sie die Ableitung approximieren.</p>",
+          "skriptRef": {
+            "abschnitt": "6.3",
+            "seite": 225,
+            "nummer": "Def. 6.3.1"
+          }
+        },
+        {
+          "id": "p1-3b",
+          "typ": "kurzantwort",
+          "punkte": 2,
+          "woche": 9,
+          "thema": "Newton mehrdimensional",
+          "frageHtml": "<p>Was ist die Hauptvoraussetzung für die Anwendung des Newton-Verfahrens bei mehreren Variablen?</p>",
+          "musterloesung": "<p>$F$ ist differenzierbar und die Jacobi-Matrix $DF(x^{(k)})$ ist invertierbar, denn pro Schritt löst man $DF(x^{(k)})\\,s=F(x^{(k)})$. Für die Konvergenz muss der Startwert zudem nahe genug an der Nullstelle liegen.</p>",
+          "kriterien": [
+            "Jacobi-Matrix existiert und ist berechenbar",
+            "Jacobi-Matrix ist invertierbar (regulär)"
+          ],
+          "skriptRef": {
+            "abschnitt": "6.7",
+            "seite": 239,
+            "nummer": "Abschnitt 6.7"
+          }
+        }
+      ]
+    },
+    {
+      "titel": "4. Newton-Basis",
+      "woche": 3,
+      "fragen": [
+        {
+          "id": "p1-4",
+          "typ": "numeric-multi",
+          "punkte": 4,
+          "woche": 3,
+          "thema": "Newton-Basis",
+          "frageHtml": "<p>Wie lauten die Koeffizienten in der Newton Basis zu den Knoten $x=0,\\frac13,\\frac23,1$ des Polynoms $p(x)=1+2x-3x^2+4x^3$?</p>",
+          "felder": [
+            {
+              "label": "\\beta_0",
+              "wert": 1,
+              "tol": 0.001,
+              "tolTyp": "rel"
+            },
+            {
+              "label": "\\beta_1",
+              "wert": 1.4444444444444444,
+              "tol": 0.001,
+              "tolTyp": "rel",
+              "anzeige": "13/9"
+            },
+            {
+              "label": "\\beta_2",
+              "wert": 1,
+              "tol": 0.001,
+              "tolTyp": "rel"
+            },
+            {
+              "label": "\\beta_3",
+              "wert": 4,
+              "tol": 0.001,
+              "tolTyp": "rel"
+            }
+          ],
+          "erklaerung": "<p>Werte: $p(0)=1$, $p(\\frac13)=\\frac{40}{27}$, $p(\\frac23)=\\frac{59}{27}$, $p(1)=4$.</p><p>Erste Differenzen (durch $\\frac13$): $\\frac{13}9$, $\\frac{19}9$, $\\frac{49}9$. Zweite (durch $\\frac23$): $\\frac{6}{9}\\cdot\\frac32=1$, $\\frac{30}9\\cdot\\frac32=5$. Dritte (durch $1$): $4$.</p><p>Also $p(x)=1+\\frac{13}9x+1\\cdot x(x-\\frac13)+4\\,x(x-\\frac13)(x-\\frac23)$.</p><p><b>Kontrolle:</b> der letzte Koeffizient ist immer der Leitkoeffizient von $p$, hier $4$.</p>",
+          "skriptRef": {
+            "abschnitt": "2.2",
+            "seite": 47,
+            "nummer": "Def. 2.2.5"
+          }
+        }
+      ]
+    },
+    {
+      "titel": "5. Trigonometrische Interpolation",
+      "woche": 5,
+      "fragen": [
+        {
+          "id": "p1-5",
+          "typ": "zuordnung",
+          "punkte": 5,
+          "woche": 5,
+          "thema": "Plots zuordnen",
+          "frageHtml": "<p>Ein Code berechnet die trigonometrische Interpolation der Funktionen $$a,b,c,d,r:[0,1[\\longrightarrow\\mathbb R$$ und dann die Ableitung der trigonometrischen Interpolationspolynome. Die folgenden Plots zeigen die $l^2$-Fehler. Ordnen Sie jeden Plot der zugehörigen Funktion zu, indem Sie die qualitativen Eigenschaften der dargestellten Fehlerkurven berücksichtigen.</p>",
+          "auswahl": [
+            "$a(x)=\\sin(\\pi x)$",
+            "$b(x)=\\frac1{2+\\sin(7x)}$",
+            "$c(x)=\\sin(10\\pi x)$",
+            "$d(x)=\\frac1{2+\\sin(6\\pi x)}$",
+            "$r(x)=x$"
+          ],
+          "bilder": [
+            {
+              "src": "assets/exam/p1-trig-1.png",
+              "alt": "l2-Fehler von f und der Ableitung gegen Anzahl Interpolationspunkte, Plot 1"
+            },
+            {
+              "src": "assets/exam/p1-trig-2.png",
+              "alt": "l2-Fehler von f und der Ableitung gegen Anzahl Interpolationspunkte, Plot 2"
+            },
+            {
+              "src": "assets/exam/p1-trig-3.png",
+              "alt": "l2-Fehler von f und der Ableitung gegen Anzahl Interpolationspunkte, Plot 3"
+            },
+            {
+              "src": "assets/exam/p1-trig-4.png",
+              "alt": "l2-Fehler von f und der Ableitung gegen Anzahl Interpolationspunkte, Plot 4"
+            },
+            {
+              "src": "assets/exam/p1-trig-5.png",
+              "alt": "l2-Fehler von f und der Ableitung gegen Anzahl Interpolationspunkte, Plot 5"
+            }
+          ],
+          "loesung": [
+            4,
+            1,
+            0,
+            3,
+            2
+          ],
+          "erklaerung": "<p>Entscheidend ist, wie glatt die <b>periodische Fortsetzung</b> auf $[0,1[$ ist.</p><ul><li>$c=\\sin(10\\pi x)$: fünf volle Perioden, ist selbst ein trigonometrisches Polynom. Sobald $N>10$: Maschinengenauigkeit, <b>senkrechter Absturz</b> (Plot 5).</li><li>$d=\\frac1{2+\\sin(6\\pi x)}$: periodisch und analytisch, <b>exponentielle</b> Konvergenz bis zum Plateau (Plot 4).</li><li>$a=\\sin(\\pi x)$: stetig fortgesetzt ($a(0)=a(1)=0$), aber Knick. Beide Fehler <b>fallen algebraisch</b> (Plot 3).</li><li>$r=x$ und $b=\\frac1{2+\\sin(7x)}$: Sprung. Der Fehler von $f$ fällt langsam, der der Ableitung <b>wächst</b>. Unterschied ist die Sprunghöhe: bei $r$ ist sie $1$, bei $b$ nur $|b(1)-b(0)|\\approx0.12$. Bei $N=1024$ ist der Fehler $1.6\\cdot10^{-2}$ für $r$ (Plot 1) und $2\\cdot10^{-3}$ für $b$ (Plot 2).</li></ul>",
+          "skriptRef": {
+            "abschnitt": "3.5",
+            "seite": 96,
+            "nummer": "Def. 3.5.1"
+          }
+        }
+      ]
+    },
+    {
+      "titel": "6. Quadraturformeln",
+      "woche": 7,
+      "fragen": [
+        {
+          "id": "p1-6a",
+          "typ": "numeric-multi",
+          "punkte": 1,
+          "woche": 7,
+          "thema": "Referenzintervall",
+          "frageHtml": "<p>Das entsprechende Referenzintervall $[\\alpha,\\beta]$ ist</p>",
+          "felder": [
+            {
+              "label": "\\alpha",
+              "wert": -1,
+              "tol": 0.001,
+              "tolTyp": "rel"
+            },
+            {
+              "label": "\\beta",
+              "wert": 1,
+              "tol": 0.001,
+              "tolTyp": "rel"
+            }
+          ],
+          "erklaerung": "<p>Die Knoten liegen symmetrisch um $0$ und zwischen $-0.861$ und $0.861$. Das ist das Intervall der Legendre-Polynome, $[-1,1]$. Auf $[0,1]$ wären alle Knoten positiv.</p>",
+          "skriptRef": {
+            "abschnitt": "5.5",
+            "seite": 154,
+            "nummer": "Abschnitt 5.5"
+          }
+        },
+        {
+          "id": "p1-6b",
+          "typ": "numeric-multi",
+          "punkte": 1,
+          "woche": 7,
+          "thema": "Ordnung",
+          "frageHtml": "<p>Die Ordnung dieser Quadraturformel ist:</p>",
+          "felder": [
+            {
+              "label": "\\text{Ordnung}",
+              "wert": 8,
+              "tol": 0.01,
+              "tolTyp": "abs"
+            }
+          ],
+          "erklaerung": "<p>Gauss mit $s=4$ Knoten hat die maximale Ordnung $2s=8$: Polynome bis Grad $7$ werden exakt integriert. Ordnung ist Exaktheitsgrad plus eins.</p>",
+          "skriptRef": {
+            "abschnitt": "5.5",
+            "seite": 152,
+            "nummer": "Thm. 5.5.2"
+          }
+        },
+        {
+          "id": "p1-6c",
+          "typ": "zuordnung",
+          "punkte": 2,
+          "woche": 7,
+          "thema": "Fehlerplot",
+          "frageHtml": "<p>Das untere Bild zeigt den Fehler der zusammengesetzte Quadratur mit diesen Knoten und Gewichte für zwei Funktionen, die auf $[-\\frac12,3]$ integriert werden: $f_1(x)=\\mathrm e^{-x^2}$ und $f_2(x)=1+x^{\\frac25}$.</p><p><img src='assets/exam/p1-quad.png' alt='Fehler der zusammengesetzten Quadratur gegen Anzahl Teilintervalle' class='exam-img'></p>",
+          "auswahl": [
+            "$f_1(x)=\\mathrm e^{-x^2}$",
+            "$f_2(x)=1+x^{\\frac25}$"
+          ],
+          "bilder": [
+            {
+              "text": "Der mit <span style='color:#ff7f0e'>×</span> markierte Graph entspricht der Funktion"
+            },
+            {
+              "text": "Der mit <span style='color:#1f77b4'>●</span> markierte Graph entspricht der Funktion"
+            }
+          ],
+          "loesung": [
+            1,
+            0
+          ],
+          "erklaerung": "<p>$f_1$ ist glatt, also zählt die volle Ordnung $8$: die blaue Kurve fällt steil. $f_2$ hat bei $x=0$, im Innern des Intervalls, eine unendliche Ableitung. Die Ordnung der Formel nützt dann nichts, der Fehler fällt nur etwa wie $h^{1.4}$.</p>",
+          "skriptRef": {
+            "abschnitt": "5.4",
+            "seite": 140,
+            "nummer": "Thm. 5.4.4"
+          }
+        }
+      ],
+      "einleitung": "<p>Die Knoten einer Gauss-Legendre-Quadratur sind $$c_1=-\\sqrt{\\tfrac37+\\tfrac27\\sqrt{\\tfrac65}},\\quad c_2=-\\sqrt{\\tfrac37-\\tfrac27\\sqrt{\\tfrac65}},\\quad c_3=\\sqrt{\\tfrac37-\\tfrac27\\sqrt{\\tfrac65}},\\quad c_4=\\sqrt{\\tfrac37+\\tfrac27\\sqrt{\\tfrac65}}.$$</p>"
+    }
+  ],
+  "coding": [
+    {
+      "ref": "ce-w3-barycentric",
+      "woche": 3,
+      "punkte": 10
+    },
+    {
+      "ref": "ce-w9-skalar",
+      "woche": 9,
+      "punkte": 10
+    }
+  ]
+}

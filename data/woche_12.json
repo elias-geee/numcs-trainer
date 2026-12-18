@@ -229,7 +229,7 @@
       ]
     }
   ],
-  "moodleHinweis": "Für diese Woche liegt <b>noch kein</b> Moodle-Quiz vor — es kommt im Lauf des Semesters dazu und wird dann hier ergänzt. Bis dahin sind alle Fragen von mir im Stil der Originalfragen geschrieben und mit Skript-Verweis begründet. Alle Zahlenwerte sind mit NumPy nachgerechnet.",
+  "moodleHinweis": "Zur linearen Ausgleichsrechnung gibt es kein eigenes Moodle-Quiz. Quiz 10 behandelt den nichtlinearen Fall und steht bei Woche 13. Die Fragen hier sind eigene im gleichen Stil, die Zahlenwerte sind nachgerechnet.",
   "moodle": [
     {
       "id": "m-w12-01",

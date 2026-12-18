@@ -390,7 +390,384 @@
       ]
     }
   ],
-  "moodle": [],
+  "moodle": [
+    {
+      "id": "m-w15-01",
+      "quelle": {
+        "typ": "zusatz"
+      },
+      "typ": "zuordnung",
+      "thema": "Konvergenzplots",
+      "frageHtml": "<p>Ein Anfangswertproblem mit glatter rechter Seite wird bis $T=1$ mit drei Verfahren gelöst. Ordnen Sie jedem Plot das Verfahren zu. Ein Verfahren bleibt übrig.</p>",
+      "loesung": [
+        3,
+        0,
+        1
+      ],
+      "auswahl": [
+        "explizites Euler",
+        "explizite Mittelpunktsregel",
+        "Runge-Kutta der Ordnung 3",
+        "klassisches RK4"
+      ],
+      "bilder": [
+        {
+          "src": "assets/w15/konv-1.png",
+          "alt": "Fehler gegen Anzahl Zeitschritte, Verfahren 1"
+        },
+        {
+          "src": "assets/w15/konv-2.png",
+          "alt": "Fehler gegen Anzahl Zeitschritte, Verfahren 2"
+        },
+        {
+          "src": "assets/w15/konv-3.png",
+          "alt": "Fehler gegen Anzahl Zeitschritte, Verfahren 3"
+        }
+      ],
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p>Im loglog-Plot ist die Steigung die Ordnung. Man liest ab, um wie viele Zehnerpotenzen der Fehler fällt, wenn $N$ von $10^1$ auf $10^3$ geht: $2$ bei Ordnung $1$, $4$ bei Ordnung $2$, $6$ bei Ordnung $3$, $8$ bei Ordnung $4$.</p><p>Plot 1 fällt um etwa acht Dekaden (RK4), Plot 2 um zwei (explizites Euler), Plot 3 um vier (explizite Mittelpunktsregel). Immer auf die Achsenbeschriftung schauen, die Geraden selbst sehen gleich aus.</p>",
+      "skriptRef": {
+        "abschnitt": "9.4.1",
+        "seite": 401,
+        "nummer": "Def. 9.4.13"
+      }
+    },
+    {
+      "id": "m-w15-02",
+      "quelle": {
+        "typ": "zusatz"
+      },
+      "typ": "numeric-multi",
+      "thema": "Ein Schritt von Hand",
+      "frageHtml": "<p>$\\dot y=-2y$, $y(0)=1$. Berechnen Sie $y_1\\approx y(0.1)$ mit <b>einem</b> Schritt $h=0.1$ für die folgenden Verfahren (mindestens vier gültige Stellen).</p>",
+      "felder": [
+        {
+          "label": "\\text{explizites Euler}",
+          "wert": 0.8,
+          "tol": 0.001,
+          "tolTyp": "rel"
+        },
+        {
+          "label": "\\text{explizite Mittelpunktsregel}",
+          "wert": 0.82,
+          "tol": 0.001,
+          "tolTyp": "rel"
+        },
+        {
+          "label": "\\text{implizites Euler}",
+          "wert": 0.8333333333333334,
+          "tol": 0.001,
+          "tolTyp": "rel",
+          "anzeige": "1/1.2\\approx0.8333"
+        },
+        {
+          "label": "\\text{implizite Mittelpunktsregel}",
+          "wert": 0.8181818181818181,
+          "tol": 0.001,
+          "tolTyp": "rel",
+          "anzeige": "0.9/1.1\\approx0.8182"
+        }
+      ],
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p>Mit $z=-2h=-0.2$ ist $y_1=R(z)$:</p><ul><li>explizites Euler: $1+z=0.8$</li><li>explizite Mittelpunktsregel: $1+z+\\frac{z^2}2=0.82$</li><li>implizites Euler: $\\frac1{1-z}=\\frac1{1.2}=0.8333$</li><li>implizite Mittelpunktsregel: $\\frac{1+z/2}{1-z/2}=\\frac{0.9}{1.1}=0.8182$</li></ul><p>Exakt ist $\\mathrm e^{-0.2}=0.8187$. Explizites Euler liegt hier darunter, implizites darüber.</p>",
+      "skriptRef": {
+        "abschnitt": "9.3.1",
+        "seite": 390,
+        "nummer": "Abschnitt 9.3.1"
+      }
+    },
+    {
+      "id": "m-w15-03",
+      "quelle": {
+        "typ": "zusatz"
+      },
+      "typ": "mc-single",
+      "thema": "Butcher-Tableau lesen",
+      "frageHtml": "<p>Was beschreibt dieses Tableau? $$\\begin{array}{c|cc}0&0&0\\\\1&\\frac12&\\frac12\\\\\\hline&\\frac12&\\frac12\\end{array}$$</p>",
+      "optionen": [
+        "Die explizite Trapezregel, Ordnung 2",
+        "Die implizite Trapezregel, Ordnung 2",
+        "Die implizite Mittelpunktsregel, Ordnung 2",
+        "Ein implizites Verfahren der Ordnung 3"
+      ],
+      "loesung": 1,
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p>In der zweiten Zeile ist $a_{22}=\\frac12\\ne0$: $k_2$ hängt von sich selbst ab, also implizit. $k_1=f(t_0,y_0)$ und $k_2=f(t_0+h,\\,y_0+\\frac h2k_1+\\frac h2k_2)=f(t_1,y_1)$. Damit $y_1=y_0+\\frac h2(f(t_0,y_0)+f(t_1,y_1))$, Ordnung $2$. Bei der expliziten Trapezregel lautet die zweite Zeile $(1,0)$.</p>",
+      "skriptRef": {
+        "abschnitt": "9.4.1",
+        "seite": 393,
+        "nummer": "Def. 9.4.2"
+      }
+    },
+    {
+      "id": "m-w15-04",
+      "quelle": {
+        "typ": "zusatz"
+      },
+      "typ": "numeric-multi",
+      "thema": "Ordnung aus dem Tableau",
+      "frageHtml": "<p>Gegeben ist $$\\begin{array}{c|ccc}0&\\\\\\frac13&\\frac13\\\\\\frac23&0&\\frac23\\\\\\hline&\\frac14&0&\\frac34\\end{array}$$ Berechnen Sie die vier Summen und geben Sie die Konsistenzordnung an.</p>",
+      "felder": [
+        {
+          "label": "\\sum b_i",
+          "wert": 1,
+          "tol": 0.001,
+          "tolTyp": "rel"
+        },
+        {
+          "label": "\\sum b_ic_i",
+          "wert": 0.5,
+          "tol": 0.001,
+          "tolTyp": "rel"
+        },
+        {
+          "label": "\\sum b_ic_i^2",
+          "wert": 0.3333333333333333,
+          "tol": 0.001,
+          "tolTyp": "rel",
+          "anzeige": "1/3"
+        },
+        {
+          "label": "\\sum b_ia_{ij}c_j",
+          "wert": 0.16666666666666666,
+          "tol": 0.001,
+          "tolTyp": "rel",
+          "anzeige": "1/6"
+        },
+        {
+          "label": "\\text{Ordnung}",
+          "wert": 3,
+          "tol": 0.01,
+          "tolTyp": "abs"
+        }
+      ],
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p>$\\sum b_i=1$, $\\sum b_ic_i=\\frac34\\cdot\\frac23=\\frac12$, $\\sum b_ic_i^2=\\frac34\\cdot\\frac49=\\frac13$, $\\sum_{i,j}b_ia_{ij}c_j=\\frac34\\cdot\\frac23\\cdot\\frac13=\\frac16$. Alle Bedingungen bis Ordnung $3$ sind erfüllt. Mehr geht mit drei expliziten Stufen nicht ($q\\le s$).</p>",
+      "skriptRef": {
+        "abschnitt": "9.4.1",
+        "seite": 401,
+        "nummer": "Bem. 9.4.16, Thm. 9.4.18"
+      }
+    },
+    {
+      "id": "m-w15-05",
+      "quelle": {
+        "typ": "zusatz"
+      },
+      "typ": "mc-single",
+      "thema": "System erster Ordnung",
+      "frageHtml": "<p>$\\dddot y=\\ddot y+2\\sin(t)\\,\\dot y-y^2$ soll mit <code>solve_ivp</code> gelöst werden. Welche rechte Seite ist richtig?</p>",
+      "optionen": [
+        "<code>lambda t, z: [z[1], z[2], z[2] + 2*np.sin(t)*z[1] - z[0]**2]</code>",
+        "<code>lambda z, t: [z[1], z[2], z[2] + 2*np.sin(t)*z[1] - z[0]**2]</code>",
+        "<code>lambda t, z: [z[0], z[1], z[2] + 2*np.sin(t)*z[1] - z[0]**2]</code>",
+        "<code>lambda t, z: z[2] + 2*np.sin(t)*z[1] - z[0]**2</code>"
+      ],
+      "loesung": 0,
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p>Der Zustand ist $z=(y,\\dot y,\\ddot y)$. Die ersten Komponenten werden nur verschoben: $\\dot z_0=z_1$, $\\dot z_1=z_2$. In der letzten steht die eigentliche Gleichung. <code>solve_ivp</code> verlangt die Reihenfolge <code>(t, z)</code>.</p>",
+      "skriptRef": {
+        "abschnitt": "9.2.1",
+        "seite": 385,
+        "nummer": "Bem. 9.2.8"
+      }
+    },
+    {
+      "id": "m-w15-06",
+      "quelle": {
+        "typ": "zusatz"
+      },
+      "typ": "mc-single",
+      "thema": "Lokaler und globaler Fehler",
+      "frageHtml": "<p>Ein Einschrittverfahren hat den lokalen Fehler $\\|y(t_0+h)-y_1\\|=\\mathcal O(h^3)$. Was passiert mit dem Fehler zur festen Endzeit $T$, wenn man $h$ halbiert?</p>",
+      "optionen": [
+        "Er wird etwa 8-mal kleiner.",
+        "Er wird etwa 4-mal kleiner.",
+        "Er wird etwa halb so gross.",
+        "Er bleibt gleich, weil doppelt so viele Schritte nötig sind."
+      ],
+      "loesung": 1,
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p>Lokal $\\mathcal O(h^{q+1})$ heisst Ordnung $q=2$. Bis $T$ braucht man $N=T/h$ Schritte, die Fehler summieren sich zu $\\frac1h\\cdot h^3=h^2$. Halbieren gibt also Faktor $2^2=4$. Faktor $8$ ist die häufige Falle: das gilt nur für einen einzelnen Schritt.</p>",
+      "skriptRef": {
+        "abschnitt": "9.4.1",
+        "seite": 401,
+        "nummer": "Def. 9.4.13"
+      }
+    },
+    {
+      "id": "m-w15-07",
+      "quelle": {
+        "typ": "zusatz"
+      },
+      "typ": "numeric-multi",
+      "thema": "Explosion und Fixpunkt",
+      "frageHtml": "<p>Bestimmen Sie (a) die Explosionszeit von $\\dot y=3y^2$, $y(0)=\\frac12$, und (b) den Grenzwert $\\lim_{t\\to\\infty}y(t)$ für $\\dot y=y(3-6y)$, $y(0)=0.01$.</p>",
+      "felder": [
+        {
+          "label": "t^*",
+          "wert": 0.6666666666666666,
+          "tol": 0.001,
+          "tolTyp": "rel",
+          "anzeige": "2/3"
+        },
+        {
+          "label": "\\lim y",
+          "wert": 0.5,
+          "tol": 0.001,
+          "tolTyp": "rel"
+        }
+      ],
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p>(a) Separieren: $y(t)=\\frac{y_0}{1-\\lambda y_0t}$, Pol bei $t^*=\\frac1{\\lambda y_0}=\\frac1{1.5}=\\frac23$.</p><p>(b) Fixpunkte sind $0$ und $\\frac\\alpha\\beta=\\frac36$. $f'(0)=3>0$ ist abstossend, $f'(\\frac12)=-3&lt;0$ anziehend. Jeder positive Start läuft gegen $0.5$.</p>",
+      "skriptRef": {
+        "abschnitt": "9.2.2",
+        "seite": 387,
+        "nummer": "Bsp. 9.2.11, 9.2.15"
+      }
+    },
+    {
+      "id": "m-w15-08",
+      "quelle": {
+        "typ": "zusatz"
+      },
+      "typ": "mc-single",
+      "thema": "Energie beim Pendel",
+      "frageHtml": "<p>Ein reibungsfreies Pendel wird mit fester Schrittweite über sehr viele Perioden simuliert. Welche Beobachtung zur Gesamtenergie ist richtig?</p>",
+      "optionen": [
+        "Explizites und implizites Euler erhalten die Energie, weil beide Ordnung 1 haben.",
+        "Explizites Euler verliert Energie, implizites Euler gewinnt Energie.",
+        "Explizites Euler gewinnt, implizites Euler verliert Energie. Bei Störmer-Verlet schwankt sie nur wenig, ohne wegzudriften.",
+        "Störmer-Verlet erhält die Energie exakt, deshalb ist die Trajektorie exakt."
+      ],
+      "loesung": 2,
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p>Explizites Euler pumpt Energie hinein, implizites entzieht sie. Störmer-Verlet und die implizite Mittelpunktsregel respektieren die Struktur der Gleichung, die Energie schwankt nur in einem schmalen Band der Breite $\\mathcal O(h^2)$. RK4 ist pro Schritt genauer, driftet aber langsam weg. Nachrechnen: CodeExpert-Aufgabe «Pendelsimulation».</p>",
+      "skriptRef": {
+        "abschnitt": "9.2",
+        "seite": 383,
+        "nummer": "Aufschrieb S. 317–319"
+      }
+    },
+    {
+      "id": "m-w15-09",
+      "quelle": {
+        "typ": "zusatz"
+      },
+      "typ": "mc-single",
+      "thema": "solve_ivp",
+      "frageHtml": "<p>Sie lösen ein System der Dimension $d=2$ und wollen die zweite Komponente an 100 gleichmässigen Zeitpunkten zeichnen. Was ist richtig?</p>",
+      "optionen": [
+        "<code>sol = solve_ivp(f, (0, T), y0, t_eval=np.linspace(0, T, 100)); plt.plot(sol.t, sol.y[1])</code>",
+        "<code>sol = solve_ivp(f, (0, T), y0, t_eval=np.linspace(0, T, 100)); plt.plot(sol.t, sol.y[:, 1])</code>",
+        "<code>sol = solve_ivp(f, np.linspace(0, T, 100), y0); plt.plot(sol.t, sol.y[1])</code>",
+        "<code>sol = solve_ivp(f, (0, T), y0, max_step=T/100); plt.plot(sol.t, sol.y[:, 1])</code>"
+      ],
+      "loesung": 0,
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p><code>t_eval</code> legt nur fest, wo <i>ausgegeben</i> wird. Die internen Schritte wählt der Löser selbst nach <code>rtol</code>/<code>atol</code>. <code>sol.y</code> hat die Form <code>(d, N)</code>, die zweite Komponente ist die Zeile <code>sol.y[1]</code>. <code>max_step</code> begrenzt die Schrittweite, liefert aber kein gleichmässiges Gitter.</p>",
+      "skriptRef": {
+        "abschnitt": "9.5",
+        "seite": 418,
+        "nummer": "Bem. 9.5.14"
+      }
+    },
+    {
+      "id": "m-w15-10",
+      "quelle": {
+        "typ": "zusatz"
+      },
+      "typ": "numeric-multi",
+      "thema": "Schrittweitensteuerung",
+      "frageHtml": "<p>Die Schrittweitensteuerung aus Code 9.5.12 arbeitet mit Verfahren der Ordnung $p=2$ und $p+1=3$. Bei $h=0.1$ ist $\\text{EST}=8\\cdot10^{-6}$, die Toleranz ist $\\text{TOL}=10^{-6}$. Welche Schrittweite wird als Nächstes probiert? Welche wäre es bei $\\text{EST}=10^{-12}$?</p>",
+      "felder": [
+        {
+          "label": "h_{\\text{neu}}\\ (\\text{EST}=8\\cdot10^{-6})",
+          "wert": 0.05,
+          "tol": 0.001,
+          "tolTyp": "rel"
+        },
+        {
+          "label": "h_{\\text{neu}}\\ (\\text{EST}=10^{-12})",
+          "wert": 0.2,
+          "tol": 0.001,
+          "tolTyp": "rel"
+        }
+      ],
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p>$h_{\\text{neu}}=h\\cdot\\max\\!\\big(0.5,\\min(2,(\\text{TOL}/\\text{EST})^{1/(p+1)})\\big)$.</p><p>Erster Fall: $(1/8)^{1/3}=0.5$, der Schritt wird verworfen und mit $0.05$ wiederholt. Zweiter Fall: $(10^6)^{1/3}=100$, aber mehr als verdoppelt wird nie, also $0.2$.</p>",
+      "skriptRef": {
+        "abschnitt": "9.5",
+        "seite": 416,
+        "nummer": "Code 9.5.12"
+      }
+    },
+    {
+      "id": "m-w15-11",
+      "quelle": {
+        "typ": "zusatz"
+      },
+      "typ": "numeric-multi",
+      "thema": "Maximale Ordnung",
+      "frageHtml": "<p>Wie gross ist die maximale Konsistenzordnung eines Runge-Kutta-Verfahrens mit $s=3$ Stufen?</p>",
+      "felder": [
+        {
+          "label": "\\text{explizit}",
+          "wert": 3,
+          "tol": 0.01,
+          "tolTyp": "abs"
+        },
+        {
+          "label": "\\text{Gauss}",
+          "wert": 6,
+          "tol": 0.01,
+          "tolTyp": "abs"
+        },
+        {
+          "label": "\\text{Radau}",
+          "wert": 5,
+          "tol": 0.01,
+          "tolTyp": "abs"
+        },
+        {
+          "label": "\\text{Lobatto}",
+          "wert": 4,
+          "tol": 0.01,
+          "tolTyp": "abs"
+        }
+      ],
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p>Explizit gilt $q\\le s$. Implizit ist die Quadratur die Grenze: Gauss-Knoten geben $2s$, Radau ($c_s=1$ fest) $2s-1$, Lobatto (beide Enden fest) $2s-2$. Preis der impliziten Verfahren: pro Schritt ein nichtlineares System mit $s\\cdot d$ Unbekannten.</p>",
+      "skriptRef": {
+        "abschnitt": "9.4.1",
+        "seite": 402,
+        "nummer": "Thm. 9.4.18, Bem. 9.4.19"
+      }
+    },
+    {
+      "id": "m-w15-12",
+      "quelle": {
+        "typ": "zusatz"
+      },
+      "typ": "mc-single",
+      "thema": "Implizite Verfahren",
+      "frageHtml": "<p>Warum nimmt man implizite Verfahren, obwohl ein Schritt viel teurer ist?</p>",
+      "optionen": [
+        "Weil sie immer eine höhere Ordnung haben als explizite.",
+        "Weil sie bei steifen Problemen mit viel grösseren Schritten stabil bleiben.",
+        "Weil man bei ihnen die rechte Seite nicht auswerten muss.",
+        "Weil sie ohne Anfangswert auskommen."
+      ],
+      "loesung": 1,
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p>Bei steifen Problemen begrenzt nicht die Genauigkeit, sondern die Stabilität die Schrittweite expliziter Verfahren. Beispiel $\\dot y=-1000y$: explizites Euler multipliziert pro Schritt mit $1-1000h$ und explodiert für $h>0.002$. Implizites Euler teilt durch $1+1000h$ und bleibt für jedes $h$ stabil. In <code>solve_ivp</code>: <code>method='Radau'</code> oder <code>'BDF'</code>.</p>",
+      "skriptRef": {
+        "abschnitt": "9.3.1",
+        "seite": 390,
+        "nummer": "(iE)"
+      }
+    }
+  ],
   "codeexpert": [
     {
       "id": "ce-w15-pendel",
@@ -745,5 +1122,6 @@
       },
       "referenzPlot": "assets/ref/ce-w15-explosion.png"
     }
-  ]
+  ],
+  "moodleHinweis": "Zu den Differentialgleichungen liegt kein Moodle-Quiz vor. Alle Fragen sind eigene im Stil der Quizzes und der Probeprüfung. Die Plots sind gerechnet (<code>tools/make_exam_plots.py</code>)."
 }

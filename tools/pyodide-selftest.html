@@ -20,7 +20,7 @@
    ausgewiesenen Lösungen. Das prüft, was tools/check_solutions.py nicht
    kann — Pyodide-Eigenheiten (Prelude, timerpro-Shim, matplotlib-Backend,
    Plot-Capture).
-   Aufruf: tools/pyodide-selftest.html?weeks=1,3                        */
+   Aufruf: tools/pyodide-selftest.html?weeks=1,3&exams=probe_02,probe_03 */
 
 const GAP_RE = /«(L\d+)»/g;
 const log = document.getElementById('log');
@@ -53,19 +53,22 @@ async function evaluate(task, code) {
 
 (async () => {
   const params = new URLSearchParams(location.search);
-  const weeks = (params.get('weeks') || '1,3').split(',').map(Number);
+  const weeks = (params.get('weeks') || (params.get('exams') ? '' : '1,3')).split(',').filter(Boolean).map(Number);
+  const exams = (params.get('exams') || '').split(',').filter(Boolean);
 
   let pass = 0, fail = 0;
 
-  for (const n of weeks) {
-    const file = '../data/woche_' + String(n).padStart(2, '0') + '.json';
+  for (const n of [...weeks, ...exams]) {
+    const file = typeof n === 'string' ? `../data/${n}.json`
+      : '../data/woche_' + String(n).padStart(2, '0') + '.json';
     let week;
     try {
       week = await (await fetch(file)).json();
     } catch (e) {
       line('fail', `FAIL  ${file}: ${e.message}`); fail++; continue;
     }
-    line('dim', `=== Woche ${n} — ${week.titel} ===`);
+    if (week.coding) week.codeexpert = week.coding.filter(c => c.task).map(c => c.task);
+    line('dim', `=== ${n} — ${week.titel} ===`);
 
     for (const task of (week.codeexpert || [])) {
       // 1) Musterlösung

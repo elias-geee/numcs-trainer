@@ -65,7 +65,7 @@ ALLOWED = {
     "moodle": {"id", "quelle", "typ", "thema", "frageHtml", "hinweisOriginal",
                "optionen", "loesung", "felder", "loesungsStatus",
                "damaligeAuswahl", "erklaerung", "skriptRef",
-               "bilder", "auswahl", "musterloesung", "kriterien"},
+               "bilder", "auswahl", "musterloesung", "kriterien", "auchRichtig"},
     "examfrage": {"id", "nr", "typ", "punkte", "woche", "frageHtml", "optionen",
                   "loesung", "felder", "bilder", "auswahl", "musterloesung",
                   "kriterien", "erklaerung", "skriptRef", "hinweisOriginal", "thema"},
@@ -203,7 +203,9 @@ def check_typ(w: str, q: dict) -> None:
         if len(bilder) < 2 or len(auswahl) < 2:
             fail(w, "zuordnung braucht mindestens 2 Bilder und 2 Auswahlen")
         for b in bilder:
-            if not (ROOT / b.get("src", "")).exists():
+            if b.get("text"):
+                continue
+            if not b.get("src") or not (ROOT / b["src"]).exists():
                 fail(w, f"Bild fehlt: {b.get('src')}")
         if not isinstance(sol, list) or len(sol) != len(bilder) or any(
                 not isinstance(i, int) or not (0 <= i < len(auswahl)) for i in sol):

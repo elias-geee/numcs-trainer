@@ -328,8 +328,305 @@
       ]
     }
   ],
-  "moodleHinweis": "Für diese Woche liegt <b>noch kein</b> Moodle-Quiz vor — es kommt im Lauf des Semesters dazu und wird dann hier ergänzt. Bis dahin sind alle Fragen von mir im Stil der Originalfragen geschrieben (Single Choice mit Scoring SC1/0, Zahleneingaben) und mit Skript-Verweis begründet. Alle Zahlenwerte sind mit NumPy nachgerechnet.",
+  "moodleHinweis": "Die ersten <b>elf</b> Fragen sind das Moodle-Quiz 8, wörtlich und samt Tippfehlern. Im Original ist keine Lösung markiert, die Antworten und Begründungen sind von mir. Danach folgen Zusatzfragen im gleichen Stil.",
   "moodle": [
+    {
+      "id": "m-w10-11",
+      "quelle": {
+        "typ": "original",
+        "datei": "moodle quizes/Quiz8/Bildschirmfoto 2026-11-19 um 20.13.38.png"
+      },
+      "typ": "mc-single",
+      "thema": "Givens",
+      "frageHtml": "<p>Welche Transformation wird typischerweise verwendet, um selektiv einzelne Nullen in einer Matrix stabil zu erzeugen, oft bei dünnbesetzten Matrizen?</p>",
+      "optionen": [
+        "Givens-Rotation",
+        "Gauss-Eliminationsschritt",
+        "Householder-Spiegelung",
+        "Singulärwertzerlegung"
+      ],
+      "loesung": 0,
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p>Eine Givens-Rotation verändert nur <b>zwei Zeilen</b> und macht genau einen Eintrag zu null. Householder erzeugt auf einen Schlag eine ganze Spalte Nullen, mischt dafür alle Zeilen und zerstört die dünne Besetzung. Ein Gauss-Schritt erzeugt auch einzelne Nullen, ist aber ohne Pivotisierung nicht stabil.</p>",
+      "skriptRef": {
+        "abschnitt": "7.4.2",
+        "seite": 275,
+        "nummer": "(7.4.1)"
+      }
+    },
+    {
+      "id": "m-w10-12",
+      "quelle": {
+        "typ": "original",
+        "datei": "moodle quizes/Quiz8/Bildschirmfoto 2026-11-19 um 20.14.49.png"
+      },
+      "typ": "mc-single",
+      "thema": "Fill-in",
+      "frageHtml": "<p>Was versteht man unter \"fill-in\"?</p>",
+      "optionen": [
+        "Während dem Algorithmus füllt sich den Arbeitsspeicher des Computers.",
+        "Während dem Algorithmus enstehen viele Nulle.",
+        "Während dem Algorithmus sammeln sich die Rundungsfehler.",
+        "Während dem Algorithmus entstehen volle Matrizen."
+      ],
+      "loesung": 3,
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p>Bei der LU-Zerlegung einer dünnbesetzten Matrix entstehen an Stellen, wo $A$ null war, Einträge $\\ne0$ in $L$ und $U$. Die Faktoren werden im Extremfall voll. Umordnen der Zeilen und Spalten (<code>permc_spec='COLAMD'</code>) verringert das.</p>",
+      "skriptRef": {
+        "abschnitt": "7.5",
+        "seite": 313,
+        "nummer": "Abb. 7.5.5"
+      }
+    },
+    {
+      "id": "m-w10-13",
+      "quelle": {
+        "typ": "original",
+        "datei": "moodle quizes/Quiz8/Bildschirmfoto 2026-11-19 um 20.15.46.png"
+      },
+      "typ": "zuordnung",
+      "thema": "Sattelpunktmatrix",
+      "frageHtml": "<p>Gegeben seien $M\\in\\mathbb R^{n\\times n}$ und $G\\in\\mathbb R^{m\\times n}$, $m\\le n$, die vollen Rang besitzt.</p>",
+      "loesung": [
+        1,
+        3,
+        4
+      ],
+      "bilder": [
+        {
+          "text": "Falls $v^TMv>0$ für alle $v\\ne0$ mit $Gv=0$, so ist die Matrix $A=\\begin{bmatrix}M&G^T\\\\G&0\\end{bmatrix}$ nicht invertierbar"
+        },
+        {
+          "text": "Falls $M$ symmetrisch und positiv definit ist, existiert eine Zerlegung der Form $$\\begin{bmatrix}M&G^T\\\\G&0\\end{bmatrix}=\\begin{bmatrix}L&0\\\\GL^{-T}&R^T\\end{bmatrix}\\begin{bmatrix}I_n&0\\\\0&-I_m\\end{bmatrix}\\begin{bmatrix}L^T&L^{-1}G^T\\\\0&R\\end{bmatrix}.$$ Wie viele Operationen sind zur Lösung eines Gleichungssystems $Ax=b$ mit einer derartigen Matrix nötig, wenn die Zerlegegung bereits bekannt ist?"
+        },
+        {
+          "text": "Wie viele Operationen kostet die Zerlegung selber?"
+        }
+      ],
+      "auswahl": [
+        "Wahr",
+        "Falsch",
+        "$\\mathcal O(n)$",
+        "$\\mathcal O(n^2)$",
+        "$\\mathcal O(n^3)$",
+        "$\\mathcal O(n\\log n)$"
+      ],
+      "hinweisOriginal": "Im Screenshot sind die Dropdown-Menüs zugeklappt. Die Auswahlmöglichkeiten sind deshalb von mir ergänzt.",
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p><b>Invertierbar.</b> Aus $Mx+G^Ty=0$ und $Gx=0$ folgt $x^TMx=-(Gx)^Ty=0$. Weil $Gx=0$ und $v^TMv>0$ auf dem Kern von $G$, ist $x=0$. Dann ist $G^Ty=0$ und wegen vollem Rang $y=0$. Die Matrix ist also invertierbar, die Aussage falsch.</p><p><b>Lösen.</b> Vorwärts einsetzen, Vorzeichen, rückwärts einsetzen: zwei Dreieckssysteme der Grösse $n+m\\le2n$, also $\\mathcal O(n^2)$ (genauer $\\mathcal O((n+m)^2)$).</p><p><b>Zerlegen.</b> Cholesky von $M$ ($n^3/3$), $GL^{-T}$ ($mn^2$), Cholesky von $GM^{-1}G^T$ ($m^3/3$): zusammen $\\mathcal O(n^3)$.</p>",
+      "skriptRef": {
+        "abschnitt": "7.4.1",
+        "seite": 268,
+        "nummer": "Bem. 7.4.5"
+      }
+    },
+    {
+      "id": "m-w10-14",
+      "quelle": {
+        "typ": "original",
+        "datei": "moodle quizes/Quiz8/Bildschirmfoto 2026-11-19 um 20.17.04.png"
+      },
+      "typ": "mc-single",
+      "thema": "Dünnbesetzt",
+      "frageHtml": "<p>Was versteht man unter einer 'dünnbesetzten Matrix' (sparse matrix)?</p>",
+      "optionen": [
+        "Eine Matrix mit einer sehr kleinen Konditionszahl.",
+        "Eine Matrix mit viele Nulle Singularwerte.",
+        "Eine Matrix, deren Einträge alle sehr klein sind (nahe Null).",
+        "Eine Matrix, die fast ausschließlich aus Nulleinträgen besteht."
+      ],
+      "loesung": 3,
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p>Fast alle Einträge sind <b>exakt</b> null, typisch nur $\\mathcal O(1)$ Einträge pro Zeile. Man speichert nur Werte und Positionen der Nichtnullen. Kleine, aber von null verschiedene Einträge nützen nichts.</p>",
+      "skriptRef": {
+        "abschnitt": "7.5",
+        "seite": 308,
+        "nummer": "Def. 7.5.1"
+      }
+    },
+    {
+      "id": "m-w10-15",
+      "quelle": {
+        "typ": "original",
+        "datei": "moodle quizes/Quiz8/Bildschirmfoto 2026-11-19 um 20.17.38.png"
+      },
+      "typ": "mc-single",
+      "thema": "Konditionszahl",
+      "frageHtml": "<p>Was beschreibt die Konditionszahl einer Matrix $A$?</p>",
+      "optionen": [
+        "Die Anzahl der Operationen, die zur Lösung von $Ax=b$ benötigt werden.",
+        "Die relative Empfindlichkeit der Lösung $x$ von $Ax=b$ gegenüber Störungen in $A$ oder $b$.",
+        "Den Anteil der Nulleinträge in der Matrix $A$",
+        "Die Inverse der Determinante der Matrix."
+      ],
+      "loesung": 1,
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p>Sie ist der grösstmögliche Verstärkungsfaktor für relative Fehler: $\\frac{\\|\\Delta x\\|}{\\|x\\|}\\lesssim\\operatorname{cond}(A)\\big(\\frac{\\|\\Delta A\\|}{\\|A\\|}+\\frac{\\|\\Delta b\\|}{\\|b\\|}\\big)$. Faustregel: bei $\\operatorname{cond}(A)=10^k$ gehen $k$ Stellen verloren.</p>",
+      "skriptRef": {
+        "abschnitt": "7.4.1",
+        "seite": 269,
+        "nummer": "Def. 7.4.7"
+      }
+    },
+    {
+      "id": "m-w10-16",
+      "quelle": {
+        "typ": "original",
+        "datei": "moodle quizes/Quiz8/Bildschirmfoto 2026-11-19 um 20.18.22.png"
+      },
+      "typ": "zuordnung",
+      "thema": "Kondition und QR",
+      "frageHtml": "<p>Für $A\\in\\mathbb R^{m\\times n}$, $m\\ge n$, ist die Konditionszahl definiert durch $$\\operatorname{cond}(A)=\\frac{\\max_{||x||=1}||Ax||}{\\min_{||x||=1}||Ax||}.$$ Sei $A=QR$ die QR-Zerlegung von $A$ mit $R=\\begin{bmatrix}\\tilde R\\\\0\\end{bmatrix}$.</p>",
+      "loesung": [
+        0,
+        0
+      ],
+      "auswahl": [
+        "Wahr",
+        "Falsch"
+      ],
+      "bilder": [
+        {
+          "text": "$\\operatorname{cond}(A^TA)=\\operatorname{cond}(A)^2$"
+        },
+        {
+          "text": "$\\operatorname{cond}(A)=\\operatorname{cond}(R)=\\operatorname{cond}(\\tilde R)\\ge\\frac{\\max_{i=1,\\dots,n}|r_{ii}|}{\\min_{k=1,\\dots,n}|r_{kk}|}$"
+        }
+      ],
+      "hinweisOriginal": "Im Screenshot sind die Dropdown-Menüs zugeklappt. Wahr/Falsch ist von mir ergänzt.",
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p><b>Erste Aussage.</b> $A^TA$ hat die Singulärwerte $\\sigma_i^2$, also $\\operatorname{cond}(A^TA)=\\sigma_1^2/\\sigma_n^2=\\operatorname{cond}(A)^2$. Deshalb sind Normalengleichungen heikel.</p><p><b>Zweite Aussage.</b> $Q$ ist orthogonal und ändert keine Längen, also haben $A$, $R$ und $\\tilde R$ dieselbe Kondition. Weiter ist $|r_{ii}|=|e_i^T\\tilde Re_i|\\le\\sigma_1$. Auf der Diagonale von $\\tilde R^{-1}$ steht $1/r_{kk}$, also $1/|r_{kk}|\\le1/\\sigma_n$. Der Quotient der Diagonaleinträge ist damit eine <i>untere</i> Schranke, auf die man sich nicht verlassen darf.</p>",
+      "skriptRef": {
+        "abschnitt": "7.4.2",
+        "seite": 272,
+        "nummer": "Bem. 7.4.13"
+      }
+    },
+    {
+      "id": "m-w10-17",
+      "quelle": {
+        "typ": "original",
+        "datei": "moodle quizes/Quiz8/Bildschirmfoto 2026-11-19 um 20.19.17.png"
+      },
+      "typ": "mc-single",
+      "thema": "Householder",
+      "frageHtml": "<p>Wie ist eine Householder-Spiegelungsmatrix $H$ typischerweise definiert?</p>",
+      "optionen": [
+        "$v^Tv$ für ein normierten Vektor $v$",
+        "$I-vv^T$ für ein normierten Vektor $v$",
+        "$I+2vv^T$ für einn Vektor $v$",
+        "$I-2\\frac{vv^T}{\\|v\\|^2}$ für einn Vektor $v$"
+      ],
+      "loesung": 3,
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p>Spiegelung an der Ebene senkrecht zu $v$: man zieht den Anteil in Richtung $v$ <b>zweimal</b> ab. Mit Faktor $1$ wäre es eine Projektion (nicht invertierbar). $v^Tv$ ist eine Zahl. Für normiertes $v$ ist $H=I-2vv^T$.</p>",
+      "skriptRef": {
+        "abschnitt": "7.4.2",
+        "seite": 274,
+        "nummer": "Abb. 7.4.16"
+      }
+    },
+    {
+      "id": "m-w10-18",
+      "quelle": {
+        "typ": "original",
+        "datei": "moodle quizes/Quiz8/Bildschirmfoto 2026-11-19 um 20.20.09.png"
+      },
+      "typ": "mc-single",
+      "thema": "Kondition der Inversen",
+      "frageHtml": "<p>Welche Aussage über die Konditionszahl $c(A)$ ist für eine invertierbare Matrix $A$ immer wahr?</p>",
+      "optionen": [
+        "$c(A)=1/c(A^T)$",
+        "$c(A)=c(A^{-1})$",
+        "$c(A)&lt;1$",
+        "$c(A)=c(A^T)$"
+      ],
+      "loesung": 1,
+      "hinweisOriginal": "Versteht man $c$ als Kondition in der 2-Norm, sind zwei Optionen wahr. Gemeint ist die, die ohne Wahl der Norm gilt.",
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p>$c(A)=\\|A\\|\\,\\|A^{-1}\\|$ ist symmetrisch in $A$ und $A^{-1}$, das gilt in <b>jeder</b> Norm. $c(A)=c(A^T)$ stimmt in der $2$-Norm, aber nicht in der $1$- oder $\\infty$-Norm, also nicht «immer». Ausserdem ist stets $c(A)\\ge\\|AA^{-1}\\|=1$.</p>",
+      "skriptRef": {
+        "abschnitt": "7.4.1",
+        "seite": 269,
+        "nummer": "Def. 7.4.7"
+      }
+    },
+    {
+      "id": "m-w10-19",
+      "quelle": {
+        "typ": "original",
+        "datei": "moodle quizes/Quiz8/Bildschirmfoto 2026-11-19 um 20.21.04.png"
+      },
+      "typ": "mc-single",
+      "thema": "Speicherformat",
+      "frageHtml": "<p>Welches Speicherformat für dünnbesetzte Matrizen ist typischerweise am effizientesten für schnelle Matrix-Vektor-Multiplikationen ($y=Ax$) und Operationen, die zeilenweisen Zugriff erfordern?</p>",
+      "optionen": [
+        "COO (Coordinate Format)",
+        "LIL (List of Lists)",
+        "CSR (Compressed Sparse Row)",
+        "CSC (Compressed Sparse Column)"
+      ],
+      "loesung": 2,
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p>CSR speichert die Zeilen hintereinander, <code>indptr</code> zeigt auf ihre Anfänge. $y_i$ ist damit ein kurzes Skalarprodukt über zusammenhängenden Speicher. COO und LIL sind zum <i>Aufbauen</i> gedacht, CSC für Spaltenzugriff und <code>splu</code>.</p>",
+      "skriptRef": {
+        "abschnitt": "7.5",
+        "seite": 309,
+        "nummer": "CSR/CSC, S. 309–311"
+      }
+    },
+    {
+      "id": "m-w10-20",
+      "quelle": {
+        "typ": "original",
+        "datei": "moodle quizes/Quiz8/Bildschirmfoto 2026-11-19 um 20.21.55.png"
+      },
+      "typ": "mc-single",
+      "thema": "Wozu QR",
+      "frageHtml": "<p>Wofür wird die QR-Zerlegung häufig als stabiles Verfahren eingesetzt?</p>",
+      "optionen": [
+        "Zur Berechnung der Determinante.",
+        "Zur Lösung linearer Gleichungssysteme $Ax=b$.",
+        "Zur schnellen Invertierung von Matrizen.",
+        "Zur Speicherung von dünnbesetzten Matrizen."
+      ],
+      "loesung": 1,
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p>$Ax=b$ wird zu $Rx=Q^Tb$. Die orthogonale Transformation verstärkt keine Fehler, dafür ist QR etwa doppelt so teuer wie LU. Dasselbe funktioniert für Ausgleichsprobleme. Invertieren sollte man ohnehin vermeiden.</p>",
+      "skriptRef": {
+        "abschnitt": "7.4.2",
+        "seite": 272,
+        "nummer": "Bem. 7.4.13"
+      }
+    },
+    {
+      "id": "m-w10-21",
+      "quelle": {
+        "typ": "original",
+        "datei": "moodle quizes/Quiz8/Bildschirmfoto 2026-11-19 um 20.24.07.png"
+      },
+      "typ": "mc-single",
+      "thema": "Kondition und Singulärwerte",
+      "frageHtml": "<p>Wie hängt die Konditionszahl $c_2(A)$ (bezüglich der 2-Norm) mit den (nicht Nullen) Singulärwerten $s_0\\ge s_1\\ge\\dots\\ge s_r>0$ einer Matrix $A$ zusammen?</p>",
+      "optionen": [
+        "$\\frac1{s_r}$",
+        "$\\frac{s_0}{s_r}$",
+        "$\\frac{s_r}{s_0}$",
+        "$\\frac{s_0}{s_r}$"
+      ],
+      "loesung": 1,
+      "auchRichtig": [
+        3
+      ],
+      "hinweisOriginal": "Im Original steht dieselbe Antwort zweimal. Hier zählen beide als richtig.",
+      "loesungsStatus": "eigene",
+      "erklaerung": "<p>$\\|A\\|_2=s_0$ ist die grösste Streckung, $s_r$ die kleinste. Das Verhältnis grösster zu kleinster Singulärwert ist die Kondition und immer $\\ge1$.</p>",
+      "skriptRef": {
+        "abschnitt": "7.4.4",
+        "seite": 304,
+        "nummer": "Thm. 7.4.44"
+      }
+    },
     {
       "id": "m-w10-01",
       "quelle": {
