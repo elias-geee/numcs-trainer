@@ -34,6 +34,12 @@ const CodeTask = (() => {
     return a;
   }
 
+  /** Editorhöhe nach Code, höchstens drei Viertel des Fensters. */
+  function hoehe(ta) {
+    const zeilen = ta.value.split('\n').length + 1;
+    ta.style.height = `min(${Math.round(zeilen * 23.8 + 36)}px, 75vh)`;
+  }
+
   /* ---------------- Ausführung + Bewertung ---------------- */
 
   async function execute(task, code) {
@@ -56,18 +62,18 @@ const CodeTask = (() => {
 
     const verdict = el('div', { class: 'fb ' + (res.bestanden ? 'fb-ok' : 'fb-err') });
     if (res.bestanden) {
-      verdict.appendChild(el('h4', {}, '✓ Bestanden'));
+      verdict.appendChild(el('h4', {}, 'Bestanden'));
       verdict.appendChild(el('p', {}, (task.test && task.test.typ === 'plot')
         ? 'Der Code läuft fehlerfrei und erzeugt eine Grafik. Vergleiche sie unten mit der Referenz.'
         : 'Die Werte stimmen mit der Referenzlösung überein.'));
     } else if (!res.ok) {
-      verdict.appendChild(el('h4', {}, '✗ Der Code läuft nicht'));
+      verdict.appendChild(el('h4', {}, 'Der Code läuft nicht'));
       verdict.appendChild(el('p', {}, 'Python hat eine Ausnahme geworfen — siehe Ausgabe.'));
     } else if (task.test && task.test.typ === 'plot') {
-      verdict.appendChild(el('h4', {}, '✗ Keine Grafik erzeugt'));
+      verdict.appendChild(el('h4', {}, 'Keine Grafik erzeugt'));
       verdict.appendChild(el('p', {}, 'Der Code lief durch, hat aber keine Matplotlib-Figur hinterlassen.'));
     } else {
-      verdict.appendChild(el('h4', {}, '✗ Test nicht bestanden'));
+      verdict.appendChild(el('h4', {}, 'Test nicht bestanden'));
       verdict.appendChild(el('p', {}, 'Der Code läuft, liefert aber nicht die erwarteten Werte.'));
     }
     host.appendChild(verdict);
@@ -145,7 +151,7 @@ const CodeTask = (() => {
 
     parts.forEach((part, i) => {
       if (i % 2 === 0) {
-        if (part) pre.appendChild(document.createTextNode(part));
+        if (part) pre.append(...pyCode(part));
       } else {
         const gap = byId[part];
         pre.appendChild(gap
@@ -176,8 +182,7 @@ const CodeTask = (() => {
 
   function stage1(task, host, done) {
     host.appendChild(el('p', { class: 'muted' },
-      'Wähle für jede Lücke den passenden Ausdruck. Die Fehloptionen sind so gebaut, ' +
-      'wie man es tatsächlich falsch macht — falsche Achse, falscher Index, vergessene Transponierung.'));
+      'Wähle für jede Lücke den passenden Ausdruck.'));
 
     const selects = {};
     const pre = gapCodeBlock(task, gap => {
@@ -186,7 +191,7 @@ const CodeTask = (() => {
         task.id + gap.id
       );
       const sel = el('select', { class: 'gap-select' });
-      sel.appendChild(el('option', { value: '' }, '— ' + gap.id + ' wählen —'));
+      sel.appendChild(el('option', { value: '' }, gap.id + ' wählen'));
       shuffled.forEach(o => sel.appendChild(el('option', { value: String(o.idx) }, o.text)));
       selects[gap.id] = sel;
       return sel;
@@ -217,7 +222,7 @@ const CodeTask = (() => {
       });
 
       const summary = el('div', { class: 'fb ' + (allOk ? 'fb-ok' : 'fb-err') }, [
-        el('h4', {}, allOk ? '✓ Alle Lücken richtig' : '✗ Noch nicht alle Lücken richtig')
+        el('h4', {}, allOk ? 'Alle Lücken richtig' : 'Noch nicht alle Lücken richtig')
       ]);
       fbHost.replaceChildren(summary, gapExplanations(task, states));
       done(allOk);
@@ -236,8 +241,7 @@ const CodeTask = (() => {
 
   function stage2(task, host, done) {
     host.appendChild(el('p', { class: 'muted' },
-      'Gleicher Lückencode, diesmal ohne Auswahl. Geprüft wird durch Ausführen — ' +
-      'jede gleichwertige Schreibweise besteht.'));
+      'Gleicher Code, jetzt ohne Auswahl. Geprüft wird durch Ausführen, jede gleichwertige Schreibweise zählt.'));
 
     const inputs = {};
     const pre = gapCodeBlock(task, gap => {
@@ -285,21 +289,14 @@ const CodeTask = (() => {
 
   function stage3(task, host, done) {
     host.appendChild(el('p', { class: 'muted' },
-      'Das rekonstruierte CodeExpert-Template. Fülle die mit ' +
-      '# TODO markierten Stellen aus — so wie an der Prüfung.'));
+      'Das leere Template wie an der Prüfung. Ergänze die Stellen mit # TODO.'));
 
     const ta = el('textarea', { class: 'editor', spellcheck: 'false', autocapitalize: 'off' });
     ta.value = task.template;
     host.appendChild(ta);
 
-    // Tab soll einrücken statt den Fokus zu verlieren.
-    ta.addEventListener('keydown', e => {
-      if (e.key !== 'Tab') return;
-      e.preventDefault();
-      const s = ta.selectionStart, t = ta.selectionEnd;
-      ta.value = ta.value.slice(0, s) + '    ' + ta.value.slice(t);
-      ta.selectionStart = ta.selectionEnd = s + 4;
-    });
+    tabEinzug(ta);
+    hoehe(ta);
 
     const outHost = el('div');
     const hintHost = el('div');
@@ -347,7 +344,7 @@ const CodeTask = (() => {
         if (g.erklaerung) body.appendChild(el('div', { class: 'faint', html: g.erklaerung }));
       });
     } else {
-      body.appendChild(el('pre', { class: 'code' }, task.loesung));
+      body.appendChild(el('pre', { class: 'code' }, pyCode(task.loesung)));
     }
     box.appendChild(body);
     return box;
@@ -355,54 +352,42 @@ const CodeTask = (() => {
 
   /* ---------------- Rahmen ---------------- */
 
-  function render(task, card) {
+  function render(task, card, onResult) {
     const stageIds = [1, 2, 3].map(n => `${task.id}:s${n}`);
 
-    const head = el('div', { class: 'q-head' }, [
-      el('span', { class: 'pill pill-acc', title: 'Quelle: ' + (task.quelle || '') }, 'Original-CodeExpert'),
-      ...stageIds.map((id, i) => {
-        const p = statusPill(Progress.get(id).status);
-        p.prepend(document.createTextNode('S' + (i + 1) + ': '));
-        return p;
-      })
-    ]);
-    card.appendChild(head);
+    card.appendChild(el('div', { class: 'task-head' }, [el('h2', {}, task.titel), refChip(task.skriptRef)]));
 
-    const titleRow = el('div', { class: 'sum-head' }, [el('h3', {}, task.titel), refChip(task.skriptRef)]);
-    card.appendChild(titleRow);
-
-    if (task.beschreibung) card.appendChild(el('div', { html: task.beschreibung }));
+    if (task.beschreibung) card.appendChild(el('div', { class: 'task-text', html: task.beschreibung }));
 
     if (task.hinweisUmgebung) {
       card.appendChild(el('div', { class: 'notice' }, [
-        el('span', { class: 'notice-icon' }, 'ⓘ'),
         el('span', { html: task.hinweisUmgebung })
       ]));
     }
 
     const tabs = el('div', { class: 'stage-tabs' });
     const body = el('div');
-    const labels = ['Stufe 1 · Auswahl', 'Stufe 2 · Eintippen', 'Stufe 3 · Alles selbst'];
+    const labels = ['Auswählen', 'Eintippen', 'Selbst schreiben'];
     const renderers = [stage1, stage2, stage3];
 
     labels.forEach((label, i) => {
-      const b = el('button', {}, label);
+      const b = el('button', { class: Progress.get(stageIds[i]).status }, [el('b', {}, String(i + 1)), label]);
       b.addEventListener('click', () => {
         [...tabs.children].forEach(c => c.classList.remove('active'));
         b.classList.add('active');
         body.replaceChildren();
         renderers[i](task, body, correct => {
           Progress.record(stageIds[i], correct);
-          const fresh = statusPill(correct ? 'richtig' : 'falsch');
-          fresh.prepend(document.createTextNode('S' + (i + 1) + ': '));
-          head.replaceChild(fresh, head.children[i + 1]);
+          b.classList.remove('richtig', 'falsch', 'offen');
+          b.classList.add(correct ? 'richtig' : 'falsch');
+          if (onResult) onResult(correct);
         });
         math(body);
       });
       tabs.appendChild(b);
     });
 
-    card.appendChild(el('div', { class: 'btn-row' }, [tabs]));
+    card.appendChild(tabs);
     card.appendChild(body);
     tabs.children[0].click();
 
@@ -410,20 +395,23 @@ const CodeTask = (() => {
     return card;
   }
 
-  function renderList(tasks, host, status) {
+  function schritt(t) {
+    return {
+      ids: [1, 2, 3].map(n => `${t.id}:s${n}`), klasse: 'card task',
+      mount: (card, fertig) => render(t, card, fertig)
+    };
+  }
+
+  function renderList(tasks, host, opts) {
     if (!tasks || !tasks.length) {
       host.appendChild(el('div', { class: 'empty' }, [
-        el('div', { class: 'empty-mark' }, '—'),
+        el('h2', {}, 'Hier gibt es nichts zu programmieren'),
         el('p', {}, 'Zu diesem Kapitel gibt es im Kursmaterial keine CodeExpert-Aufgabe. ' +
           'Coding-Übung dazu findest du in den Probeprüfungen.')
       ]));
       return;
     }
-    tasks.forEach(t => {
-      const card = el('div', { class: 'card' });
-      host.appendChild(card);
-      render(t, card);
-    });
+    Stepper.render(host, tasks.map(schritt), { wort: 'Aufgabe', mehrzahl: 'Aufgaben', ...opts });
   }
 
   /* ---------------- Prüfungsmodus ---------------- */
@@ -439,14 +427,8 @@ const CodeTask = (() => {
     ta.readOnly = !!gesperrt;
     host.appendChild(ta);
     ta.addEventListener('input', () => onChange && onChange(ta.value));
-    ta.addEventListener('keydown', e => {
-      if (e.key !== 'Tab' || ta.readOnly) return;
-      e.preventDefault();
-      const s = ta.selectionStart, t = ta.selectionEnd;
-      ta.value = ta.value.slice(0, s) + '    ' + ta.value.slice(t);
-      ta.selectionStart = ta.selectionEnd = s + 4;
-      onChange && onChange(ta.value);
-    });
+    tabEinzug(ta, onChange);
+    hoehe(ta);
     const outHost = el('div');
     if (!gesperrt) {
       const row = runButtonRow('Ausführen', async () => {
@@ -478,5 +460,5 @@ const CodeTask = (() => {
     return res.bestanden;
   }
 
-  return { render, renderList, examEditor, pruefe, solutionDisclosure };
+  return { render, renderList, schritt, examEditor, pruefe, solutionDisclosure };
 })();

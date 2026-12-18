@@ -23,36 +23,17 @@ const Quiz = (() => {
   };
   const BUCHSTABEN = 'ABCDEFGHIJ';
 
-  /** Herkunfts-Badge: Originalfrage aus Moodle oder selbst ergänzt. */
-  function sourceBadge(q) {
-    if (q.quelle && q.quelle.typ === 'original') {
-      return el('span', {
-        class: 'pill pill-acc',
-        title: q.quelle.datei ? 'Quelle: ' + q.quelle.datei : ''
-      }, q.quelle.label || 'Original-Moodle');
-    }
-    return el('span', { class: 'pill' }, (q.quelle && q.quelle.label) || 'Eigene Zusatzfrage');
-  }
-
-  /** Warnbanner: Die offizielle Lösung ist im Material nirgends markiert. */
-  function solutionNotice(q) {
-    if (q.loesungsStatus !== 'eigene' || !(q.quelle && q.quelle.typ === 'original')) return null;
-    return el('div', { class: 'notice' }, [
-      el('span', { class: 'notice-icon' }, '⚠'),
-      el('span', {}, [
-        el('b', {}, 'Eigene Lösung – nicht offiziell. '),
-        document.createTextNode(
-          'Im Original ist keine korrekte Antwort markiert. Die Begründung stützt ' +
-          'sich auf das Skript; prüfe sie im Zweifel dort nach.'
-        )
-      ])
-    ]);
+  /** Woher die Frage kommt, als schlichter Text über der Frage. */
+  function herkunft(q) {
+    const orig = q.quelle && q.quelle.typ === 'original';
+    return el('span', { class: 'q-src', title: orig && q.quelle.datei ? 'Quelle: ' + q.quelle.datei : null },
+      orig ? 'Original aus Moodle' : 'Eigene Frage');
   }
 
   /** Feedbackblock nach dem Prüfen. `score` in [0,1]. */
   function feedback(q, score) {
     const cls = score >= 1 ? 'fb-ok' : score > 0 ? 'fb-info' : 'fb-err';
-    const head = score >= 1 ? '✓ Richtig' : score > 0 ? '◐ Teilweise richtig' : '✗ Falsch';
+    const head = score >= 1 ? 'Richtig' : score > 0 ? 'Teilweise richtig' : 'Leider falsch';
     const box = el('div', { class: 'fb ' + cls });
     box.appendChild(el('h4', {}, q.typ === 'kurzantwort' ? 'Musterlösung' : head));
 
@@ -67,8 +48,13 @@ const Quiz = (() => {
     const chip = refChip(q.skriptRef);
     if (chip) {
       box.appendChild(el('p', { class: 'faint' }, [
-        document.createTextNode('Nachschlagen im Skript: '), chip
+        document.createTextNode('Nachlesen im Skript: '), chip
       ]));
+    }
+    // In den Moodle-Screenshots ist nirgends eine Lösung markiert.
+    if (q.loesungsStatus === 'eigene' && q.quelle && q.quelle.typ === 'original') {
+      box.appendChild(el('p', { class: 'faint' },
+        'Eigene Lösung, nicht offiziell: im Original ist keine Antwort markiert.'));
     }
     return box;
   }
@@ -80,7 +66,10 @@ const Quiz = (() => {
     const opts = q.optionen.map((text, i) => {
       const input = el('input', { type: 'radio', name });
       input.addEventListener('change', onChange);
-      const label = el('label', { class: 'opt' }, [input, el('span', { class: 'opt-text', html: text })]);
+      const label = el('label', { class: 'opt' }, [
+        input, el('span', { class: 'opt-key', 'aria-hidden': 'true' }, BUCHSTABEN[i]),
+        el('span', { class: 'opt-text', html: text })
+      ]);
       host.appendChild(label);
       return { label, input, i };
     });
@@ -105,11 +94,14 @@ const Quiz = (() => {
   function wMcMulti(q, host, onChange) {
     const soll = new Set(q.loesung);
     host.appendChild(el('p', { class: 'faint' },
-      'Mehrfachauswahl: es sind ' + soll.size + ' Antworten anzukreuzen.'));
+      'Mehrere Antworten: es sind ' + soll.size + ' Antworten anzukreuzen.'));
     const opts = q.optionen.map((text, i) => {
       const input = el('input', { type: 'checkbox' });
       input.addEventListener('change', onChange);
-      const label = el('label', { class: 'opt' }, [input, el('span', { class: 'opt-text', html: text })]);
+      const label = el('label', { class: 'opt multi' }, [
+        input, el('span', { class: 'opt-key', 'aria-hidden': 'true' }, BUCHSTABEN[i]),
+        el('span', { class: 'opt-text', html: text })
+      ]);
       host.appendChild(label);
       return { label, input, i };
     });
@@ -134,7 +126,7 @@ const Quiz = (() => {
 
   function wNumeric(q, host, onChange) {
     const rows = q.felder.map(f => {
-      const input = el('input', { type: 'text', inputmode: 'decimal', placeholder: 'z. B. -0.2222 oder -2/9' });
+      const input = el('input', { type: 'text', inputmode: 'decimal', placeholder: '-0.22 oder -2/9' });
       input.addEventListener('input', onChange);
       const verdict = el('span', { class: 'verdict' });
       host.appendChild(el('div', { class: 'numrow' }, [
@@ -143,7 +135,7 @@ const Quiz = (() => {
       return { f, input, verdict };
     });
     host.appendChild(el('p', { class: 'faint' },
-      'Brüche (z. B. 4/9), Komma und Exponentialschreibweise (2.1e-8) werden akzeptiert.'));
+      'Brüche (4/9), Komma und 2.1e-8 gehen auch.'));
     return {
       get: () => rows.map(r => r.input.value),
       set: a => rows.forEach((r, i) => { r.input.value = (a || [])[i] || ''; }),
@@ -175,7 +167,7 @@ const Quiz = (() => {
     const grid = el('div', { class: 'zu-grid' });
     const sels = q.bilder.map((b, k) => {
       const sel = el('select', { class: 'gap-select' });
-      sel.appendChild(el('option', { value: '' }, '— wählen —'));
+      sel.appendChild(el('option', { value: '' }, 'wählen'));
       q.auswahl.forEach((_, i) => sel.appendChild(el('option', { value: String(i) }, BUCHSTABEN[i])));
       sel.addEventListener('change', onChange);
       const mark = el('span', { class: 'verdict' });
@@ -201,7 +193,7 @@ const Quiz = (() => {
         s.sel.disabled = true;
         s.sel.classList.add(ok ? 'is-correct' : 'is-wrong');
         s.mark.style.color = ok ? 'var(--ok)' : 'var(--err)';
-        s.mark.textContent = ok ? ' ✓' : ' ✗ richtig: ' + BUCHSTABEN[q.loesung[k]];
+        s.mark.textContent = ok ? ' ✓' : ' richtig: ' + BUCHSTABEN[q.loesung[k]];
       })
     };
   }
@@ -271,7 +263,7 @@ const Quiz = (() => {
    */
   function body(q, host, onChange = () => {}) {
     host.appendChild(el('div', { class: 'q-body', html: q.frageHtml }));
-    if (q.hinweisOriginal) host.appendChild(el('p', { class: 'faint' }, '↳ ' + q.hinweisOriginal));
+    if (q.hinweisOriginal) host.appendChild(el('p', { class: 'faint' }, q.hinweisOriginal));
     const mk = WIDGETS[q.typ];
     if (!mk) {
       host.appendChild(el('div', { class: 'fb fb-err' }, 'Unbekannter Fragetyp: ' + q.typ));
@@ -287,21 +279,16 @@ const Quiz = (() => {
   function render(q, card, onResult, replace = false) {
     if (replace) card.replaceChildren();
 
-    const pill = statusPill(Progress.get(q.id).status);
+    let pill = statusPill(Progress.get(q.id).status);
     const head = el('div', { class: 'q-head' }, [
-      el('span', { class: 'q-no' }, q.nr ? 'Frage ' + q.nr : ''),
-      sourceBadge(q), pill,
-      el('span', { class: 'pill' }, TYP_LABEL[q.typ] || q.typ)
+      q.nr ? el('b', { class: 'q-no' }, 'Frage ' + q.nr) : null, herkunft(q), pill
     ]);
     card.appendChild(head);
-
-    const notice = solutionNotice(q);
-    if (notice) card.appendChild(notice);
 
     const w = body(q, card);
     if (!w) return card;
 
-    const checkBtn = el('button', { class: 'btn btn-primary' }, q.typ === 'kurzantwort' ? 'Lösung zeigen' : 'Prüfen');
+    const checkBtn = el('button', { class: 'btn btn-primary', 'data-check': '' }, q.typ === 'kurzantwort' ? 'Lösung zeigen' : 'Prüfen');
     const againBtn = el('button', { class: 'btn hidden' }, 'Nochmal versuchen');
     const fbHost = el('div');
     card.append(el('div', { class: 'btn-row' }, [checkBtn, againBtn]), fbHost);
@@ -310,7 +297,8 @@ const Quiz = (() => {
       const correct = score >= 1;
       Progress.record(q.id, correct);
       const fresh = statusPill(correct ? 'richtig' : 'falsch');
-      head.replaceChild(fresh, head.children[2]);
+      pill.replaceWith(fresh);
+      pill = fresh;
       if (onResult) onResult(correct);
     };
 
@@ -340,23 +328,24 @@ const Quiz = (() => {
   }
 
   /** Liste aller Fragen einer Woche. */
-  function renderList(questions, host, onResult) {
+  function schritt(q, onResult) {
+    return {
+      ids: [q.id], klasse: 'card q',
+      mount: (card, fertig) => render(q, card, ok => { fertig(ok); if (onResult) onResult(ok); })
+    };
+  }
+
+  function renderList(questions, host, onResult, opts) {
     if (!questions || !questions.length) {
       host.appendChild(el('div', { class: 'empty' }, [
-        el('div', { class: 'empty-mark' }, '—'),
         el('p', {}, 'Für diese Woche liegen keine Moodle-Fragen vor.')
       ]));
       return;
     }
-    questions.forEach((q, i) => {
-      const card = el('div', { class: 'card q' });
-      host.appendChild(card);
-      render({ ...q, nr: i + 1 }, card, onResult);
-    });
+    Stepper.render(host, questions.map((q, i) => schritt({ ...q, nr: i + 1 }, onResult)), opts);
   }
 
   return {
-    render, renderList, body, bewerte, feedback, selbstBewertung,
-    sourceBadge, TYP_LABEL
+    render, renderList, schritt, body, bewerte, feedback, selbstBewertung, TYP_LABEL
   };
 })();

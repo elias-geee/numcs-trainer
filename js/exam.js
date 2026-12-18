@@ -95,47 +95,38 @@ const Exam = (() => {
     return (h ? h + ':' + String(m).padStart(2, '0') : String(m)) + ':' + String(x).padStart(2, '0');
   }
 
+  function punkteText(p) { return (p || 1) + ((p || 1) === 1 ? ' Punkt' : ' Punkte'); }
+
   function runden(x) { return Math.round(x * 10) / 10; }
 
   /* ---------------- Übersicht ---------------- */
 
-  async function viewList(host) {
+  /** Listenzeilen für Übersicht und Kursseite; `zeile` kommt aus app.js. */
+  async function zeilen(zeile) {
+    const list = await getList();
+    return list.pruefungen.map((p, i) => {
+      const st = getState(p.id), last = ((st && st.verlauf) || []).slice(-1)[0];
+      const stand = st && st.start && !st.abgegeben ? 'Läuft gerade'
+        : last ? 'Zuletzt ' + runden(last.pkt) + ' von ' + last.max + ' Punkten' : '90 Minuten, noch nicht geschrieben';
+      return zeile({
+        href: '#/pruefung/' + p.id, art: Art.woche('p' + (i + 1)),
+        klein: p.quelle === 'original' ? 'Original' : 'Selbst erstellt', titel: p.titel, meta: stand
+      });
+    });
+  }
+
+  async function viewList(host, zeile) {
     stopTicker();
     const list = await getList();
-    host.appendChild(el('div', { class: 'kicker' }, 'Prüfungsvorbereitung'));
     host.appendChild(el('h1', {}, 'Probeprüfungen'));
     host.appendChild(el('p', { class: 'lede' },
-      'Drei Prüfungen im Stil der offiziellen Probeprüfung HS26: Theoriefragen, eine Handrechnung, ' +
-      'Plots deuten und Coding wie in CodeExpert. Die Auflösung kommt erst nach der Abgabe.'));
-
-    const grid = el('div', { class: 'card-grid' });
-    for (const p of list.pruefungen) {
-      const st = getState(p.id);
-      let badge;
-      if (!st || !st.start) badge = el('span', { class: 'pill' }, (st && st.verlauf && st.verlauf.length)
-        ? 'zuletzt ' + runden(st.verlauf.slice(-1)[0].pkt) + '/' + st.verlauf.slice(-1)[0].max : 'nicht begonnen');
-      else if (!st.abgegeben) badge = el('span', { class: 'pill pill-warn' }, 'läuft');
-      else {
-        const last = (st.verlauf || []).slice(-1)[0];
-        badge = el('span', { class: 'pill pill-ok' },
-          last ? runden(last.pkt) + '/' + last.max + ' Pkt.' : 'abgegeben');
-      }
-      grid.appendChild(el('a', { class: 'card week-card', href: '#/pruefung/' + p.id }, [
-        el('div', { class: 'week-card-top' }, [
-          el('span', { class: 'ref' }, p.quelle === 'original' ? 'Original' : 'eigene'), badge
-        ]),
-        el('h3', {}, p.titel),
-        el('div', { class: 'faint', html: p.untertitel || '' })
-      ]));
-    }
-    host.appendChild(grid);
-
+      'Theoriefragen, eine Handrechnung, Plots deuten und Coding. Die Auflösung kommt erst nach der Abgabe.'));
+    host.appendChild(el('div', { class: 'kapitel' }, await zeilen(zeile)));
     if (list.fokus) {
-      const c = el('div', { class: 'card summary' }, [
-        el('div', { class: 'kicker' }, 'Was an der Prüfung drankommt'),
+      host.appendChild(el('section', { class: 'summary pruefungstipps' }, [
+        el('h2', {}, 'Was an der Prüfung drankommt'),
         el('div', { html: list.fokus })
-      ]);
-      host.appendChild(c);
+      ]));
     }
     math(host);
   }
@@ -147,10 +138,8 @@ const Exam = (() => {
     const ex = await getExam(id);
     const st = getState(id);
 
-    host.appendChild(el('div', { class: 'kicker' }, [
-      el('a', { href: '#/pruefung' }, 'Probeprüfungen'), document.createTextNode(' · ' +
-        (ex.quelle && ex.quelle.typ === 'original' ? 'Original' : 'eigene Prüfung'))
-    ]));
+    document.title = ex.titel + ' – NumCS';
+    host.appendChild(el('a', { class: 'zurueck', href: '#/pruefung' }, 'Alle Prüfungen'));
     host.appendChild(el('h1', {}, ex.titel));
 
     if (!st || !st.start) return startScreen(host, ex);
@@ -199,8 +188,7 @@ const Exam = (() => {
   function frageKopf(q, nr) {
     return el('div', { class: 'exam-q-head' }, [
       el('b', {}, nr),
-      el('span', { class: 'pill' }, Quiz.TYP_LABEL[q.typ] || q.typ),
-      el('span', { class: 'pts' }, (q.punkte || 1) + ' P.')
+      el('span', { class: 'pts' }, punkteText(q.punkte))
     ]);
   }
 
@@ -214,11 +202,11 @@ const Exam = (() => {
     const tick = () => {
       if (ende) {
         const rest = ende - Date.now();
-        timer.textContent = '⏱ ' + fmtZeit(rest);
+        timer.textContent = fmtZeit(rest);
         timer.classList.toggle('low', rest < 5 * 60000);
         if (rest <= 0) { stopTicker(); submit(ex, true); }
       } else {
-        timer.textContent = '⏱ ' + fmtZeit(Date.now() - st.start) + ' (ohne Limit)';
+        timer.textContent = fmtZeit(Date.now() - st.start);
       }
     };
     tick();
@@ -252,12 +240,12 @@ const Exam = (() => {
       const card = el('div', { class: 'card exam' });
       card.appendChild(el('h2', {}, 'Coding ' + (i + 1) + ': ' + c.task.titel));
       card.appendChild(el('div', { class: 'exam-q-head' }, [
-        el('span', { class: 'pill pill-acc' }, 'CodeExpert'),
-        el('span', { class: 'pts' }, (c.punkte || 1) + ' P.')
+        el('span', { class: 'q-src' }, 'Wie in CodeExpert'),
+        el('span', { class: 'pts' }, punkteText(c.punkte))
       ]));
       card.appendChild(el('div', { html: c.beschreibung || c.task.beschreibung || '' }));
       if (c.task.hinweisUmgebung) card.appendChild(el('div', { class: 'notice' }, [
-        el('span', { class: 'notice-icon' }, 'ⓘ'), el('span', { html: c.task.hinweisUmgebung })
+        el('span', { class: 'sr' }, 'Hinweis: '), el('span', { html: c.task.hinweisUmgebung })
       ]));
       CodeTask.examEditor(c.task, card, {
         code: st.code[c.task.id],
@@ -276,14 +264,13 @@ const Exam = (() => {
   }
 
   async function results(host, ex, st) {
-    const scoreBox = el('div', { class: 'card' });
+    const scoreBox = el('div', { class: 'ergebnis' });
     host.appendChild(scoreBox);
 
     const renderScore = () => {
       const cur = getState(ex.id);
       const a = auswertung(ex, cur);
       scoreBox.replaceChildren(
-        el('div', { class: 'kicker' }, 'Ergebnis'),
         el('div', { class: 'exam-score' }, runden(a.pkt) + ' / ' + a.max + ' Punkte'),
         el('p', { class: 'faint' }, [
           document.createTextNode((cur.zeitUm ? 'Zeit abgelaufen. ' : '') +
@@ -377,5 +364,5 @@ const Exam = (() => {
     if (ticker) { clearInterval(ticker); ticker = null; }
   }
 
-  return { viewList, view, stopTicker, getList };
+  return { viewList, zeilen, view, stopTicker, getList };
 })();

@@ -72,7 +72,9 @@ _numcs_imgs
 
   function setStatus(text) {
     const el = document.getElementById('pyStatus');
-    if (el) el.textContent = 'Python: ' + text;
+    if (!el) return;
+    el.textContent = 'Python ' + text;
+    el.classList.toggle('hidden', text === 'bereit');
   }
 
   function loadScript(src) {

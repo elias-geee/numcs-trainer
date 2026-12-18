@@ -28,6 +28,25 @@ function el(tag, attrs = {}, children = []) {
   return n;
 }
 
+/**
+ * KaTeX bricht innerhalb eines Ausdrucks nicht um. Ist eine Inline-Formel
+ * breiter als ihr Absatz, bekommt sie eine eigene, scrollbare Zeile. Der
+ * Observer meldet auch Formeln, die erst später eingeblendet werden.
+ */
+const breiteFormeln = new IntersectionObserver(eintraege => {
+  for (const { target, isIntersecting } of eintraege) {
+    if (!isIntersecting) continue;
+    let p = target.parentElement;
+    while (p && getComputedStyle(p).display === 'inline') p = p.parentElement;
+    if (!p) continue;
+    const st = getComputedStyle(p);
+    const platz = p.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight);
+    const teile = [...target.querySelectorAll('.katex-html > .base')];
+    if (platz > 0 && teile.some(b => b.offsetWidth > platz)) target.classList.add('breit');
+    breiteFormeln.unobserve(target);
+  }
+}, { root: document, rootMargin: '100000px' });
+
 /** KaTeX über einen Teilbaum laufen lassen. */
 function math(root) {
   if (typeof renderMathInElement !== 'function') return;
@@ -41,6 +60,9 @@ function math(root) {
       ],
       throwOnError: false,
       ignoredTags: ['script', 'noscript', 'style', 'textarea', 'option']
+    });
+    root.querySelectorAll('.katex').forEach(k => {
+      if (!k.closest('.katex-display')) breiteFormeln.observe(k);
     });
   } catch (e) {
     console.warn('KaTeX:', e);
@@ -58,11 +80,36 @@ function refChip(ref) {
   return el('span', { class: 'ref', title: 'Fundstelle im Vorlesungsskript' }, parts.join(' · '));
 }
 
-/** Badge für den Status einer Aufgabe. */
+/** Status einer Aufgabe: Punkt und Wort. */
 function statusPill(status) {
-  if (status === 'richtig') return el('span', { class: 'pill pill-ok' }, 'richtig');
-  if (status === 'falsch') return el('span', { class: 'pill pill-err' }, 'falsch');
-  return el('span', { class: 'pill' }, 'offen');
+  const s = status === 'richtig' || status === 'falsch' ? status : 'offen';
+  return el('span', { class: 'status ' + s }, s);
+}
+
+/** Python-Code einfärben: Kommentare, Strings, Schlüsselwörter, Zahlen. */
+function pyCode(text) {
+  const re = /("""[\s\S]*?"""|'''[\s\S]*?'''|\b[rfb]?"(?:\\.|[^"\\\n])*"|\b[rfb]?'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|(#.*)|\b(def|return|for|in|if|elif|else|while|import|from|as|and|or|not|is|lambda|None|True|False|break|continue|with|try|except|class|pass|assert|yield|raise|global)\b|\b(\d+\.?\d*(?:e[-+]?\d+)?j?)\b/g;
+  const out = [];
+  let pos = 0, m;
+  while ((m = re.exec(text))) {
+    if (m.index > pos) out.push(document.createTextNode(text.slice(pos, m.index)));
+    out.push(el('span', { class: m[1] ? 'py-s' : m[2] ? 'py-c' : m[3] ? 'py-k' : 'py-n' }, m[0]));
+    pos = m.index + m[0].length;
+  }
+  if (pos < text.length) out.push(document.createTextNode(text.slice(pos)));
+  return out;
+}
+
+/** Tab rückt im Editor ein, statt den Fokus zu verlieren. */
+function tabEinzug(ta, onChange) {
+  ta.addEventListener('keydown', e => {
+    if (e.key !== 'Tab' || e.shiftKey || ta.readOnly) return;
+    e.preventDefault();
+    const s = ta.selectionStart, t = ta.selectionEnd;
+    ta.value = ta.value.slice(0, s) + '    ' + ta.value.slice(t);
+    ta.selectionStart = ta.selectionEnd = s + 4;
+    if (onChange) onChange(ta.value);
+  });
 }
 
 /** Zahl aus Nutzereingabe lesen; akzeptiert Komma, 1e-8, Brüche wie 4/9. */

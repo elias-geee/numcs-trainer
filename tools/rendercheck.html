@@ -38,13 +38,14 @@ const schlaf = ms => new Promise(r => setTimeout(r, ms));
   for (const n of wochen) {
     const w = await (await fetch('../data/woche_' + String(n).padStart(2,'0') + '.json')).json();
     await seite('#/woche/' + n + '/moodle', '.card.q .q-body', w.moodle.length, `Woche ${n} Fragen`);
-    await seite('#/woche/' + n, 'h1', 1, `Woche ${n} Zusammenfassung`);
-    await seite('#/woche/' + n + '/codeexpert', 'h1', 1, `Woche ${n} CodeExpert`);
+    await seite('#/woche/' + n, '.thema[id]', w.zusammenfassung.length, `Woche ${n} Zusammenfassung`);
+    await seite('#/woche/' + n + '/abfragen', '.karteikarte', 1, `Woche ${n} Abfragen`);
+    await seite('#/woche/' + n + '/code', '.card.task', w.codeexpert.length, `Woche ${n} CodeExpert`);
   }
   if (!param) {
     const KEY = 'numcs.exam.v1', alt = localStorage.getItem(KEY);
     const liste = (await (await fetch('../data/pruefungen.json')).json()).pruefungen;
-    await seite('#/pruefung', 'a.week-card', liste.length, 'Pruefungsliste');
+    await seite('#/pruefung', 'a.zeile', liste.length, 'Pruefungsliste');
     try {
       for (const p of liste) {
         const ex = await (await fetch('../data/' + p.id + '.json')).json();

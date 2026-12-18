@@ -1,14 +1,13 @@
 /* ============================================================
-   summary.js — Spickzettel einer Woche
-   Aufbau: Kurzüberblick · Prüfungsfokus · Vergleichstabelle ·
-   Karten (kern, formeln, fakten, code, text, fallen, abfrage).
-   Abfrage-Modus blendet alles ausser Titel und Abfragen aus,
-   damit man sich selbst testen kann.
+   summary.js — Zusammenfassung und Abfragen einer Woche
+   Zusammenfassung: Kurzüberblick, Prüfungsfokus, Vergleich und die
+   Themen (kern, formeln, fakten, code, text, fallen, abfrage) als
+   ein durchgehender Text mit Sprungmarken.
+   Abfragen: dieselben Fragen als Kartenstapel. Was nicht sass,
+   wandert ans Ende und kommt nochmal.
    ============================================================ */
 
 const Summary = (() => {
-
-  const MODE_KEY = 'numcs.abfrage';
 
   function abfrageBlock(list) {
     return el('div', { class: 'abfrage' }, list.map(x =>
@@ -19,135 +18,136 @@ const Summary = (() => {
   }
 
   function item(z) {
-    const box = el('div', { class: 'sum-item', id: z.id });
-
-    box.appendChild(el('div', { class: 'sum-head' }, [el('h3', {}, z.titel), refChip(z.ref)]));
-
+    const box = el('section', { class: 'thema', id: z.id });
+    box.appendChild(el('div', { class: 'thema-head' }, [el('h2', { html: z.titel }), refChip(z.ref)]));
     if (z.kern) box.appendChild(el('div', { class: 'kern', html: z.kern }));
 
-    (z.formeln || []).forEach(f => {
-      box.appendChild(el('div', { class: 'sum-formula', html: '$$' + f + '$$' }));
-    });
-
-    if (z.fakten && z.fakten.length) {
-      box.appendChild(el('dl', { class: 'fakten' }, z.fakten.flatMap(x => [
-        el('dt', { html: x.k }), el('dd', { html: x.v })
-      ])));
+    if (z.formeln && z.formeln.length) {
+      box.appendChild(el('div', { class: 'formel' }, z.formeln.map(f => el('div', { html: '$$' + f + '$$' }))));
     }
-
+    if (z.fakten && z.fakten.length) {
+      box.appendChild(el('dl', { class: 'fakten' }, z.fakten.map(x =>
+        el('div', {}, [el('dt', { html: x.k }), el('dd', { html: x.v })]))));
+    }
     if (z.text) box.appendChild(el('div', { class: 'sum-text', html: z.text }));
-
-    if (z.code) box.appendChild(el('pre', { class: 'code sum-code' }, z.code));
-
+    if (z.code) box.appendChild(el('pre', { class: 'code' }, pyCode(z.code)));
     if (z.fallen && z.fallen.length) {
       box.appendChild(el('div', { class: 'fallen' }, [
-        el('b', {}, 'Typische Fehler'),
+        el('h3', {}, z.fallen.length > 1 ? 'Typische Fehler' : 'Typischer Fehler'),
         el('ul', {}, z.fallen.map(f => el('li', { html: f })))
       ]));
     }
-
-    if (z.merke) box.appendChild(el('div', { class: 'merke', html: '<b>Merke:</b> ' + z.merke }));
-
+    if (z.merke) box.appendChild(el('div', { class: 'kern', html: z.merke }));
     if (z.abfrage && z.abfrage.length) box.appendChild(abfrageBlock(z.abfrage));
     return box;
   }
 
-  function statusOf(ids) {
-    const st = ids.map(id => Progress.get(id).status);
-    return st.every(s => s === 'richtig') ? 'richtig' : st.some(s => s === 'falsch') ? 'falsch' : 'offen';
-  }
-
-  function overviewTable(week) {
-    const rows = [];
-    (week.moodle || []).forEach((q, i) => rows.push([
-      'Moodle ' + (i + 1),
-      q.quelle && q.quelle.typ === 'original' ? 'Original' : 'Eigene',
-      q.thema || Quiz.TYP_LABEL[q.typ] || q.typ,
-      Progress.get(q.id).status
-    ]));
-    (week.codeexpert || []).forEach(t => rows.push([
-      'CodeExpert', 'Original', t.titel, statusOf([1, 2, 3].map(n => `${t.id}:s${n}`))
-    ]));
-    if (!rows.length) return null;
-
-    return el('div', { class: 'tbl-wrap' }, [
-      el('table', { class: 'tbl' }, [
-        el('thead', {}, [el('tr', {}, ['Art', 'Herkunft', 'Thema', 'Status'].map(h => el('th', {}, h)))]),
-        el('tbody', {}, rows.map(r => el('tr', {}, [
-          el('td', {}, r[0]), el('td', {}, r[1]), el('td', {}, r[2]), el('td', {}, [statusPill(r[3])])
-        ])))
-      ])
-    ]);
-  }
-
-  function modeToggle(host) {
-    const on = localStorage.getItem(MODE_KEY) === '1';
-    host.classList.toggle('recall', on);
-    const btn = el('button', { class: 'btn' + (on ? ' btn-primary' : '') },
-      on ? 'Abfrage-Modus: an' : 'Abfrage-Modus: aus');
-    btn.title = 'Blendet Inhalte aus und zeigt nur Titel und Abfragen';
-    btn.addEventListener('click', () => {
-      const now = !host.classList.contains('recall');
-      host.classList.toggle('recall', now);
-      localStorage.setItem(MODE_KEY, now ? '1' : '0');
-      btn.textContent = now ? 'Abfrage-Modus: an' : 'Abfrage-Modus: aus';
-      btn.classList.toggle('btn-primary', now);
-    });
-    return btn;
-  }
-
   function render(week, host) {
     const wrap = el('div', { class: 'summary' });
-    host.appendChild(wrap);
+    const themen = week.zusammenfassung || [];
 
-    // Kopf: Kurzüberblick + Werkzeuge
-    const head = el('div', { class: 'card' });
-    const n = (week.zusammenfassung || []).length;
-    const nAbfr = (week.zusammenfassung || []).reduce((s, z) => s + (z.abfrage || []).length, 0);
-    head.appendChild(el('div', { class: 'sum-toolbar' }, [
-      el('span', { class: 'kicker' }, 'Kurzüberblick'),
-      el('span', { class: 'faint' }, n + ' Karten · ' + nAbfr + ' Abfragen'),
-      modeToggle(wrap)
-    ]));
-    if (week.kurzueberblick) head.appendChild(el('div', { class: 'lede-sm', html: week.kurzueberblick }));
-    else if (week.einleitung) head.appendChild(el('div', { html: week.einleitung }));
-    if (week.aufschrieb) {
-      head.appendChild(el('p', { class: 'faint' }, [
-        document.createTextNode('Vorlesungsaufschrieb: '),
-        el('code', {}, week.aufschrieb.datei),
-        document.createTextNode(', S. ' + week.aufschrieb.seiten)
-      ]));
+    if (week.kurzueberblick || week.einleitung) {
+      wrap.appendChild(el('div', { class: 'ueberblick', html: week.kurzueberblick || week.einleitung }));
     }
-    wrap.appendChild(head);
+
+    wrap.appendChild(el('nav', { class: 'sprung', 'aria-label': 'Themen' }, themen.map(z =>
+      el('button', { onclick: () => document.getElementById(z.id).scrollIntoView({ behavior: 'smooth' }), html: z.titel }))));
 
     if (week.pruefungsfokus && week.pruefungsfokus.length) {
-      wrap.appendChild(el('div', { class: 'card fokus' }, [
-        el('div', { class: 'kicker' }, 'Prüfungsfokus'),
+      wrap.appendChild(el('section', { class: 'fokus' }, [
+        el('h2', {}, 'Das kommt gern an der Prüfung'),
         el('ul', {}, week.pruefungsfokus.map(p => el('li', { html: p })))
       ]));
     }
-
     if (week.vergleich) {
-      wrap.appendChild(el('div', { class: 'card vergleich' }, [
-        el('div', { class: 'kicker' }, week.vergleich.titel || 'Vergleich auf einen Blick'),
+      wrap.appendChild(el('section', { class: 'thema' }, [
+        el('div', { class: 'thema-head' }, [el('h2', { html: week.vergleich.titel || 'Vergleich' })]),
         el('div', { class: 'tbl-wrap', html: week.vergleich.html })
       ]));
     }
+    themen.forEach(z => wrap.appendChild(item(z)));
+    host.appendChild(wrap);
 
-    const card = el('div', { class: 'card' });
-    card.appendChild(el('div', { class: 'kicker' }, 'Karten'));
-    (week.zusammenfassung || []).forEach(z => card.appendChild(item(z)));
-    wrap.appendChild(card);
-
-    const tbl = overviewTable(week);
-    if (tbl) {
-      wrap.appendChild(el('div', { class: 'card' }, [
-        el('div', { class: 'kicker' }, 'Aufgaben dieser Woche'), tbl
-      ]));
-    }
-
+    const n = week.woche;
+    host.appendChild(el('div', { class: 'weiter' }, [
+      el('p', {}, 'Gelesen? Dann teste dich, ohne nachzuschauen.'),
+      el('a', { class: 'btn btn-primary', href: `#/woche/${n}/abfragen` }, 'Zu den Abfragen')
+    ]));
+    host.appendChild(el('p', { class: 'faint quelle' }, [
+      'Skript Kapitel ' + (week.skript?.kapitel || '–') + ', Seiten ' + (week.skript?.seiten || '–') +
+      (week.aufschrieb ? `. Vorlesungsaufschrieb Seiten ${week.aufschrieb.seiten}` : '') + '.'
+    ]));
     math(host);
   }
 
-  return { render, item };
+  /* ---------------- Abfragen als Stapel ---------------- */
+
+  function alleAbfragen(week) {
+    return (week.zusammenfassung || []).flatMap(z =>
+      (z.abfrage || []).map(x => ({ ...x, thema: z.titel, ref: z.ref })));
+  }
+
+  function renderAbfragen(week, host) {
+    const alle = alleAbfragen(week);
+    const wrap = el('div', { class: 'stepper stapel' });
+    host.appendChild(wrap);
+
+    let offen, gewusst, total;
+    const leiste = el('div', { class: 'fortschritt' }, [el('i')]);
+    const info = el('span', { class: 'strip-count', 'aria-live': 'polite' });
+    const buehne = el('div', { class: 'stage' });
+    wrap.append(leiste, el('div', { class: 'strip-info' }, [info]), buehne);
+
+    function start() { offen = alle.slice(); total = alle.length; gewusst = 0; zeigen(); }
+
+    function stand() {
+      leiste.firstChild.style.width = (total ? 100 * gewusst / total : 0) + '%';
+      info.textContent = offen.length ? `Noch ${offen.length} von ${total}` : `${total} von ${total}`;
+    }
+
+    function zeigen() {
+      stand();
+      if (!offen.length) {
+        buehne.replaceChildren(el('section', { class: 'step-end rein' }, [
+          el('h2', {}, 'Alle ' + total + ' gewusst.'),
+          el('p', { class: 'muted' }, 'Jetzt anwenden.'),
+          el('div', { class: 'btn-row' }, [
+            el('a', { class: 'btn btn-primary', href: `#/woche/${week.woche}/moodle` }, 'Zu den Moodle-Fragen'),
+            el('button', { class: 'btn', onclick: start }, 'Nochmal von vorn')
+          ])
+        ]));
+        return;
+      }
+      const x = offen[0];
+      const antwort = el('div', { class: 'antwort', html: x.a });
+      antwort.hidden = true;
+      const auf = el('button', { class: 'btn btn-primary', 'data-taste': ' ' }, 'Antwort zeigen');
+      const nochmal = el('button', { class: 'btn', 'data-taste': '1' }, 'Nochmal');
+      const ja = el('button', { class: 'btn btn-primary', 'data-taste': '2' }, 'Gewusst');
+      const row = el('div', { class: 'step-nav' }, [auf]);
+      const card = el('section', { class: 'card karteikarte rein', tabindex: '-1' }, [
+        el('div', { class: 'q-head' }, [el('span', { class: 'q-src', html: x.thema }), refChip(x.ref)]),
+        el('div', { class: 'frage', html: x.f }), antwort
+      ]);
+      auf.addEventListener('click', () => { antwort.hidden = false; row.replaceChildren(nochmal, ja); card.focus({ preventScroll: true }); });
+      nochmal.addEventListener('click', () => { offen.push(offen.shift()); zeigen(); });
+      ja.addEventListener('click', () => { offen.shift(); gewusst++; zeigen(); });
+      buehne.replaceChildren(card, row);
+      math(card);
+      card.focus({ preventScroll: true });
+    }
+
+    document.addEventListener('keydown', function taste(e) {
+      if (!document.contains(wrap)) { document.removeEventListener('keydown', taste); return; }
+      if (e.metaKey || e.ctrlKey || e.altKey || e.target.matches('button, a, input, summary')) return;
+      const k = e.key === 'Enter' ? ' ' : e.key;
+      const b = buehne.querySelector(`[data-taste="${CSS.escape(k)}"]`);
+      if (b) { e.preventDefault(); b.click(); }
+    });
+
+    wrap.appendChild(el('p', { class: 'tasten' }, 'Leertaste zeigt die Antwort, 1 heisst nochmal, 2 heisst gewusst.'));
+    start();
+  }
+
+  return { render, renderAbfragen, alleAbfragen, item };
 })();

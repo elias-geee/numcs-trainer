@@ -7,30 +7,39 @@
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
       integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+<!-- Schriften (OFL) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/gabarito@5.3.1/index.css"
+      integrity="sha384-KHELRlS3w7lkhLi6o79+AqIYnnUmgPXK4ZBcX95NUv93k6vHMWDpg/LZpSq3CCmh" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/atkinson-hyperlegible-next@5.3.1/index.css"
+      integrity="sha384-FCseDsHoKcEBM2m0ROvFzt/BHbmI1yGWHHBEiadKScJTLu/yPsDemuXEWAwmiLcM" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/jetbrains-mono@5.3.1/index.css"
+      integrity="sha384-bNykZ+bGB4FclZiYvLmgUfE8clWCvZlLOJ3v63czgIEgamTe0EhkaLXIbptJkvmW" crossorigin="anonymous">
 <link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23FFD02F'/%3E%3Cpath d='M6 22C11 2 17 30 26 9' fill='none' stroke='%23191614' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<script>
+/* Theme vor dem ersten Zeichnen setzen, sonst blitzt es hell auf. */
+try { const t = localStorage.getItem('numcs.theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+</script>
 </head>
 <body>
 
 <header class="topbar">
-  <a class="brand" href="#/">
-    <span class="brand-mark">∫</span>
-    <span class="brand-text">NumCS&nbsp;Trainer</span>
+  <a class="brand" href="#/" aria-label="NumCS, zur Kursübersicht">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 23C10 -3 18 35 29 8"/><circle cx="8" cy="13.4" r="3"/><circle cx="21.6" cy="20.2" r="3"/></svg>
+    <span>NumCS</span>
   </a>
-  <nav class="topnav">
-    <a href="#/" data-nav="uebersicht">Übersicht</a>
-    <a href="#/pruefung" data-nav="pruefung">Probeprüfungen</a>
-    <a href="#/wiederholen" data-nav="wiederholen">Fehler wiederholen <span id="errCount" class="pill pill-err hidden">0</span></a>
+  <nav class="topnav" aria-label="Hauptnavigation">
+    <a href="#/" data-nav="uebersicht">Kurs</a>
+    <a href="#/pruefung" data-nav="pruefung">Prüfungen</a>
+    <a href="#/wiederholen" data-nav="wiederholen">Fehler<span id="errCount" class="count hidden">0</span></a>
   </nav>
-  <div class="topright">
-    <span id="pyStatus" class="pystatus" title="Python-Laufzeit">Python: nicht geladen</span>
-    <button id="themeBtn" class="icon-btn" title="Hell / Dunkel umschalten" aria-label="Hell / Dunkel umschalten">◐</button>
-  </div>
+  <span id="pyStatus" class="pystatus hidden" role="status"></span>
+  <button id="themeBtn" class="theme-btn" aria-label="Hell oder dunkel umschalten" title="Hell oder dunkel">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z"/></svg>
+  </button>
 </header>
 
-<div class="layout">
-  <aside class="sidebar" id="sidebar"></aside>
-  <main class="main" id="view"></main>
-</div>
+<main class="main" id="view"></main>
 
 <footer class="footer">
   <p>Seitenzahlen beziehen sich auf die <strong>gedruckte</strong> Nummerierung im Vorlesungsskript <code>lnNPIinf26.pdf</code> (PDF-Seite = Skriptseite + 1).</p>
@@ -48,6 +57,8 @@
 <script src="js/util.js"></script>
 <script src="js/progress.js"></script>
 <script src="js/pyodide-runner.js"></script>
+<script src="js/art.js"></script>
+<script src="js/stepper.js"></script>
 <script src="js/quiz.js"></script>
 <script src="js/codetask.js"></script>
 <script src="js/summary.js"></script>

@@ -32,15 +32,17 @@ sind rund 15 MB; der Browser cacht sie danach.
 ```
 numcs/
   index.html                 Shell
-  css/style.css              Light/Dark über CSS-Tokens
+  css/style.css              Light/Dark über CSS-Tokens, eine Farbe pro Kapitel (--k)
+  js/art.js                  Kapitel und die gerechnete Grafik pro Woche
+  js/stepper.js              eine Aufgabe pro Bildschirm, Tastatur 1–9 und Enter
   js/util.js                 esc / el / KaTeX / Zahlen-Parser
   js/progress.js             localStorage, Export/Import
   js/pyodide-runner.js       Python im Browser, Plot-Capture, Ersatzmodule
   js/quiz.js                 Fragetypen (Training und Prüfung)
   js/exam.js                 Prüfungsmodus: Timer, Abgabe, Auswertung
   js/codetask.js             CodeExpert-Stufen 1–3
-  js/summary.js              Spickzettel-Karten und Abfrage-Modus
-  js/app.js                  Router, Sidebar, Views
+  js/summary.js              Zusammenfassung und Abfragen als Kartenstapel
+  js/app.js                  Router und Seiten
   data/index.json            Liste der Wochen
   data/shims.json            Ersatzmodule (timerpro, plotstuff, …)
   data/woche_XX.json         eine Datei pro Woche — die einzige Inhaltsquelle
@@ -137,7 +139,7 @@ Checker meckert, wenn beide auseinanderlaufen.
 ```
 
 Auf Wochenebene dazu: `kurzueberblick`, `vergleich` (Tabelle), `pruefungsfokus`
-(Liste), `aufschrieb`. Im Abfrage-Modus sind die Karten zugeklappt.
+(Liste), `aufschrieb`. Der Reiter «Abfragen» zeigt alle Abfragen der Woche als Stapel.
 
 > **Achtung `<` in Formeln.** In allen HTML-Feldern muss ein mathematisches
 > Kleiner-Zeichen als `&lt;` geschrieben werden (`$x &lt; 0$`), sonst

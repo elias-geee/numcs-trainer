@@ -1,7 +1,7 @@
 /* ============================================================
-   app.js — Router, Sidebar, Views
+   app.js — Router und Seiten
    Routen:  #/                      Übersicht
-            #/woche/<n>/<tab>       tab: zusammenfassung | moodle | code
+            #/woche/<n>/<tab>       tab: zusammenfassung | abfragen | moodle | code
             #/wiederholen           falsch gelöste Aufgaben, wochenübergreifend
             #/fortschritt           Export / Import / Zurücksetzen
             #/pruefung              Probeprüfungen + Prüfungsfokus
@@ -11,6 +11,7 @@
 const App = (() => {
 
   let index = null;                 // data/index.json
+  let letzteSeite = null;
   const weekCache = new Map();      // Nummer -> Wochendaten
 
   /* ---------------- Daten ---------------- */
@@ -40,222 +41,198 @@ const App = (() => {
     return ids;
   }
 
-  /* ---------------- Sidebar ---------------- */
-
-  async function renderSidebar(activeWeek) {
+  async function alleWochen() {
     const idx = await getIndex();
-    const side = document.getElementById('sidebar');
-    side.replaceChildren();
-    side.appendChild(el('div', { class: 'side-label' }, 'Wochen'));
-
-    for (const w of idx.wochen) {
-      const dot = el('span', { class: 'side-dot none' });
-      if (weekCache.has(w.woche)) {
-        const t = Progress.tally(weekIds(weekCache.get(w.woche)));
-        if (t.total && t.richtig === t.total) dot.className = 'side-dot full';
-        else if (t.richtig || t.falsch) dot.className = 'side-dot part';
-      }
-      side.appendChild(el('a', {
-        class: 'side-item' + (w.woche === activeWeek ? ' active' : '') +
-               (w.status === 'platzhalter' ? ' dim' : ''),
-        href: '#/woche/' + w.woche,
-        title: 'Skript ' + (w.kapitel || '')
-      }, [
-        el('span', { class: 'side-num' }, String(w.woche)),
-        el('span', { class: 'side-title' }, w.titel),
-        dot
-      ]));
-    }
-
-    side.appendChild(el('div', { class: 'side-label', style: 'margin-top:14px' }, 'Prüfung'));
-    try {
-      const pl = await Exam.getList();
-      side.appendChild(el('a', { class: 'side-item' + (activeWeek === 'pruefung' ? ' active' : ''), href: '#/pruefung' }, [
-        el('span', { class: 'side-num' }, '✎'),
-        el('span', { class: 'side-title' }, 'Übersicht & Prüfungsfokus')
-      ]));
-      pl.pruefungen.forEach((p, i) => side.appendChild(el('a', {
-        class: 'side-item' + (activeWeek === p.id ? ' active' : ''), href: '#/pruefung/' + p.id
-      }, [
-        el('span', { class: 'side-num' }, 'P' + (i + 1)),
-        el('span', { class: 'side-title' }, p.kurz || p.titel)
-      ])));
-    } catch { /* ohne Prüfungsdaten keine Gruppe */ }
-
-    side.appendChild(el('div', { class: 'side-label', style: 'margin-top:14px' }, 'Werkzeuge'));
-    side.appendChild(el('a', { class: 'side-item', href: '#/wiederholen' }, [
-      el('span', { class: 'side-num' }, '↻'),
-      el('span', { class: 'side-title' }, 'Fehler wiederholen')
-    ]));
-    side.appendChild(el('a', { class: 'side-item', href: '#/fortschritt' }, [
-      el('span', { class: 'side-num' }, '⌄'),
-      el('span', { class: 'side-title' }, 'Fortschritt sichern')
-    ]));
-  }
-
-  /* ---------------- Views ---------------- */
-
-  async function viewOverview(host) {
-    const idx = await getIndex();
-
-    host.appendChild(el('div', { class: 'kicker' }, 'ETH Zürich · 401-0663-00'));
-    host.appendChild(el('h1', {}, 'Numerical Methods for Computer Science'));
-    host.appendChild(el('p', { class: 'lede' },
-      'Spickzettel, Original-Moodle-Fragen, CodeExpert-Aufgaben und drei Probeprüfungen. ' +
-      'Jede Karte verweist auf Abschnitt und Seite im Skript (lnNPIinf26), ' +
-      'denn das Skript ist an der Prüfung erlaubt.'));
-    host.appendChild(el('div', { class: 'card' }, [
-      el('div', { class: 'kicker' }, 'Prüfungsvorbereitung'),
-      el('p', {}, 'Die Prüfung findet am Computer in CodeExpert statt. Die Probeprüfungen üben genau das: ' +
-        'Theoriefragen, Handrechnung, Plots deuten und Python-Code ergänzen, mit Timer und Auswertung.'),
-      el('a', { class: 'btn btn-primary', href: '#/pruefung' }, 'Zu den Probeprüfungen')
-    ]));
-
-    // Wochen für die Fortschrittsbalken vorladen (klein, lokal).
-    const loaded = await Promise.all(idx.wochen.map(async w => {
+    return Promise.all(idx.wochen.map(async w => {
       try { return await getWeek(w.woche); } catch { return null; }
     }));
+  }
 
-    const grid = el('div', { class: 'card-grid' });
-    idx.wochen.forEach((w, i) => {
-      const data = loaded[i];
-      const ids = data ? weekIds(data) : [];
-      const t = Progress.tally(ids);
-      const pct = t.total ? Math.round(100 * t.richtig / t.total) : 0;
+  const zahl = (n, eins, viele) => n + ' ' + (n === 1 ? eins : viele);
 
-      const badges = [];
-      if (w.status === 'platzhalter') badges.push(el('span', { class: 'pill pill-warn' }, 'Aufgaben folgen'));
-      else if (w.status === 'in_arbeit') badges.push(el('span', { class: 'pill pill-warn' }, 'in Arbeit'));
-      else if (!t.total) badges.push(el('span', { class: 'pill' }, 'nur Zusammenfassung'));
-      else badges.push(el('span', { class: 'pill pill-ok' }, t.richtig + '/' + t.total));
+  function setKapitel(n) {
+    const k = n ? Art.kapitelVon(n) : null;
+    if (k) document.body.dataset.kap = k.key; else delete document.body.dataset.kap;
+  }
 
-      const card = el('a', { class: 'card week-card', href: '#/woche/' + w.woche }, [
-        el('div', { class: 'week-card-top' }, [
-          el('span', { class: 'ref' }, 'Woche ' + w.woche),
-          ...badges
-        ]),
-        el('h3', {}, w.titel),
-        el('div', { class: 'faint' }, 'Skript ' + (w.kapitel || '—') + ' · S. ' + (w.seiten || '—')),
-        (w.status === 'platzhalter' || w.status === 'in_arbeit') ? null
-          : el('div', { class: 'bar' }, [el('i', { style: 'width:' + pct + '%' })])
-      ]);
-      grid.appendChild(card);
-    });
-    host.appendChild(grid);
+  /* ---------------- Kursübersicht ---------------- */
 
-    const total = Progress.tally(loaded.filter(Boolean).flatMap(weekIds));
-    host.appendChild(el('div', { class: 'card' }, [
-      el('div', { class: 'kicker' }, 'Stand insgesamt'),
-      el('p', {}, [
-        el('b', {}, String(total.richtig)), document.createTextNode(' richtig · '),
-        el('b', {}, String(total.falsch)), document.createTextNode(' falsch · '),
-        el('b', {}, String(total.offen)), document.createTextNode(' offen (von ' + total.total + ' Aufgaben)')
+  function zeile({ href, art, klein, titel, meta, ok, total, kap }) {
+    return el('a', { class: 'zeile', href, 'data-kap': kap }, [
+      art,
+      el('span', { class: 'zeile-text' }, [
+        el('span', { class: 'zeile-klein' }, klein),
+        el('span', { class: 'zeile-titel' }, titel),
+        el('span', { class: 'zeile-meta' }, meta)
+      ]),
+      total ? el('span', { class: 'zeile-stand' + (ok === total ? ' voll' : '') }, [
+        el('span', {}, ok === total ? 'Fertig' : ok + ' / ' + total),
+        el('span', { class: 'bar' }, [el('i', { style: `width:${100 * ok / total}%` })])
+      ]) : null
+    ]);
+  }
+
+  async function viewOverview(host) {
+    const wochen = (await alleWochen()).filter(Boolean);
+    const total = Progress.tally(wochen.flatMap(weekIds));
+
+    // Wo geht es weiter: zuletzt offene Woche, sonst die erste unfertige.
+    let last = null;
+    try { last = JSON.parse(localStorage.getItem('numcs.zuletzt')); } catch { /* egal */ }
+    const unfertig = w => { const t = Progress.tally(weekIds(w)); return t.richtig < t.total; };
+    const ziel = wochen.find(w => last && w.woche === last.woche) || wochen.find(unfertig) || wochen[0];
+    const zielHref = '#/woche/' + ziel.woche + (last && last.woche === ziel.woche ? '/' + last.tab : '');
+
+    const seite = el('aside', { class: 'kurs-seite' }, [
+      el('h1', {}, 'Numerische Methoden'),
+      el('p', { class: 'muted' }, 'ETH 401-0663-00. Fünfzehn Wochen, drei Probeprüfungen, alles mit Verweis aufs Skript.'),
+      el('div', { class: 'kurs-stand' }, [
+        el('p', {}, [el('b', {}, String(total.richtig)), document.createTextNode(' von ' + total.total + ' Aufgaben gelöst')]),
+        el('div', { class: 'fortschritt' }, [el('i', { style: `width:${100 * total.richtig / total.total}%` })])
+      ]),
+      el('a', { class: 'weiterlernen', href: zielHref, 'data-kap': Art.kapitelVon(ziel.woche)?.key }, [
+        Art.woche(ziel.woche),
+        el('span', { class: 'wl-text' }, [
+          el('span', { class: 'zeile-klein' }, (last ? 'Weiter mit Woche ' : 'Los geht es mit Woche ') + ziel.woche),
+          el('span', { class: 'wl-titel' }, ziel.titel)
+        ])
       ]),
       total.falsch
-        ? el('a', { class: 'btn btn-primary', href: '#/wiederholen' },
-            total.falsch + ' Fehler wiederholen')
-        : el('p', { class: 'faint' }, 'Keine offenen Fehler.')
+        ? el('a', { class: 'btn', href: '#/wiederholen' }, zahl(total.falsch, 'Fehler', 'Fehler') + ' wiederholen') : null,
+      el('p', { class: 'faint' }, [el('a', { href: '#/fortschritt' }, 'Fortschritt sichern oder übertragen')])
+    ]);
+
+    const liste = el('div', { class: 'kurs-liste' });
+    Art.KAPITEL.forEach(k => {
+      const ws = wochen.filter(w => k.wochen.includes(w.woche));
+      if (!ws.length) return;
+      liste.appendChild(el('section', { class: 'kapitel', 'data-kap': k.key }, [
+        el('h2', {}, k.titel),
+        ...ws.map(w => {
+          const t = Progress.tally(weekIds(w)), nc = (w.codeexpert || []).length;
+          return zeile({
+            href: '#/woche/' + w.woche, art: Art.woche(w.woche), klein: 'Woche ' + w.woche, titel: w.titel,
+            meta: zahl((w.zusammenfassung || []).length, 'Thema', 'Themen') + ', ' +
+              zahl((w.moodle || []).length, 'Frage', 'Fragen') + (nc ? ', ' + zahl(nc, 'Code-Aufgabe', 'Code-Aufgaben') : ''),
+            ok: t.richtig, total: t.total
+          });
+        })
+      ]));
+    });
+    liste.appendChild(el('section', { class: 'kapitel' }, [
+      el('h2', {}, 'Probeprüfungen'), ...await Exam.zeilen(zeile)
     ]));
+
+    host.appendChild(el('div', { class: 'kurs' }, [seite, liste]));
+  }
+
+  /* ---------------- Woche ---------------- */
+
+  async function wochenMenu(n) {
+    const idx = await getIndex();
+    const d = el('details', { class: 'wochen-menu' }, [
+      el('summary', {}, 'Woche ' + n),
+      el('div', { class: 'wochen-liste' }, idx.wochen.map(w => el('a', {
+        href: '#/woche/' + w.woche, 'data-kap': Art.kapitelVon(w.woche)?.key, 'aria-current': w.woche === n ? 'page' : null
+      }, [el('b', {}, String(w.woche)), el('span', {}, w.titel)])))
+    ]);
+    document.addEventListener('click', function zu(e) {
+      if (!document.contains(d)) { document.removeEventListener('click', zu); return; }
+      if (!d.contains(e.target)) d.open = false;
+    });
+    d.addEventListener('keydown', e => { if (e.key === 'Escape') { d.open = false; d.firstChild.focus(); } });
+    return d;
   }
 
   async function viewWeek(host, n, tab) {
     const week = await getWeek(n);
-    const nMoodle = (week.moodle || []).length;
-    const nCode = (week.codeexpert || []).length;
+    setKapitel(n);
+    localStorage.setItem('numcs.zuletzt', JSON.stringify({ woche: n, tab }));
+    document.title = `Woche ${n}: ${week.titel} – NumCS`;
 
-    host.appendChild(el('div', { class: 'kicker' }, 'Woche ' + week.woche));
-    host.appendChild(el('h1', {}, week.titel));
-    host.appendChild(el('p', { class: 'lede' }, [
-      document.createTextNode('Skript Kapitel ' + (week.skript?.kapitel || '—') +
-        ', Seiten ' + (week.skript?.seiten || '—') + ' · Wochenplan '),
-      week.vorlage ? el('code', {}, week.vorlage) : document.createTextNode('—')
+    host.appendChild(el('header', { class: 'wochenkopf' }, [
+      Art.woche(n),
+      el('div', {}, [await wochenMenu(n), el('h1', {}, week.titel)])
     ]));
 
-    const tabs = el('div', { class: 'tabs' });
+    const nAbfr = Summary.alleAbfragen(week).length;
     const defs = [
       ['zusammenfassung', 'Zusammenfassung', null],
-      ['moodle', 'Moodle-Training', nMoodle],
-      ['code', 'CodeExpert-Training', nCode]
+      ['abfragen', 'Abfragen', nAbfr],
+      ['moodle', 'Moodle', (week.moodle || []).length],
+      ['code', 'CodeExpert', (week.codeexpert || []).length]
     ];
-    defs.forEach(([key, label, count]) => {
-      const a = el('a', {
-        class: tab === key ? 'active' : '',
-        href: '#/woche/' + n + '/' + key
-      }, label);
-      if (count !== null) a.appendChild(el('span', { class: 'pill' }, String(count)));
-      tabs.appendChild(a);
-    });
-    host.appendChild(tabs);
+    host.appendChild(el('nav', { class: 'tabs', 'aria-label': 'Bereiche der Woche' }, defs.map(([key, label, count]) =>
+      el('a', { class: tab === key ? 'active' : '', 'aria-current': tab === key ? 'page' : null, href: `#/woche/${n}/${key}` }, [
+        label, count ? el('span', { class: 'count' }, String(count)) : null
+      ]))));
 
-    const body = el('div');
+    // Auf schmalen Bildschirmen den aktiven Reiter sichtbar machen.
+    const reiter = host.querySelector('.tabs'), aktiv = reiter.querySelector('.active');
+    if (aktiv) reiter.scrollLeft = aktiv.offsetLeft - reiter.offsetLeft - 16;
+
+    const body = el('div', { class: 'inhalt inhalt-' + tab });
     host.appendChild(body);
+    const idx = await getIndex();
+    const gibtEs = k => idx.wochen.some(w => w.woche === k);
+    const naechste = gibtEs(n + 1)
+      ? { href: '#/woche/' + (n + 1), text: 'Weiter mit Woche ' + (n + 1) } : { href: '#/pruefung', text: 'Zu den Probeprüfungen' };
+    const knopf = (href, text, primaer) => el('a', { class: 'btn' + (primaer ? ' btn-primary' : ''), href }, text);
 
     if (tab === 'moodle') {
-      if (week.moodleHinweis) {
-        body.appendChild(el('div', { class: 'notice' }, [
-          el('span', { class: 'notice-icon' }, 'ⓘ'),
-          el('span', { html: week.moodleHinweis })
-        ]));
-      }
-      Quiz.renderList(week.moodle, body, () => refreshErrCount());
+      Quiz.renderList(week.moodle, body, null, {
+        ende: p => (week.codeexpert || []).length
+          ? knopf(`#/woche/${n}/code`, 'Zu den Code-Aufgaben', p) : knopf(naechste.href, naechste.text, p),
+        fuss: week.moodleHinweis ? el('details', { class: 'herkunft' }, [
+          el('summary', {}, 'Woher die Fragen kommen'), el('div', { html: week.moodleHinweis })
+        ]) : null
+      });
     } else if (tab === 'code') {
-      CodeTask.renderList(week.codeexpert, body, week.status);
+      CodeTask.renderList(week.codeexpert, body, { ende: p => knopf(naechste.href, naechste.text, p) });
+    } else if (tab === 'abfragen') {
+      Summary.renderAbfragen(week, body);
     } else {
       Summary.render(week, body);
     }
   }
 
   async function viewRepeat(host) {
-    host.appendChild(el('div', { class: 'kicker' }, 'Modus'));
     host.appendChild(el('h1', {}, 'Fehler wiederholen'));
-    host.appendChild(el('p', { class: 'lede' },
-      'Alle Aufgaben, die beim letzten Versuch falsch waren — über alle Wochen hinweg.'));
-
-    const idx = await getIndex();
-    const weeks = await Promise.all(idx.wochen.map(async w => {
-      try { return await getWeek(w.woche); } catch { return null; }
-    }));
-
     const wrong = new Set(Progress.wrongIds());
-    let found = 0;
-
-    for (const week of weeks.filter(Boolean)) {
-      const qs = (week.moodle || []).filter(q => wrong.has(q.id));
-      const cs = (week.codeexpert || []).filter(t =>
-        [1, 2, 3].some(n => wrong.has(`${t.id}:s${n}`)));
-      if (!qs.length && !cs.length) continue;
-
-      found += qs.length + cs.length;
-      host.appendChild(el('h2', {}, [
-        document.createTextNode('Woche ' + week.woche + ' — ' + week.titel + ' '),
-        el('a', { class: 'ref', href: '#/woche/' + week.woche }, 'zur Woche')
-      ]));
-
-      qs.forEach(q => {
-        const card = el('div', { class: 'card q' });
-        host.appendChild(card);
-        Quiz.render(q, card, () => refreshErrCount());
+    const items = [];
+    (await alleWochen()).filter(Boolean).forEach(week => {
+      const mit = it => ({
+        ...it, klasse: it.klasse + ' aus-woche',
+        mount: (card, f) => {
+          card.dataset.kap = Art.kapitelVon(week.woche)?.key || '';
+          card.appendChild(el('a', { class: 'woher', href: '#/woche/' + week.woche }, 'Woche ' + week.woche + ': ' + week.titel));
+          const innen = el('div');
+          card.appendChild(innen);
+          it.mount(innen, f);
+        }
       });
-      cs.forEach(t => {
-        const card = el('div', { class: 'card' });
-        host.appendChild(card);
-        CodeTask.render(t, card);
-      });
-    }
+      (week.moodle || []).filter(q => wrong.has(q.id)).forEach(q => items.push(mit(Quiz.schritt(q))));
+      (week.codeexpert || []).filter(t => [1, 2, 3].some(n => wrong.has(`${t.id}:s${n}`)))
+        .forEach(t => items.push(mit(CodeTask.schritt(t))));
+    });
 
-    if (!found) {
-      host.appendChild(el('div', { class: 'empty' }, [
-        el('div', { class: 'empty-mark' }, '✓'),
-        el('p', {}, 'Keine falsch gelösten Aufgaben. Entweder noch nichts versucht — oder alles sitzt.')
-      ]));
+    if (!items.length) {
+      host.appendChild(el('p', { class: 'lede' },
+        'Nichts offen. Sobald du eine Aufgabe falsch löst, landet sie hier, bis sie sitzt.'));
+      host.appendChild(el('div', { class: 'btn-row' }, [el('a', { class: 'btn btn-primary', href: '#/' }, 'Zum Kurs')]));
+      return;
     }
+    host.appendChild(el('p', { class: 'lede' }, 'Alles, was beim letzten Versuch falsch war, aus allen Wochen.'));
+    Stepper.render(host, items, {
+      wort: 'Aufgabe', mehrzahl: 'Aufgaben',
+      ende: p => el('a', { class: 'btn' + (p ? ' btn-primary' : ''), href: '#/' }, 'Zum Kurs')
+    });
   }
 
   function viewProgress(host) {
-    host.appendChild(el('div', { class: 'kicker' }, 'Werkzeug'));
     host.appendChild(el('h1', {}, 'Fortschritt sichern'));
     host.appendChild(el('p', { class: 'lede' },
-      'Der Fortschritt liegt im localStorage dieses Browsers. Zum Mitnehmen hier exportieren.'));
+      'Dein Stand liegt nur in diesem Browser. Kopiere den Text, um ihn auf ein anderes Gerät mitzunehmen.'));
 
     const ta = el('textarea', { class: 'editor', spellcheck: 'false', style: 'min-height:240px' });
     ta.value = Progress.exportJson();
@@ -287,7 +264,7 @@ const App = (() => {
       }, 'Alles zurücksetzen')
     ]);
 
-    host.appendChild(el('div', { class: 'card' }, [ta, row, msg]));
+    host.appendChild(el('div', {}, [ta, row, msg]));
   }
 
   /* ---------------- Rahmen ---------------- */
@@ -310,34 +287,33 @@ const App = (() => {
 
   async function route() {
     const host = document.getElementById('view');
+    const alt = document.body.dataset.route;
     host.replaceChildren();
+    setKapitel(null);
+    document.title = 'NumCS Trainer';
     const hash = location.hash.replace(/^#\/?/, '');
     const parts = hash.split('/').filter(Boolean);
 
+    document.body.dataset.route = parts[0] || 'kurs';
     Exam.stopTicker();
     try {
       if (parts[0] === 'pruefung') {
         markTopnav('pruefung');
-        await renderSidebar(parts[1] || 'pruefung');
         if (parts[1]) await Exam.view(host, parts[1]);
-        else await Exam.viewList(host);
+        else await Exam.viewList(host, zeile);
       } else if (parts[0] === 'woche') {
         const n = parseInt(parts[1], 10);
         const tab = parts[2] || 'zusammenfassung';
         markTopnav(null);
-        await renderSidebar(n);
         await viewWeek(host, n, tab);
       } else if (parts[0] === 'wiederholen') {
         markTopnav('wiederholen');
-        await renderSidebar(null);
         await viewRepeat(host);
       } else if (parts[0] === 'fortschritt') {
         markTopnav(null);
-        await renderSidebar(null);
         viewProgress(host);
       } else {
         markTopnav('uebersicht');
-        await renderSidebar(null);
         await viewOverview(host);
       }
     } catch (e) {
@@ -352,15 +328,15 @@ const App = (() => {
     }
 
     refreshErrCount();
-    window.scrollTo(0, 0);
+    // Beim Wechsel zwischen den Reitern einer Woche nicht an den Seitenanfang springen.
+    const schluessel = parts.slice(0, 2).join('/');
+    if (!(alt === 'woche' && parts[0] === 'woche' && schluessel === letzteSeite)) window.scrollTo(0, 0);
+    letzteSeite = schluessel;
   }
 
   /* ---------------- Theme ---------------- */
 
   function initTheme() {
-    const saved = localStorage.getItem('numcs.theme');
-    if (saved) document.documentElement.setAttribute('data-theme', saved);
-
     document.getElementById('themeBtn').addEventListener('click', () => {
       const cur = document.documentElement.getAttribute('data-theme');
       const isDark = cur
