@@ -1,10 +1,10 @@
 {
   "woche": 8,
-  "titel": "Quadratur in d Dimensionen und Monte-Carlo",
+  "titel": "Quadratur in d Dimensionen, Monte-Carlo, Varianzreduktion",
   "status": "vollstaendig",
   "skript": {
-    "kapitel": "5.7–5.9",
-    "seiten": "154–193"
+    "kapitel": "5.7–5.10",
+    "seiten": "166–215"
   },
   "vorlage": "wochenplan/Vorlage08_Quadratur_dD_V0.pdf",
   "einleitung": "<p>In einer Dimension war Quadratur ein gelöstes Problem — Gauss und Clenshaw-Curtis liefern für glatte Integranden exponentielle Konvergenz. In $d$ Dimensionen bricht das zusammen: die naheliegende Tensorprodukt-Konstruktion braucht $n^{d}$ Funktionsauswertungen, und die Konvergenzrate verschlechtert sich von $\\mathcal{O}(N^{-r})$ auf $\\mathcal{O}(N^{-r/d})$. Das ist der <b>Fluch der Dimension</b>.</p><p>Die Woche zeigt zwei Auswege. <b>Dünne Gitter</b> (Smolyak) lassen gezielt die Detailterme weg, die für glatte Funktionen ohnehin vernachlässigbar sind, und kommen mit $\\mathcal{O}(2^{\\ell}\\ell^{d-1})$ statt $\\mathcal{O}(2^{d\\ell})$ Punkten aus — praktikabel für etwa $3\\le d\\le 12$. <b>Monte-Carlo</b> entkommt dem Fluch vollständig: die Rate $\\mathcal{O}(N^{-1/2})$ hängt <i>gar nicht</i> von $d$ ab. Der Preis ist, dass sie quälend langsam ist und das Ergebnis nur noch probabilistisch gilt — «Das Ergebnis kann völlig falsch sein». Weil $N$ zu erhöhen so teuer ist, bleibt als einziger echter Hebel die <b>Reduktion der Varianz</b>.</p>",
@@ -196,7 +196,7 @@
       "erklaerung": "<p>Der <b>Fluch der Dimensionen</b> ist genau das, was Monte-Carlo umgeht. Ein Tensorgitter mit $n$ Punkten pro Achse braucht in $d$ Dimensionen $N=n^{d}$ Punkte; eine Regel der Ordnung $p$ liefert damit nur noch $N^{-p/d}$. Der MC-Fehler dagegen fällt wie $\\sigma/\\sqrt{N}$ — <i>ohne $d$ im Exponenten</i>.</p><p>Die beiden anderen bleiben: <b>Rundungsfehler</b> entstehen bei jeder Gleitkommasumme, auch bei MC (die Summation über $N$ Terme ist sogar eine klassische Auslöschungsquelle). Und <b>Gibbs-artige Überschwingungen</b> sind kein Argument gegen MC, weil MC gar nicht interpoliert — aber die Frage zielt darauf, dass sie bei unstetigen Integranden <i>ebenfalls nicht</i> die Besonderheit von MC ausmachen. Entscheidend und eindeutig ist der Dimensionsfluch.</p>",
       "skriptRef": {
         "abschnitt": "5.7–5.8",
-        "seite": 158,
+        "seite": 169,
         "nummer": "Fluch der Dimensionen"
       }
     },
@@ -219,8 +219,8 @@
       "loesungsStatus": "eigene",
       "erklaerung": "<p>QMC ersetzt den Zufallsgenerator durch <b>Low-Discrepancy-Sequenzen</b> (Halton, Sobol, Hammersley). Diese sind vollständig deterministisch und füllen den Würfel gleichmässiger, als es Zufallspunkte tun — Zufallspunkte bilden immer Klumpen und Löcher.</p><p>Option 3 ist das Gegenteil der Wahrheit: QMC ist <i>besser</i>, die Koksma-Hlawka-Schranke gibt $O((\\log N)^{d}/N)$ statt $O(N^{-1/2})$. Dafür bezahlt man mit zwei Dingen: man verliert die Fehlerschätzung über das Konfidenzintervall (es gibt ja keine Zufälligkeit mehr), und die Schranke verlangt beschränkte Variation im Sinne von Hardy und Krause.</p>",
       "skriptRef": {
-        "abschnitt": "5.9",
-        "seite": 186,
+        "abschnitt": "5.10",
+        "seite": 205,
         "nummer": "Quasi-Monte-Carlo"
       }
     },
@@ -245,7 +245,7 @@
       "erklaerung": "<p>Der MC-Fehler ist $\\approx\\sigma(f)/\\sqrt{N}$ — in der Rate steht <b>kein $d$</b>. Die Trapezregel liefert auf einem Tensorgitter $N^{-2/d}$; bei $d=20$ ist das $N^{-0.1}$, praktisch Stillstand. MC bleibt bei $N^{-0.5}$.</p><p>Die Wörter «immer» in den Optionen 1 und 2 machen sie falsch: in <b>einer</b> Dimension ist die Trapezregel MC haushoch überlegen ($N^{-2}$ gegen $N^{-1/2}$). Der Umschlagpunkt liegt dort, wo $2/d &lt; 1/2$, also ab $d &gt; 4$. Option 3 ist falsch, weil $N^{-1/2}$ algebraisch ist, nicht exponentiell — exponentiell konvergiert Gauss bei analytischen Integranden, und zwar in 1D.</p><p>Und Vorsicht: unabhängig ist die <i>Rate</i>, nicht die <i>Konstante</i>. $\\sigma(f)$ kann mit der Dimension durchaus wachsen.</p>",
       "skriptRef": {
         "abschnitt": "5.8",
-        "seite": 170,
+        "seite": 182,
         "nummer": "Monte-Carlo-Konvergenz"
       }
     },
@@ -269,7 +269,7 @@
       "erklaerung": "<p>Gesucht ist die <b>frequentistische</b> Lesart: die Aussage gilt über die Wiederholung des Zufallsexperiments, nicht über den (festen, aber unbekannten) exakten Wert. Nur Option 3 formuliert in dieser Richtung.</p><p>Option 2 ist die klassische Falle. Der exakte Wert $I$ ist <i>keine</i> Zufallsvariable — er liegt im Intervall oder nicht, mit Wahrscheinlichkeit 0 oder 1. Zufällig ist das Intervall, nicht $I$. Option 4 ist schlicht falsch: ein Konfidenzintervall ist nie eine Garantie, in rund 5 % der Fälle liegt man daneben.</p><p><i>Genau genommen</i> ist auch Option 3 locker formuliert — korrekt wäre «95 von 100 <b>neu berechneten</b> Intervallen enthalten den exakten Wert». Von den vier angebotenen Antworten ist sie aber die einzige, die überhaupt in die richtige Richtung zeigt.</p>",
       "skriptRef": {
         "abschnitt": "5.8",
-        "seite": 174,
+        "seite": 186,
         "nummer": "Fehlerschätzung bei MC"
       }
     },
@@ -294,7 +294,7 @@
       "erklaerung": "<p>Der MC-Fehler ist $\\sigma(f)/\\sqrt{N}$. An $\\sqrt{N}$ lässt sich nichts ändern — aber an $\\sigma$. Halbiert eine Kontrollvariate die Standardabweichung, so ist das bei gleichem Aufwand so viel wert wie eine <b>Vervierfachung</b> von $N$.</p><p>Option 1 ist deshalb die wichtige Abgrenzung: die <i>Ordnung</i> bleibt $\\tfrac12$, nur die Konstante sinkt. Im log-log-Plot verschiebt sich die Gerade nach unten, ihre Steigung bleibt. Genau das zeigt die CodeExpert-Aufgabe «Einfaches Monte-Carlo Vergleich»: die grünen Punkte (mit Varianzkontrolle) liegen deutlich unter den roten, parallel dazu.</p>",
       "skriptRef": {
         "abschnitt": "5.8",
-        "seite": 178,
+        "seite": 190,
         "nummer": "Varianzreduktion, Kontrollvariate"
       }
     },
@@ -318,7 +318,7 @@
       "erklaerung": "<p>Der zentrale Grenzwertsatz liefert für den Schätzer $Q_N=\\frac{b-a}{N}\\sum_{i=1}^{N} f(X_i)$ die Standardabweichung $\\sigma(f)/\\sqrt{N}$ — also Rate $\\tfrac12$, unabhängig von Dimension und Glattheit.</p><p>Das Unangenehme daran: eine zusätzliche Dezimalstelle kostet das <b>Hundertfache</b> an Punkten. Deshalb lohnt sich Varianzreduktion so sehr, und deshalb ist QMC mit $O((\\log N)^{d}/N)$ attraktiv.</p><p>In der CodeExpert-Aufgabe «Einfaches Monte-Carlo Vergleich» wird die Rate aus der Steigung im log-log-Plot per <code>np.polyfit</code> geschätzt und liegt bei $\\approx 0.5$, während Simpson dort bei $\\approx 4$ landet.</p>",
       "skriptRef": {
         "abschnitt": "5.8",
-        "seite": 170,
+        "seite": 182,
         "nummer": "MC-Fehler $\\sigma/\\sqrt{N}$"
       }
     },
@@ -351,10 +351,10 @@
         }
       ],
       "loesungsStatus": "eigene",
-      "erklaerung": "<p>Die Tensorprodukt-Quadratur wertet $f$ an $n^{d}$ Stützstellen aus: $65^2=4\\,225$, $65^3=274\\,625$, $65^4=17\\,850\\,625$.</p><p>Diese Zahlen stehen genau so im Skript (S. 163): das volle Gitter braucht für $d=3$ «274625 Funktionsauswertungen und […] zirka 6.6 Sekunden», für $d=4$ «zirka 17.8 Millionen Funktionsauswertungen […] und braucht 426 Sekunden».</p><p>Pro zusätzlicher Dimension kommt ein Faktor 65 dazu — das ist der <b>Fluch der Dimension</b> in reiner Form. Das dünne Gitter braucht für dieselben Fälle nur 3'120 beziehungsweise 9'065 Auswertungen und ist dabei sogar <i>genauer</i>.</p>",
+      "erklaerung": "<p>Die Tensorprodukt-Quadratur wertet $f$ an $n^{d}$ Stützstellen aus: $65^2=4\\,225$, $65^3=274\\,625$, $65^4=17\\,850\\,625$.</p><p>Diese Zahlen stehen genau so im Skript (S. 174): das volle Gitter braucht für $d=3$ «274625 Funktionsauswertungen und […] zirka 6.6 Sekunden», für $d=4$ «zirka 17.8 Millionen Funktionsauswertungen […] und braucht 426 Sekunden».</p><p>Pro zusätzlicher Dimension kommt ein Faktor 65 dazu — das ist der <b>Fluch der Dimension</b> in reiner Form. Das dünne Gitter braucht für dieselben Fälle nur 3'120 beziehungsweise 9'065 Auswertungen und ist dabei sogar <i>genauer</i>.</p>",
       "skriptRef": {
         "abschnitt": "5.7",
-        "seite": 163
+        "seite": 174
       }
     },
     {
@@ -376,7 +376,7 @@
       "erklaerung": "<p>Das Skript hält es direkt fest: «Es sei ebenfalls angemerkt, dass für die Konvergenzrate gilt: $K=\\mathcal{O}(N^{-r/d})$, wobei $r$ die Konvergenzrate der eindimensionalen Quadraturformel ist. Deswegen wird die Konvergenz schlechter mit wachsender Anzahl an Dimensionen.»</p><p>Der Grund ist einfach: bei $N$ Gesamtauswertungen entfallen nur $N^{1/d}$ Knoten auf jede einzelne Dimension, und die eindimensionale Rate greift auf dieser kleineren Zahl.</p><p>Das ist der <b>zweite</b> Teil des Fluchs der Dimension — der erste ist die schiere Anzahl $n^{d}$. Option d ist die Rate von Monte-Carlo, das genau deshalb attraktiv wird: sie hängt nicht von $d$ ab.</p>",
       "skriptRef": {
         "abschnitt": "5.7",
-        "seite": 155
+        "seite": 166
       }
     },
     {
@@ -398,7 +398,7 @@
       "erklaerung": "<p>Das Skript: «Es sind $N=\\mathcal{O}(2^{\\ell}\\ell^{d-1})$ Punkte, was deutlich weniger als die $\\mathcal{O}(2^{d\\ell})$ Punkte eines vollen Gitters sind.»</p><p>Entscheidend ist, <i>wo</i> die Dimension steht. Beim vollen Gitter im Exponenten von $2$, beim dünnen Gitter nur als Exponent von $\\ell$ — und $\\ell$ ist typischerweise klein (im Skript $\\ell=6$). Der Fehler ist $\\mathcal{O}\\!\\left(N^{-r}\\log^{(d-1)(r+1)}(N)\\right)$, also bis auf einen logarithmischen Faktor so gut wie in einer Dimension.</p><p>Der Preis: die Methode setzt <b>Glattheit</b> voraus — nur dann sind die weggelassenen hierarchischen Überschüsse wirklich vernachlässigbar.</p>",
       "skriptRef": {
         "abschnitt": "5.7",
-        "seite": 158
+        "seite": 169
       }
     },
     {
@@ -434,7 +434,7 @@
       "erklaerung": "<p>Aus $E\\sim\\sigma N^{-1/2}$ folgt: soll $E$ um den Faktor $k$ kleiner werden, muss $\\sqrt N$ um $k$ wachsen, also $N$ um $k^{2}$. Für $k=10$ sind das <b>100</b>, für $k=2$ sind das <b>4</b>. Der Exponent ist $p=\\mathbf{-1/2}$.</p><p><b>Experimentell bestätigt:</b> für $\\int_0^1 e^{x}\\mathrm{d}x$, gemittelt über 200 Läufe, ergibt sich die Rate $N^{-0.489}$ — die Fehler fallen von $1.19\\cdot10^{-2}$ bei $N=10^{3}$ auf $4.18\\cdot10^{-4}$ bei $N=10^{6}$, also um den Faktor 28 bei 1000-fachem $N$ ($\\sqrt{1000}\\approx 31.6$).</p><p>Genau deshalb schreibt Bemerkung 5.8.2, dass eine Verbesserung «nur durch eine Verkleinerung der Varianz $\\sigma_N^2$ erzielt werden» kann — an $N$ zu drehen lohnt sich kaum.</p>",
       "skriptRef": {
         "abschnitt": "5.8",
-        "seite": 165,
+        "seite": 177,
         "nummer": "Bem. 5.8.1, Bem. 5.8.2"
       }
     },
@@ -457,7 +457,7 @@
       "erklaerung": "<p>Bemerkung 5.8.1: die Konvergenz «hängt aber nicht (direkt) von der Dimension oder von der Glattheit des Integranden ab!» Und Bemerkung 5.8.2: «Die Dimension befindet sich hier nur in der Anzahl $N$ der generierten Zufallszahlen.»</p><p>Die Rate ist also in $d=2$ genauso $N^{-1/2}$ wie in $d=600$. Bei der Tensorprodukt-Quadratur wird die Rate dagegen mit jedem $d$ schlechter — ab einer gewissen Dimension gewinnt Monte-Carlo einfach dadurch, dass es nicht schlechter wird.</p><p>Option c beschreibt Gauss beziehungsweise Clenshaw-Curtis in einer Dimension. Option d ist klar falsch: Bemerkung 5.8.1 sagt ausdrücklich, die Methode sei «rein probabilistisch: Das Ergebnis kann völlig falsch sein.»</p>",
       "skriptRef": {
         "abschnitt": "5.8",
-        "seite": 165,
+        "seite": 177,
         "nummer": "Bem. 5.8.1/5.8.2"
       }
     },
@@ -494,7 +494,7 @@
       "erklaerung": "<p>$p(\\lambda)=\\frac{1}{\\sqrt{2\\pi}}\\int_{-\\lambda}^{\\lambda}e^{-x^2/2}\\,\\mathrm{d}x$ hängt nur von der Intervalllänge $2\\lambda$ ab. Das Skript nennt genau diese Werte: «Eine Wahrscheinlichkeit $p(\\lambda)=0.5$ erhalten wir für $\\lambda=0.6745$, $p(\\lambda)=0.9$ braucht $\\lambda=1.645$ und $p(\\lambda)=0.95$ braucht $\\lambda=1.9605$. Die Wahl $\\lambda=1$ ergibt die am Anfang als magische Zahl angegebene Wahrscheinlichkeit $p(1)=0.683$.»</p><p>Mit <code>scipy.stats.norm</code> nachgerechnet: $2\\Phi(1)-1=0.6827$, $2\\Phi(1.645)-1=0.9000$, $2\\Phi(0.6745)-1=0.5000$.</p><p><b>Lesart beachten:</b> in <i>einem</i> Experiment sagt das Intervall nichts. Erst bei $M$-facher Wiederholung enthält es den wahren Wert in etwa $100\\,p(\\lambda)$ Prozent der Fälle — in Abb. 5.8.20 gemessen als $0.66$, $0.6615$ und $0.69$ gegenüber dem theoretischen $0.683$.</p>",
       "skriptRef": {
         "abschnitt": "5.8",
-        "seite": 170,
+        "seite": 182,
         "nummer": "Thm. 5.8.17, Bem. 5.8.22"
       }
     },
@@ -514,10 +514,10 @@
       ],
       "loesung": 1,
       "loesungsStatus": "eigene",
-      "erklaerung": "<p>Das Skript nennt beide Bedingungen explizit: «$\\varphi(u)\\approx f(u)$ und $I_\\varphi=\\int_0^1\\varphi(u)\\mathrm{d}u$ bekannt ist.» Dahinter steht das Leitprinzip von Abschnitt 5.9: «Wenn wir den exakten Wert eines Integrals kennen, dann sollten wir ihn auch verwenden.»</p><p>Der bekannte Teil $I_\\varphi$ trägt <b>gar keine</b> Varianz bei — er ist eine Zahl. Zufällig geschätzt wird nur noch $f-\\varphi$, und je besser $\\varphi$ passt, desto kleiner ist dessen Streuung. Im Beispiel $f(t)=e^{-\\cos(\\pi t)}$ nimmt das Skript die ersten drei Terme der Reihe mit dem exakten Integral $1.25$.</p><p>Option a beschreibt <b>Importance Sampling</b> — das ist die zweite Technik aus 5.9, nicht Control Variates. In Abb. 5.9.8 sieht man den Unterschied an der Breite der Histogramme: Control Variates liefert dort das mit Abstand schmalste.</p>",
+      "erklaerung": "<p>Das Skript nennt beide Bedingungen explizit: «$\\varphi(u)\\approx f(u)$ und $I_\\varphi=\\int_0^1\\varphi(u)\\mathrm{d}u$ bekannt ist.» Dahinter steht das Leitprinzip von Abschnitt 5.9: «Wenn wir den exakten Wert eines Integrals kennen, dann sollten wir ihn auch verwenden.»</p><p>Der bekannte Teil $I_\\varphi$ trägt <b>gar keine</b> Varianz bei — er ist eine Zahl. Zufällig geschätzt wird nur noch $f-\\varphi$, und je besser $\\varphi$ passt, desto kleiner ist dessen Streuung. Im Beispiel $f(t)=e^{-\\cos(\\pi t)}$ nimmt das Skript die ersten drei Terme der Reihe mit dem exakten Integral $1.25$.</p><p>Option a beschreibt <b>Importance Sampling</b> — das ist die zweite Technik aus 5.9, nicht Control Variates. In Abb. 5.10.8 sieht man den Unterschied an der Breite der Histogramme: Control Variates liefert dort das mit Abstand schmalste.</p>",
       "skriptRef": {
-        "abschnitt": "5.9",
-        "seite": 181
+        "abschnitt": "5.10",
+        "seite": 200
       }
     },
     {
@@ -536,11 +536,11 @@
       ],
       "loesung": 2,
       "loesungsStatus": "eigene",
-      "erklaerung": "<p>Wörtlich im Skript: «Normalerweise nimmt man $g$ so, dass sie analytisch integrierbar ist und $g/f\\approx$ konstant ist.» Und zur Motivation: «Wir sollten mehr Punkte dort investieren, wo die Funktion grössere Werte annimmt.»</p><p>Die verbleibende Varianz ist $\\sigma^2_{f/g}=\\int_0^1\\bigl(f(x)/g(x)-\\theta\\bigr)^2\\mathrm{d}G(x)$ — sie wird genau dann klein, wenn der Quotient $f/g$ nahezu konstant ist. Analytische Integrierbarkeit braucht man, weil $G$ zur Inversion $x=G^{-1}(y)$ bekannt sein muss.</p><p>In Beispiel 5.9.4 ist $f(x)=1/\\sqrt{x(1-x)}$ an beiden Rändern singulär; $g(x)=\\frac{1}{4\\sqrt x}+\\frac{1}{4\\sqrt{1-x}}$ bildet diese Singularitäten nach, sodass $h=f/g=\\frac{4}{\\sqrt x+\\sqrt{1-x}}$ beschränkt und harmlos wird.</p><p>Option d dreht die Logik um: man will die Punkte dort, wo $f$ <i>gross</i> ist, nicht wo es null ist.</p>",
+      "erklaerung": "<p>Wörtlich im Skript: «Normalerweise nimmt man $g$ so, dass sie analytisch integrierbar ist und $g/f\\approx$ konstant ist.» Und zur Motivation: «Wir sollten mehr Punkte dort investieren, wo die Funktion grössere Werte annimmt.»</p><p>Die verbleibende Varianz ist $\\sigma^2_{f/g}=\\int_0^1\\bigl(f(x)/g(x)-\\theta\\bigr)^2\\mathrm{d}G(x)$ — sie wird genau dann klein, wenn der Quotient $f/g$ nahezu konstant ist. Analytische Integrierbarkeit braucht man, weil $G$ zur Inversion $x=G^{-1}(y)$ bekannt sein muss.</p><p>In Beispiel 5.10.4 ist $f(x)=1/\\sqrt{x(1-x)}$ an beiden Rändern singulär; $g(x)=\\frac{1}{4\\sqrt x}+\\frac{1}{4\\sqrt{1-x}}$ bildet diese Singularitäten nach, sodass $h=f/g=\\frac{4}{\\sqrt x+\\sqrt{1-x}}$ beschränkt und harmlos wird.</p><p>Option d dreht die Logik um: man will die Punkte dort, wo $f$ <i>gross</i> ist, nicht wo es null ist.</p>",
       "skriptRef": {
-        "abschnitt": "5.9",
-        "seite": 183,
-        "nummer": "Thm. 5.9.3, Bsp. 5.9.4"
+        "abschnitt": "5.10",
+        "seite": 203,
+        "nummer": "Thm. 5.10.3, Bsp. 5.10.4"
       }
     },
     {
@@ -559,11 +559,11 @@
       ],
       "loesung": 0,
       "loesungsStatus": "eigene",
-      "erklaerung": "<p>Bemerkung 5.9.9: «Die Quasi-Monte-Carlo-Methoden ersetzen die Zufallszahlen durch quasizufällige Sequenzen, die den Integrationsbereich systematisch abdecken (Sobol- und Halton-Sequenzen); das liefert einen deterministischen Fehler, der wie $N^{-1}\\cdot(\\log(N))^{d}$ abnimmt.»</p><p>Der Grund für die Grenze: der Faktor $(\\log N)^{d}$ wächst mit $d$ und frisst den Gewinn auf. «Für moderate Dimensionen $d$ ist das etwa wie $N^{-1}$, jedoch bei sehr grossem $d$, z.B. $d=600$, ist diese Verbesserung nicht mehr sichtbar.»</p><p>Das Skript ergänzt aber, dass Sobol-Sequenzen in der Praxis trotzdem oft deutlich besser abschneiden als reines MC, «weil viele Integranden <i>effektiv niedrigdimensional</i> sind» — die tatsächliche Variabilität steckt dann nur in wenigen Richtungen.</p>",
+      "erklaerung": "<p>Bemerkung 5.10.13: «Die Quasi-Monte-Carlo-Methoden ersetzen die Zufallszahlen durch quasizufällige Sequenzen, die den Integrationsbereich systematisch abdecken (Sobol- und Halton-Sequenzen); das liefert einen deterministischen Fehler, der wie $N^{-1}\\cdot(\\log(N))^{d}$ abnimmt.»</p><p>Der Grund für die Grenze: der Faktor $(\\log N)^{d}$ wächst mit $d$ und frisst den Gewinn auf. «Für moderate Dimensionen $d$ ist das etwa wie $N^{-1}$, jedoch bei sehr grossem $d$, z.B. $d=600$, ist diese Verbesserung nicht mehr sichtbar.»</p><p>Das Skript ergänzt aber, dass Sobol-Sequenzen in der Praxis trotzdem oft deutlich besser abschneiden als reines MC, «weil viele Integranden <i>effektiv niedrigdimensional</i> sind» — die tatsächliche Variabilität steckt dann nur in wenigen Richtungen.</p>",
       "skriptRef": {
-        "abschnitt": "5.9",
-        "seite": 190,
-        "nummer": "Bem. 5.9.9"
+        "abschnitt": "5.10",
+        "seite": 212,
+        "nummer": "Bem. 5.10.13"
       }
     },
     {
@@ -585,7 +585,7 @@
       "erklaerung": "<p>Bemerkung 5.8.23 begründet es genau so: eine Simulation besteht aus physikalischen Modellen, mathematischen Vereinfachungen, Approximationen, Algorithmen und Implementierungen. «Wenn man eine Diskrepanz mit dem physikalischen Experiment oder mit Erwartungen hat […] muss man im Stande sein, die Berechnungen zu wiederholen, um eben den Fehler zu suchen. Ernsthafte wissenschaftliche Arbeit muss immer reproduzierbar sein (sonst grenzt es an Schamanismus).»</p><p>Praktische Folgerungen aus derselben Bemerkung: gute und erprobte Generatoren verwenden, bei wichtigen Rechnungen die Ergebnisse mit <b>verschiedenen</b> Generatoren gegenprüfen, und stets die neuesten nehmen — «da ist <code>numpy</code> ziemlich gut». Deshalb steht in jedem Code des Kapitels <code>rng = np.random.default_rng(seed_value)</code>.</p><p>Das Skript räumt in einer Fussnote ein, dass Ergebnisse von teuren Supercomputern «aus rein physikalischen Gründen oft nicht reproduzierbar sein» können.</p>",
       "skriptRef": {
         "abschnitt": "5.8",
-        "seite": 179,
+        "seite": 191,
         "nummer": "Bem. 5.8.23"
       }
     }
@@ -597,7 +597,7 @@
       "quelle": "codeexpert/Einfaches Monte-Carlo Vergleich - Student attempt.rtf",
       "skriptRef": {
         "abschnitt": "5.8",
-        "seite": 170,
+        "seite": 182,
         "nummer": "Monte-Carlo-Quadratur, Varianzreduktion"
       },
       "braucht": [
@@ -701,7 +701,7 @@
       "quelle": "codeexpert/Homogen geladenes Quadrat in kartesischen Koordinaten - Student attempt.rtf",
       "skriptRef": {
         "abschnitt": "5.7",
-        "seite": 154,
+        "seite": 166,
         "nummer": "Quadratur in $\\mathbb{R}^d$, Tensorprodukt-Regeln"
       },
       "braucht": [
@@ -803,7 +803,7 @@
       "quelle": "codeexpert/Quadraturformeln auf einem Referenzdreick - Student attempt.rtf",
       "skriptRef": {
         "abschnitt": "5.7",
-        "seite": 158,
+        "seite": 169,
         "nummer": "Quadratur in $\\mathbb{R}^d$ auf Simplizes"
       },
       "braucht": [
@@ -919,5 +919,9 @@
   "aufgabenUebersicht": {
     "moodle": 16,
     "codeexpert": 3
+  },
+  "aufschrieb": {
+    "datei": "wochenplan_aufschrieb/AlleAufschriebe.pdf",
+    "seiten": "142–188"
   }
 }

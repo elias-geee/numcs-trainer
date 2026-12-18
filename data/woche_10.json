@@ -1,10 +1,10 @@
 {
   "woche": 10,
-  "titel": "Numerische lineare Algebra I",
+  "titel": "Numerische lineare Algebra I: LU, QR, dünnbesetzte Matrizen",
   "status": "nur_zusammenfassung",
   "skript": {
-    "kapitel": "7.1.1–7.1.2",
-    "seiten": "234–254"
+    "kapitel": "7.2–7.5",
+    "seiten": "256–334"
   },
   "vorlage": "wochenplan/Vorlage10_ILAp1.pdf",
   "einleitung": "<p>Kapitel 7 heisst im Skript ausdrücklich «<b>Intermezzo</b> über (numerische) lineare Algebra» — es ist das Werkzeugkapitel, auf das die Ausgleichsrechnung in Kapitel 8 aufbaut. Zwei Fragen ziehen sich durch:</p><p><b>1. Wie löst man $\\mathbf{A}\\mathbf{x}=\\mathbf{b}$ effizient?</b> Antwort: zerlegen. Die teure Arbeit steckt in der Faktorisierung ($\\mathcal{O}(n^{3})$), das Lösen danach ist billig ($\\mathcal{O}(n^{2})$) — also zerlegt man einmal und verwendet die Faktoren wieder.</p><p><b>2. Wie löst man es <i>genau</i>?</b> Hier trennen sich die Wege. Die LU-Zerlegung arbeitet mit Dreiecksmatrizen und kann dabei die Kondition verderben — die Wilkinson-Matrix führt sie vor. Die QR-Zerlegung benutzt ausschliesslich <b>normerhaltende</b> Transformationen (Spiegelungen, Drehungen, Permutationen) und lässt die Konditionszahl deshalb unverändert. Sie kostet rund das Doppelte und ist das jeden Franken wert, sobald es kritisch wird.</p><p>Dazwischen steht die zentrale Begriffsunterscheidung des ganzen Kurses: <b>Kondition</b> ist eine Eigenschaft des Problems, <b>Stabilität</b> eine des Algorithmus. Die Wilkinson-Matrix ist gut konditioniert und bringt Gauss trotzdem zu Fall; eine schlecht konditionierte Matrix bringt auch der beste Algorithmus nicht zum Reden.</p>",
@@ -244,7 +244,7 @@
       },
       "typ": "numeric-multi",
       "thema": "Kosten der LU-Zerlegung",
-      "frageHtml": "<p>Für eine $100\\times100$-Matrix: wie viele Operationen kostet die LU-Zerlegung, wie viele die Vorwärts- <b>und</b> Rückwärtssubstitution zusammen, und um welchen Faktor ist die Zerlegung teurer? (Die Formeln aus Bem. 7.1.13, exakt — keine Näherung durch $n^{3}/3$.)</p>",
+      "frageHtml": "<p>Für eine $100\\times100$-Matrix: wie viele Operationen kostet die LU-Zerlegung, wie viele die Vorwärts- <b>und</b> Rückwärtssubstitution zusammen, und um welchen Faktor ist die Zerlegung teurer? (Die Formeln aus Bem. 7.4.2, exakt — keine Näherung durch $n^{3}/3$.)</p>",
       "felder": [
         {
           "label": "\\text{LU-Zerlegung}",
@@ -269,11 +269,11 @@
         }
       ],
       "loesungsStatus": "eigene",
-      "erklaerung": "<p>$\\tfrac13n(n-1)(n-2)=\\tfrac13\\cdot100\\cdot99\\cdot98=323\\,400$ für die Zerlegung, $\\tfrac12n(n-1)=4\\,950$ je Substitution, zusammen $9\\,900$.</p><p>Der Faktor $32.67$ ist die eigentliche Aussage und wächst linear mit $n$: bei $n=1000$ sind es schon $334$. Daher die Regel aus Bem. 7.1.16 — bei mehreren rechten Seiten einmal zerlegen und die Faktoren aufheben (<code>lu_factor</code>/<code>lu_solve</code>), nicht für jede rechte Seite neu eliminieren.</p><p>Zur Kontrolle der Grössenordnung: $\\tfrac{n^{3}}{3}=333\\,333$, also rund 3 % über dem exakten Wert — die Näherung ist für grosse $n$ völlig in Ordnung.</p>",
+      "erklaerung": "<p>$\\tfrac13n(n-1)(n-2)=\\tfrac13\\cdot100\\cdot99\\cdot98=323\\,400$ für die Zerlegung, $\\tfrac12n(n-1)=4\\,950$ je Substitution, zusammen $9\\,900$.</p><p>Der Faktor $32.67$ ist die eigentliche Aussage und wächst linear mit $n$: bei $n=1000$ sind es schon $334$. Daher die Regel aus Bem. 7.4.5 — bei mehreren rechten Seiten einmal zerlegen und die Faktoren aufheben (<code>lu_factor</code>/<code>lu_solve</code>), nicht für jede rechte Seite neu eliminieren.</p><p>Zur Kontrolle der Grössenordnung: $\\tfrac{n^{3}}{3}=333\\,333$, also rund 3 % über dem exakten Wert — die Näherung ist für grosse $n$ völlig in Ordnung.</p>",
       "skriptRef": {
-        "abschnitt": "7.1.2",
-        "seite": 238,
-        "nummer": "Bem. 7.1.13"
+        "abschnitt": "7.4.1",
+        "seite": 267,
+        "nummer": "Bem. 7.4.2"
       }
     },
     {
@@ -294,9 +294,9 @@
       "loesungsStatus": "eigene",
       "erklaerung": "<p>Das Skript ist hier ungewöhnlich deutlich: «Aufgrund der Instabilitäten (und der Rechenzeiten) ist die Berechnung der Inversen einer Matrix <b>immer</b> zu vermeiden.»</p><p>Entscheidend ist die Unterscheidung zweier Fehlermasse. Bei schlechter Kondition ist der <b>Fehler</b> $\\|\\mathbf{x}-\\mathbf{x}^{*}\\|$ zwangsläufig gross — daran kann kein Algorithmus etwas ändern, das liegt am Problem. Das <b>Residuum</b> $\\|\\mathbf{A}\\mathbf{x}-\\mathbf{b}\\|$ dagegen kann klein bleiben, und die LU-Zerlegung schafft das auch (Abb. 7.1.23). Die explizite Inverse wirft selbst das weg.</p><p>Dazu kommt der Preis: die Inverse kostet rund drei LU-Zerlegungen — man löst ja $n$ Systeme mit den Einheitsvektoren als rechten Seiten.</p><p>Option 3 ist falsch: schlecht konditioniert heisst nicht singulär. Die Inverse existiert, sie ist nur gross und schwer genau zu berechnen.</p>",
       "skriptRef": {
-        "abschnitt": "7.1.2",
-        "seite": 241,
-        "nummer": "Abb. 7.1.23"
+        "abschnitt": "7.4.1",
+        "seite": 270,
+        "nummer": "Abb. 7.4.12"
       }
     },
     {
@@ -333,9 +333,9 @@
       "loesungsStatus": "eigene",
       "erklaerung": "<p>$\\operatorname{cond}_2=\\sigma_{\\max}/\\sigma_{\\min}$. Für $\\mathbf{A}$ sind die Singulärwerte $3.618$ und $1.382$, also $\\operatorname{cond}_2\\approx2.618$ — eine makellos konditionierte Matrix.</p><p>$\\mathbf{B}$ sieht harmlos aus, hat aber zwei fast identische Spalten. $\\operatorname{cond}_2\\approx4\\cdot10^{4}$: in doppelter Genauigkeit ($\\approx16$ Stellen) bleiben noch rund $11$ verlässliche Stellen. Mit $1{.}000001$ statt $1{.}0001$ wären es $10^{6}$ und nur noch $10$ Stellen.</p><p>Zur Kontrolle: in NumPy ist das <code>np.linalg.cond(A)</code>, und das benutzt intern die SVD (Bem. 7.1.51).</p><p>Die Faustregel aus Woche 1 gilt unverändert: $\\operatorname{cond}=10^{k}$ kostet rund $k$ Dezimalstellen.</p>",
       "skriptRef": {
-        "abschnitt": "7.1.2",
-        "seite": 239,
-        "nummer": "Def. 7.1.18, Bem. 7.1.19"
+        "abschnitt": "7.4.1",
+        "seite": 268,
+        "nummer": "Def. 7.4.7, Bem. 7.4.8"
       }
     },
     {
@@ -356,9 +356,9 @@
       "loesungsStatus": "eigene",
       "erklaerung": "<p>«Die Multiplikation von links mit der Givens-Rotation $\\mathbf{G}_{jk}$ modifiziert <b>nur die Elemente aus den Zeilen $j$ und $k$</b>. Für jede Spalte sind so viele Givens-Rotationen nötig, wie es Einträge gibt, die nicht null sind.»</p><p>Bei einer dünn besetzten Matrix sind das sehr wenige. Eine Householder-Spiegelung dagegen fasst die <i>ganze</i> Spalte an — sie würde die vorhandenen Nullen durch allgemeine Werte ersetzen (<b>Fill-in</b>) und die Dünnbesetztheit zerstören, die man gerade ausnutzen wollte.</p><p>Option 1 beschreibt den echten Vorteil von Householder korrekt, zieht aber den falschen Schluss: bei einer <i>vollbesetzten</i> Matrix ist «eine Transformation pro Spalte» tatsächlich das Argument, bei dünner Besetzung nicht. Option 3 ist falsch — beide sind orthogonal und lassen die Kondition unverändert (Bem. 7.1.24). Zum Speicher: eine Givens-Rotation lässt sich als Tripel $(i,j,\\rho)$ ablegen, «was effizient ist, falls die Matrix dünn besetzt ist» (Bem. 7.1.33).</p>",
       "skriptRef": {
-        "abschnitt": "7.1.2",
-        "seite": 246,
-        "nummer": "(7.1.2), Bem. 7.1.33/7.1.35"
+        "abschnitt": "7.4.2",
+        "seite": 275,
+        "nummer": "(7.4.1), Bem. 7.4.22/7.4.24"
       }
     },
     {
@@ -379,9 +379,9 @@
       "loesungsStatus": "eigene",
       "erklaerung": "<p>Das Skript hebt es eigens als «Achtung» hervor: «<code>scipy.linalg.lu</code> liefert $\\mathbf{A}=\\mathbf{P}\\mathbf{L}\\mathbf{U}$, <b>andere Software eventuell</b> $\\mathbf{P}\\mathbf{A}=\\mathbf{L}\\mathbf{U}$.»</p><p>Die beiden Konventionen unterscheiden sich um eine Inversion: aus $\\mathbf{A}=\\mathbf{P}\\mathbf{L}\\mathbf{U}$ folgt $\\mathbf{P}^{-1}\\mathbf{A}=\\mathbf{P}^{T}\\mathbf{A}=\\mathbf{L}\\mathbf{U}$. Wer die falsche Richtung permutiert, bekommt eine Lösung, die keinen Fehler wirft und trotzdem falsch ist — die unangenehmste Sorte Bug.</p><p>Die Probe kostet eine Zeile: <code>np.allclose(P @ L @ U, A)</code>.</p><p>Für das Lösen umgeht man die Falle am besten ganz und nimmt <code>lu_factor</code> zusammen mit <code>lu_solve</code> — die passen per Konstruktion zueinander.</p>",
       "skriptRef": {
-        "abschnitt": "7.1.2",
-        "seite": 239,
-        "nummer": "Lemma 7.1.15"
+        "abschnitt": "7.4.1",
+        "seite": 268,
+        "nummer": "Lemma 7.4.4"
       }
     },
     {
@@ -418,9 +418,9 @@
       "loesungsStatus": "eigene",
       "erklaerung": "<p>$m^{2}n=2000^{2}\\cdot50=2\\cdot10^{8}$, $mn^{2}=2000\\cdot50^{2}=5\\cdot10^{6}$, Verhältnis $m/n=40$.</p><p>Bei «langen, schmalen» Matrizen — und genau die treten in der Ausgleichsrechnung auf, Woche 12 — ist das der Unterschied zwischen einer Sekunde und einer Minute. Dazu kommt der Speicher: die volle Variante baut eine $2000\\times2000$-Matrix $\\mathbf{Q}$ auf (32 MB in double), die sparsame nur $2000\\times50$ (0.8 MB).</p><p>Und $\\mathbf{Q}$ wird meist gar nicht gebraucht — für die Normalengleichungen genügt $\\mathbf{R}$, dafür gibt es <code>mode='r'</code>.</p><p>Merkhilfe: in beiden Ausdrücken steht die <i>kleinere</i> Dimension als Faktor, die <i>grössere</i> quadriert — und bei «economic» ist es umgekehrt.</p>",
       "skriptRef": {
-        "abschnitt": "7.1.2",
-        "seite": 247,
-        "nummer": "Bsp. 7.1.30, Abb. 7.1.32"
+        "abschnitt": "7.4.2",
+        "seite": 276,
+        "nummer": "Bsp. 7.4.19, Abb. 7.4.21"
       }
     },
     {
@@ -441,8 +441,8 @@
       "loesungsStatus": "eigene",
       "erklaerung": "<p>Die ersten drei Aussagen stehen so im Skript. Die vierte ist falsch: gebraucht wird <b>positive Definitheit</b>, nicht nur Symmetrie. Sonst wird ein $D_{ii}$ negativ und $\\sqrt{D_{ii}}$ ist nicht mehr reell.</p><p>Genau das macht Cholesky zum saubersten <b>Test auf positive Definitheit</b>: man versucht die Zerlegung, und wenn sie fehlschlägt, ist die Matrix nicht s.p.d. Das ist deutlich billiger und zuverlässiger, als alle Eigenwerte zu berechnen.</p><p>Zum Ursprung der Formel: man schreibt die LU-Zerlegung so um, dass die Pivote in einer Diagonalmatrix isoliert sind, $\\mathbf{A}=\\mathbf{L}\\mathbf{D}\\mathbf{L}^{H}$, und zieht die Wurzel. Für symmetrische, aber indefinite Matrizen gibt es stattdessen die $\\mathbf{L}\\mathbf{D}\\mathbf{L}^{T}$-Zerlegung mit $2\\times2$-Blöcken in $\\mathbf{D}$ — die kommt ohne Wurzeln aus.</p>",
       "skriptRef": {
-        "abschnitt": "7.1.2",
-        "seite": 242,
+        "abschnitt": "7.4.1",
+        "seite": 271,
         "nummer": "Abschnitt 1a)"
       }
     },
@@ -464,9 +464,9 @@
       "loesungsStatus": "eigene",
       "erklaerung": "<p>Das ist die saubere Trennung von <b>Kondition</b> (Eigenschaft des Problems) und <b>Stabilität</b> (Eigenschaft des Algorithmus) — und die Wilkinson-Matrix ist das Lehrbuchbeispiel dafür, dass die beiden auseinanderfallen können.</p><p>Bei der Elimination verdoppeln sich die Einträge der letzten Spalte in jedem Schritt; $\\mathbf{U}$ enthält am Ende Zahlen der Grössenordnung $2^{n-1}$. Bei $n=60$ ist das bereits $5\\cdot10^{17}$ und damit grösser als der Kehrwert der Maschinengenauigkeit — die kleinen Einträge gehen in der Addition verloren. Dieses <b>Wachstum der Zwischenergebnisse</b> ist der ganze Mechanismus.</p><p>Die QR-Zerlegung macht den Fehler nicht mit, weil orthogonale Transformationen die Norm erhalten — die Zwischenergebnisse können gar nicht wachsen (Bem. 7.1.24).</p><p>Das Skript fügt beruhigend hinzu, dass solche Matrizen in der Praxis kaum vorkommen: «<i>Anyone that unlucky has already been run over by a bus!</i>» Warum sich die Gauss-Elimination praktisch immer stabil verhält, ist «heute noch eine offene Frage».</p>",
       "skriptRef": {
-        "abschnitt": "7.1.2",
-        "seite": 240,
-        "nummer": "Bsp. 7.1.20, Abb. 7.1.21"
+        "abschnitt": "7.4.1",
+        "seite": 269,
+        "nummer": "Bsp. 7.4.9, Abb. 7.4.10"
       }
     },
     {
@@ -487,9 +487,9 @@
       "loesungsStatus": "eigene",
       "erklaerung": "<p>$\\mathbf{Q}^{T}\\mathbf{Q}=\\mathbf{I}_n$ gilt immer, wenn die Spalten orthonormal sind — das ist genau die Definition, Eintrag für Eintrag nachgerechnet (Bem. 7.1.4). Daraus folgt sofort die Normerhaltung (Bem. 7.1.5).</p><p>$\\mathbf{Q}\\mathbf{Q}^{T}=\\mathbf{I}_m$ gilt dagegen <b>nur für quadratisches $\\mathbf{Q}$</b>. Bei $m&gt;n$ ist das unmöglich: $\\mathbf{Q}\\mathbf{Q}^{T}$ hat Rang $n&lt;m$ und kann die Einheitsmatrix gar nicht sein. Die Formel $\\mathbf{Q}^{-1}=\\mathbf{Q}^{H}$ im Skript steht deshalb ausdrücklich unter dem Vorbehalt «Wenn $\\mathbf{Q}$ quadratisch ist».</p><p>Option 4 beschreibt, was $\\mathbf{Q}\\mathbf{Q}^{T}$ stattdessen ist: ein <b>Projektor</b> mit $(\\mathbf{Q}\\mathbf{Q}^{T})^{2}=\\mathbf{Q}\\mathbf{Q}^{T}$. Diese Matrix taucht in Woche 12 wieder auf — sie projiziert die rechte Seite auf den Spaltenraum und löst damit das lineare Ausgleichsproblem.</p><p>Praktisch heisst das: bei <code>mode='economic'</code> bekommt man ein $\\mathbf{Q}$, das man nicht einfach transponieren darf, um zu invertieren.</p>",
       "skriptRef": {
-        "abschnitt": "7.1.1",
-        "seite": 234,
-        "nummer": "Bem. 7.1.4–7.1.5"
+        "abschnitt": "7.2",
+        "seite": 256,
+        "nummer": "Bem. 7.2.4–7.2.5"
       }
     },
     {
@@ -508,13 +508,17 @@
       ],
       "loesung": 1,
       "loesungsStatus": "eigene",
-      "erklaerung": "<p>Das Skript: «Dieser Algorithmus ist aber <b>instabil</b>; deswegen berechnet man $\\mathbf{q}_1,\\dots,\\mathbf{q}_n$ numerisch mit dem <b>modifizierten</b> Gram-Schmidt-Algorithmus.» Und zur Ursache: «Der Gram-Schmidt-Algorithmus verwendet Dreiecksmatrizen, um eine orthogonale Basis zu finden. Dabei kann sich eine schlecht konditionierte Matrix so auswirken, dass das Resultat <b>gar keine orthogonale Basis</b> ist.»</p><p>Der Mechanismus ist Auslöschung: $\\mathbf{a}_k$ und seine Projektion auf die bisherigen $\\mathbf{q}_j$ sind bei fast linear abhängigen Spalten fast gleich gross, und ihre Differenz verliert dann die führenden Stellen — das Thema von Woche 1.</p><p>Abb. 7.1.34 misst es an einer Vandermonde-Matrix: $\\|\\mathbf{I}-\\mathbf{Q}^{T}\\mathbf{Q}\\|_2$ steigt beim klassischen Verfahren bis auf $1$ (also völliger Verlust der Orthogonalität), während Householder bei $10^{-15}$ bleibt.</p><p>Option 4 trifft nicht zu — Gram-Schmidt ist sogar etwas <i>billiger</i>. Es geht allein um Stabilität. Und Bem. 7.1.35 nennt auch den verbleibenden Vorteil: man «kann früher aufhören und hat schon die ersten orthogonalen Spalten».</p>",
+      "erklaerung": "<p>Das Skript: «Dieser Algorithmus ist aber <b>instabil</b>; deswegen berechnet man $\\mathbf{q}_1,\\dots,\\mathbf{q}_n$ numerisch mit dem <b>modifizierten</b> Gram-Schmidt-Algorithmus.» Und zur Ursache: «Der Gram-Schmidt-Algorithmus verwendet Dreiecksmatrizen, um eine orthogonale Basis zu finden. Dabei kann sich eine schlecht konditionierte Matrix so auswirken, dass das Resultat <b>gar keine orthogonale Basis</b> ist.»</p><p>Der Mechanismus ist Auslöschung: $\\mathbf{a}_k$ und seine Projektion auf die bisherigen $\\mathbf{q}_j$ sind bei fast linear abhängigen Spalten fast gleich gross, und ihre Differenz verliert dann die führenden Stellen — das Thema von Woche 1.</p><p>Abb. 7.4.23 misst es an einer Vandermonde-Matrix: $\\|\\mathbf{I}-\\mathbf{Q}^{T}\\mathbf{Q}\\|_2$ steigt beim klassischen Verfahren bis auf $1$ (also völliger Verlust der Orthogonalität), während Householder bei $10^{-15}$ bleibt.</p><p>Option 4 trifft nicht zu — Gram-Schmidt ist sogar etwas <i>billiger</i>. Es geht allein um Stabilität. Und Bem. 7.4.24 nennt auch den verbleibenden Vorteil: man «kann früher aufhören und hat schon die ersten orthogonalen Spalten».</p>",
       "skriptRef": {
-        "abschnitt": "7.1.1",
-        "seite": 236,
-        "nummer": "Bem. 7.1.10, Bem. 7.1.35, Abb. 7.1.34"
+        "abschnitt": "7.3",
+        "seite": 262,
+        "nummer": "Thm. 7.3.1, Bem. 7.4.24, Abb. 7.4.23"
       }
     }
   ],
-  "codeexpert": []
+  "codeexpert": [],
+  "aufschrieb": {
+    "datei": "wochenplan_aufschrieb/AlleAufschriebe.pdf",
+    "seiten": "216–253"
+  }
 }

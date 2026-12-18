@@ -4,7 +4,7 @@
   "status": "vollstaendig",
   "skript": {
     "kapitel": "1.2–1.3",
-    "seiten": "21–40"
+    "seiten": "21–41"
   },
   "vorlage": "wochenplan/Vorlage02_RechenaufwandMatrizen.pdf",
   "aufgabenUebersicht": {
@@ -313,7 +313,7 @@
       "erklaerung": "<p>Skalarprodukt in $\\mathbb{R}^{n}$: $n$ Multiplikationen, aber nur $n-1$ Additionen — bei $n$ Summanden braucht man $n-1$ Pluszeichen. Mit $n=1000$ also $1000$ und $999$.</p><p>Matrixprodukt $\\mathbf{A}\\in\\mathbb{R}^{m,n}$, $\\mathbf{B}\\in\\mathbb{R}^{n,p}$: jedes der $mp$ Ergebniselemente ist ein Skalarprodukt der Länge $n$, also $mnp$ Multiplikationen und $(n-1)mp$ Additionen. Mit $m=4$, $n=5$, $p=3$: $4\\cdot 5\\cdot 3=60$ und $4\\cdot 4\\cdot 3=48$. Die Komplexität ist $\\mathcal{O}(mnp)$.</p>",
       "skriptRef": {
         "abschnitt": "1.3",
-        "seite": 36,
+        "seite": 37,
         "nummer": "Tabelle in Bem. 1.3.15"
       }
     },
@@ -336,7 +336,7 @@
       "erklaerung": "<p>Bem. 1.3.7: von <b>links</b> skaliert eine Diagonalmatrix die <b>Zeilen</b>, von <b>rechts</b> die <b>Spalten</b> — beides ist im Allgemeinen verschieden, Diagonalmatrizen kommutieren nur untereinander. Damit NumPy die Diagonale über die Zeilen verteilt, muss der 1D-Vektor mit <code>[:, np.newaxis]</code> zur Spalte der Form $(n,1)$ werden; ohne diesen Index skaliert man die Spalten. <code>D.diagonal()</code> ist dabei ein View und kostet keine Kopie. Und nein: NumPy erkennt die Struktur <b>nicht</b> — genau das ist Bem. 1.3.8, «Denken vor Rechnen!»</p>",
       "skriptRef": {
         "abschnitt": "1.3",
-        "seite": 33,
+        "seite": 34,
         "nummer": "Bem. 1.3.7–1.3.8, Bsp. 1.3.9"
       }
     },
@@ -378,7 +378,7 @@
       "erklaerung": "<p><b>Rang 1</b> (Bsp. 1.3.17): $\\bigl(\\mathbf{a}\\mathbf{b}^{T}\\bigr)\\mathbf{x}$ baut die volle $m\\times n$-Matrix auf, also $\\mathcal{O}(mn)=\\mathcal{O}(n^{2})$. Umgeklammert ist $\\mathbf{b}^{T}\\mathbf{x}$ ein Skalarprodukt ($n$ Multiplikationen) und das Skalieren von $\\mathbf{a}$ kostet $m$ weitere — zusammen $\\mathcal{O}(m+n)=\\mathcal{O}(n)$. Die Rechnung ist dieselbe, nur anders geklammert.</p><p><b>Kronecker</b> (Bsp. 1.3.22): $\\mathbf{A}\\otimes\\mathbf{B}$ ist eine $n^{2}\\times n^{2}$-Matrix; aufbauen und multiplizieren kostet $\\mathcal{O}(m\\cdot n\\cdot l\\cdot k)=\\mathcal{O}(n^{4})$ — und ebenso viel Speicher. Liest man $\\mathbf{x}$ dagegen blockweise als Matrix $\\mathbf{X}\\in\\mathbb{R}^{n,n}$ und rechnet $\\mathbf{A}\\mathbf{X}\\mathbf{B}^{T}$, sind es zwei gewöhnliche Matrixprodukte, also $\\mathcal{O}(n^{3})$.</p>",
       "skriptRef": {
         "abschnitt": "1.3",
-        "seite": 37,
+        "seite": 38,
         "nummer": "Bsp. 1.3.17, Bsp. 1.3.22"
       }
     },
@@ -401,7 +401,7 @@
       "erklaerung": "<p>Zeile $i$ von $\\mathbf{T}$ hat Einsen ab Spalte $i$, also ist $(\\mathbf{T}\\mathbf{v})_i=v_i+v_{i+1}+\\dots+v_n$ — die Teilsumme <b>von hinten</b>. <code>np.cumsum</code> summiert von vorne, deshalb dreht man den Vektor erst um, kumuliert, und dreht das Ergebnis wieder zurück. Genau das macht aus $\\mathcal{O}(n^{2})$ ein $\\mathcal{O}(n)$ und ist der Kern von Bsp. 1.3.19: $\\operatorname{triu}(\\mathbf{a}\\mathbf{b}^{T})\\mathbf{x}=\\operatorname{diag}(\\mathbf{a})\\bigl(\\mathbf{T}\\bigl(\\operatorname{diag}(\\mathbf{b})\\mathbf{x}\\bigr)\\bigr)$. Für $p$ Spalten wiederholt man das $p$-mal und landet bei $\\mathcal{O}(n\\cdot p)$ statt $\\mathcal{O}(pn^{2})$.</p>",
       "skriptRef": {
         "abschnitt": "1.3",
-        "seite": 38,
+        "seite": 39,
         "nummer": "Bsp. 1.3.19"
       }
     },
@@ -424,7 +424,7 @@
       "erklaerung": "<p>$\\mathbf{x}$ zerfällt in $n$ Blöcke der Länge $k$ — die Anzahl Blöcke ist die Spaltenzahl von $\\mathbf{A}$, die Blocklänge die Spaltenzahl von $\\mathbf{B}$. Jeder Block wird eine <b>Zeile</b> von $\\mathbf{X}\\in\\mathbb{R}^{n,k}$ (NumPys Standardreihenfolge, zeilenweise). Dann ist Zeile $j$ von $\\mathbf{X}\\mathbf{B}^{T}$ gerade $(\\mathbf{B}\\mathbf{x}^{j})^{T}$ — alle kleinen Produkte auf einmal — und die Multiplikation mit $\\mathbf{A}$ von links kombiniert sie so, wie es die Blockzeilen von $\\mathbf{A}\\otimes\\mathbf{B}$ verlangen. Also $(\\mathbf{A}\\otimes\\mathbf{B})\\mathbf{x}=\\operatorname{vec}(\\mathbf{A}\\mathbf{X}\\mathbf{B}^{T})$, zeilenweise aufgefaltet. Option a vertauscht die Rollen von $\\mathbf{A}$ und $\\mathbf{B}$, Option d vergisst die Transponierung von $\\mathbf{B}$ und faltet spaltenweise auf.</p>",
       "skriptRef": {
         "abschnitt": "1.3",
-        "seite": 39,
+        "seite": 40,
         "nummer": "Def. 1.3.21, Bsp. 1.3.22"
       }
     },
@@ -460,7 +460,7 @@
       "erklaerung": "<p>Nach Def. 1.3.21 ist $\\mathbf{A}\\otimes\\mathbf{B}$ für $\\mathbf{A}\\in\\mathbb{R}^{m,n}$ und $\\mathbf{B}\\in\\mathbb{R}^{l,k}$ eine $(ml)\\times(nk)$-Matrix — hier also $(3\\cdot 5)\\times(4\\cdot 2)=15\\times 8$. Man setzt pro Eintrag von $\\mathbf{A}$ eine ganze Kopie von $\\mathbf{B}$ ein.</p><p>Speicher: $4096^{2}\\cdot 8\\ \\text{Byte}=134\\,217\\,728\\ \\text{Byte}=128\\ \\text{MiB}$. Das ist der Grund, warum die CodeExpert-Aufgaben dieser Woche in der Browser-Variante verkleinert sind — und warum man das Kronecker-Produkt oder $\\operatorname{triu}(\\mathbf{A}\\mathbf{B}^{T})$ gar nicht erst aufbaut: der Speicher ist oft die härtere Schranke als die Rechenzeit.</p>",
       "skriptRef": {
         "abschnitt": "1.3",
-        "seite": 39,
+        "seite": 40,
         "nummer": "Def. 1.3.21"
       }
     }
@@ -472,7 +472,7 @@
       "quelle": "codeexpert/Multiplikation mit einer Diagonalmatrix - Student attempt.rtf",
       "skriptRef": {
         "abschnitt": "1.3",
-        "seite": 33,
+        "seite": 34,
         "nummer": "Bem. 1.3.7/1.3.8, Bsp. 1.3.9, Abb. 1.3.10"
       },
       "braucht": [
@@ -524,7 +524,7 @@
       "quelle": "codeexpert/Multiplikation mit dem Kronecker Produkt - Student attempt.rtf",
       "skriptRef": {
         "abschnitt": "1.3",
-        "seite": 39,
+        "seite": 40,
         "nummer": "Def. 1.3.21, Bsp. 1.3.22, Abb. 1.3.23"
       },
       "braucht": [
@@ -589,7 +589,7 @@
       "quelle": "codeexpert/Multiplikation mit dem oberen Teil einer Matrix von kleinem Rang - Student attempt .rtf",
       "skriptRef": {
         "abschnitt": "1.3",
-        "seite": 37,
+        "seite": 38,
         "nummer": "Bsp. 1.3.19, Abb. 1.3.20"
       },
       "braucht": [
@@ -667,7 +667,7 @@
       "quelle": "codeexpert/Effiziente Konstruktion einer Vandermonde Matrix - Student attempt .rtf",
       "skriptRef": {
         "abschnitt": "1.3",
-        "seite": 33,
+        "seite": 34,
         "nummer": "Bem. 1.3.8 (Denken vor Rechnen), Bsp. 1.3.9"
       },
       "braucht": [
@@ -711,5 +711,9 @@
         "pruefcode": "import numpy as np\n\n# --- (a) rechteckig und aequidistant, wie im Original ---\nmq, nq = 7, 5\nt = np.linspace(0.0, 1.0, mq)          # die Funktionen lesen t als globale Groesse\nref = np.vander(t, nq, increasing=True)   # unabhaengig nachgerechnet\n\nZd = np.asarray(dirZ(np.ones((mq, nq))))\nZi = np.asarray(indirZ(np.ones((mq, nq))))\n\nassert Zd.shape == (mq, nq), f'dirZ liefert die Form {Zd.shape} statt {(mq, nq)}'\nassert Zi.shape == (mq, nq), f'indirZ liefert die Form {Zi.shape} statt {(mq, nq)}'\nassert np.allclose(Zd, ref), 'dirZ muss die Vandermonde-Matrix Z[i,j] = t_i**j liefern'\nassert np.allclose(Zi, ref), 'indirZ muss dieselbe Vandermonde-Matrix liefern'\nassert np.allclose(Zd, Zi), 'beide Konstruktionen muessen uebereinstimmen'\nassert np.allclose(Zd[:, 0], 1.0), 'die erste Spalte ist t**0, also lauter Einsen'\nassert not np.allclose(Zd[:, 1], 1.0), 'die zweite Spalte ist t selbst, nicht konstant 1'\n\n# --- (b) andere, nicht aequidistante Stuetzstellen und mehr Spalten als Zeilen ---\nt = np.array([0.3, 1.2, 2.0, 0.7, 1.5, 0.4])\nmq, nq = 6, 9\nref2 = np.vander(t, nq, increasing=True)\nassert np.allclose(np.asarray(dirZ(np.ones((mq, nq)))), ref2), 'dirZ: zweite Stuetzstellenmenge'\nassert np.allclose(np.asarray(indirZ(np.ones((mq, nq)))), ref2), 'indirZ: zweite Stuetzstellenmenge'\n\n# --- (c) die Rekursion muss wirklich spaltenweise fortschreiten ---\nZc = np.asarray(indirZ(np.ones((mq, nq))))\nfor j in range(1, nq):\n    assert np.allclose(Zc[:, j], Zc[:, j - 1] * t), f'Spalte {j} entsteht nicht aus Spalte {j - 1}'\n"
       }
     }
-  ]
+  ],
+  "aufschrieb": {
+    "datei": "wochenplan_aufschrieb/AlleAufschriebe.pdf",
+    "seiten": "17–33"
+  }
 }

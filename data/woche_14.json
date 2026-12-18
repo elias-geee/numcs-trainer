@@ -4,7 +4,7 @@
   "status": "nur_zusammenfassung",
   "skript": {
     "kapitel": "8.3",
-    "seiten": "298–322"
+    "seiten": "362–382"
   },
   "vorlage": "wochenplan/Vorlage14_DNNs_p1.pdf",
   "einleitung": "<p>Die letzte Woche ordnet ein, was im Machine Learning gross geworden ist: «Deep Neural Networks sind ein Konstrukt, das im Machine Learning verwendet wird und einen <b>Spezialfall der Ausgleichsrechnung</b> darstellt.»</p><p>Ein DNN ist eine Modellfunktion $f^{\\star}(t;\\theta)$ — eine Verkettung affiner Abbildungen und einfacher nichtlinearer Aktivierungen — die man per nichtlinearer Ausgleichsrechnung an Daten anpasst. Die Werkzeuge sind die aus Woche 13: Gradient, Kettenregel, ADAM.</p><p>Drei Dinge machen den Unterschied:</p><ul><li><b>Backpropagation</b> — die Kettenregel so ausgewertet, dass alle Ableitungen exakt und in <i>linearer</i> Zeit entstehen. «Finite Differenzen wären ungenau und numerisch sehr instabil und zudem quadratisch in der Anzahl Gewichte, was die Verwendung tiefer Netze verunmöglichen würde.»</li><li><b>Unterbestimmtheit</b> — DNNs arbeiten bei $D\\gg M$, also mit mehr Parametern als Daten. Damit verschiebt sich die Frage von «welche Lösung» zu «welche Lösung verallgemeinert».</li><li><b>Bewusst wenig Genauigkeit</b> — nach dreizehn Wochen Kampf um die letzte Stelle rechnet man hier absichtlich mit halber Präzision, weil der Datenfehler ohnehin dominiert.</li></ul><p>Am Schluss steht mit den PINNs ein Verfahren, das die Differentialgleichung selbst zur Zielfunktion macht — gebaut aus Ausgleichsrechnung, Kettenregel und Optimierung, also aus dem Material dieses Kurses.</p>",
@@ -216,8 +216,8 @@
       "erklaerung": "<p>Pro Schicht $j$: $d_j\\cdot d_{j-1}$ Gewichte plus $d_j$ Biases, zusammen $d_j(1+d_{j-1})$.</p><p><b>$[1,6,6,3]$:</b> $6(1+1)=12$, $6(1+6)=42$, $3(1+6)=21$ — zusammen $D=75$, genau wie im Skript.</p><p><b>$[1,12,12,3]$:</b> $12\\cdot2=24$, $12\\cdot13=156$, $3\\cdot13=39$ — zusammen $219$.</p><p>Die Verdopplung der Breite hat die Parameterzahl fast <b>verdreifacht</b> ($75\\to219$). Der Grund steckt in der mittleren Schicht: sie wächst <b>quadratisch</b> ($6\\times6\\to12\\times12$), während die Randschichten nur linear wachsen. Schon bei $[1,6,6,3]$ entfallen 42 von 75 Parametern auf diese eine Verbindung.</p><p>Genau deshalb heisst es im Skript: «DNNs sind erfolgreicher, wenn tiefe und breite Netze eingesetzt werden. Dies führt zu <b>riesigen Dimensionen $D$</b> und verlangt nach approximativen Lösungen sehr schwieriger Optimierungsprobleme.»</p>",
       "skriptRef": {
         "abschnitt": "8.3",
-        "seite": 300,
-        "nummer": "S. 300"
+        "seite": 364,
+        "nummer": "S. 364"
       }
     },
     {
@@ -239,8 +239,8 @@
       "erklaerung": "<p>Das Skript nennt beide Gründe in einem Satz: «Finite Differenzen wären ungenau und numerisch sehr instabil und zudem quadratisch in der Anzahl Gewichte, was die Verwendung tiefer Netze <b>verunmöglichen</b> würde.»</p><p><b>Genauigkeit:</b> eine finite Differenz $\\frac{J(\\theta+h)-J(\\theta)}{h}$ leidet unter Auslöschung — das Thema von Woche 1. Backpropagation wertet dagegen die Kettenregel <i>exakt</i> aus; der einzige Fehler ist der Rundungsfehler der Arithmetik.</p><p><b>Aufwand:</b> finite Differenzen brauchen pro Parameter eine zusätzliche Auswertung des ganzen Netzes. Bei $D$ Parametern und Auswertungskosten proportional zur Gewichtszahl ergibt das ein Produkt — quadratisch. Backpropagation liefert <b>alle</b> $D$ Ableitungen in einem einzigen Rückwärtsdurchlauf, der etwa so viel kostet wie ein Vorwärtsdurchlauf.</p><p>Bei Netzen mit Millionen Parametern ist das der Unterschied zwischen machbar und unmöglich. Nicht umsonst schreibt das Skript: «Alle diese Eigenschaften sind notwendig, doch die <b>Backpropagation ist entscheidend</b>.»</p>",
       "skriptRef": {
         "abschnitt": "8.3",
-        "seite": 301,
-        "nummer": "S. 301"
+        "seite": 365,
+        "nummer": "S. 365"
       }
     },
     {
@@ -262,8 +262,8 @@
       "erklaerung": "<p>Wörtlich: «Es ist wichtig zu wissen, dass DNNs am besten für <b>stark unterdeterminierte</b> Systeme funktionieren, d.h. $D\\gg M$, und <b>gar nicht</b> für überdeterminierte Systeme.»</p><p>Das stellt die Logik der Wochen 12 und 13 auf den Kopf. Dort war $m&gt;n$ der Normalfall und das Residuum die interessante Grösse. Hier gibt es unendlich viele $\\theta$, die die Trainingsdaten exakt treffen — das Residuum lässt sich auf null drücken.</p><p>Damit ändert sich die Frage: nicht «welches $\\theta$ passt zu den Daten», sondern «aus der Menge möglicher Lösungen eine zu finden, die sich auf <b>neue</b> Daten oder Messungen verallgemeinern lässt». Welche man bekommt, entscheidet das Optimierungsverfahren — Startwert, Lernrate, Abbruch, Regularisierung.</p><p>Das ist kein Mangel der Numerik, sondern das eigentliche Thema des maschinellen Lernens, und es erklärt, warum dort so viel von <i>Generalisierung</i> und <i>Overfitting</i> die Rede ist.</p>",
       "skriptRef": {
         "abschnitt": "8.3",
-        "seite": 300,
-        "nummer": "S. 300–301"
+        "seite": 364,
+        "nummer": "S. 364–365"
       }
     },
     {
@@ -285,8 +285,8 @@
       "erklaerung": "<p>$\\mathbf{W}_2(\\mathbf{W}_1\\mathbf{z}+\\mathbf{b}_1)+\\mathbf{b}_2=(\\mathbf{W}_2\\mathbf{W}_1)\\mathbf{z}+(\\mathbf{W}_2\\mathbf{b}_1+\\mathbf{b}_2)$ — wieder eine affine Abbildung. Per Induktion gilt das für beliebige Tiefe: ein Netz $[d_0,d_1,\\dots,d_K,d_{K+1}]$ ohne Nichtlinearität ist äquivalent zu $[d_0,d_{K+1}]$.</p><p>Damit wäre man bei der <b>linearen</b> Ausgleichsrechnung aus Woche 12 — und die löst man besser direkt mit QR, als 5000 Gradientenschritte zu machen. Die ganze Ausdruckskraft tiefer Netze steckt in der Nichtlinearität.</p><p>Das Skript formuliert die Anforderung an $\\sigma$ entsprechend knapp: nichtlinear, aber «einfach genug, dass man sie und ihre Ableitung sehr günstig auswerten kann». Bei Sigmoid ist $\\sigma'=\\sigma(1-\\sigma)$, bei $\\tanh$ $1-\\tanh^{2}$, bei ReLU $0$ oder $1$ — die Ableitung kostet jeweils fast nichts, wenn man den Funktionswert schon hat.</p><p>Option 4 stimmt nicht: Backpropagation funktioniert auch mit $\\sigma'=1$ tadellos. Sie läuft dann nur auf ein lineares Problem zu.</p>",
       "skriptRef": {
         "abschnitt": "8.3",
-        "seite": 300,
-        "nummer": "S. 300–301"
+        "seite": 364,
+        "nummer": "S. 364–365"
       }
     },
     {
@@ -308,7 +308,7 @@
       "erklaerung": "<p>Gleichung (8.3.12). Zwei Operationen, beide aus der Kettenregel:</p><ul><li><b>Durch die affine Abbildung zurück:</b> $\\delta^{(3)}(\\mathbf{W}^{(3)})^{T}$. Im Vorwärtsdurchlauf steht $\\mathbf{a}^{(3)}=\\mathbf{z}^{(2)}\\mathbf{W}^{(3)}+\\mathbf{b}^{(3)}$, die Ableitung nach $\\mathbf{z}^{(2)}$ ist also $\\mathbf{W}^{(3)}$ — und weil mit Zeilenvektoren gerechnet wird, steht die Transponierte rechts.</li><li><b>Durch die Aktivierung zurück:</b> $\\odot\\,\\sigma'(\\mathbf{a}^{(2)})$. Weil $\\sigma$ <i>elementweise</i> wirkt, ist ihre Jacobi-Matrix diagonal — die Multiplikation damit ist das <b>Hadamard-Produkt</b>, kein Matrixprodukt.</li></ul><p>Option 1 hat zwei Fehler: fehlende Transposition und $\\sigma$ statt $\\sigma'$. Option 3 ist die Formel für $\\frac{\\partial J}{\\partial\\mathbf{W}^{(2)}}$, nicht für $\\delta^{(2)}$. Option 4 invertiert eine Matrix, die gar nicht quadratisch ist ($6\\times3$) — und Woche 10 verbietet das Invertieren ohnehin.</p>",
       "skriptRef": {
         "abschnitt": "8.3",
-        "seite": 303,
+        "seite": 367,
         "nummer": "(8.3.12)"
       }
     },
@@ -331,8 +331,8 @@
       "erklaerung": "<p>«Anstatt die Kettenregel für die erste Schicht vollständig neu vom Ausgang her zu berechnen, nutzen wir die <b>Zwischenergebnisse</b>. Der Fehlerterm $\\delta^{(2)}$ enthält bereits alle Informationen über die nachfolgenden Schichten. Zur Berechnung von $\\delta^{(1)}$ ist lediglich <b>eine</b> Matrixmultiplikation mit $\\mathbf{W}^{(2)}$ nötig.»</p><p>Naiv ausgewertet wäre $\\frac{\\partial J}{\\partial\\mathbf{W}^{(1)}}$ ein Produkt über alle Schichten von hinten bis vorne — und dasselbe noch einmal für Schicht 2, für Schicht 3 und so weiter. Das ergäbe quadratischen Aufwand in der Tiefe.</p><p>Backpropagation rechnet jedes $\\delta^{(l)}$ <b>genau einmal</b> und reicht es weiter. Dasselbe Prinzip steckt im Horner-Schema, im Clenshaw-Algorithmus (Woche 4) und in der Rückwärtsrekursion für die Ableitungskoeffizienten: Zwischenergebnisse aufheben statt neu berechnen.</p><p>Option 4 beschreibt einen echten Vorteil moderner Hardware, aber keinen algorithmischen — und parallel geht gerade <i>nicht</i> über die Schichten (die hängen voneinander ab), sondern über die Messpunkte eines Batches.</p>",
       "skriptRef": {
         "abschnitt": "8.3",
-        "seite": 304,
-        "nummer": "S. 304"
+        "seite": 367,
+        "nummer": "S. 367"
       }
     },
     {
@@ -354,8 +354,8 @@
       "erklaerung": "<p>Zur Zielfunktion $J(\\theta)=\\frac1M\\sum_m\\left(\\|f^{\\star}(t_m;\\theta)-y_m\\|_2\\right)^{p}$ schreibt das Skript: «Die zuvor diskutierten Methoden kommen zum Einsatz, wobei <b>ADAM die erfolgreichste Methode</b> ist.»</p><p>Der Grund ist die Dimension. Bei $D$ Parametern hat die Hesse-Matrix $D^{2}$ Einträge — schon bei $D=10^{6}$ wären das $10^{12}$ Zahlen, also Terabytes. Newton und BFGS sind damit ausgeschlossen, egal wie gut ihre Konvergenzordnung ist.</p><p>Bleiben die Verfahren, die nur den Gradienten brauchen. Und unter diesen hat ADAM die Eigenschaft, die bei den Zickzack-Experimenten in Woche 13 den Ausschlag gab: Momentum gegen enge Täler, bei sehr geringen Kosten pro Schritt. Das Skript misst dort «in mehreren Dimensionen und wenn die Ableitungen nicht mehr so günstig zur Verfügung stehen, gewinnt ADAM dank deutlich kürzerer Rechenzeiten gegen BFGS».</p><p>Zur Wahl von $p$: «Für $p=2$ erhalten wir die Standardmethode der kleinsten Quadrate; $p=1$ favorisiert <b>dünn besetzte Lösungen</b>.»</p>",
       "skriptRef": {
         "abschnitt": "8.3",
-        "seite": 300,
-        "nummer": "S. 300, Abschnitt 8.2.3"
+        "seite": 364,
+        "nummer": "S. 364, Abschnitt 8.2.3"
       }
     },
     {
@@ -377,7 +377,7 @@
       "erklaerung": "<p>Das Skript begründet es beim Reaktionskinetik-Beispiel: «Anstatt Messungen zu verwenden (<b>was die Lösung der ODE bereits voraussetzen würde</b>), nutzen wir die Differentialgleichung selbst als Zielfunktion.»</p><p>$$J(\\theta)=J_{\\text{Residuum}}+J_{\\text{Anfangswert}},\\qquad J_{\\text{Residuum}}=\\frac1N\\sum_{i=1}^{N}\\left\\|\\frac{\\mathrm{d}f^{\\star}(t_i)}{\\mathrm{d}t}-\\mathrm{RHS}(f^{\\star}(t_i))\\right\\|^{2}$$</p><p>Das Netz wird also darauf trainiert, die ODE in $N$ Kollokationspunkten zu erfüllen und bei $t=0$ den richtigen Wert anzunehmen. Der zweite Term ist nötig, weil das Residuum allein jede Lösung der Differentialgleichung zulässt — die Anfangsbedingung pickt die gesuchte heraus.</p><p>Entscheidend für die Machbarkeit: die Ableitung $\\frac{\\mathrm{d}f^{\\star}}{\\mathrm{d}t}$ <b>nach der Eingabe</b> ist mit demselben Mechanismus exakt verfügbar wie die Ableitungen nach den Parametern — automatisches Differenzieren. Ohne das müsste man finite Differenzen nehmen und wäre wieder bei Ungenauigkeit und Instabilität.</p>",
       "skriptRef": {
         "abschnitt": "8.3",
-        "seite": 318,
+        "seite": 378,
         "nummer": "Bsp. 8.3.8, (8.3.22)"
       }
     },
@@ -400,8 +400,8 @@
       "erklaerung": "<p>Wörtlich: «Der Gewinn an Geschwindigkeit ist <b>umso grösser, je weniger Genauigkeit</b> verwendet wird. Da Machine Learning keine grosse Genauigkeit braucht (Messfehler und Zufall dominieren), werden zurzeit GPUs verwendet, die sogar mit weniger als einfacher Genauigkeit rechnen.»</p><p>Das ist eine bemerkenswerte Pointe am Ende eines Kurses, der dreizehn Wochen lang um die letzte Dezimalstelle gekämpft hat. Die Begründung ist aber genau die aus Woche 1: es hat keinen Sinn, den Rundungsfehler weit unter den <b>Datenfehler</b> zu drücken. Wenn die Messungen auf drei Stellen genau sind, bringen sechzehn Stellen im Zwischenergebnis nichts.</p><p>Dazu kommt das Argument aus Woche 2: «Moderne Hardware (GPUs) ist hochgradig auf <b>parallele Matrixoperationen</b> optimiert» — man verarbeitet ganze Batches als Matrix-Matrix-Produkte (8.3.18) statt einzelner Vektoren. Halbe Genauigkeit bedeutet halb so viel Speicherbandbreite und doppelt so viele Rechenwerke.</p><p>Option 1 ist sachlich falsch — GPUs können doppelte Genauigkeit, nur deutlich langsamer.</p>",
       "skriptRef": {
         "abschnitt": "8.3",
-        "seite": 304,
-        "nummer": "S. 304, (8.3.18)"
+        "seite": 367,
+        "nummer": "S. 367, (8.3.18)"
       }
     },
     {
@@ -423,10 +423,14 @@
       "erklaerung": "<p>Der Vergleich im Code ist bewusst ehrlich gesetzt. Für eine glatte Funktion in <i>einer</i> Veränderlichen mit 15 Stützstellen ist ein kubischer Spline einem DNN mit 75 Parametern überlegen: er braucht keinen Startwert, keine Lernrate, keine 5000 Iterationen, und seine Fehlerordnung $h^{4}$ ist bewiesen (Woche 6).</p><p>Die Stärke der DNNs liegt woanders. Eine Tensorprodukt-Spline in $d$ Dimensionen bräuchte $n^{d}$ Koeffizienten — der <b>Fluch der Dimensionen</b> aus Woche 8. Ein DNN wächst dagegen nur linear in $d$, weil $d$ allein die Breite der Eingangsschicht bestimmt. Bei $d=100$ ist der Spline schlicht nicht mehr aufstellbar.</p><p>Dieselbe Abwägung wie beim Vergleich Gauss-Quadratur gegen Monte-Carlo: in einer Dimension gewinnt das klassische Verfahren haushoch, ab einer gewissen Dimension kippt es.</p><p>Option 4 ist falsch — <code>make_interp_spline</code> arbeitet komponentenweise, genau so steht es im Code.</p>",
       "skriptRef": {
         "abschnitt": "8.3",
-        "seite": 304,
+        "seite": 367,
         "nummer": "Code 8.3.4, Abb. 8.3.5"
       }
     }
   ],
-  "codeexpert": []
+  "codeexpert": [],
+  "aufschrieb": {
+    "datei": "wochenplan_aufschrieb/AlleAufschriebe.pdf",
+    "seiten": "298–310"
+  }
 }

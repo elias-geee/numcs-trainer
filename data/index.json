@@ -1,104 +1,104 @@
 {
   "kurs": "401-0663-00 Numerische Methoden D-INFK (Numerical Methods for Computer Science)",
-  "skript": "VorlesungsdokumentNumCS.pdf — V. Gradinaru, ETH Zürich",
-  "hinweisSeiten": "Seitenzahlen beziehen sich auf die gedruckte Nummerierung im Skript (PDF-Seite = Skriptseite + 1).",
+  "skript": "lnNPIinf26.pdf — V. Gradinaru, ETH Zürich (Stand HS26, mit Kapitel 9)",
+  "hinweisSeiten": "Seitenzahlen beziehen sich auf die gedruckte Nummerierung im Skript lnNPIinf26.pdf (PDF-Seite = Skriptseite + 1). Achtung: das Inhaltsverzeichnis des Skripts liegt um 2 Seiten daneben.",
   "wochen": [
     {
       "woche": 1,
       "titel": "Rundungsfehler und Fehlerpropagation",
       "kapitel": "1.1",
-      "seiten": "6–21",
+      "seiten": "7–20",
       "status": "vollstaendig"
     },
     {
       "woche": 2,
       "titel": "Rechenaufwand und Rechnen mit Matrizen",
       "kapitel": "1.2–1.3",
-      "seiten": "21–40",
+      "seiten": "21–41",
       "status": "vollstaendig"
     },
     {
       "woche": 3,
       "titel": "Polynominterpolation",
       "kapitel": "2.1–2.3",
-      "seiten": "41–53",
+      "seiten": "42–54",
       "status": "vollstaendig"
     },
     {
       "woche": 4,
       "titel": "Chebyshev-Interpolation",
       "kapitel": "2.4",
-      "seiten": "54–64",
+      "seiten": "55–65",
       "status": "vollstaendig"
     },
     {
       "woche": 5,
       "titel": "Trigonometrische Interpolation und DFT",
       "kapitel": "3.1–3.6",
-      "seiten": "65–109",
+      "seiten": "66–109",
       "status": "vollstaendig"
     },
     {
       "woche": 6,
-      "titel": "Stückweise polynomiale Interpolation",
-      "kapitel": "4.1–4.3",
-      "seiten": "110–118",
+      "titel": "Stückweise polynomiale Interpolation und B-Splines",
+      "kapitel": "4.1–4.5",
+      "seiten": "110–129",
       "status": "vollstaendig"
     },
     {
       "woche": 7,
       "titel": "Numerische Quadratur",
       "kapitel": "5.1–5.6",
-      "seiten": "119–153",
+      "seiten": "130–165",
       "status": "vollstaendig"
     },
     {
       "woche": 8,
-      "titel": "Quadratur in d Dimensionen und Monte-Carlo",
-      "kapitel": "5.7–5.9",
-      "seiten": "154–193",
+      "titel": "Quadratur in d Dimensionen, Monte-Carlo, Varianzreduktion",
+      "kapitel": "5.7–5.10",
+      "seiten": "166–215",
       "status": "vollstaendig"
     },
     {
       "woche": 9,
       "titel": "Nullstellensuche",
-      "kapitel": "6",
-      "seiten": "194–233",
+      "kapitel": "6.1–6.9",
+      "seiten": "216–255",
       "status": "vollstaendig"
     },
     {
       "woche": 10,
-      "titel": "Numerische lineare Algebra I",
-      "kapitel": "7.1.1–7.1.2",
-      "seiten": "234–254",
+      "titel": "Numerische lineare Algebra I: LU, QR, dünnbesetzte Matrizen",
+      "kapitel": "7.2–7.5",
+      "seiten": "256–334",
       "status": "nur_zusammenfassung"
     },
     {
       "woche": 11,
-      "titel": "Numerische lineare Algebra II: SVD",
-      "kapitel": "7.1.2 (SVD)–7.1.3",
-      "seiten": "255–265",
+      "titel": "Numerische lineare Algebra II: Singulärwertzerlegung",
+      "kapitel": "7.4.3–7.4.4",
+      "seiten": "297–307",
       "status": "nur_zusammenfassung"
     },
     {
       "woche": 12,
       "titel": "Lineare Ausgleichsrechnung",
       "kapitel": "8.1",
-      "seiten": "266–276",
+      "seiten": "335–343",
       "status": "nur_zusammenfassung"
     },
     {
       "woche": 13,
       "titel": "Nichtlineare Ausgleichsrechnung",
       "kapitel": "8.2",
-      "seiten": "277–297",
+      "seiten": "344–361",
       "status": "nur_zusammenfassung"
     },
     {
       "woche": 14,
       "titel": "Deep Neural Networks",
       "kapitel": "8.3",
-      "seiten": "298–322",
+      "seiten": "362–382",
       "status": "nur_zusammenfassung"
     }
   ]

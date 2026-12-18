@@ -4,7 +4,7 @@
   "status": "vollstaendig",
   "skript": {
     "kapitel": "1.1",
-    "seiten": "6–21"
+    "seiten": "7–20"
   },
   "vorlage": "wochenplan/Vorlage01_rundungsfehler.pdf",
   "aufgabenUebersicht": {
@@ -162,7 +162,7 @@
       "erklaerung": "<p><code>eps</code> ist der Abstand von $1.0$ zur nächst<b>grösseren</b> Maschinenzahl. Die anderen Optionen sind ebenfalls Felder von <code>finfo</code>, aber andere: <code>.tiny</code> (a), <code>.epsneg</code> (c) und <code>.max</code> (d). Der Unterschied zwischen <code>eps</code> und <code>epsneg</code> ist genau der Faktor 2 — unterhalb von $1.0$ ist man eine Binade tiefer, dort liegen die Maschinenzahlen doppelt so dicht.</p>",
       "skriptRef": {
         "abschnitt": "1.1",
-        "seite": 7
+        "seite": 8
       }
     },
     {
@@ -184,7 +184,7 @@
       "erklaerung": "<p>Die Subtraktion selbst rundet praktisch nicht. Verstärkt werden die <i>schon vorhandenen</i> Fehler der Operanden: der absolute Fehler bleibt gleich, aber das Ergebnis ist klein, also wird der relative Fehler um den Faktor $\\frac{|x|}{|x-y|}$ grösser. Im Beispiel des Skripts wird aus $10^{-7}$ ein Fehler von $10^{-3}$.</p>",
       "skriptRef": {
         "abschnitt": "1.1",
-        "seite": 10,
+        "seite": 11,
         "nummer": "Bem. 1.1.9"
       }
     },
@@ -207,7 +207,7 @@
       "erklaerung": "<p>Für $a>0$ ist $-a+\\sqrt{a^2-4b}$ eine Auslöschung (beide Terme fast gleich gross), für $a&lt;0$ trifft es den anderen Zweig. Code 1.1.14 wählt mit <code>np.where(a&lt;0, (wD-a)/2, (-wD-a)/2)</code> immer die <b>Addition</b> und holt die zweite Nullstelle als <code>b/z2</code>. Der Test auf $D&lt;0$ steht zwar auch im Code, ist aber eine ganz andere Frage (reelle Lösbarkeit, nicht Stabilität).</p>",
       "skriptRef": {
         "abschnitt": "1.1",
-        "seite": 12,
+        "seite": 13,
         "nummer": "Bsp. 1.1.13, Code 1.1.14"
       }
     },
@@ -243,7 +243,7 @@
       "erklaerung": "<p>Einseitig: der Restterm ist $\\tfrac12 f''(c)h$, also Ordnung 1. Symmetrisch: beim Subtrahieren der Taylorreihen für $\\pm h$ fallen alle geraden Potenzen weg, es bleibt $-\\tfrac16 f'''(x)h^{2}$ — Ordnung 2, und die Fehlerreihe enthält <i>nur</i> gerade Potenzen (Grundlage für Richardson). Imaginärer Schritt: $\\tfrac16 f'''(x_0)h^{2}$ — ebenfalls Ordnung 2, aber ohne Auslöschung.</p>",
       "skriptRef": {
         "abschnitt": "1.1",
-        "seite": 11,
+        "seite": 12,
         "nummer": "Bsp. 1.1.11 / 1.1.18 / 1.1.20"
       }
     },
@@ -268,7 +268,7 @@
       "erklaerung": "<p>Ableiten von $g(h)=h+2\\,\\mathrm{eps}/h$ ergibt $g'(h)=1-2\\,\\mathrm{eps}/h^{2}=0$, also $h=\\sqrt{2\\,\\mathrm{eps}}$. In NumPy: <code>np.sqrt(2*np.finfo(np.float64).eps)</code> $=2.1073424255447017\\cdot10^{-8}$. Der minimale Fehler selbst ist $2\\sqrt{2\\,\\mathrm{eps}}\\approx 4.2\\cdot10^{-8}$ — man verliert also etwa die Hälfte aller Stellen.</p>",
       "skriptRef": {
         "abschnitt": "1.1",
-        "seite": 12,
+        "seite": 13,
         "nummer": "Code 1.1.12"
       }
     },
@@ -291,7 +291,7 @@
       "erklaerung": "<p>Die Herleitung setzt $f(z)=\\sum_j a_j(z-x_0)^j$ mit $a_j\\in\\mathbb{R}$ voraus. Nur dann sind $f(x_0)$ und $-\\tfrac12 f''(x_0)h^2$ reell und fallen beim Imaginärteil weg. Zweimal stetig differenzierbar reicht <b>nicht</b>, und für reine Messdaten ist die Methode unbrauchbar — genau das steht als Einschränkung im Skript.</p>",
       "skriptRef": {
         "abschnitt": "1.1",
-        "seite": 15,
+        "seite": 16,
         "nummer": "Bsp. 1.1.18"
       }
     },
@@ -314,7 +314,7 @@
       "erklaerung": "<p>Aus $f'(x)-d(h)=c_1h^2+c_2h^4+\\dots$ und $f'(x)-d(h/2)=c_1\\tfrac{1}{2^2}h^2+c_2\\tfrac{1}{2^4}h^4+\\dots$ eliminiert die Kombination $\\frac{2^2 d(h/2)-d(h)}{2^2-1}$ den $h^2$-Term. Auf Level $k$ ist der zu eliminierende Term $h^{2k}$, der Faktor also $2^{2k}=4^{k}$. $h$ wird dabei stets nur <b>halbiert</b> (Option c ist die typische Verwechslung).</p>",
       "skriptRef": {
         "abschnitt": "1.1",
-        "seite": 18,
+        "seite": 19,
         "nummer": "(1.1.3)–(1.1.7)"
       }
     },
@@ -360,7 +360,7 @@
       "erklaerung": "<p>Für $x=-20$ erreicht der grösste Summand $20^{20}/20!\\approx 4\\cdot10^{7}$, während das Resultat $\\approx 2\\cdot10^{-9}$ ist — etwa 16 Zehnerpotenzen Unterschied, also genau die verfügbare Stellenzahl. Mehr Terme oder eine kleinere Toleranz ändern daran nichts, weil die Information bereits in den Zwischensummen verloren geht. $e^{x}=1/e^{-x}$ macht alle Summanden positiv.</p>",
       "skriptRef": {
         "abschnitt": "1.1",
-        "seite": 13,
+        "seite": 14,
         "nummer": "Bsp. 1.1.16, Code 1.1.17"
       }
     }
@@ -372,7 +372,7 @@
       "quelle": "codeexpert/3-term Rekursion - Student attempt.rtf",
       "skriptRef": {
         "abschnitt": "1.1",
-        "seite": 6,
+        "seite": 7,
         "nummer": "Fehlerpropagation"
       },
       "braucht": [
@@ -435,7 +435,7 @@
       "quelle": "codeexpert/1. Ableitung mit imag. Schritt - Student attempt.rtf",
       "skriptRef": {
         "abschnitt": "1.1",
-        "seite": 15,
+        "seite": 16,
         "nummer": "Bsp. 1.1.18, Abb. 1.1.19"
       },
       "braucht": [
@@ -499,7 +499,7 @@
       "quelle": "codeexpert/1. Ableitung mit Richardson Beschleunigung - Student attempt.rtf",
       "skriptRef": {
         "abschnitt": "1.1",
-        "seite": 17,
+        "seite": 18,
         "nummer": "Bsp. 1.1.20, Code 1.1.21, Abb. 1.1.22"
       },
       "braucht": [
@@ -570,5 +570,9 @@
       },
       "referenzPlot": "assets/ref/ce-w1-richardson.png"
     }
-  ]
+  ],
+  "aufschrieb": {
+    "datei": "wochenplan_aufschrieb/AlleAufschriebe.pdf",
+    "seiten": "1–16"
+  }
 }

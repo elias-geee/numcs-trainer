@@ -4,7 +4,7 @@
   "status": "nur_zusammenfassung",
   "skript": {
     "kapitel": "8.2",
-    "seiten": "277–297"
+    "seiten": "344–361"
   },
   "vorlage": "wochenplan/Vorlage13_NLAp1.pdf",
   "einleitung": "<p>Dasselbe Ziel wie in Woche 12 — ein Modell an Messdaten anpassen —, aber die Parameter stecken jetzt nichtlinear drin: $I(t)=\\alpha+\\beta e^{-\\gamma t}$ statt einer Geraden. Damit ist $\\Phi(\\mathbf{x})=\\tfrac12\\|\\mathbf{F}(\\mathbf{x})\\|_2^{2}$ keine quadratische Funktion mehr, und $\\operatorname{grad}\\Phi=0$ führt auf ein nichtlineares System — man ist zurück bei der Nullstellensuche aus Woche 9.</p><p>Die zentrale Idee ist eine Verkettung: <b>Linearisieren und das lineare Ausgleichsproblem der Vorwoche lösen</b>, immer wieder. Das ist das Gauss-Newton-Verfahren, und es ist genau das Newton-Verfahren ohne den teuren zweiten Ableitungsterm der Hesse-Matrix.</p><p>Zwei Dinge sind hier anders als sonst im Kurs. Erstens ist alles <b>lokal</b>: Existenz und Eindeutigkeit sind nicht garantiert, jedes Verfahren braucht einen guten Startwert, und das Ergebnis kann ein lokales Minimum sein. Zweitens gewinnt nicht das Verfahren mit der höchsten Ordnung — Abb. 8.2.8 zeigt, wie das gedämpfte Newton-Verfahren an einem Problem scheitert, das das langsamere Gauss-Newton zuverlässig löst.</p><p>Der letzte Abschnitt öffnet den Blick auf die Optimierung insgesamt: BFGS, Gradient Descent, CG, Levenberg-Marquardt, SGD und ADAM — alle von der Form $\\mathbf{x}^{(k+1)}=\\mathbf{x}^{(k)}-\\mathbf{s}$, alle mit derselben rechten Seite $\\mathrm{D}\\Phi$, und der Unterschied steckt allein in der Matrix davor. Damit ist die Brücke zu den DNNs in Woche 14 geschlagen.</p>",
@@ -220,7 +220,7 @@
       "erklaerung": "<p>Das Skript sagt es wörtlich: «Der Unterschied ist: Die Hesse-Matrix (8.2.5) wurde durch die Matrix $\\mathrm{D}\\mathbf{F}^{T}\\mathrm{D}\\mathbf{F}$ ersetzt, was dem <b>Weglassen der letzten Summe</b> in (8.2.5) entspricht.»</p><p>Die exakte Hesse-Matrix ist $\\mathbf{H}_\\Phi=\\mathrm{D}\\mathbf{F}^{T}\\mathrm{D}\\mathbf{F}+\\sum_{j=1}^{m}F_j\\mathrm{D}^{2}F_j$. Der weggelassene Teil ist genau der, der zweite Ableitungen braucht — $m$ Hesse-Matrizen der Grösse $n\\times n$.</p><p>Option 1 ist die Falle: die rechte Seite ist in <b>beiden</b> Verfahren dieselbe, nämlich $\\mathrm{D}\\Phi=\\mathrm{D}\\mathbf{F}^{T}\\mathbf{F}$. Nur die Systemmatrix unterscheidet sich — genau so stellt es die Übersicht in Abschnitt 8.2.3 dar.</p><p>Wann ist das Weglassen harmlos? Wenn die Residuen $F_j$ klein sind (gutes Modell) oder die Krümmung schwach ist. Dann ist Gauss-Newton fast so schnell wie Newton; sonst fällt es auf lineare Konvergenz zurück.</p>",
       "skriptRef": {
         "abschnitt": "8.2.2",
-        "seite": 279,
+        "seite": 346,
         "nummer": "(8.2.5), (8.2.13)"
       }
     },
@@ -256,7 +256,7 @@
       "erklaerung": "<p>Mit der Jacobi-Matrix $\\mathbf{J}_k=\\left(1,\\ e^{-c_1t_k},\\ -t_kb_1e^{-c_1t_k}\\right)$ und der Iteration $\\mathbf{s}=\\texttt{lstsq}(\\mathbf{J}(\\mathbf{x}),\\mathbf{F}(\\mathbf{x}))$, $\\mathbf{x}\\leftarrow\\mathbf{x}-\\mathbf{s}$ konvergiert Gauss-Newton in <b>6 Schritten</b> auf $a_1=15.8489$, $b_1=8.4822$, $c_1=0.1991$ — genau die Werte des Skripts.</p><p>Die Residuennorm ist $0.106$ bei Strömen um $20$ mA, das Modell passt also sehr gut. Physikalisch interessant ist nur $a_1$: es ist der Grenzwert $I_1(t\\to\\infty)$, und aus ihm zusammen mit $a_2=25.0657$ des Abkühlvorgangs folgt die Wärmeleitfähigkeit.</p><p><i>Beachtenswert am Startvektor</i> $(10,5,0)$: mit $c_1=0$ ist $e^{-c_1t}\\equiv1$, die zweite und dritte Spalte der Jacobi-Matrix sind also $(1,\\dots,1)^{T}$ und $(0,-5b_1,\\dots)^{T}$. Das ist gerade noch vollen Ranges — ein etwas waghalsiger, aber funktionierender Start.</p>",
       "skriptRef": {
         "abschnitt": "8.2.2",
-        "seite": 280,
+        "seite": 346,
         "nummer": "Bsp. 8.2.3, Code 8.2.4"
       }
     },
@@ -279,7 +279,7 @@
       "erklaerung": "<p>Die Bildunterschrift von Abb. 8.2.8 ist eindeutig: «Für den Anfangswert $(1.8,1.8,0.1)^{T}$ bleibt die Iteration des gedämpften Newton-Verfahrens in einem <b>lokalen Minimum gefangen</b>, so dass die gelieferte Lösung weit weg von den wahren Parametern liegt; für den Anfangswert $(1.5,1.5,0.1)^{T}$ <b>scheitert</b> das gedämpfte Newton-Verfahren. Das ungedämpfte Newton-Verfahren konvergiert quadratisch. Das Gauss-Newton-Verfahren konvergiert <b>linear in beiden Fällen</b>.»</p><p>Das widerspricht der Intuition aus Woche 9, wo Dämpfung das Mittel gegen schlechte Startwerte war. Der Grund: der natürliche Monotonietest verlangt, dass $\\|\\mathbf{F}\\|$ in jedem Schritt fällt — und zwingt die Iteration damit in das nächstgelegene Tal, auch wenn das nur ein lokales Minimum ist. Ein ungedämpfter Schritt kann darüber hinwegspringen.</p><p>Der Kommentar im Code sagt es nüchtern: «d. newt. isn't a good technique for this problem».</p><p>Die Lehre: <b>Robustheit und Konvergenzordnung sind verschiedene Dinge.</b> Gauss-Newton ist das langsamste der drei und als einziges in beiden Fällen zuverlässig.</p>",
       "skriptRef": {
         "abschnitt": "8.2.2",
-        "seite": 286,
+        "seite": 352,
         "nummer": "Bsp. 8.2.6, Abb. 8.2.8"
       }
     },
@@ -318,8 +318,8 @@
       "erklaerung": "<p>$r=\\frac{1-b}{1+b}$: für $b=0.02$ ist das $\\frac{0.98}{1.02}=0.96078$, für $b=0.5$ nur $\\frac{0.5}{1.5}=\\tfrac13$.</p><p>Aus $r^{2k}=10^{-6}$ folgt $k=\\frac{\\log10^{-6}}{2\\log r}\\approx173$ für $b=0.02$ — gegenüber rund <b>6</b> Schritten bei $b=0.5$. Das ist der ganze Punkt des Skripts: «was umso langsamer konvergiert, je kleiner $b$ ist».</p><p>$b$ ist hier nichts anderes als der Kehrwert der Konditionszahl der Hesse-Matrix $\\operatorname{diag}(1,b)$. Ein enges steiles Tal heisst schlechte Kondition, und Gradient Descent reagiert darauf extrem empfindlich — der Gradient zeigt quer zum Tal statt entlang.</p><p>Und das gilt <b>trotz optimaler Schrittweite</b>: «Ein in jedem Schritt optimiertes $\\lambda$ kann unter Umständen sogar kontraproduktiv sein.» Genau dagegen helfen CG, Momentum und ADAM.</p>",
       "skriptRef": {
         "abschnitt": "8.2.3",
-        "seite": 290,
-        "nummer": "S. 290, Abb. 8.2.12"
+        "seite": 355,
+        "nummer": "S. 355, Abb. 8.2.12"
       }
     },
     {
@@ -341,7 +341,7 @@
       "erklaerung": "<p>Die Herleitung macht es klar: statt $\\|\\mathbf{F}-\\mathrm{D}\\mathbf{F}\\mathbf{s}\\|^{2}$ minimiert man $\\|\\mathbf{F}-\\mathrm{D}\\mathbf{F}\\mathbf{s}\\|^{2}+\\lambda\\|\\mathbf{s}\\|_2^{2}$ — der zweite Term <b>bestraft die Länge des Schritts</b>. Das Skript: «Wenn diese in die falsche Richtung gehen, sind sie zumindest nicht lang; so besteht die Hoffnung, noch im Konvergenzbereich zu bleiben.»</p><p>Für $\\lambda\\to0$ verschwindet die Strafe und man ist bei Gauss-Newton. Für grosses $\\lambda$ dominiert $\\lambda\\mathbf{I}$ die Systemmatrix und $\\mathbf{s}\\approx\\tfrac1\\lambda\\mathrm{D}\\Phi$ — ein kleiner Gradientenschritt. In der Praxis wird $\\lambda$ adaptiv geführt: klein, solange es gut läuft, gross, sobald ein Schritt den Fehler erhöht.</p><p>Die Motivation steht direkt davor: «Die ersten Schritte von Gradient Descent können die Iteration in die Nähe eines (lokalen) Minimums bringen, so dass Gauss-Newton einen guten Startpunkt bekommt.»</p><p>Option 4 beschreibt einen echten Nebeneffekt — $\\mathrm{D}\\mathbf{F}^{T}\\mathrm{D}\\mathbf{F}+\\lambda\\mathbf{I}$ ist auch bei Rangdefekt regulär —, aber das ist nicht die Absicht, und $\\mathbf{DF}$ selbst ändert sich dadurch nicht.</p>",
       "skriptRef": {
         "abschnitt": "8.2.3",
-        "seite": 290,
+        "seite": 355,
         "nummer": "(8.2.14)"
       }
     },
@@ -364,8 +364,8 @@
       "erklaerung": "<p>«Alle Methoden bauen Iterationen der Form $\\mathbf{x}^{(k+1)}=\\mathbf{x}^{(k)}-\\mathbf{s}$ und unterscheiden sich <b>nur durch die Wahl und die Berechnungsart des Updates $\\mathbf{s}$</b>.»</p><p>Die rechte Seite ist überall $\\mathrm{D}\\Phi$ — notwendige Bedingung für ein Minimum ist ja $\\mathrm{D}\\Phi=0$, und alle Verfahren arbeiten darauf hin. Was wechselt, ist die Matrix davor:</p><ul><li>Newton: $\\mathrm{D}^{2}\\Phi$ (exakt, teuer)</li><li>Gauss-Newton: $\\mathrm{D}\\mathbf{F}^{T}\\mathrm{D}\\mathbf{F}$</li><li>Levenberg-Marquardt: dasselbe $+\\lambda\\mathbf{I}$</li><li>BFGS: eine aufdatierte Näherung</li><li>Gradient Descent: $\\tfrac1{\\lambda_k}\\mathbf{I}$, also gar keine</li></ul><p>Das Skript merkt zur rechten Seite an, dass sie «selbst nicht ganz günstig zu berechnen» ist — bei SGD wird deshalb nur ein zufälliger Teil davon ausgewertet.</p><p>Option 2 ist genau das Gegenteil des Richtigen: die Systemmatrix ist der <i>einzige</i> Unterschied.</p>",
       "skriptRef": {
         "abschnitt": "8.2.3",
-        "seite": 289,
-        "nummer": "S. 289"
+        "seite": 354,
+        "nummer": "S. 354"
       }
     },
     {
@@ -387,8 +387,8 @@
       "erklaerung": "<p>Das Skript nennt genau zwei Gründe: «Das reine Newton-Verfahren ist <b>aufwendig</b>, selbst wenn man die Matrixinversion durch das Lösen eines LGS ersetzt. Zudem ist $\\mathbf{F}(\\mathbf{x})$ <b>nicht immer zweimal stetig differenzierbar</b>, was das Aufstellen der Hesse-Matrix unmöglich macht.»</p><p>Bei $m=2000$ und $n=5$ bedeutet der Term $\\sum_jF_j\\mathrm{D}^{2}F_j$ 2000 Matrizen der Grösse $5\\times5$ — in jedem Iterationsschritt neu. Gauss-Newton braucht dagegen nur die <i>eine</i> Jacobi-Matrix $\\mathrm{D}\\mathbf{F}$ der Grösse $2000\\times5$, die man ohnehin hat.</p><p>Option 3 ist falsch herum: Gauss-Newton konvergiert <b>langsamer</b>, «die Konvergenzordnung ist niedriger als die des Newton-Verfahrens ($p\\le2$)». Man tauscht Geschwindigkeit gegen Machbarkeit. Option 4 ist falsch — <i>beide</i> brauchen einen guten Startwert, das Skript betont es für Gauss-Newton ausdrücklich.</p>",
       "skriptRef": {
         "abschnitt": "8.2.2",
-        "seite": 279,
-        "nummer": "S. 279–280"
+        "seite": 346,
+        "nummer": "S. 346–346"
       }
     },
     {
@@ -410,7 +410,7 @@
       "erklaerung": "<p>«Theoretisch reichen dazu die Signale von drei Satelliten aus. In der Praxis haben aber GPS-Empfänger <b>keine Uhr, die genau genug ist</b>, um die Laufzeiten korrekt zu messen. Deshalb wird das Signal eines vierten Satelliten benötigt, mit dem dann auch die genaue Zeit im Empfänger bestimmt werden kann.»</p><p>Gesucht ist also $\\mathbf{x}=[t_r,x_r,y_r,z_r]$ — vier Unbekannte, vier Gleichungen. Jedes Residuum</p><p>$$r_i=-c^{2}(t_r-t_{s,i})^{2}+(x_r-x_{s,i})^{2}+(y_r-y_{s,i})^{2}+(z_r-z_{s,i})^{2}$$</p><p>ist quadratisch in allen Unbekannten, also nichtlinear.</p><p>Die Grössenordnung macht es anschaulich: Licht legt in einer Nanosekunde $30$ cm zurück — eine Uhrabweichung von $1\\,\\mu$s wären $300$ m Fehler. Eine Atomuhr im Mobiltelefon ist keine Option, also schätzt man die Zeit mit.</p><p>Mehr als vier Satelliten machen das Problem überbestimmt und damit robuster gegen Messfehler — Abb. 8.2.10 zeigt den Positionsfehler über der Satellitenzahl für vier verschiedene Zeitmessgenauigkeiten.</p>",
       "skriptRef": {
         "abschnitt": "8.2.2",
-        "seite": 287,
+        "seite": 352,
         "nummer": "Bsp. 8.2.9, Abb. 8.2.10"
       }
     },
@@ -433,8 +433,8 @@
       "erklaerung": "<p>«Die Idee kommt aus der Mechanik: Eine <b>sehr schwere Kugel</b> wird in einem engen steilen Tal weniger Zickzacks hinterlassen. So entsteht die Idee, eine künstliche Trägheit in die Iteration einzubauen.»</p><p>Mechanisch gesprochen: die Komponente des Gradienten <i>quer</i> zum Tal wechselt in jedem Schritt das Vorzeichen, in der gewichteten Summe $\\mathbf{z}_k$ heben sich die Beiträge also weitgehend weg. Die Komponente <i>entlang</i> des Tals zeigt dagegen immer in dieselbe Richtung und summiert sich auf. Die Kugel rollt das Tal hinunter statt zwischen den Wänden hin und her.</p><p>ADAM «wählt spezielle $\\lambda$ und $\\beta$» und ergibt eine Iteration, «was eine verblüffende Ähnlichkeit zur <b>Verlet-Methode</b> für die Newtonsche Gleichung in der Mechanik aufweist» — die Analogie ist also keine blosse Metapher.</p><p>Die Laufzeitmessungen des Skripts geben ihr recht: im quadratischen Beispiel braucht ADAM $1.5$ ms gegen $32$ ms für Gradient Descent mit line search — und «in mehreren Dimensionen gewinnt ADAM dank deutlich kürzerer Rechenzeiten gegen BFGS. Das macht ADAM zur am häufigsten verwendeten Methode in Machine Learning.»</p>",
       "skriptRef": {
         "abschnitt": "8.2.3",
-        "seite": 291,
-        "nummer": "S. 290–291"
+        "seite": 356,
+        "nummer": "S. 355–356"
       }
     },
     {
@@ -456,10 +456,14 @@
       "erklaerung": "<p>«Die Existenz und Eindeutigkeit einer Lösung von (8.2.1) ist im Allgemeinen <b>nicht klar</b>. Aus der Analysis ist bekannt (Satz über implizite Funktionen), dass es eine Umgebung $U_\\epsilon(\\mathbf{x})$ gibt, in welcher $\\operatorname{rang}(\\mathrm{D}\\Phi(\\mathbf{x}))=n$ ist. Da dies aber eine <b>lokale</b> Eigenschaft ist, lässt sich lediglich folgern, dass eine Lösung lokal eindeutig ist, <i>wenn sie existiert</i>.»</p><p>Das ist der entscheidende Unterschied zu Woche 12. Dort war das Problem konvex und die Lösung durch (8.1.3) eindeutig festgelegt. Hier kann $\\Phi$ mehrere lokale Minima haben, Sattelpunkte, oder ins Unendliche abfallen.</p><p>Die praktischen Folgen ziehen sich durch das ganze Kapitel: jedes Verfahren braucht einen <b>guten Startwert</b>, keines garantiert das globale Minimum, und Abb. 8.2.8 führt vor, dass derselbe Algorithmus bei zwei nahe beieinander liegenden Startwerten völlig verschieden ausgeht.</p><p>Option 4 verwechselt es mit dem linearen Fall — und selbst dort liefert $m&gt;n$ allein noch keine Eindeutigkeit, dafür braucht es vollen Spaltenrang oder Bedingung (ii).</p>",
       "skriptRef": {
         "abschnitt": "8.2",
-        "seite": 278,
+        "seite": 344,
         "nummer": "Bem. 8.2.1"
       }
     }
   ],
-  "codeexpert": []
+  "codeexpert": [],
+  "aufschrieb": {
+    "datei": "wochenplan_aufschrieb/AlleAufschriebe.pdf",
+    "seiten": "287–297"
+  }
 }

@@ -4,7 +4,7 @@
   "status": "vollstaendig",
   "skript": {
     "kapitel": "2.4",
-    "seiten": "54–64"
+    "seiten": "55–65"
   },
   "vorlage": "wochenplan/Vorlage04_ChebyInterpolation.pdf",
   "aufgabenUebersicht": {
@@ -202,8 +202,8 @@
       "erklaerung": "<p>Def. 2.4.1: $T_n(x)=\\cos(n\\arccos(x))$ — das <b>$n$ steht als Faktor im Argument</b> des Kosinus, nicht als Exponent (Option d ist genau diese Verwechslung, und $\\cos^n(\\arccos x)=x^n$ wäre schlicht das Monom). Def. 2.4.2: $U_n(x)=\\frac{\\sin((n+1)\\arccos(x))}{\\sin(\\arccos(x))}$ — beachte, dass auch bei $U_n$ der <b>$\\arccos$</b> steht, und dass durch $\\sin(\\arccos x)=\\sqrt{1-x^2}$ geteilt wird; genau diese Division macht aus dem Sinus-Ausdruck wieder ein Polynom vom Grad $n$.</p><p>Mit $x=\\cos t$ werden beide Definitionen durchsichtig: $T_n(\\cos t)=\\cos(nt)$ und $U_n(\\cos t)=\\frac{\\sin((n+1)t)}{\\sin t}$.</p>",
       "skriptRef": {
         "abschnitt": "2.4",
-        "seite": 54,
-        "nummer": "Def. 2.4.1 (2.4.19), Def. 2.4.2 (2.4.20)"
+        "seite": 55,
+        "nummer": "Def. 2.4.1 (2.4.1), Def. 2.4.2 (2.4.2)"
       }
     },
     {
@@ -225,7 +225,7 @@
       "erklaerung": "<p>Theorem 2.4.3 (1). Der Beweis ist das Additionstheorem $\\cos((n+1)t)=2\\cos(nt)\\cos(t)-\\cos((n-1)t)$; mit $\\cos(t)=x$ und $T_n(\\cos t)=\\cos(nt)$ steht die Rekursion sofort da. Der <b>Faktor 2</b> und das <b>Minuszeichen</b> kommen beide aus diesem Additionstheorem — Option a vergisst die $2$, Option b dreht das Vorzeichen.</p><p>Option d hat die richtigen Rekursionsformel, aber die Startwerte von $U_n$-artigen bzw. Fibonacci-artigen Folgen; richtig ist $T_0(x)=1$ (konstantes Polynom) und $T_1(x)=x$, denn $\\cos(0\\cdot t)=1$ und $\\cos(1\\cdot t)=\\cos t=x$.</p><p>Die Polynomeigenschaft ist keine Nebenbemerkung: aus Def. 2.4.1 allein sieht man sie <i>nicht</i>, das Skript sagt das ausdrücklich. Die Rekursion liefert sie per Induktion gratis mit.</p>",
       "skriptRef": {
         "abschnitt": "2.4",
-        "seite": 54,
+        "seite": 55,
         "nummer": "Thm. 2.4.3 (1)"
       }
     },
@@ -271,7 +271,7 @@
       "erklaerung": "<p>Mit $T_0=1$, $T_1=x=0.5$ und $T_{n+1}=2xT_n-T_{n-1}$, hier also $T_{n+1}=T_n-T_{n-1}$ (weil $2x=1$):</p><ul><li>$T_2=1\\cdot 0.5-1=-0.5$</li><li>$T_3=(-0.5)-0.5=-1$</li><li>$T_4=(-1)-(-0.5)=-0.5$</li><li>$T_5=(-0.5)-(-1)=0.5$</li><li>$T_6=0.5-(-0.5)=1$</li></ul><p><b>Kontrolle über die Definition:</b> $\\arccos(0.5)=\\frac{\\pi}{3}$, also $T_n(0.5)=\\cos\\!\\left(\\frac{n\\pi}{3}\\right)$ — das ist periodisch mit Periode $6$: $1,\\tfrac12,-\\tfrac12,-1,-\\tfrac12,\\tfrac12,1,\\dots$ Dass die Werte zyklisch wiederkehren, ist typisch für rationale Vielfache von $\\pi$ und eine gute Rechenkontrolle. Dass alle Werte in $[-1,1]$ liegen, ist Thm. 2.4.3 (2): $|T_n(x)|\\le 1$ auf dem ganzen Intervall.</p>",
       "skriptRef": {
         "abschnitt": "2.4",
-        "seite": 54,
+        "seite": 55,
         "nummer": "Def. 2.4.1, Thm. 2.4.3 (1)/(2)"
       }
     },
@@ -307,11 +307,11 @@
         }
       ],
       "loesungsStatus": "eigene",
-      "erklaerung": "<p>Drei Knoten heisst $n=2$, also sind es die Nullstellen von $T_{n+1}=T_3$ — <b>nicht</b> von $T_2$. Auf $[-1,1]$:</p><p>$$\\hat x_k=\\cos\\!\\left(\\frac{2k+1}{2\\cdot 3}\\pi\\right)=\\cos\\!\\left(\\frac{(2k+1)\\pi}{6}\\right):\\quad \\cos\\tfrac{\\pi}{6}=\\tfrac{\\sqrt3}{2},\\ \\cos\\tfrac{\\pi}{2}=0,\\ \\cos\\tfrac{5\\pi}{6}=-\\tfrac{\\sqrt3}{2}.$$</p><p>Transformation nach (2.4.21) mit $a=0$, $b=4$, also $x_k=0+\\tfrac12\\cdot 4\\cdot(\\hat x_k+1)=2(\\hat x_k+1)$:</p><ul><li>$x_0=2\\left(\\tfrac{\\sqrt3}{2}+1\\right)=2+\\sqrt3\\approx 3.7321$</li><li>$x_1=2(0+1)=2$ — der Mittelpunkt des Intervalls</li><li>$x_2=2\\left(-\\tfrac{\\sqrt3}{2}+1\\right)=2-\\sqrt3\\approx 0.26795$</li></ul><p>Die Formel zählt <b>absteigend</b>: $\\cos$ ist auf $[0,\\pi]$ fallend, also liegt $x_0$ am rechten Rand. Für die Interpolation ist die Reihenfolge egal; für den Vergleich mit einer Musterlösung nicht.</p><p><b>Kontrolle:</b> die Knoten liegen symmetrisch um den Mittelpunkt $2$ und sind zum Rand hin dichter (Abstände $1.73$ und $0.27$ zum Rand gegenüber $1.73$ zur Mitte — bei $n=2$ noch schwach, bei grossem $n$ sehr ausgeprägt, Bem. 2.4.8).</p>",
+      "erklaerung": "<p>Drei Knoten heisst $n=2$, also sind es die Nullstellen von $T_{n+1}=T_3$ — <b>nicht</b> von $T_2$. Auf $[-1,1]$:</p><p>$$\\hat x_k=\\cos\\!\\left(\\frac{2k+1}{2\\cdot 3}\\pi\\right)=\\cos\\!\\left(\\frac{(2k+1)\\pi}{6}\\right):\\quad \\cos\\tfrac{\\pi}{6}=\\tfrac{\\sqrt3}{2},\\ \\cos\\tfrac{\\pi}{2}=0,\\ \\cos\\tfrac{5\\pi}{6}=-\\tfrac{\\sqrt3}{2}.$$</p><p>Transformation nach (2.4.3) mit $a=0$, $b=4$, also $x_k=0+\\tfrac12\\cdot 4\\cdot(\\hat x_k+1)=2(\\hat x_k+1)$:</p><ul><li>$x_0=2\\left(\\tfrac{\\sqrt3}{2}+1\\right)=2+\\sqrt3\\approx 3.7321$</li><li>$x_1=2(0+1)=2$ — der Mittelpunkt des Intervalls</li><li>$x_2=2\\left(-\\tfrac{\\sqrt3}{2}+1\\right)=2-\\sqrt3\\approx 0.26795$</li></ul><p>Die Formel zählt <b>absteigend</b>: $\\cos$ ist auf $[0,\\pi]$ fallend, also liegt $x_0$ am rechten Rand. Für die Interpolation ist die Reihenfolge egal; für den Vergleich mit einer Musterlösung nicht.</p><p><b>Kontrolle:</b> die Knoten liegen symmetrisch um den Mittelpunkt $2$ und sind zum Rand hin dichter (Abstände $1.73$ und $0.27$ zum Rand gegenüber $1.73$ zur Mitte — bei $n=2$ noch schwach, bei grossem $n$ sehr ausgeprägt, Bem. 2.4.8).</p>",
       "skriptRef": {
         "abschnitt": "2.4",
-        "seite": 55,
-        "nummer": "Def. 2.4.4, Bem. 2.4.5 (2.4.21)"
+        "seite": 56,
+        "nummer": "Def. 2.4.4, Bem. 2.4.5 (2.4.3)"
       }
     },
     {
@@ -330,10 +330,10 @@
       ],
       "loesung": 1,
       "loesungsStatus": "eigene",
-      "erklaerung": "<p>Knoten: $x_k=\\cos\\!\\left(\\frac{2k+1}{2(n+1)}\\pi\\right)$, $k=0,\\dots,n$ — alle im <b>offenen</b> Intervall $]-1,1[$. Abszissen: $x_k=\\cos\\!\\left(\\frac{k}{n}\\pi\\right)$, $k=0,\\dots,n$ — hier sind $k=0$ und $k=n$ genau $1$ und $-1$, also die <b>Randpunkte</b>; die $n-1$ inneren sind die Extremalstellen von $T_n$ und die Nullstellen von $U_{n-1}$.</p><p>Option c ist doppelt falsch: <i>beide</i> Punktmengen verdichten sich zum Rand (Bem. 2.4.8), äquidistant ist keine von beiden. Option d verwechselt den Unterschied der Definitionen mit der Intervalltransformation — die gibt es für beide, (2.4.21) für die Knoten und (2.4.22) für die Abszissen.</p><p>Nach Bem. 2.4.12 werden in der Praxis eher die <b>Abszissen</b> verwendet, wegen der einfacheren Verbindung zur FFT.</p>",
+      "erklaerung": "<p>Knoten: $x_k=\\cos\\!\\left(\\frac{2k+1}{2(n+1)}\\pi\\right)$, $k=0,\\dots,n$ — alle im <b>offenen</b> Intervall $]-1,1[$. Abszissen: $x_k=\\cos\\!\\left(\\frac{k}{n}\\pi\\right)$, $k=0,\\dots,n$ — hier sind $k=0$ und $k=n$ genau $1$ und $-1$, also die <b>Randpunkte</b>; die $n-1$ inneren sind die Extremalstellen von $T_n$ und die Nullstellen von $U_{n-1}$.</p><p>Option c ist doppelt falsch: <i>beide</i> Punktmengen verdichten sich zum Rand (Bem. 2.4.8), äquidistant ist keine von beiden. Option d verwechselt den Unterschied der Definitionen mit der Intervalltransformation — die gibt es für beide, (2.4.3) für die Knoten und (2.4.4) für die Abszissen.</p><p>Nach Bem. 2.4.12 werden in der Praxis eher die <b>Abszissen</b> verwendet, wegen der einfacheren Verbindung zur FFT.</p>",
       "skriptRef": {
         "abschnitt": "2.4",
-        "seite": 55,
+        "seite": 56,
         "nummer": "Def. 2.4.4/2.4.6, Bem. 2.4.5/2.4.7/2.4.8, Bem. 2.4.12"
       }
     },
@@ -356,8 +356,8 @@
       "erklaerung": "<p>Die Fehlerformel zerfällt in zwei Faktoren. Der Faktor $\\frac{f^{(n+1)}(\\xi)}{(n+1)!}$ gehört zu $f$ und ist durch keine Knotenwahl beeinflussbar — Option a behauptet genau das Gegenteil. Der Faktor $(x-x_0)\\cdots(x-x_n)$ hängt <b>nur</b> von den Stützstellen ab, und <i>er</i> ist die freie Stellschraube.</p><p>Theorem 2.4.11: Unter allen $(x_0,\\dots,x_n)$ mit $x_i\\in\\mathbb{R}$ wird $\\max_{x\\in[-1,1]}|(x-x_0)\\cdots(x-x_n)|$ minimal für $x_k=\\cos\\!\\left(\\frac{2k+1}{2(n+1)}\\pi\\right)$, also für die Nullstellen von $T_{n+1}$. Das ist eine <b>Minimax</b>-Aussage: minimiere das Maximum.</b></p><p>Null wird der Fehler dadurch natürlich nicht (Option b) — er wird nur so klein, wie er mit $n+1$ Stützstellen überhaupt werden kann. Bem. 2.4.12 formuliert es als «die bestmögliche Wahl für die Stützstellen».</p>",
       "skriptRef": {
         "abschnitt": "2.4.1",
-        "seite": 58,
-        "nummer": "Thm. 2.4.11, Bem. 2.4.12 (vgl. Thm. 2.2.12, S. 48)"
+        "seite": 59,
+        "nummer": "Thm. 2.4.11, Bem. 2.4.12 (vgl. Thm. 2.2.12, S. 49)"
       }
     },
     {
@@ -395,8 +395,8 @@
       "erklaerung": "<p><b>Chebyshev, $n=100$:</b> $\\frac{2}{\\pi}\\ln(100)=0.63662\\cdot 4.60517\\approx 2.932$. Eine einstellige Zahl — die Interpolation verstärkt Messfehler also praktisch nicht.</p><p><b>Äquidistant, $n=20$:</b> $\\frac{2^{21}}{20\\ln 20}=\\frac{2097152}{20\\cdot 2.9957}\\approx 3.50\\cdot10^{4}$. Das Skript nennt in Bsp. 2.3.9 den Wert $\\approx 3\\cdot10^{4}$ — die Formel ist asymptotisch, kleine Abweichungen sind normal. Bei $n=40$ ist man bereits bei $\\approx 10^{10}$.</p><p><b>Das Verhältnis</b> ist unabhängig von der Basis des Logarithmus und deshalb die ehrlichste Zahl: $\\frac{\\Lambda_{10^6}}{\\Lambda_{10}}=\\frac{\\log(10^6)}{\\log(10)}=6$. Eine Erhöhung des Grades um den Faktor $100\\,000$ kostet den Faktor $6$ an Kondition. Genau deshalb darf man mit Chebyshev-Knoten Polynome sehr hohen Grades benutzen, mit äquidistanten Knoten aber nicht.</p>",
       "skriptRef": {
         "abschnitt": "2.4.1",
-        "seite": 59,
-        "nummer": "Thm. 2.4.13 (vgl. Bsp. 2.3.9, S. 52)"
+        "seite": 60,
+        "nummer": "Thm. 2.4.13 (vgl. Bsp. 2.3.9, S. 53)"
       }
     },
     {
@@ -415,11 +415,11 @@
       ],
       "loesung": 0,
       "loesungsStatus": "eigene",
-      "erklaerung": "<p>Theorem 2.4.18 (2.4.27). Drei Dinge muss man sich merken:</p><ul><li><b>Richtung:</b> die Rekursion läuft <b>rückwärts</b>, von $k=n$ herunter bis $k=0$ (Option b läuft vorwärts — das gäbe eine völlig andere Grösse).</li><li><b>Faktor $2x$ und Vorzeichen $-$:</b> beide stammen unverändert aus der Drei-Term-Rekursion $T_{k+1}=2xT_k-T_{k-1}$. Option d dreht das Vorzeichen.</li><li><b>Abschluss:</b> $p(x)=d_0-x\\,d_1$ — hier steht nur <b>ein</b> $x$, nicht $2x$. Option c vertauscht genau diese beiden Stellen. Äquivalent ist $p(x)=\\tfrac12(d_0-d_2)$.</li></ul><p>Der Beweis ist reines Umsortieren: $c_nT_n$ wird als $d_nT_n$ geschrieben, mit $T_n=2xT_{n-1}-T_{n-2}$ in die Nachbarterme geschoben, und das wiederholt sich bis $p(x)=c_0T_0(x)+xd_1-d_2=d_0-xd_1$.</p><p>Aufwand: $\\mathcal{O}(n)$ pro Auswertungspunkt, und nach Bem. 2.4.19 ist das Verfahren nachweislich <b>sehr stabil</b>.</p>",
+      "erklaerung": "<p>Theorem 2.4.18 (2.4.9). Drei Dinge muss man sich merken:</p><ul><li><b>Richtung:</b> die Rekursion läuft <b>rückwärts</b>, von $k=n$ herunter bis $k=0$ (Option b läuft vorwärts — das gäbe eine völlig andere Grösse).</li><li><b>Faktor $2x$ und Vorzeichen $-$:</b> beide stammen unverändert aus der Drei-Term-Rekursion $T_{k+1}=2xT_k-T_{k-1}$. Option d dreht das Vorzeichen.</li><li><b>Abschluss:</b> $p(x)=d_0-x\\,d_1$ — hier steht nur <b>ein</b> $x$, nicht $2x$. Option c vertauscht genau diese beiden Stellen. Äquivalent ist $p(x)=\\tfrac12(d_0-d_2)$.</li></ul><p>Der Beweis ist reines Umsortieren: $c_nT_n$ wird als $d_nT_n$ geschrieben, mit $T_n=2xT_{n-1}-T_{n-2}$ in die Nachbarterme geschoben, und das wiederholt sich bis $p(x)=c_0T_0(x)+xd_1-d_2=d_0-xd_1$.</p><p>Aufwand: $\\mathcal{O}(n)$ pro Auswertungspunkt, und nach Bem. 2.4.19 ist das Verfahren nachweislich <b>sehr stabil</b>.</p>",
       "skriptRef": {
         "abschnitt": "2.4.2",
-        "seite": 62,
-        "nummer": "Thm. 2.4.18 (2.4.27)"
+        "seite": 63,
+        "nummer": "Thm. 2.4.18 (2.4.9)"
       }
     },
     {
@@ -464,8 +464,8 @@
       "erklaerung": "<p>Hier ist $n=2$, also $d_4=d_3=0$ und $2x=1$:</p><ul><li>$d_2=c_2+2x\\,d_3-d_4=3+0-0=3$</li><li>$d_1=c_1+2x\\,d_2-d_3=2+1\\cdot 3-0=5$</li><li>$d_0=c_0+2x\\,d_1-d_2=1+1\\cdot 5-3=3$</li><li>$p(0.5)=d_0-x\\,d_1=3-0.5\\cdot 5=0.5$</li></ul><p><b>Kontrolle durch direktes Einsetzen:</b> $T_0(0.5)=1$, $T_1(0.5)=0.5$, $T_2(0.5)=2\\cdot 0.25-1=-0.5$, also $p(0.5)=1+2\\cdot 0.5+3\\cdot(-0.5)=1+1-1.5=0.5$ ✓.</p><p>Gegenprobe mit der zweiten Form des Satzes: $\\tfrac12(d_0-d_2)=\\tfrac12(3-3)=0$ — das stimmt <i>nicht</i> mit $0.5$ überein, und das ist Absicht: $\\tfrac12(d_0-d_2)$ gilt mit dem $d_2$ aus dem <b>letzten</b> Rekursionsschritt, also dem Wert, der nach der Aktualisierung an der Stelle $d_{k+2}$ steht ($=d_1$ der vorigen Runde $\\cdot$ … ). Beim Rechnen von Hand ist $p(x)=d_0-x\\,d_1$ die verlässlichere Form.</p>",
       "skriptRef": {
         "abschnitt": "2.4.2",
-        "seite": 62,
-        "nummer": "Thm. 2.4.18 (2.4.27)"
+        "seite": 63,
+        "nummer": "Thm. 2.4.18 (2.4.9)"
       }
     },
     {
@@ -484,11 +484,11 @@
       ],
       "loesung": 1,
       "loesungsStatus": "eigene",
-      "erklaerung": "<p><b>Kein Gleichungssystem</b> (Option a): Theorem 2.4.16 liefert $c_k=\\frac{2}{n+1}\\sum_{l}f(x_l)T_k(x_l)$ bzw. $c_0=\\frac{1}{n+1}\\sum_l f(x_l)$ direkt als Summe. Das ist genau der Gewinn aus der diskreten Orthogonalität (Thm. 2.4.10).</p><p><b>Aufwand</b> (Bem. 2.4.17): direkt $\\mathcal{O}((n+1)^2)$, dividierte Differenzen zum Vergleich $\\mathcal{O}\\left(\\frac{n(n+1)}{2}\\right)$, $c_k$ mittels FFT $\\mathcal{O}(n\\log n)$ — lohnend ab etwa $n\\ge 15$. Option d irrt: die Knoten $x_l=\\cos\\theta_l$ sind zwar nicht äquidistant, aber die <b>Winkel</b> $\\theta_l=\\frac{2l+1}{2(n+1)}\\pi$ sind es, und darauf setzt die FFT an (Details in Kapitel 3).</p><p><b>Konvergenz</b> (S. 63, Abb. 2.4.20): exponentiell für glatte Funktionen, nur algebraisch für $C^p$-Funktionen. Option c übertreibt — für bloss stetige Funktionen gilt das nicht; die Glattheit entscheidet.</p>",
+      "erklaerung": "<p><b>Kein Gleichungssystem</b> (Option a): Theorem 2.4.16 liefert $c_k=\\frac{2}{n+1}\\sum_{l}f(x_l)T_k(x_l)$ bzw. $c_0=\\frac{1}{n+1}\\sum_l f(x_l)$ direkt als Summe. Das ist genau der Gewinn aus der diskreten Orthogonalität (Thm. 2.4.10).</p><p><b>Aufwand</b> (Bem. 2.4.17): direkt $\\mathcal{O}((n+1)^2)$, dividierte Differenzen zum Vergleich $\\mathcal{O}\\left(\\frac{n(n+1)}{2}\\right)$, $c_k$ mittels FFT $\\mathcal{O}(n\\log n)$ — lohnend ab etwa $n\\ge 15$. Option d irrt: die Knoten $x_l=\\cos\\theta_l$ sind zwar nicht äquidistant, aber die <b>Winkel</b> $\\theta_l=\\frac{2l+1}{2(n+1)}\\pi$ sind es, und darauf setzt die FFT an (Details in Kapitel 3).</p><p><b>Konvergenz</b> (S. 64, Abb. 2.4.20): exponentiell für glatte Funktionen, nur algebraisch für $C^p$-Funktionen. Option c übertreibt — für bloss stetige Funktionen gilt das nicht; die Glattheit entscheidet.</p>",
       "skriptRef": {
         "abschnitt": "2.4.2",
-        "seite": 62,
-        "nummer": "Thm. 2.4.16, Bem. 2.4.17, S. 63 (Abb. 2.4.20)"
+        "seite": 63,
+        "nummer": "Thm. 2.4.16, Bem. 2.4.17, S. 64 (Abb. 2.4.20)"
       }
     }
   ],
@@ -499,8 +499,8 @@
       "quelle": "codeexpert/Clenshaw - Student attempt .rtf",
       "skriptRef": {
         "abschnitt": "2.4.2",
-        "seite": 62,
-        "nummer": "Thm. 2.4.18 (2.4.27), Bem. 2.4.19"
+        "seite": 63,
+        "nummer": "Thm. 2.4.18 (2.4.9), Bem. 2.4.19"
       },
       "braucht": [
         "numpy",
@@ -521,7 +521,7 @@
             "range(n - 1, -1, -1)"
           ],
           "richtig": 1,
-          "erklaerung": "Die Rekursion (2.4.27) läuft <b>rückwärts</b>: $k=n,n-1,\\dots$ — darum der Schritt $-1$. Sie endet bei $k=1$, nicht bei $k=0$: der Schritt für $k=0$ wäre $d_0=a_0+2xd_1-d_2$, aber gebraucht wird am Ende $p(x)=d_0-xd_1=a_0+x\\,d_1-d_2$, und diese Zeile steht separat nach der Schleife. <code>range(n, 0, -1)</code> läuft deshalb genau bis einschliesslich $1$. <code>range(n, -1, -1)</code> nimmt $k=0$ ein zweites Mal mit und verdoppelt den Beitrag von $a_0$; <code>range(n-1, -1, -1)</code> lässt den höchsten Koeffizienten $a_n$ unter den Tisch fallen; vorwärts (<code>range(1, n+1)</code>) rechnet die Koeffizienten in umgekehrter Reihenfolge ab und liefert ein ganz anderes Polynom.",
+          "erklaerung": "Die Rekursion (2.4.9) läuft <b>rückwärts</b>: $k=n,n-1,\\dots$ — darum der Schritt $-1$. Sie endet bei $k=1$, nicht bei $k=0$: der Schritt für $k=0$ wäre $d_0=a_0+2xd_1-d_2$, aber gebraucht wird am Ende $p(x)=d_0-xd_1=a_0+x\\,d_1-d_2$, und diese Zeile steht separat nach der Schleife. <code>range(n, 0, -1)</code> läuft deshalb genau bis einschliesslich $1$. <code>range(n, -1, -1)</code> nimmt $k=0$ ein zweites Mal mit und verdoppelt den Beitrag von $a_0$; <code>range(n-1, -1, -1)</code> lässt den höchsten Koeffizienten $a_n$ unter den Tisch fallen; vorwärts (<code>range(1, n+1)</code>) rechnet die Koeffizienten in umgekehrter Reihenfolge ab und liefert ein ganz anderes Polynom.",
           "hinweis": "In welcher Richtung läuft $k$ in (2.4.27), und bei welchem $k$ hört die Schleife auf — gibt es nach der Schleife noch eine Zeile, die den Fall $k=0$ erledigt?"
         },
         {
@@ -534,7 +534,7 @@
             "a[k] + 2.0 * x * dk2 - dk1"
           ],
           "richtig": 0,
-          "erklaerung": "Das ist (2.4.27): $d_k=c_k+(2x)d_{k+1}-d_{k+2}$. Faktor $2$ und Minuszeichen stammen unverändert aus der Drei-Term-Rekursion $T_{k+1}=2xT_k-T_{k-1}$ — die ganze Herleitung besteht daraus, diese Identität rückwärts anzuwenden. <code>x</code> statt <code>2.0*x</code> ist der klassische vergessene Faktor; <code>+ dk2</code> dreht das Vorzeichen des zurückliegenden Terms. In der letzten Option sind die beiden gespeicherten Werte vertauscht: <code>dk1</code> ist $d_{k+1}$ (der direkte Nachfolger, der mit $2x$ multipliziert wird), <code>dk2</code> ist $d_{k+2}$ (der abgezogen wird).",
+          "erklaerung": "Das ist (2.4.9): $d_k=c_k+(2x)d_{k+1}-d_{k+2}$. Faktor $2$ und Minuszeichen stammen unverändert aus der Drei-Term-Rekursion $T_{k+1}=2xT_k-T_{k-1}$ — die ganze Herleitung besteht daraus, diese Identität rückwärts anzuwenden. <code>x</code> statt <code>2.0*x</code> ist der klassische vergessene Faktor; <code>+ dk2</code> dreht das Vorzeichen des zurückliegenden Terms. In der letzten Option sind die beiden gespeicherten Werte vertauscht: <code>dk1</code> ist $d_{k+1}$ (der direkte Nachfolger, der mit $2x$ multipliziert wird), <code>dk2</code> ist $d_{k+2}$ (der abgezogen wird).",
           "hinweis": "Vergleiche Zeile für Zeile mit $T_{k+1}(x)=2xT_k(x)-T_{k-1}(x)$. Welcher der beiden gespeicherten Werte bekommt den Faktor $2x$?"
         },
         {
@@ -578,7 +578,7 @@
       "quelle": "codeexpert/Chebyshev Interpolation mit der baryzentrischen Formel - Student attempt.rtf",
       "skriptRef": {
         "abschnitt": "2.4",
-        "seite": 58,
+        "seite": 59,
         "nummer": "Baryzentrische Formel (2.3.11), Chebyshev-Knoten (2.4.3)"
       },
       "braucht": [
@@ -659,8 +659,8 @@
       "quelle": "codeexpert/Chebyshev Interpolation mit DFT und Clenshaw - Student attempt.rtf",
       "skriptRef": {
         "abschnitt": "2.4.2",
-        "seite": 62,
-        "nummer": "Bem. 2.4.17, Thm. 2.4.18 (2.4.27)"
+        "seite": 63,
+        "nummer": "Bem. 2.4.17, Thm. 2.4.18 (2.4.9)"
       },
       "braucht": [
         "numpy",
@@ -709,7 +709,7 @@
             "coeffs[k] + 2.0 * x_canonical * d1 + d2"
           ],
           "richtig": 2,
-          "erklaerung": "Das ist die Rückwärtsrekursion (2.4.27), $d_k=c_k+2\\hat x\\,d_{k+1}-d_{k+2}$. Faktor $2$ und Minuszeichen stammen unverändert aus $T_{k+1}=2xT_k-T_{k-1}$.<br><code>d1</code> hält $d_{k+1}$ (bekommt $2\\hat x$), <code>d2</code> hält $d_{k+2}$ (wird abgezogen) — die erste Option vertauscht beide. Beachte, dass hier <code>x_canonical</code> steht und nicht $x$: ausgewertet wird immer auf $[-1,1]$, die Rückrechnung passiert in <code>__call__</code>.",
+          "erklaerung": "Das ist die Rückwärtsrekursion (2.4.9), $d_k=c_k+2\\hat x\\,d_{k+1}-d_{k+2}$. Faktor $2$ und Minuszeichen stammen unverändert aus $T_{k+1}=2xT_k-T_{k-1}$.<br><code>d1</code> hält $d_{k+1}$ (bekommt $2\\hat x$), <code>d2</code> hält $d_{k+2}$ (wird abgezogen) — die erste Option vertauscht beide. Beachte, dass hier <code>x_canonical</code> steht und nicht $x$: ausgewertet wird immer auf $[-1,1]$, die Rückrechnung passiert in <code>__call__</code>.",
           "hinweis": "Welcher gespeicherte Wert gehört zum direkt vorangegangenen Index $k+1$, welcher zu $k+2$?"
         },
         {
@@ -753,7 +753,7 @@
       "quelle": "codeexpert/Schnelle Chebyshev-Interpolation (DCT-I) - Student attempt.rtf",
       "skriptRef": {
         "abschnitt": "2.4.2",
-        "seite": 62,
+        "seite": 63,
         "nummer": "Bem. 2.4.17 (FFT-Koeffizienten), Thm. 2.4.18 (Clenshaw)"
       },
       "braucht": [
@@ -839,5 +839,9 @@
       },
       "referenzPlot": "assets/ref/ce-w4-dct1.png"
     }
-  ]
+  ],
+  "aufschrieb": {
+    "datei": "wochenplan_aufschrieb/AlleAufschriebe.pdf",
+    "seiten": "45–56"
+  }
 }

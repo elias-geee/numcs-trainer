@@ -4,7 +4,7 @@
   "status": "vollstaendig",
   "skript": {
     "kapitel": "5.1–5.6",
-    "seiten": "119–153"
+    "seiten": "130–165"
   },
   "vorlage": "wochenplan/Vorlage07_QuadraturV0.pdf",
   "einleitung": "<p>Quadratur heisst: ein Integral $\\int_a^b f(x)\\,\\mathrm{d}x$ durch eine <b>gewichtete Summe von Funktionswerten</b> ersetzen. Das Skript betont, warum ausgerechnet dieses einfache Problem so lehrreich ist: «Quadratur in einer Dimension ist eine sehr einfache mathematische Aufgabe, die uns erlaubt, viele Ideen und Ansätze kennenzulernen, die von zentraler Bedeutung für andere kompliziertere Probleme sind» — Interpolation, Teile und Herrsche, Referenzintervall, spektrale Verfahren, Adaptivität.</p><p>Der rote Faden ist eine einzige Frage: <b>wie bekommt man mit wenigen Funktionsauswertungen einen kleinen Fehler?</b> Stell dir vor, eine Auswertung von $f$ kostet einen Tag Laborarbeit. Es gibt genau zwei Hebel — das Gitter verfeinern (h-Methoden, Kapitel 5.4) oder die Knoten klüger platzieren (Gauss und Clenshaw-Curtis, Kapitel 5.5). Dazwischen steht die Warnung aus Kapitel 2 in neuem Gewand: Newton-Cotes hoher Ordnung auf äquidistanten Knoten ist unbrauchbar, aus genau demselben Grund wie das Runge-Phänomen.</p>",
@@ -237,7 +237,7 @@
       "erklaerung": "<p>Die Ordnung einer Lobatto-Formel mit $s$ Knoten ist laut dem vorangestellten Block $2s-2$. Aus $2s-2=6$ folgt $s=4$.</p><p>Zur Einordnung: eine Gauss-Legendre-Formel mit $s$ Knoten erreicht Ordnung $2s$ (Satz 5.5.6), hat dafür aber <i>keinen</i> Knoten auf dem Rand. Lobatto zahlt für die beiden festgehaltenen Randknoten $c_1=0$ und $c_s=1$ genau zwei Ordnungen ($2s \\to 2s-2$); Radau mit <i>einem</i> festen Randknoten liegt mit $2s-1$ dazwischen. Mit $s=4$ sind also nur noch die beiden inneren Knoten und die Gewichte frei.</p>",
       "skriptRef": {
         "abschnitt": "5.5",
-        "seite": 140,
+        "seite": 152,
         "nummer": "Satz 5.5.6 (Gauss: Ordnung $2s$)"
       }
     },
@@ -269,7 +269,7 @@
       "erklaerung": "<p><b>$s=2$, Ordnung $2s-2=2$:</b> die Knoten sind durch $c_1=0$, $c_2=1$ bereits festgelegt, frei sind nur $b_1,b_2$. Exaktheit für $1$ und $x$ gibt $b_1+b_2=1$ und $b_2=\\tfrac12$, also $b_1=b_2=\\tfrac12$ — die <b>Trapezregel</b>.</p><p><b>$s=3$, Ordnung $2s-2=4$:</b> aus Symmetrie ist $c_2=\\tfrac12$; die Gewichte folgen zu $\\tfrac16,\\tfrac46,\\tfrac16$ — die <b>Simpson-Regel</b>. Nachgerechnet: sie integriert $1,x,x^2,x^3$ exakt und verfehlt $x^4$ um $8.3\\cdot10^{-3}$, also genau Ordnung 4.</p><p>Die <b>Mittelpunkt-Regel</b> scheidet in beiden Fällen aus: ihr einziger Knoten $c_1=\\tfrac12$ liegt im Inneren, sie hat also gar keinen Intervallrandpunkt als Knoten und ist damit keine Lobatto-Formel — obwohl sie zufällig ebenfalls Ordnung 2 hat.</p>",
       "skriptRef": {
         "abschnitt": "5.2–5.3",
-        "seite": 123,
+        "seite": 134,
         "nummer": "Trapez- und Simpsonregel als Newton-Cotes-Formeln"
       }
     },
@@ -329,7 +329,7 @@
       "erklaerung": "<p><b>Was die Symmetrie schon festlegt.</b> Lobatto schreibt $c_1=0$ und $c_4=1$ vor. Symmetrie zur Intervallmitte bedeutet $c_3=1-c_2$, $b_4=b_1$ und $b_3=b_2$. Damit bleiben genau <b>3 Unbekannte</b>: $c_2$, $b_1$ und $b_2$ — das ist die Lücke «Somit haben wir nur 3 Unbekannte: …».</p><p><b>Drei Gleichungen aus q=1, 3, 5.</b> Wegen der Symmetrie sind die Bedingungen für gerade Grade automatisch erfüllt, sobald die ungeraden stimmen; jeder Schritt $q=1\\to3\\to5$ liefert also genau eine neue Gleichung $\\sum_i b_i c_i^{\\,q}=\\frac{1}{q+1}$:</p><ul><li>$q=1$ gibt $2b_1\\cdot\\tfrac12\\cdot 0 + \\ldots$, zusammengefasst $b_1+2b_2+b_4=1$ bzw. $2b_1+2b_2=1$;</li><li>$q=3$ und $q=5$ liefern die beiden weiteren Gleichungen in $c_2$ und den Gewichten.</li></ul><p><b>Lösung.</b> $c_{2,3}=\\tfrac12\\left(1\\mp\\tfrac{1}{\\sqrt5}\\right)$, also $0.27639\\ldots$ und $0.72361\\ldots$; $b_1=b_4=\\tfrac{1}{12}$, $b_2=b_3=\\tfrac{5}{12}$. Die Gewichte summieren sich zu 1 — Pflicht, sonst wäre nicht einmal die konstante Funktion exakt.</p><p><b>Gegenprobe (NumPy).</b> Die Formel integriert $x^q$ für $q=0,\\dots,5$ bis auf $10^{-16}$ exakt und verfehlt $x^6$ um $4.8\\cdot10^{-4}$ — also exakt bis Grad 5, Ordnung 6, wie behauptet.</p>",
       "skriptRef": {
         "abschnitt": "5.5",
-        "seite": 140,
+        "seite": 152,
         "nummer": "Gauss-Typ-Formeln, Ordnungsbedingungen"
       }
     },
@@ -354,7 +354,7 @@
       "erklaerung": "<p>Die Fehlerabschätzung einer Quadraturformel der Ordnung $p$ enthält immer eine Ableitung des Integranden: für die zusammengesetzte Trapezregel etwa $|I-Q| \\le \\frac{(b-a)h^{2}}{12}\\max|f''|$. Ist diese Ableitung nicht beschränkt, bricht die Rate ein — die Regel «verbraucht» nur so viel Ordnung, wie der Integrand an Glattheit hergibt. Die beobachtete Rate ist also $\\min(p,\\ \\text{Glattheit von } f)$.</p><p>Genau das zeigt die CodeExpert-Aufgabe «Gauss-Legendre Quadratur»: für $f_1(x)=\\frac{1}{1+5x^{2}}$ (analytisch) konvergiert Gauss exponentiell, für $f_2(x)=\\sqrt{x}$ mit seiner Singularität in $f'$ bei $x=0$ fällt es auf eine niedrige algebraische Rate zurück — bei <i>gleicher</i> formaler Ordnung der Regel.</p><p>Option 4 ist die halbe Wahrheit und deshalb die gefährlichste: die Ordnung ist nur die <i>obere Schranke</i>. Die Länge des Integrationsbereichs (Option 1) skaliert den Fehler, ändert aber die Rate in $h$ nicht. Nullstellen des Integranden sind für die Rate völlig belanglos.</p>",
       "skriptRef": {
         "abschnitt": "5.4",
-        "seite": 131,
+        "seite": 143,
         "nummer": "Fehlerabschätzungen zusammengesetzter Formeln"
       }
     },
@@ -377,7 +377,7 @@
       "erklaerung": "<p>Definition 5.3.8: «Eine Quadraturformel besitzt Ordnung $n+1$, wenn sie Polynome vom Grad $n$ exakt integriert.» Hier ist $n=3$, also Ordnung $n+1=4$.</p><p>Die Verschiebung um eins ist genau die Falle: das Skript begründet sie damit, dass «ein Polynom vom effektiven Grad $n$ durch genau $n+1$ Koeffizienten dargestellt» wird. Option a verwechselt Ordnung mit Grad — der häufigste Fehler. Option d verwechselt sie mit der maximalen Ordnung $2s$ einer Gauss-Formel.</p>",
       "skriptRef": {
         "abschnitt": "5.3",
-        "seite": 125,
+        "seite": 136,
         "nummer": "Def. 5.3.8"
       }
     },
@@ -425,8 +425,8 @@
       "erklaerung": "<p>Mittelpunkt: eine Auswertung in der Intervallmitte, exakt für lineare Funktionen, also Ordnung <b>2</b>. Trapez: zwei Auswertungen an den Rändern, ebenfalls Ordnung <b>2</b>. Simpson: drei Auswertungen, Ordnung <b>4</b>.</p><p>Bei Mittelpunkt und Simpson wäre die naive Antwort 1 beziehungsweise 3 — die Interpolation ist konstant beziehungsweise quadratisch. <b>Theorem 5.3.11</b> hebt die Ordnung um eins, weil alle drei Formeln symmetrisch sind (Bem. 5.3.10) und die Ordnung einer symmetrischen Formel gerade sein muss. Das Skript merkt das in einer Fussnote ausdrücklich an: «Aus demselben Grund hat die Mittelpunktsregel auch Ordnung 2 und nicht 1.»</p><p><b>Praktische Folge:</b> die Mittelpunktsregel erreicht mit <i>einer</i> Auswertung dieselbe Ordnung wie Trapez mit zweien — bei teuren Auswertungen das bessere Geschäft.</p>",
       "skriptRef": {
         "abschnitt": "5.4",
-        "seite": 126,
-        "nummer": "(5.4.4)–(5.4.6), Thm. 5.3.11"
+        "seite": 137,
+        "nummer": "(5.4.1)–(5.4.3), Thm. 5.3.11"
       }
     },
     {
@@ -464,8 +464,8 @@
       "erklaerung": "<p>Mit $a=0$, $b=1$, also $b-a=1$ und Mittelpunkt $\\tfrac{a+b}{2}=\\tfrac12$:</p><ul><li>$Q^{M}=(b-a)f\\!\\left(\\tfrac12\\right)=e^{1/2}=1.648721$</li><li>$Q^{T}=\\tfrac{b-a}{2}\\bigl(f(0)+f(1)\\bigr)=\\tfrac{1+e}{2}=1.859141$</li><li>$Q^{S}=\\tfrac{b-a}{6}\\bigl(f(0)+4f(\\tfrac12)+f(1)\\bigr)=\\tfrac{1+4e^{1/2}+e}{6}=1.718861$</li></ul><p><b>Was man daran sieht:</b> Mittelpunkt und Trapez haben dieselbe Ordnung, liegen aber auf <i>verschiedenen Seiten</i> des exakten Werts — und der Trapezfehler ist rund doppelt so gross wie der Mittelpunktfehler ($0.141$ gegenüber $0.070$). Simpson ist genau die Kombination $\\tfrac13 Q^{T}+\\tfrac23 Q^{M}$, die diese beiden Fehler gegeneinander ausspielt, und landet mit $5.8\\cdot10^{-4}$ um mehr als zwei Zehnerpotenzen besser.</p>",
       "skriptRef": {
         "abschnitt": "5.4",
-        "seite": 126,
-        "nummer": "(5.4.4)–(5.4.6)"
+        "seite": 137,
+        "nummer": "(5.4.1)–(5.4.3)"
       }
     },
     {
@@ -487,7 +487,7 @@
       "erklaerung": "<p>Die Rechnung im Skript: $\\sum_{k=0}^{N-1}C\\frac{h^{n+1}}{n!}=C\\frac{h^{n+1}}{n!}\\cdot N=C\\frac{h^{n+1}}{n!}\\cdot\\frac{b-a}{h}=C\\frac{h^{n}}{n!}(b-a)$. Die Zahl der Summanden wächst wie $1/h$ und frisst genau eine Potenz auf.</p><p>Das Skript formuliert es als Prinzip: «Teile und Herrsche ergibt den lokalen Fehler von der Ordnung $h^{n+1}$ und $N=(b-a)/h$ solche lokalen Fehler addieren sich, so erhalten wir einen globalen Fehler der Ordnung $h^{n}$. Ein Faktor $h$ geht also durch die Addition verloren.»</p><p>Konkret: Trapez hat lokal $\\mathcal{O}(h^{3})$ und global $\\mathcal{O}(h^{2})$, Simpson lokal $\\mathcal{O}(h^{5})$ und global $\\mathcal{O}(h^{4})$ — genau die Ordnungen aus Theorem 5.4.4. Fehler addieren sich, sie multiplizieren sich nicht (Option c).</p>",
       "skriptRef": {
         "abschnitt": "5.3",
-        "seite": 124
+        "seite": 135
       }
     },
     {
@@ -510,8 +510,8 @@
       "erklaerung": "<p>Für $f(x)=e^{x}$ auf $[0,1]$ ist $f''=e^{x}$, also $\\max|f''|=e$ und $b-a=1$. Die Bedingung lautet</p><p>$$\\frac{h^{2}}{12}\\cdot 1\\cdot e\\le 10^{-6}\\quad\\Longrightarrow\\quad h\\le\\sqrt{\\frac{12\\cdot10^{-6}}{e}}=2.1011\\cdot10^{-3}.$$</p><p>Mit $h=1/N$ folgt $N\\ge 475.94$, also $N=\\mathbf{476}$.</p><p><b>Gegenprobe:</b> bei $N=476$ beträgt der tatsächliche Fehler $6.3\\cdot10^{-7}$, liegt also wie versprochen unter der Schranke; bei $N=376$ sind es $1.0\\cdot10^{-6}$ — schon knapp darüber. Die Schranke ist hier also recht scharf.</p><p><b>Zum Vergleich:</b> Gauss-Legendre mit $s=2$ Knoten, also <i>zwei</i> Auswertungen statt 477, erreicht für dasselbe Integral bereits $3.9\\cdot10^{-4}$ — das ist der Grund, warum man die Knoten mitoptimiert.</p>",
       "skriptRef": {
         "abschnitt": "5.4",
-        "seite": 128,
-        "nummer": "(5.4.8), Thm. 5.4.4"
+        "seite": 139,
+        "nummer": "(5.4.5), Thm. 5.4.4"
       }
     },
     {
@@ -561,7 +561,7 @@
       "erklaerung": "<p>Nach <b>Theorem 5.5.2</b> ist die Ordnung einer Formel mit $s$ Knoten höchstens $2s$, und Gauss erreicht dieses Maximum. Für $s=3$ also Ordnung $\\mathbf{6}$, das heisst exakt für alle Polynome vom Grad $\\le\\mathbf{5}$ — und das mit nur $\\mathbf{3}$ Auswertungen.</p><p>Der Grund für $2s$: $s$ Knoten und $s$ Gewichte sind $2s$ freie Parameter. Die Knoten sind nach Bem. 5.5.7 die Nullstellen des $s$-ten orthogonalen Polynoms, hier des Legendre-Polynoms.</p><p>$s=2$ (Bsp. 5.5.9): $p_2(x)=\\tfrac12(3x^2-1)$ hat die Nullstellen $\\pm\\tfrac{1}{\\sqrt3}\\approx\\pm 0.5773503$, Gewichte $1$ und $1$.<br>$s=3$ (Bsp. 5.5.10): $p_3(x)=\\tfrac52 x^3-\\tfrac32 x$ hat die Nullstellen $0$ und $\\pm\\tfrac{\\sqrt{15}}{5}\\approx\\pm0.7745967$, Gewichte $\\tfrac59,\\tfrac89,\\tfrac59$ — das mittlere ist $\\tfrac89\\approx 0.8888889$.</p><p><b>Kontrolle:</b> die Gewichte müssen sich zu $\\int_{-1}^{1}1\\,\\mathrm{d}x=2$ summieren: $\\tfrac59+\\tfrac89+\\tfrac59=\\tfrac{18}{9}=2$ ✓. Nachgerechnet mit <code>np.polynomial.legendre.leggauss(3)</code>; die Formel integriert $x^{5}$ exakt und verfehlt $x^{6}$ um $4.6\\cdot10^{-2}$.</p>",
       "skriptRef": {
         "abschnitt": "5.5.1",
-        "seite": 143,
+        "seite": 154,
         "nummer": "Thm. 5.5.2, Bsp. 5.5.9/5.5.10"
       }
     },
@@ -584,7 +584,7 @@
       "erklaerung": "<p>Bemerkung 5.4.13 ist unmissverständlich, und das Skript betont den Unterschied zwischen Symptom und Ursache ausdrücklich: «Es ist zu betonen, dass nicht die Rundungsfehler selber schuld an das dramatische Scheitern […] sind, sondern die (hier versteckte) Verwendung von Polynome höherer Grade auf äquidistante Punkte ist eine äusserst schlechte Idee; das katastrophale Verhalten käme selbst bei exakter Arithmetik zum Vorschein.»</p><p>Es ist dasselbe Runge-Phänomen wie in Kapitel 2.3 — nur integriert. Die negativen Gewichte (ab $N=9$ explizit in Code 5.4.14 sichtbar) sind die numerische Folge davon.</p><p>Option a ist falsch: die Gewichte lassen sich sogar exakt mit <code>sympy</code> ausrechnen. Option d beschreibt eine Eigenschaft der <i>Gauss</i>-Formeln (Bem. 5.5.11), nicht von Newton-Cotes, das die Enden sehr wohl als Knoten nutzt.</p>",
       "skriptRef": {
         "abschnitt": "5.4",
-        "seite": 137,
+        "seite": 148,
         "nummer": "Bem. 5.4.13, Abb. 5.5.24"
       }
     },
@@ -604,10 +604,10 @@
       ],
       "loesung": 2,
       "loesungsStatus": "eigene",
-      "erklaerung": "<p>Der Grund ist die <b>diskrete Orthogonalität</b> aus Kapitel 3.2 — dieselbe Formel (3.2.15), auf die sich das Skript hier ausdrücklich beruft. Für $f(t)=e^{2\\pi ikt}$ ist $\\int_0^1 f=1$ bei $k=0$ und sonst $0$; die Trapezsumme reproduziert genau dieses Verhalten, solange $k\\notin m\\mathbb{Z}$.</p><p>Alle drei Bedingungen sind nötig. Im Experiment verschwindet die exponentielle Konvergenz, wenn $a$ nahe an $1$ liegt (bei $a=1$ wird $f$ unstetig, die Analytizität geht verloren). Und auf dem <b>halben</b> Intervall $[0,\\tfrac12]$ — wo nicht über die volle Periode integriert wird — bleibt nur algebraische Konvergenz übrig (Abb. 5.4.9, rechts).</p><p>Option b stimmt für Polynome vom Grad $\\le1$, hat aber nichts mit exponentieller Konvergenz zu tun.</p>",
+      "erklaerung": "<p>Der Grund ist die <b>diskrete Orthogonalität</b> aus Kapitel 3.2 — dieselbe Formel (3.2.5), auf die sich das Skript hier ausdrücklich beruft. Für $f(t)=e^{2\\pi ikt}$ ist $\\int_0^1 f=1$ bei $k=0$ und sonst $0$; die Trapezsumme reproduziert genau dieses Verhalten, solange $k\\notin m\\mathbb{Z}$.</p><p>Alle drei Bedingungen sind nötig. Im Experiment verschwindet die exponentielle Konvergenz, wenn $a$ nahe an $1$ liegt (bei $a=1$ wird $f$ unstetig, die Analytizität geht verloren). Und auf dem <b>halben</b> Intervall $[0,\\tfrac12]$ — wo nicht über die volle Periode integriert wird — bleibt nur algebraische Konvergenz übrig (Abb. 5.4.9, rechts).</p><p>Option b stimmt für Polynome vom Grad $\\le1$, hat aber nichts mit exponentieller Konvergenz zu tun.</p>",
       "skriptRef": {
         "abschnitt": "5.4",
-        "seite": 131,
+        "seite": 143,
         "nummer": "Bsp. 5.4.8, Abb. 5.4.9"
       }
     },
@@ -630,7 +630,7 @@
       "erklaerung": "<p>Zum Romberg-Schema schreibt das Skript: «Besonders günstig ist es, dass wir den Integranden nur einmal in allen Gitterpunkten auswerten müssen. So kostet diese Idee bei geschickter Implementierung nur eine zusätzliche Addition und Multiplikation, keine zusätzlichen Funktionsauswertungen und keinen zusätzlichen Speicher, bei deutlich besserer Genauigkeit.»</p><p>Bemerkung 5.5.11 sagt das Gegenteil über Gauss: «Die Gauss-Knoten sind nicht verschachtelt. Bei einer adaptiven Quadraturformel kann man die vorigen Funktionsauswertungen nicht wiederverwenden.»</p><p>Genau deshalb sind in der Praxis oft verschachtelte Regeln (Gauss-Kronrod, Clenshaw-Curtis) im Einsatz, obwohl Gauss die höhere Ordnung pro Knoten hätte. Der Preis von Romberg: es erreicht für glatte Funktionen keine exponentielle Konvergenz, nur eine sehr hohe algebraische Ordnung.</p>",
       "skriptRef": {
         "abschnitt": "5.4/5.5.1",
-        "seite": 143,
+        "seite": 154,
         "nummer": "Bem. 5.4.10, Bem. 5.5.11"
       }
     },
@@ -653,7 +653,7 @@
       "erklaerung": "<p>Trapez liefert $Q_1$ mit lokalem Fehler $\\mathcal{O}(h^{3})$, Simpson $Q_2$ mit $\\mathcal{O}(h^{5})$. Für kleines $h$ ersetzt man den exakten Wert durch den genaueren und erhält $\\bigl|\\int f-Q_1\\bigr|\\approx|Q_2-Q_1|$.</p><p>Das Skript hält beide Punkte fest: «In der Praxis verwenden wir natürlich die genauere Quadraturformel für das Endergebnis; die ungenauere Formel dient hier nur als Mittel für die Fehlerschätzung.» Und: der Preis ist nur die Auswertung im Mittelpunkt $(x_j+x_{j+1})/2$, «die bei einer weiteren Unterteilung direkt wiederverwendet werden kann».</p><p>In Code 5.6.2 ist das <code>est_loc = abs(simp_loc - trp_loc)</code>, während <code>I = simp_loc.sum()</code> als Resultat dient. Verfeinert werden nur die Zellen mit überdurchschnittlichem Fehlerbeitrag. Option a wäre teuer und bräuchte zusätzliche Auswertungen; Option c ist zirkulär — <code>quad</code> ist selbst so gebaut.</p>",
       "skriptRef": {
         "abschnitt": "5.6",
-        "seite": 152,
+        "seite": 163,
         "nummer": "Bsp. 5.6.1, Code 5.6.2"
       }
     }
@@ -665,7 +665,7 @@
       "quelle": "codeexpert/Gauss-Legendre Quadratur - Student attempt.rtf",
       "skriptRef": {
         "abschnitt": "5.2–5.5",
-        "seite": 123,
+        "seite": 134,
         "nummer": "Newton-Cotes, Satz 5.5.6 (Gauss: Ordnung $2s$)"
       },
       "braucht": [
@@ -760,7 +760,7 @@
       "quelle": "codeexpert/Radau Quadratur - Student attempt.rtf",
       "skriptRef": {
         "abschnitt": "5.5",
-        "seite": 140,
+        "seite": 152,
         "nummer": "Gauss-Quadratur, Satz 5.5.6; Formeln mit festen Knoten"
       },
       "braucht": [
@@ -850,7 +850,7 @@
       "quelle": "codeexpert/Unbekannte Quadraturformel - Student attempt.rtf",
       "skriptRef": {
         "abschnitt": "5.3–5.5",
-        "seite": 125,
+        "seite": 136,
         "nummer": "Def. 5.3.8 (Ordnung), Satz 5.5.6, zusammengesetzte Formeln"
       },
       "braucht": [
@@ -966,5 +966,9 @@
   "aufgabenUebersicht": {
     "moodle": 14,
     "codeexpert": 3
+  },
+  "aufschrieb": {
+    "datei": "wochenplan_aufschrieb/AlleAufschriebe.pdf",
+    "seiten": "111–141"
   }
 }

@@ -4,7 +4,7 @@
   "status": "vollstaendig",
   "skript": {
     "kapitel": "3.1–3.6",
-    "seiten": "65–109"
+    "seiten": "66–109"
   },
   "vorlage": "wochenplan/Vorlage05_TrigonometrischeInterpolation.pdf",
   "aufgabenUebersicht": {
@@ -254,11 +254,11 @@
       "loesung": 3,
       "damaligeAuswahl": 3,
       "loesungsStatus": "eigene",
-      "erklaerung": "<p>Bei $M$ Datenpunkten hat man $M$ Bedingungen, also braucht man genau $M$ Freiheitsgrade — und damit $M$ Koeffizienten $c_0,\\dots,c_{M-1}$. Das ist genau die Darstellung, die aus der DFT herausfällt: mit $\\mathbf{c}=\\mathcal{F}_M(\\mathbf{y})$ gilt nach Bem. 3.2.11</p><p>$$y_k=\\sum_{j=0}^{M-1}z_j\\omega_M^{jk},$$</p><p>also $p(t)=\\sum_{k=0}^{M-1}c_ke^{2\\pi ikt}$ mit $p(t_j)=y_j$.</p><ul><li><b>a</b> scheidet aus: mit reinen Kosinustermen bekommt man nur gerade Funktionen (und zu wenige Freiheitsgrade für beliebige Daten).</li><li><b>b</b> hat zwar $M$ Summanden, lässt aber den konstanten Term $k=0$ weg — ein Interpolant könnte dann z. B. konstante Daten nicht treffen.</li><li><b>c</b> hat $2M-1$ Koeffizienten für nur $M$ Bedingungen; das System wäre unterbestimmt.</li></ul><p>Die Darstellung mit Frequenzen von $-\\tfrac M2$ bis $\\tfrac M2-1$ (Form (3.1.1)) ist äquivalent — man kommt per <code>fftshift</code> dorthin, weil $\\omega_M^{k+M}=\\omega_M^k$ gilt (3.2.11). Gefragt ist hier aber die <i>standardmässige</i> Form, so wie <code>np.fft.fft</code> sie liefert.</p><p class=\"faint\">Diese Antwort stimmt mit der damals angekreuzten Option d überein.</p>",
+      "erklaerung": "<p>Bei $M$ Datenpunkten hat man $M$ Bedingungen, also braucht man genau $M$ Freiheitsgrade — und damit $M$ Koeffizienten $c_0,\\dots,c_{M-1}$. Das ist genau die Darstellung, die aus der DFT herausfällt: mit $\\mathbf{c}=\\mathcal{F}_M(\\mathbf{y})$ gilt nach Bem. 3.2.11</p><p>$$y_k=\\sum_{j=0}^{M-1}z_j\\omega_M^{jk},$$</p><p>also $p(t)=\\sum_{k=0}^{M-1}c_ke^{2\\pi ikt}$ mit $p(t_j)=y_j$.</p><ul><li><b>a</b> scheidet aus: mit reinen Kosinustermen bekommt man nur gerade Funktionen (und zu wenige Freiheitsgrade für beliebige Daten).</li><li><b>b</b> hat zwar $M$ Summanden, lässt aber den konstanten Term $k=0$ weg — ein Interpolant könnte dann z. B. konstante Daten nicht treffen.</li><li><b>c</b> hat $2M-1$ Koeffizienten für nur $M$ Bedingungen; das System wäre unterbestimmt.</li></ul><p>Die Darstellung mit Frequenzen von $-\\tfrac M2$ bis $\\tfrac M2-1$ (Form (3.1.1)) ist äquivalent — man kommt per <code>fftshift</code> dorthin, weil $\\omega_M^{k+M}=\\omega_M^k$ gilt (3.2.1). Gefragt ist hier aber die <i>standardmässige</i> Form, so wie <code>np.fft.fft</code> sie liefert.</p><p class=\"faint\">Diese Antwort stimmt mit der damals angekreuzten Option d überein.</p>",
       "skriptRef": {
         "abschnitt": "3.2.2/3.2.3",
-        "seite": 76,
-        "nummer": "Def. 3.2.5 (3.2.21), Bem. 3.2.11 (3.2.22)"
+        "seite": 77,
+        "nummer": "Def. 3.2.5 (3.2.11), Bem. 3.2.11 (3.2.12)"
       }
     },
     {
@@ -280,11 +280,11 @@
       "loesung": 0,
       "damaligeAuswahl": 0,
       "loesungsStatus": "eigene",
-      "erklaerung": "<p>Mit $t_j=\\tfrac{j}{M}$ ist $e^{2\\pi ikt_j}e^{-2\\pi imt_j}=e^{2\\pi i(k-m)j/M}=\\omega_M^{-(k-m)j}$, also</p><p>$$S=\\sum_{j=0}^{M-1}\\omega_M^{(m-k)j}.$$</p><p>Das ist genau (3.2.15): die Summe ist $M$, wenn $m-k\\equiv0\\ (\\mathrm{mod}\\ M)$, und sonst $0$. Für $k,m\\in[0,M-1]$ heisst das $k=m$.</p><p><b>Warum $M$ und nicht $1$?</b> Für $k=m$ steht unter der Summe $M$-mal die Zahl $e^{0}=1$. Die Vektoren der trigonometrischen Basis sind orthogonal, aber <b>nicht normiert</b>: $\\mathbf{V}^H\\mathbf{V}=M\\mathbf{I}_M$ — erst $\\tfrac{1}{\\sqrt M}\\mathbf{F}_M$ ist unitär (Thm. 3.2.6). Genau deshalb steht in der Koeffizientenformel der Vorfaktor $\\tfrac1M$; Option b (also $S=1$) würde diesen Vorfaktor überflüssig machen.</p><p>Option c widerspricht der Orthogonalität (für $k\\neq m$ summiert man alle $M$-ten Einheitswurzeln auf, die sich zu null aufheben), Option d verwechselt die Normierung des <i>kontinuierlichen</i> Skalarprodukts auf $[0,2\\pi]$ mit der diskreten Summe.</p><p class=\"faint\">Diese Antwort stimmt mit der damals angekreuzten Option a überein.</p>",
+      "erklaerung": "<p>Mit $t_j=\\tfrac{j}{M}$ ist $e^{2\\pi ikt_j}e^{-2\\pi imt_j}=e^{2\\pi i(k-m)j/M}=\\omega_M^{-(k-m)j}$, also</p><p>$$S=\\sum_{j=0}^{M-1}\\omega_M^{(m-k)j}.$$</p><p>Das ist genau (3.2.5): die Summe ist $M$, wenn $m-k\\equiv0\\ (\\mathrm{mod}\\ M)$, und sonst $0$. Für $k,m\\in[0,M-1]$ heisst das $k=m$.</p><p><b>Warum $M$ und nicht $1$?</b> Für $k=m$ steht unter der Summe $M$-mal die Zahl $e^{0}=1$. Die Vektoren der trigonometrischen Basis sind orthogonal, aber <b>nicht normiert</b>: $\\mathbf{V}^H\\mathbf{V}=M\\mathbf{I}_M$ — erst $\\tfrac{1}{\\sqrt M}\\mathbf{F}_M$ ist unitär (Thm. 3.2.6). Genau deshalb steht in der Koeffizientenformel der Vorfaktor $\\tfrac1M$; Option b (also $S=1$) würde diesen Vorfaktor überflüssig machen.</p><p>Option c widerspricht der Orthogonalität (für $k\\neq m$ summiert man alle $M$-ten Einheitswurzeln auf, die sich zu null aufheben), Option d verwechselt die Normierung des <i>kontinuierlichen</i> Skalarprodukts auf $[0,2\\pi]$ mit der diskreten Summe.</p><p class=\"faint\">Diese Antwort stimmt mit der damals angekreuzten Option a überein.</p>",
       "skriptRef": {
         "abschnitt": "3.2.1",
-        "seite": 71,
-        "nummer": "Bem. 3.2.2, (3.2.15)"
+        "seite": 72,
+        "nummer": "Bem. 3.2.2, (3.2.5)"
       }
     },
     {
@@ -305,11 +305,11 @@
       "loesung": 3,
       "damaligeAuswahl": 3,
       "loesungsStatus": "eigene",
-      "erklaerung": "<p>Aus (3.2.21), $c_k=\\sum_j y_j\\omega_M^{kj}$ mit $\\omega_M=e^{-2\\pi i/M}$, folgt für <b>reelle</b> $y_j$ durch Konjugation</p><p>$$\\overline{c_k}=\\sum_j y_j\\overline{\\omega_M^{kj}}=\\sum_j y_j\\omega_M^{-kj}=\\sum_j y_j\\omega_M^{(M-k)j}=c_{M-k},$$</p><p>wobei $\\omega_M^{-kj}=\\omega_M^{(M-k)j}$ aus der $M$-Periodizität (3.2.11) kommt. Also $c_k=\\overline{c_{M-k}}$ — <b>konjugierte</b> Symmetrie, nicht einfache.</p><p>Anschaulich: $p(t)=\\sum_kc_ke^{2\\pi ikt}$ ist genau dann reell, wenn sich die Beiträge der Frequenzen $+k$ und $-k$ zu einem Kosinus/Sinus zusammenfassen lassen; das ist die Bedingung $\\gamma_{-j}=\\overline{\\gamma_j}$ aus Bem. 3.1.2.</p><ul><li><b>a</b> und <b>c</b> sind falsch: $c_0=\\sum_jy_j$ ist immer reell, die übrigen $c_k$ sind im Allgemeinen echt komplex.</li><li><b>b</b> ist die Symmetrie ohne Konjugation — die gilt für <b>gerade</b> reelle Daten, nicht allgemein.</li></ul><p>Praktische Folge: man braucht nur die erste Hälfte der Koeffizienten zu speichern (<code>np.fft.rfft</code>) — und beim Zero-Padding muss der Nyquist-Koeffizient $c_{M/2}$ hälftig auf beide Seiten verteilt werden, damit die Symmetrie erhalten bleibt.</p><p class=\"faint\">Diese Antwort stimmt mit der damals angekreuzten Option d überein.</p>",
+      "erklaerung": "<p>Aus (3.2.11), $c_k=\\sum_j y_j\\omega_M^{kj}$ mit $\\omega_M=e^{-2\\pi i/M}$, folgt für <b>reelle</b> $y_j$ durch Konjugation</p><p>$$\\overline{c_k}=\\sum_j y_j\\overline{\\omega_M^{kj}}=\\sum_j y_j\\omega_M^{-kj}=\\sum_j y_j\\omega_M^{(M-k)j}=c_{M-k},$$</p><p>wobei $\\omega_M^{-kj}=\\omega_M^{(M-k)j}$ aus der $M$-Periodizität (3.2.1) kommt. Also $c_k=\\overline{c_{M-k}}$ — <b>konjugierte</b> Symmetrie, nicht einfache.</p><p>Anschaulich: $p(t)=\\sum_kc_ke^{2\\pi ikt}$ ist genau dann reell, wenn sich die Beiträge der Frequenzen $+k$ und $-k$ zu einem Kosinus/Sinus zusammenfassen lassen; das ist die Bedingung $\\gamma_{-j}=\\overline{\\gamma_j}$ aus Bem. 3.1.2.</p><ul><li><b>a</b> und <b>c</b> sind falsch: $c_0=\\sum_jy_j$ ist immer reell, die übrigen $c_k$ sind im Allgemeinen echt komplex.</li><li><b>b</b> ist die Symmetrie ohne Konjugation — die gilt für <b>gerade</b> reelle Daten, nicht allgemein.</li></ul><p>Praktische Folge: man braucht nur die erste Hälfte der Koeffizienten zu speichern (<code>np.fft.rfft</code>) — und beim Zero-Padding muss der Nyquist-Koeffizient $c_{M/2}$ hälftig auf beide Seiten verteilt werden, damit die Symmetrie erhalten bleibt.</p><p class=\"faint\">Diese Antwort stimmt mit der damals angekreuzten Option d überein.</p>",
       "skriptRef": {
         "abschnitt": "3.1/3.2.2",
-        "seite": 65,
-        "nummer": "Bem. 3.1.2 (3.1.2), Def. 3.2.5 (3.2.21)"
+        "seite": 66,
+        "nummer": "Bem. 3.1.2 (3.1.2), Def. 3.2.5 (3.2.11)"
       }
     },
     {
@@ -333,7 +333,7 @@
       "erklaerung": "<p>Bei <b>äquidistanten</b> Stützstellen wächst die Lebesgue-Konstante der Polynominterpolation exponentiell ($\\Lambda_{40}\\approx10^{10}$, Bsp. 2.3.9) — das ist das Runge-Phänomen. Bei der trigonometrischen Interpolation sind äquidistante Punkte dagegen genau die <b>richtige</b> Wahl: die Systemmatrix ist $\\mathbf{F}_N^{-1}$, und $\\tfrac{1}{\\sqrt N}\\mathbf{F}_N$ ist <b>unitär</b> (Thm. 3.2.6), hat also Kondition $1$.</p><p>Für glatte periodische Funktionen konvergiert die trigonometrische Interpolation sogar <b>exponentiell</b> (Def. 3.5.1, Abb. 3.5.2, Bsp. 3.5.4) — statt immer schlechter zu werden wie beim Polynom hohen Grades.</p><ul><li><b>b</b> ist falsch: für reelle Daten sind die $c_k$ im Allgemeinen komplex, sie erfüllen nur $c_k=\\overline{c_{M-k}}$.</li><li><b>c</b> ist das Gegenteil der Wahrheit: der schnelle Weg über die FFT setzt <b>äquidistante</b> Punkte voraus; für beliebige $t_\\ell$ müsste man ein volles Gleichungssystem mit $\\mathcal{O}(N^3)$ lösen (Abschnitt 3.4).</li><li><b>d</b> ist ebenfalls falsch: nach dem Abtasttheorem (Kor. 3.5.9) genügen $N>2m$ Punkte für eine <b>perfekte</b> Rekonstruktion bandbegrenzter Signale.</li></ul><p class=\"faint\">Diese Antwort stimmt mit der damals angekreuzten Option a überein.</p>",
       "skriptRef": {
         "abschnitt": "3.4/3.5",
-        "seite": 93,
+        "seite": 94,
         "nummer": "Thm. 3.2.6, Def. 3.5.1, Kor. 3.5.9"
       }
     },
@@ -353,10 +353,10 @@
       ],
       "loesung": 0,
       "loesungsStatus": "eigene",
-      "erklaerung": "<p>$\\mathbf{F}_N$ ist eine <b>vollbesetzte</b> $N\\times N$-Matrix, das Produkt mit einem Vektor kostet also $\\mathcal{O}(N^2)$. Die FFT nutzt die Struktur $\\omega_N^{2j}=\\omega_{N/2}^{j}$ aus und zerlegt die Summe rekursiv in gerade und ungerade Indizes: $L=\\log_2N$ Stufen mit je $\\mathcal{O}(N)$ Operationen, zusammen $\\mathcal{O}(N\\log N)$.</p><p>Nach dem Faltungstheorem (3.2.24) ist $\\mathbf{F}_N\\mathbf{c}=\\mathrm{diag}(\\mathbf{F}_N\\mathbf{a})\\mathbf{F}_N\\mathbf{b}$, die Faltung also: zwei FFTs, eine punktweise Multiplikation ($\\mathcal{O}(N)$), eine inverse FFT — insgesamt $\\mathcal{O}(N\\log N)$ (Bem. 3.2.34).</p><p>Option d ist die häufigste Fehlvorstellung: die FFT ist <i>nicht</i> nur eine numerisch bessere Variante, sondern asymptotisch schneller — Abb. 3.3.3 zeigt bei $n\\approx2000$ rund vier Grössenordnungen Unterschied.</p>",
+      "erklaerung": "<p>$\\mathbf{F}_N$ ist eine <b>vollbesetzte</b> $N\\times N$-Matrix, das Produkt mit einem Vektor kostet also $\\mathcal{O}(N^2)$. Die FFT nutzt die Struktur $\\omega_N^{2j}=\\omega_{N/2}^{j}$ aus und zerlegt die Summe rekursiv in gerade und ungerade Indizes: $L=\\log_2N$ Stufen mit je $\\mathcal{O}(N)$ Operationen, zusammen $\\mathcal{O}(N\\log N)$.</p><p>Nach dem Faltungstheorem (3.2.14) ist $\\mathbf{F}_N\\mathbf{c}=\\mathrm{diag}(\\mathbf{F}_N\\mathbf{a})\\mathbf{F}_N\\mathbf{b}$, die Faltung also: zwei FFTs, eine punktweise Multiplikation ($\\mathcal{O}(N)$), eine inverse FFT — insgesamt $\\mathcal{O}(N\\log N)$ (Bem. 3.2.34).</p><p>Option d ist die häufigste Fehlvorstellung: die FFT ist <i>nicht</i> nur eine numerisch bessere Variante, sondern asymptotisch schneller — Abb. 3.3.3 zeigt bei $n\\approx2000$ rund vier Grössenordnungen Unterschied.</p>",
       "skriptRef": {
         "abschnitt": "3.3",
-        "seite": 86,
+        "seite": 87,
         "nummer": "Bem. 3.2.34, Bsp. 3.3.1, Code 3.3.4"
       }
     },
@@ -367,7 +367,7 @@
       },
       "typ": "numeric-multi",
       "thema": "DFT von Hand",
-      "frageHtml": "<p>Berechnen Sie die diskrete Fourier-Transformation $\\mathbf{c}=\\mathbf{F}_4\\mathbf{y}$ des Vektors $\\mathbf{y}=[1,2,3,4]^T$ nach (3.2.21), also $c_k=\\sum_{j=0}^{3}y_j\\omega_4^{kj}$ mit $\\omega_4=e^{-2\\pi i/4}=-i$.</p><p>Geben Sie an (Realteil und Imaginärteil getrennt):</p>",
+      "frageHtml": "<p>Berechnen Sie die diskrete Fourier-Transformation $\\mathbf{c}=\\mathbf{F}_4\\mathbf{y}$ des Vektors $\\mathbf{y}=[1,2,3,4]^T$ nach (3.2.11), also $c_k=\\sum_{j=0}^{3}y_j\\omega_4^{kj}$ mit $\\omega_4=e^{-2\\pi i/4}=-i$.</p><p>Geben Sie an (Realteil und Imaginärteil getrennt):</p>",
       "felder": [
         {
           "label": "c_0",
@@ -409,8 +409,8 @@
       "erklaerung": "<p>Mit $\\omega_4=-i$ gilt $\\omega_4^0=1$, $\\omega_4^1=-i$, $\\omega_4^2=-1$, $\\omega_4^3=i$.</p><ul><li>$c_0=1+2+3+4=10$ — der nullte Koeffizient ist immer die Summe der Daten (das $N$-fache des Mittelwerts).</li><li>$c_1=1+2(-i)+3(-1)+4(i)=(1-3)+(-2+4)i=-2+2i$.</li><li>$c_2=1+2(-1)+3(1)+4(-1)=1-2+3-4=-2$ — der Nyquist-Koeffizient, bei reellen Daten immer <b>reell</b>.</li><li>$c_3=1+2(i)+3(-1)+4(-i)=-2-2i$.</li></ul><p><b>Kontrolle ohne Rechnen:</b> für reelle Daten gilt $c_k=\\overline{c_{M-k}}$, hier also $c_3=\\overline{c_1}=-2-2i$ ✓ — man muss nur die Hälfte wirklich ausrechnen.</p><p>Zweite Kontrolle über Parseval/Thm. 3.2.6: $\\sum_k|c_k|^2=100+8+4+8=120=4\\cdot(1+4+9+16)=N\\sum_j|y_j|^2$ ✓.</p>",
       "skriptRef": {
         "abschnitt": "3.2.2",
-        "seite": 74,
-        "nummer": "Def. 3.2.5, (3.2.21), Thm. 3.2.6"
+        "seite": 75,
+        "nummer": "Def. 3.2.5, (3.2.11), Thm. 3.2.6"
       }
     },
     {
@@ -429,11 +429,11 @@
       ],
       "loesung": 0,
       "loesungsStatus": "eigene",
-      "erklaerung": "<p>Das ist wörtlich Beispiel 3.2.12. Die DFT liefert die Frequenzen in der Reihenfolge $k=0,1,\\dots,\\tfrac N2-1$ und danach $k=-\\tfrac N2,\\dots,-1$ — wegen $\\omega_N^{k+N}=\\omega_N^k$ (3.2.11) ist Index $N+k$ dasselbe wie Frequenz $k&lt;0$. Formal (3.2.23):</p><p>$$\\gamma_k=\\begin{cases}z_k,&0\\le k\\le\\tfrac N2-1\\\\ z_{k+N},&-\\tfrac N2\\le k&lt;0\\end{cases}$$</p><p><code>fftshift</code> rotiert den Vektor also um $N/2$ Positionen und legt damit die Frequenz $0$ in die Mitte. Die hohen Frequenzen, die vorher in der Mitte des Vektors sassen (Abb. 3.2.10), liegen danach an den Rändern — so, wie man ein Spektrum plottet.</p><p>Option b verwechselt <code>fftshift</code> mit <code>flip</code>; eine Umkehrung ist es nicht, sondern eine <b>zyklische Verschiebung</b>.</p>",
+      "erklaerung": "<p>Das ist wörtlich Beispiel 3.2.12. Die DFT liefert die Frequenzen in der Reihenfolge $k=0,1,\\dots,\\tfrac N2-1$ und danach $k=-\\tfrac N2,\\dots,-1$ — wegen $\\omega_N^{k+N}=\\omega_N^k$ (3.2.1) ist Index $N+k$ dasselbe wie Frequenz $k&lt;0$. Formal (3.2.13):</p><p>$$\\gamma_k=\\begin{cases}z_k,&0\\le k\\le\\tfrac N2-1\\\\ z_{k+N},&-\\tfrac N2\\le k&lt;0\\end{cases}$$</p><p><code>fftshift</code> rotiert den Vektor also um $N/2$ Positionen und legt damit die Frequenz $0$ in die Mitte. Die hohen Frequenzen, die vorher in der Mitte des Vektors sassen (Abb. 3.2.10), liegen danach an den Rändern — so, wie man ein Spektrum plottet.</p><p>Option b verwechselt <code>fftshift</code> mit <code>flip</code>; eine Umkehrung ist es nicht, sondern eine <b>zyklische Verschiebung</b>.</p>",
       "skriptRef": {
         "abschnitt": "3.2.3",
-        "seite": 76,
-        "nummer": "Bem. 3.2.11 (3.2.23), Bsp. 3.2.12"
+        "seite": 77,
+        "nummer": "Bem. 3.2.11 (3.2.13), Bsp. 3.2.12"
       }
     },
     {
@@ -443,7 +443,7 @@
       },
       "typ": "mc-single",
       "thema": "Konvergenz und Glattheit",
-      "frageHtml": "<p>Das Skript interpoliert drei $1$-periodische Testfunktionen trigonometrisch: die Stufenfunktion (3.5.25), die glatte Funktion $h(t)=\\bigl(1+\\tfrac12\\sin(2\\pi t)\\bigr)^{-1/2}$ (3.5.26) und die Hutfunktion $g(t)=|t-\\tfrac12|$ (3.5.27). Welche Aussage über das Konvergenzverhalten ist <b>korrekt</b>?</p>",
+      "frageHtml": "<p>Das Skript interpoliert drei $1$-periodische Testfunktionen trigonometrisch: die Stufenfunktion (3.5.1), die glatte Funktion $h(t)=\\bigl(1+\\tfrac12\\sin(2\\pi t)\\bigr)^{-1/2}$ (3.5.2) und die Hutfunktion $g(t)=|t-\\tfrac12|$ (3.5.3). Welche Aussage über das Konvergenzverhalten ist <b>korrekt</b>?</p>",
       "optionen": [
         "Alle drei konvergieren exponentiell, weil die Funktionen periodisch sind.",
         "Nur $h$ konvergiert exponentiell; Stufen- und Hutfunktion konvergieren lediglich algebraisch, weil sie unglatt sind — bei der Stufenfunktion tritt zusätzlich das Gibbs-Phänomen auf.",
@@ -452,11 +452,11 @@
       ],
       "loesung": 1,
       "loesungsStatus": "eigene",
-      "erklaerung": "<p>Abb. 3.5.2 fasst es zusammen: <b>Fall (1) und (3) algebraische, Fall (2) exponentielle Konvergenz.</b> Der Grund steht in Thm. 3.1.16 und Thm. 3.5.11: der Fehler wird durch die abgeschnittenen Koeffizienten beschränkt (3.5.31), und die fallen umso schneller, je mehr Ableitungen die Funktion hat.</p><ul><li>$h$ ist beliebig oft differenzierbar <i>und</i> periodisch $\\Rightarrow$ $|\\widehat h(k)|$ fällt schneller als jede Potenz $\\Rightarrow$ exponentielle Konvergenz (Abb. 3.5.13: bis $10^{-15}$ bei $n\\approx64$).</li><li>Die Hutfunktion hat einen <b>Knick</b>; $\\widehat g(k)=\\mathcal{O}(k^{-2})$, also nur algebraische Konvergenz (Abb. 3.5.14).</li><li>Die Stufenfunktion hat einen <b>Sprung</b>; $\\widehat f(k)=\\mathcal{O}(k^{-1})$, die Maximumsnorm des Fehlers geht wegen des Gibbs-Phänomens überhaupt nicht gegen null (Abb. 3.5.12, grüne Kurve) — nur weg von der Sprungstelle wird es besser.</li></ul><p>Wichtig: entscheidend ist die Glattheit der <b>periodischen Fortsetzung</b>. Eine auf $[0,1]$ glatte, aber nicht periodische Funktion bekommt durch das Periodisieren einen Sprung bei $0$ und $1$ — siehe die Rampenfunktion in Abb. 3.5.15.</p>",
+      "erklaerung": "<p>Abb. 3.5.2 fasst es zusammen: <b>Fall (1) und (3) algebraische, Fall (2) exponentielle Konvergenz.</b> Der Grund steht in Thm. 3.1.16 und Thm. 3.5.11: der Fehler wird durch die abgeschnittenen Koeffizienten beschränkt (3.5.7), und die fallen umso schneller, je mehr Ableitungen die Funktion hat.</p><ul><li>$h$ ist beliebig oft differenzierbar <i>und</i> periodisch $\\Rightarrow$ $|\\widehat h(k)|$ fällt schneller als jede Potenz $\\Rightarrow$ exponentielle Konvergenz (Abb. 3.5.13: bis $10^{-15}$ bei $n\\approx64$).</li><li>Die Hutfunktion hat einen <b>Knick</b>; $\\widehat g(k)=\\mathcal{O}(k^{-2})$, also nur algebraische Konvergenz (Abb. 3.5.14).</li><li>Die Stufenfunktion hat einen <b>Sprung</b>; $\\widehat f(k)=\\mathcal{O}(k^{-1})$, die Maximumsnorm des Fehlers geht wegen des Gibbs-Phänomens überhaupt nicht gegen null (Abb. 3.5.12, grüne Kurve) — nur weg von der Sprungstelle wird es besser.</li></ul><p>Wichtig: entscheidend ist die Glattheit der <b>periodischen Fortsetzung</b>. Eine auf $[0,1]$ glatte, aber nicht periodische Funktion bekommt durch das Periodisieren einen Sprung bei $0$ und $1$ — siehe die Rampenfunktion in Abb. 3.5.15.</p>",
       "skriptRef": {
         "abschnitt": "3.5",
-        "seite": 96,
-        "nummer": "Def. 3.5.1, (3.5.25)–(3.5.27), Abb. 3.5.2, Thm. 3.5.11"
+        "seite": 97,
+        "nummer": "Def. 3.5.1, (3.5.1)–(3.5.3), Abb. 3.5.2, Thm. 3.5.11"
       }
     },
     {
@@ -466,7 +466,7 @@
       },
       "typ": "numeric-multi",
       "thema": "Aliasing und Abtasttheorem",
-      "frageHtml": "<p>Wir tasten $f(t)=\\cos(2\\pi\\cdot19\\,t)$ an $n$ äquidistanten Punkten $t_j=\\tfrac jn$ ab (Abb. 3.5.10). Weil $e^{2\\pi iMt}=e^{2\\pi i(M-n)t}$ für alle $t\\in\\mathcal{T}=\\{\\tfrac jn\\}$ gilt (3.5.33), erscheint die Frequenz $19$ als eine andere, betragsmässig kleinere Frequenz.</p><p>Geben Sie an (ganze Zahlen):</p>",
+      "frageHtml": "<p>Wir tasten $f(t)=\\cos(2\\pi\\cdot19\\,t)$ an $n$ äquidistanten Punkten $t_j=\\tfrac jn$ ab (Abb. 3.5.10). Weil $e^{2\\pi iMt}=e^{2\\pi i(M-n)t}$ für alle $t\\in\\mathcal{T}=\\{\\tfrac jn\\}$ gilt (3.5.9), erscheint die Frequenz $19$ als eine andere, betragsmässig kleinere Frequenz.</p><p>Geben Sie an (ganze Zahlen):</p>",
       "felder": [
         {
           "label": "\\text{scheinbare Frequenz bei } n=36",
@@ -494,8 +494,8 @@
       "erklaerung": "<p>Auf dem Gitter $t_j=\\tfrac jn$ ist $e^{2\\pi i\\cdot19t_j}=e^{2\\pi i(19-n)t_j}$, denn $e^{2\\pi i n t_j}=e^{2\\pi i j}=1$. Die Frequenz $19$ ist also ununterscheidbar von $19-n$.</p><ul><li>$n=36$: $19-36=-17$, also erscheint $|{-17}|=17$. Der Kosinus ist gerade, $\\cos(2\\pi\\cdot(-17)t)=\\cos(2\\pi\\cdot17t)$.</li><li>$n=32$: $19-32=-13$, also erscheint $13$.</li></ul><p>Korollar 3.5.9 verlangt $N>2m$ mit der maximalen Frequenz $m=19$, also $N>38$ und damit $N=39$ als kleinste ganze Zahl. Erst dann ist $p_N\\equiv f$ garantiert.</p><p class=\"faint\">In Abb. 3.5.10 sieht $n=38$ bereits perfekt aus — das ist der Grenzfall: bei $n=38$ ist $19=\\tfrac n2$ genau die Nyquist-Frequenz, und der Kosinus trifft an allen Knoten $(-1)^j$. Die Garantie des Korollars gilt aber erst ab $N=39$; für $\\sin(2\\pi\\cdot19t)$ würde $n=38$ nur Nullen liefern.</p>",
       "skriptRef": {
         "abschnitt": "3.5",
-        "seite": 99,
-        "nummer": "Kor. 3.5.9, (3.5.32)–(3.5.34), Abb. 3.5.10"
+        "seite": 100,
+        "nummer": "Kor. 3.5.9, (3.5.8)–(3.5.10), Abb. 3.5.10"
       }
     },
     {
@@ -517,7 +517,7 @@
       "erklaerung": "<p>Abschnitt 3.4.2: man fasst $p_{N-1}\\in\\mathcal{T}_N\\subset\\mathcal{T}_M$ in der grösseren Basis auf. Das heisst, die Koeffizienten zu den Frequenzen $\\pm\\tfrac N2,\\dots,\\pm\\tfrac M2$ sind <b>null</b>. Im Speicherlayout von <code>fft</code> stehen die hohen Frequenzen in der <b>Mitte</b> des Vektors (Abb. 3.2.10), also müssen die Nullen genau dort eingefügt werden — «direkt nach der Anwendung von <code>fft</code> in der Mitte des Koeffizientenvektors».</p><p>Zwei Feinheiten, die in der CodeExpert-Aufgabe genau abgefragt werden:</p><ul><li>Der <b>Nyquist-Koeffizient</b> $c_{N/2}$ gehört zu $e^{\\pm2\\pi i\\frac N2t}$, die auf dem groben Gitter nicht unterscheidbar sind. Er wird hälftig auf beide Seiten verteilt ($\\tfrac12c_{N/2}$ nach vorn, $\\tfrac12c_{N/2}$ nach hinten), damit die konjugierte Symmetrie erhalten bleibt und das Resultat reell wird.</li><li>Die <b>Skalierung</b> $M/N$ ist nötig, weil <code>ifft</code> der Länge $M$ durch $M$ teilt, die Koeffizienten aber auf $N$ normiert waren.</li></ul><p>Option a ist der klassische Fehler: hängt man die Nullen hinten an, landen die negativen Frequenzen an falschen Positionen, und das Ergebnis trifft nicht einmal mehr die ursprünglichen Stützstellen.</p>",
       "skriptRef": {
         "abschnitt": "3.4.2",
-        "seite": 94,
+        "seite": 95,
         "nummer": "Abschnitt 3.4.2, Code 3.4.3/3.4.4"
       }
     },
@@ -537,11 +537,11 @@
       ],
       "loesung": 0,
       "loesungsStatus": "eigene",
-      "erklaerung": "<p>Thm. 3.2.27: die Elemente der trigonometrischen Basis sind Eigenvektoren der Shift-Matrix $\\mathbf{S}_N$ und diagonalisieren damit <b>jede</b> zirkulante Matrix $\\mathbf{C}=p(\\mathbf{S}_N)=\\mathbf{U}p(\\mathbf{D})\\mathbf{U}^H$ — die Eigenvektoren sind für alle Zirkulanten <i>dieselben</i>, nur die Eigenwerte $p(\\lambda_k)$ hängen von den Einträgen ab. Das widerlegt Optionen c und d.</p><p>Da die zyklische Faltung $\\mathbf{c}=\\mathbf{a}\\circledast\\mathbf{b}$ gerade $\\mathbf{c}=\\mathbf{A}\\mathbf{b}$ mit dem Zirkulanten $\\mathbf{A}$ ist (Bem. 3.2.32), folgt daraus (3.2.24) — das <b>Faltungstheorem</b>.</p><p>Option b verwechselt die Richtungen: <b>Multiplikation</b> im Zeit-/Ortsbereich entspricht der <b>Faltung</b> im Frequenzbereich (Bem. 3.2.30) — und umgekehrt entspricht die Faltung im Ortsbereich der punktweisen Multiplikation im Frequenzbereich. Genau diese zweite Richtung ist (3.2.24).</p>",
+      "erklaerung": "<p>Thm. 3.2.27: die Elemente der trigonometrischen Basis sind Eigenvektoren der Shift-Matrix $\\mathbf{S}_N$ und diagonalisieren damit <b>jede</b> zirkulante Matrix $\\mathbf{C}=p(\\mathbf{S}_N)=\\mathbf{U}p(\\mathbf{D})\\mathbf{U}^H$ — die Eigenvektoren sind für alle Zirkulanten <i>dieselben</i>, nur die Eigenwerte $p(\\lambda_k)$ hängen von den Einträgen ab. Das widerlegt Optionen c und d.</p><p>Da die zyklische Faltung $\\mathbf{c}=\\mathbf{a}\\circledast\\mathbf{b}$ gerade $\\mathbf{c}=\\mathbf{A}\\mathbf{b}$ mit dem Zirkulanten $\\mathbf{A}$ ist (Bem. 3.2.32), folgt daraus (3.2.14) — das <b>Faltungstheorem</b>.</p><p>Option b verwechselt die Richtungen: <b>Multiplikation</b> im Zeit-/Ortsbereich entspricht der <b>Faltung</b> im Frequenzbereich (Bem. 3.2.30) — und umgekehrt entspricht die Faltung im Ortsbereich der punktweisen Multiplikation im Frequenzbereich. Genau diese zweite Richtung ist (3.2.14).</p>",
       "skriptRef": {
         "abschnitt": "3.2.4",
-        "seite": 86,
-        "nummer": "Thm. 3.2.27, Bem. 3.2.30/3.2.32/3.2.33, (3.2.24)"
+        "seite": 85,
+        "nummer": "Thm. 3.2.27, Bem. 3.2.30/3.2.32/3.2.33"
       }
     },
     {
@@ -576,10 +576,10 @@
         }
       ],
       "loesungsStatus": "eigene",
-      "erklaerung": "<p>Direkt nach Definition:</p><ul><li>$c_0=a_0b_0+a_1b_2+a_2b_1=1\\cdot3+2\\cdot5+4\\cdot0=13$</li><li>$c_1=a_0b_1+a_1b_0+a_2b_2=1\\cdot0+2\\cdot3+4\\cdot5=26$</li><li>$c_2=a_0b_2+a_1b_1+a_2b_0=1\\cdot5+2\\cdot0+4\\cdot3=17$</li></ul><p>Das Skript rechnet es (S. 85) über Polynome: $(1+2x+4x^2)(3+0x+5x^2)=3+6x+17x^2+10x^3+20x^4$ ist die <b>gewöhnliche</b> Faltung $(3,6,17,10,20)$. Setzt man $x^3=1$ (das ist genau $x=\\omega_3$), so klappen die Terme $10x^3$ und $20x^4$ auf $x^0$ bzw. $x^1$ zurück:</p><p>$$(3+10)+(6+20)x+17x^2=13+26x+17x^2.$$</p><p><b>Kontrolle:</b> $\\sum_kc_k=(\\sum_ja_j)(\\sum_jb_j)=7\\cdot8=56=13+26+17$ ✓. In NumPy: <code>np.real(np.fft.ifft(np.fft.fft(a)*np.fft.fft(b)))</code> — genau das Faltungstheorem (3.2.24).</p>",
+      "erklaerung": "<p>Direkt nach Definition:</p><ul><li>$c_0=a_0b_0+a_1b_2+a_2b_1=1\\cdot3+2\\cdot5+4\\cdot0=13$</li><li>$c_1=a_0b_1+a_1b_0+a_2b_2=1\\cdot0+2\\cdot3+4\\cdot5=26$</li><li>$c_2=a_0b_2+a_1b_1+a_2b_0=1\\cdot5+2\\cdot0+4\\cdot3=17$</li></ul><p>Das Skript rechnet es (S. 86) über Polynome: $(1+2x+4x^2)(3+0x+5x^2)=3+6x+17x^2+10x^3+20x^4$ ist die <b>gewöhnliche</b> Faltung $(3,6,17,10,20)$. Setzt man $x^3=1$ (das ist genau $x=\\omega_3$), so klappen die Terme $10x^3$ und $20x^4$ auf $x^0$ bzw. $x^1$ zurück:</p><p>$$(3+10)+(6+20)x+17x^2=13+26x+17x^2.$$</p><p><b>Kontrolle:</b> $\\sum_kc_k=(\\sum_ja_j)(\\sum_jb_j)=7\\cdot8=56=13+26+17$ ✓. In NumPy: <code>np.real(np.fft.ifft(np.fft.fft(a)*np.fft.fft(b)))</code> — genau das Faltungstheorem (3.2.14).</p>",
       "skriptRef": {
         "abschnitt": "3.2.4",
-        "seite": 85,
+        "seite": 86,
         "nummer": "Def. 3.2.28/3.2.29"
       }
     }
@@ -591,7 +591,7 @@
       "quelle": "codeexpert/Gibbs-Phänomen (Kopie) - Student attempt .rtf",
       "skriptRef": {
         "abschnitt": "3.1",
-        "seite": 68,
+        "seite": 69,
         "nummer": "Bsp. 3.1.17, Bem. 3.1.18, Abb. 3.5.3"
       },
       "braucht": [
@@ -669,7 +669,7 @@
       "quelle": "codeexpert/Fourier-Interpolation (HS 2025) - Student attempt .rtf",
       "skriptRef": {
         "abschnitt": "3.4.2/3.5",
-        "seite": 97,
+        "seite": 98,
         "nummer": "Bsp. 3.5.4, Abb. 3.5.5, Code 3.4.4"
       },
       "braucht": [
@@ -729,7 +729,7 @@
             "c[n//2 + 1:]"
           ],
           "richtig": 3,
-          "erklaerung": "Die hinteren Einträge von <code>c</code> gehören wegen $\\omega_n^{k+n}=\\omega_n^{k}$ zu den <b>negativen</b> Frequenzen $k=-\\tfrac n2+1,\\dots,-1$ (3.2.23). Sie müssen deshalb ans <b>Ende</b> des langen Vektors, in derselben Reihenfolge — dort bezeichnen sie wieder dieselben negativen Frequenzen. Genau dadurch entsteht die Lücke in der Mitte, in der die Nullen stehen: das ist das Zero-Padding. Konjugieren oder Umdrehen zerstört die Zuordnung Frequenz $\\leftrightarrow$ Koeffizient, <code>c[1:n//2]</code> würde die positiven Frequenzen ein zweites Mal einsetzen.",
+          "erklaerung": "Die hinteren Einträge von <code>c</code> gehören wegen $\\omega_n^{k+n}=\\omega_n^{k}$ zu den <b>negativen</b> Frequenzen $k=-\\tfrac n2+1,\\dots,-1$ (3.2.13). Sie müssen deshalb ans <b>Ende</b> des langen Vektors, in derselben Reihenfolge — dort bezeichnen sie wieder dieselben negativen Frequenzen. Genau dadurch entsteht die Lücke in der Mitte, in der die Nullen stehen: das ist das Zero-Padding. Konjugieren oder Umdrehen zerstört die Zuordnung Frequenz $\\leftrightarrow$ Koeffizient, <code>c[1:n//2]</code> würde die positiven Frequenzen ein zweites Mal einsetzen.",
           "hinweis": "Zu welchen Frequenzen gehören die Indizes $n/2+1,\\dots,n-1$? An welchem Ende des langen Vektors stehen diese Frequenzen?"
         },
         {
@@ -760,7 +760,7 @@
       "quelle": "codeexpert/Filterung - Student attempt .rtf",
       "skriptRef": {
         "abschnitt": "3.2.3",
-        "seite": 77,
+        "seite": 78,
         "nummer": "Bsp. 3.2.14, Code 3.2.15, Bsp. 3.2.23"
       },
       "braucht": [
@@ -851,7 +851,7 @@
       "quelle": "codeexpert/Approximation von f und f' - Student attempt.rtf",
       "skriptRef": {
         "abschnitt": "3.4.2/3.5",
-        "seite": 94,
+        "seite": 95,
         "nummer": "Bem. 3.2.13, Thm. 3.1.15, Thm. 3.5.11"
       },
       "braucht": [
@@ -872,7 +872,7 @@
             "c[half_n + 1:][::-1]"
           ],
           "richtig": 1,
-          "erklaerung": "Wegen $\\omega_n^{k+n}=\\omega_n^k$ (3.2.11) gehören die hinteren Indizes $n/2+1,\\dots,n-1$ zu den <b>negativen</b> Frequenzen $-n/2+1,\\dots,-1$ (3.2.23). Im längeren Vektor stehen dieselben negativen Frequenzen wieder ganz hinten, also wird der Block unverändert und in derselben Reihenfolge ans Ende kopiert. Dazwischen bleibt die Null-Lücke stehen — das ist genau das Zero-Padding. Konjugieren oder Umdrehen zerstört die Zuordnung und damit die Symmetrie $C_k=\\overline{C_{N-k}}$.",
+          "erklaerung": "Wegen $\\omega_n^{k+n}=\\omega_n^k$ (3.2.1) gehören die hinteren Indizes $n/2+1,\\dots,n-1$ zu den <b>negativen</b> Frequenzen $-n/2+1,\\dots,-1$ (3.2.13). Im längeren Vektor stehen dieselben negativen Frequenzen wieder ganz hinten, also wird der Block unverändert und in derselben Reihenfolge ans Ende kopiert. Dazwischen bleibt die Null-Lücke stehen — das ist genau das Zero-Padding. Konjugieren oder Umdrehen zerstört die Zuordnung und damit die Symmetrie $C_k=\\overline{C_{N-k}}$.",
           "hinweis": "Zu welcher Frequenz gehört der Index $n-1$ im Vektor der Länge $n$ — und an welcher Stelle steht dieselbe Frequenz im Vektor der Länge $N$?"
         },
         {
@@ -955,7 +955,7 @@
       "quelle": "codeexpert/Konvergenz Trigonometrischer Interpolation - Student attempt.rtf",
       "skriptRef": {
         "abschnitt": "3.5–3.6",
-        "seite": 96,
+        "seite": 97,
         "nummer": "Trigonometrische Interpolation, Zero-Padding"
       },
       "braucht": [
@@ -1054,5 +1054,9 @@
       },
       "referenzPlot": "assets/ref/ce-w5-konvtrig.png"
     }
-  ]
+  ],
+  "aufschrieb": {
+    "datei": "wochenplan_aufschrieb/AlleAufschriebe.pdf",
+    "seiten": "57–91"
+  }
 }

@@ -4,7 +4,7 @@
   "status": "vollstaendig",
   "skript": {
     "kapitel": "2.1–2.3",
-    "seiten": "41–53"
+    "seiten": "42–54"
   },
   "vorlage": "wochenplan/Vorlage03_PolynomInterpolation.pdf",
   "aufgabenUebersicht": {
@@ -170,8 +170,8 @@
       "erklaerung": "<p>Beide Verfahren zerfallen in <b>Vorbereitung</b> und <b>Auswertung</b>:</p><ul><li><b>Baryzentrisch:</b> die Gewichte $\\lambda_k$ kosten einmalig $\\mathcal{O}(n^2)$ (jedes $\\lambda_k$ ist ein Produkt über $n$ Faktoren), danach jede Auswertung $\\mathcal{O}(n)$ — bei $N$ Punkten also $\\mathcal{O}(n^2+nN)$.</li><li><b>Dividierte Differenzen:</b> das Schema kostet $\\mathcal{O}(n^2)$ (Bem. 2.2.9 (1)), jede Auswertung mit dem abgewandelten Horner-Schema $\\mathcal{O}(n)$ (Bem. 2.2.9 (2)) — ebenfalls $\\mathcal{O}(n^2+nN)$.</li></ul><p>Die Verfahren unterscheiden sich in der <i>Stabilität</i> und darin, wie leicht sich Punkte ergänzen lassen — asymptotisch kosten sie dasselbe.</p>",
       "skriptRef": {
         "abschnitt": "2.2/2.3",
-        "seite": 47,
-        "nummer": "Bem. 2.2.9, (2.3.14)"
+        "seite": 48,
+        "nummer": "Bem. 2.2.9, (2.3.3)"
       }
     },
     {
@@ -225,8 +225,8 @@
       "erklaerung": "<p>Mit $\\ell_i(x)=\\prod_{j\\neq i}\\frac{x-x_j}{x_i-x_j}$ und $x=3$:</p><ul><li>$L_0(3)=\\frac{(3-2)(3-4)(3-7)}{(1-2)(1-4)(1-7)}=\\frac{1\\cdot(-1)\\cdot(-4)}{(-1)(-3)(-6)}=\\frac{4}{-18}=-\\frac{2}{9}$</li><li>$L_1(3)=\\frac{(3-1)(3-4)(3-7)}{(2-1)(2-4)(2-7)}=\\frac{2\\cdot(-1)\\cdot(-4)}{1\\cdot(-2)\\cdot(-5)}=\\frac{8}{10}=\\frac45$</li><li>$L_2(3)=\\frac{(3-1)(3-2)(3-7)}{(4-1)(4-2)(4-7)}=\\frac{2\\cdot1\\cdot(-4)}{3\\cdot2\\cdot(-3)}=\\frac{-8}{-18}=\\frac49$</li><li>$L_3(3)=\\frac{(3-1)(3-2)(3-4)}{(7-1)(7-2)(7-4)}=\\frac{2\\cdot1\\cdot(-1)}{6\\cdot5\\cdot3}=-\\frac{2}{90}=-\\frac{1}{45}$</li></ul><p><b>Kontrolle:</b> $\\sum_i L_i(3)=-\\frac29+\\frac45+\\frac49-\\frac1{45}=\\frac{-10+36+20-1}{45}=1$ ✓ (Partition der Eins, Bem. 2.3.4).</p><p>$p(3)=\\sum_i y_iL_i(3)=3\\cdot(-\\tfrac29)+4\\cdot\\tfrac45+8\\cdot\\tfrac49+1\\cdot(-\\tfrac1{45})=\\frac{-30+144+160-1}{45}=\\frac{273}{45}=\\frac{91}{15}\\approx 6.0667$.</p>",
       "skriptRef": {
         "abschnitt": "2.3",
-        "seite": 49,
-        "nummer": "Def. 2.3.1, (2.3.12)–(2.3.13)"
+        "seite": 50,
+        "nummer": "Def. 2.3.1, (2.3.1)–(2.3.2)"
       }
     },
     {
@@ -250,8 +250,8 @@
       "erklaerung": "<p>Funktionswerte: $p(0)=1$, $p(\\tfrac13)=1+\\tfrac23-\\tfrac13+\\tfrac4{27}=\\tfrac{40}{27}$, $p(\\tfrac23)=1+\\tfrac43-\\tfrac43+\\tfrac{32}{27}=\\tfrac{59}{27}$, $p(1)=4$.</p><p>Schema der dividierten Differenzen (alle Abstände $\\tfrac13$):</p><ul><li>1. Spalte: $\\frac{40/27-1}{1/3}=\\tfrac{13}{9}$, $\\frac{59/27-40/27}{1/3}=\\tfrac{19}{9}$, $\\frac{4-59/27}{1/3}=\\tfrac{49}{9}$</li><li>2. Spalte: $\\frac{19/9-13/9}{2/3}=1$, $\\frac{49/9-19/9}{2/3}=5$</li><li>3. Spalte: $\\frac{5-1}{1}=4$</li></ul><p>Also $\\beta=\\left(1,\\tfrac{13}{9},1,4\\right)$.</p><p><b>Kontrolle ohne Rechnen:</b> der führende Newton-Koeffizient ist immer gleich dem führenden Monom-Koeffizienten, hier $4$ — das schliesst sofort Option b aus. Option a verwechselt die <i>Funktionswerte</i> $\\tfrac{40}{27},\\tfrac{59}{27}$ mit den Koeffizienten.</p>",
       "skriptRef": {
         "abschnitt": "2.2",
-        "seite": 46,
-        "nummer": "Def. 2.2.5, (2.2.7), Thm. 2.2.8"
+        "seite": 47,
+        "nummer": "Def. 2.2.5, (2.2.3), Thm. 2.2.8"
       }
     },
     {
@@ -275,7 +275,7 @@
       "erklaerung": "<p>$\\Phi$ bildet nach $\\mathbb{R}$ ab, ist also ein <b>Funktional</b>. Die Darstellungsmatrix muss daher $1\\times k$ sein — damit scheiden alle quadratischen Matrizen und der Spaltenvektor sofort aus.</p><p>Die Einträge sind die Bilder der Basisvektoren: $\\Phi(t^{i})=\\int_0^1t^{i}\\mathrm{d}t=\\frac{1}{i+1}$ für $i=0,\\dots,k-1$, also $1,\\tfrac12,\\dots,\\tfrac1k$. Damit ist $\\mathbf{M}\\mathbf{a}=\\sum_{i=0}^{k-1}\\frac{\\alpha_i}{i+1}$ wie gefordert.</p><p class=\"faint\">Nebenbei: diese Zeile ist genau die erste Zeile der Hilbert-Matrix — das Paradebeispiel einer schlecht konditionierten Matrix.</p>",
       "skriptRef": {
         "abschnitt": "2.1",
-        "seite": 43,
+        "seite": 44,
         "nummer": "Def. 2.1.7, Thm. 2.1.9"
       }
     },
@@ -312,7 +312,7 @@
       "erklaerung": "<p>$\\dim\\mathcal{P}_k=k+1$ (Thm. 2.1.9), für $k=5$ also <b>6</b> — Basis $1,t,t^2,t^3,t^4,t^5$.</p><p>Ein Polynom ist genau dann <b>gerade</b>, wenn alle Koeffizienten zu ungeraden Potenzen verschwinden. Basis von $\\mathcal{P}_5^{\\mathrm{even}}$: $1,t^2,t^4$ → <b>3</b>. Entsprechend ungerade: $t,t^3,t^5$ → <b>3</b>.</p><p><b>Kontrolle:</b> $\\mathcal{P}_5=\\mathcal{P}_5^{\\mathrm{even}}\\oplus\\mathcal{P}_5^{\\mathrm{odd}}$ (jedes $p$ zerlegt sich eindeutig in $\\frac{p(t)+p(-t)}{2}+\\frac{p(t)-p(-t)}{2}$), also $3+3=6$ ✓.</p>",
       "skriptRef": {
         "abschnitt": "2.1",
-        "seite": 43,
+        "seite": 44,
         "nummer": "Def. 2.1.7, Thm. 2.1.9"
       }
     },
@@ -336,8 +336,8 @@
       "erklaerung": "<p>Gefragt ist wieder <b>Berechnung und Auswertung</b> zusammen, diesmal mit $N=1$. Einsetzen in das Ergebnis der ersten Frage ($\\mathcal{O}(n^2+nN)$ für beide) ergibt $\\mathcal{O}(n^2+n)=\\mathcal{O}(n^2)$ für beide Verfahren.</p><p>Die Vorbereitung dominiert also: baryzentrische Gewichte $\\mathcal{O}(n^2)$, dividierte Differenzen $\\mathcal{O}(n^2)$ — die eine Auswertung mit $\\mathcal{O}(n)$ fällt asymptotisch nicht ins Gewicht.</p><p class=\"faint\">Die $\\mathcal{O}(n)$ in den Optionen a, b und d beziehen sich auf die reine Auswertung <i>ohne</i> Vorbereitung — das ist die Falle dieser Frage.</p>",
       "skriptRef": {
         "abschnitt": "2.2/2.3",
-        "seite": 47,
-        "nummer": "Bem. 2.2.9, (2.3.14)"
+        "seite": 48,
+        "nummer": "Bem. 2.2.9, (2.3.3)"
       }
     },
     {
@@ -359,7 +359,7 @@
       "erklaerung": "<p>Theorem 2.1.9: $\\mathcal{P}_k$ ist ein Vektorraum der Dimension $k+1$; die $k+1$ Monome vom Grad $0$ bis $k$ sind linear unabhängig und erzeugen den Raum. Der konstante Term $\\alpha_0$ wird dabei leicht vergessen — das ist die klassische Verwechslung mit Option a.</p><p>Dass $\\mathcal{P}_k\\subset C^\\infty(\\mathbb{R})$ gilt, stimmt zwar (ebenfalls Thm. 2.1.9), sagt über die Dimension des <i>Unterraums</i> aber nichts aus.</p>",
       "skriptRef": {
         "abschnitt": "2.1",
-        "seite": 43,
+        "seite": 44,
         "nummer": "Thm. 2.1.9"
       }
     },
@@ -382,7 +382,7 @@
       "erklaerung": "<p>Die Klammerung $p(x)=\\bigl(x(\\dots(x(\\alpha_nx+\\alpha_{n-1})+\\dots)+\\alpha_1)+\\alpha_0\\bigr)$ braucht pro Grad genau eine Multiplikation und eine Addition, also $\\mathcal{O}(n)$ statt $\\mathcal{O}(n^2)$ bei naiver Auswertung jeder Potenz.</p><p>Bem. 2.1.16 hält fest: «Das Horner-Schema wirkt aber stabilisierend.» An der Kondition der Vandermonde-Matrix ändert es dagegen <b>nichts</b> — die betrifft die Berechnung der Koeffizienten, nicht die Auswertung. Vektorisierung macht die Auswertung schneller, aber nicht $\\mathcal{O}(1)$.</p>",
       "skriptRef": {
         "abschnitt": "2.1",
-        "seite": 44,
+        "seite": 45,
         "nummer": "Def. 2.1.13, Code 2.1.15, Bem. 2.1.16"
       }
     },
@@ -418,8 +418,8 @@
       "erklaerung": "<p>$\\beta_0=y[x_0]=1$.</p><p>$y[x_0,x_1]=\\frac{3-1}{1-0}=2$, $y[x_1,x_2]=\\frac{2-3}{2-1}=-1$, also $\\beta_1=2$.</p><p>$\\beta_2=y[x_0,x_1,x_2]=\\frac{-1-2}{2-0}=-\\frac32$.</p><p>Also $p(x)=1+2x-\\tfrac32x(x-1)$. <b>Probe:</b> $p(0)=1$ ✓, $p(1)=1+2=3$ ✓, $p(2)=1+4-\\tfrac32\\cdot2=2$ ✓.</p>",
       "skriptRef": {
         "abschnitt": "2.2",
-        "seite": 46,
-        "nummer": "Def. 2.2.5, (2.2.6)"
+        "seite": 47,
+        "nummer": "Def. 2.2.5, (2.2.2)"
       }
     },
     {
@@ -441,7 +441,7 @@
       "erklaerung": "<p>Bem. 2.3.10 gibt genau $\\Lambda_n\\approx\\frac{2^{n+1}}{n\\log n}$ an, Bsp. 2.3.9 die Zahlen: $\\Lambda_{10}\\approx40$, $\\Lambda_{20}\\approx30\\,000$, $\\Lambda_{40}\\approx10^{10}$.</p><p>Option c ist die typische Falle: $\\sum_k\\ell_k(x)=1$ gilt für die <b>vorzeichenbehaftete</b> Summe, $\\Lambda_n$ summiert aber die <b>Beträge</b> $\\sum_k|\\ell_k(x)|$. Genau weil die $\\ell_k$ zwischen den Knoten stark oszillieren und das Vorzeichen wechseln, ist die Betragssumme riesig.</p><p>Das ist der quantitative Kern des Runge-Phänomens — und der Grund für die Regel: niemals äquidistante Knoten bei hohem Grad.</p>",
       "skriptRef": {
         "abschnitt": "2.3",
-        "seite": 53,
+        "seite": 54,
         "nummer": "Bsp. 2.3.9, Bem. 2.3.10"
       }
     },
@@ -464,7 +464,7 @@
       "erklaerung": "<p>Bem. 2.3.4 listet genau diese Eigenschaften. Besonders wichtig: <b>jedes</b> $\\ell_i$ hat Grad $n$ (es ist ein Produkt über $n$ Linearfaktoren) — Option b verwechselt das mit der Newton-Basis, wo $\\deg N_i=i$ tatsächlich zutrifft.</p><p>$\\sum_k\\ell_k\\equiv1$ folgt aus der Eindeutigkeit: die linke Seite ist das Interpolationspolynom der konstanten Funktion $1$. Für Ableitungen gilt dagegen $\\sum_k\\ell_k^{(m)}(x)=0$ für $m>0$ — daher kommt die Verwechslung in Option d.</p>",
       "skriptRef": {
         "abschnitt": "2.3",
-        "seite": 50,
+        "seite": 51,
         "nummer": "Bem. 2.3.4"
       }
     },
@@ -487,7 +487,7 @@
       "erklaerung": "<p>Bem. 2.1.12: «Dieses Gleichungssystem weist die Vandermonde-Matrix auf; deswegen ist es sehr schlecht konditioniert […] Würden die Koeffizienten daraus berechnet, würden diese sehr ungenau ausfallen.» Genau deshalb gibt <code>np.polyfit</code> die <code>RankWarning</code> aus.</p><p>Option a ist falsch (die Monome <i>sind</i> eine Basis, Thm. 2.1.9), Option b ebenfalls — mit dem Horner-Schema kostet die Auswertung nur $\\mathcal{O}(n)$, und gerade die Auswertung ist der stabile Teil.</p>",
       "skriptRef": {
         "abschnitt": "2.1",
-        "seite": 43,
+        "seite": 44,
         "nummer": "Bem. 2.1.12, Bem. 2.1.16"
       }
     }
@@ -499,7 +499,7 @@
       "quelle": "codeexpert/Newton Interpolationspolynom - Student attempt .rtf",
       "skriptRef": {
         "abschnitt": "2.2",
-        "seite": 46,
+        "seite": 47,
         "nummer": "Def. 2.2.5, Bem. 2.2.9/2.2.10"
       },
       "braucht": [
@@ -521,7 +521,7 @@
             "(y[i-1] - y[i]) / (x[i] - x[i-j])"
           ],
           "richtig": 2,
-          "erklaerung": "Im Zähler stehen zwei <b>benachbarte</b> Einträge des aktuellen Levels, also <code>y[i]</code> und <code>y[i-1]</code>. Im Nenner steht dagegen die Spannweite der <b>gesamten</b> beteiligten Knotengruppe: die dividierte Differenz $y[x_{i-j},\\dots,x_i]$ nutzt $j+1$ Knoten, der Nenner ist $x_{i+k}-x_i$ aus (2.2.6), hier also <code>x[i] - x[i-j]</code>. Genau diese Asymmetrie — Index $i-1$ oben, $i-j$ unten — ist die klassische Fehlerquelle.",
+          "erklaerung": "Im Zähler stehen zwei <b>benachbarte</b> Einträge des aktuellen Levels, also <code>y[i]</code> und <code>y[i-1]</code>. Im Nenner steht dagegen die Spannweite der <b>gesamten</b> beteiligten Knotengruppe: die dividierte Differenz $y[x_{i-j},\\dots,x_i]$ nutzt $j+1$ Knoten, der Nenner ist $x_{i+k}-x_i$ aus (2.2.2), hier also <code>x[i] - x[i-j]</code>. Genau diese Asymmetrie — Index $i-1$ oben, $i-j$ unten — ist die klassische Fehlerquelle.",
           "hinweis": "Formel (2.2.6): der Nenner ist die Differenz der <b>äussersten</b> beteiligten Knoten, nicht der benachbarten."
         },
         {
@@ -565,8 +565,8 @@
       "quelle": "codeexpert/Polynomiale Interpolation eines Polynoms - Student attempt .rtf",
       "skriptRef": {
         "abschnitt": "2.3",
-        "seite": 51,
-        "nummer": "(2.3.14), Bem. 2.3.4"
+        "seite": 52,
+        "nummer": "(2.3.3), Bem. 2.3.4"
       },
       "braucht": [
         "numpy",
@@ -611,7 +611,7 @@
             "np.sum(terms * y) / len(y)"
           ],
           "richtig": 2,
-          "erklaerung": "Das ist Formel (2.3.14): $p(x)=\\frac{\\sum_k\\frac{\\lambda_k}{x-x_k}y_k}{\\sum_k\\frac{\\lambda_k}{x-x_k}}$. Der Nenner ist genau die Summe <i>ohne</i> die $y_k$ — er entsteht daraus, dass man die Darstellung des konstanten Polynoms $1$ heraus dividiert. Option a ist der Zähler allein, also die nicht normierte Form $L(x)\\sum_k\\frac{\\lambda_k}{x-x_k}y_k$ ohne den Faktor $L(x)$ — und damit falsch skaliert.",
+          "erklaerung": "Das ist Formel (2.3.3): $p(x)=\\frac{\\sum_k\\frac{\\lambda_k}{x-x_k}y_k}{\\sum_k\\frac{\\lambda_k}{x-x_k}}$. Der Nenner ist genau die Summe <i>ohne</i> die $y_k$ — er entsteht daraus, dass man die Darstellung des konstanten Polynoms $1$ heraus dividiert. Option a ist der Zähler allein, also die nicht normierte Form $L(x)\\sum_k\\frac{\\lambda_k}{x-x_k}y_k$ ohne den Faktor $L(x)$ — und damit falsch skaliert.",
           "hinweis": "Die baryzentrische Formel ist ein <b>Quotient</b> zweier sehr ähnlicher Summen. Worin unterscheiden sich Zähler und Nenner?"
         },
         {
@@ -654,5 +654,9 @@
         "assets/ref/ce-w3-barycentric-4.png"
       ]
     }
-  ]
+  ],
+  "aufschrieb": {
+    "datei": "wochenplan_aufschrieb/AlleAufschriebe.pdf",
+    "seiten": "34–44"
+  }
 }

@@ -4,7 +4,7 @@
   "status": "nur_zusammenfassung",
   "skript": {
     "kapitel": "8.1",
-    "seiten": "266–276"
+    "seiten": "335–343"
   },
   "vorlage": "wochenplan/Vorlage12_LinAusgleich_V0.pdf",
   "einleitung": "<p>Mehr Messungen als Parameter — das überbestimmte System $\\mathbf{A}\\mathbf{x}=\\mathbf{b}$ mit $m&gt;n$. Exakt lösbar ist es nicht, also minimiert man das Residuum in der 2-Norm: die <b>Methode der kleinsten Quadrate</b>.</p><p>Das Kapitel bietet drei Wege dorthin, und die Wahl ist eine echte Entscheidung:</p><table><thead><tr><th>Weg</th><th>Kondition</th><th>geeignet für</th></tr></thead><tbody><tr><td>Normalengleichungen</td><td>$\\operatorname{cond}(\\mathbf{A})^{2}$</td><td>dünn besetzt, $m,n$ gross</td></tr><tr><td>QR-Zerlegung</td><td>$\\operatorname{cond}(\\mathbf{A})$</td><td>voll besetzt, $m\\gg n$ — der Standard</td></tr><tr><td>SVD / Pseudoinverse</td><td>$\\operatorname{cond}(\\mathbf{A})$</td><td>Rangdefekt, sehr schlechte Kondition</td></tr></tbody></table><p>Der rote Faden ist derselbe wie in Woche 10: <b>normerhaltende Transformationen kosten Rechenzeit und sparen Genauigkeit</b>. Die Normalengleichungen sind der kürzeste Weg und quadrieren dabei die Konditionszahl — bei $\\operatorname{cond}(\\mathbf{A})=10^{8}$ bleibt davon nichts mehr übrig.</p><p>Am Ende steht mit der totalen Ausgleichsrechnung ein Problem, das direkt auf Eckart–Young aus Woche 11 zurückfällt — und mit $I(t)=\\alpha\\pm\\beta e^{-\\gamma t}$ die Überleitung zur nichtlinearen Variante in Woche 13.</p>",
@@ -229,8 +229,8 @@
       "loesungsStatus": "eigene",
       "erklaerung": "<p>Entscheidend ist die Linearität in den <b>Parametern</b>, nicht in $t$. Optionen 1, 2 und 4 sind Linearkombinationen fester Basisfunktionen $f(t)=\\sum_jx_jb_j(t)$ — exakt die Form von (8.1.2). Dass $t^{3}$, $\\cos(3t)$ oder $\\log t$ nichtlinear in $t$ sind, spielt keine Rolle: man wertet sie an den Messstellen aus und schreibt die Werte in die Matrix.</p><p>Bei $I(t)=\\alpha+\\beta e^{-\\gamma t}$ steht $\\gamma$ im Exponenten. Die Ableitung nach $\\gamma$ hängt von $\\gamma$ selbst ab, es entsteht also kein lineares Gleichungssystem. Genau dieses Beispiel — die Wärmeleitfähigkeit von Nickel — stellt das Skript der nichtlinearen Ausgleichsrechnung voran (Woche 13).</p><p><i>Am Rande:</i> wären $\\alpha$ und $\\gamma$ bekannt und nur $\\beta$ gesucht, wäre auch das wieder linear. Die Trennlinie verläuft nicht zwischen Funktionen, sondern zwischen Parametersätzen.</p>",
       "skriptRef": {
-        "abschnitt": "8.0",
-        "seite": 266,
+        "abschnitt": "8",
+        "seite": 335,
         "nummer": "Kapiteleinleitung, Bsp. 8.1.3"
       }
     },
@@ -262,8 +262,8 @@
       "erklaerung": "<p>Das Skript rechnet es über die SVD vor: $\\operatorname{cond}(\\mathbf{A}^{H}\\mathbf{A})=\\operatorname{cond}(\\mathbf{V}\\boldsymbol\\Sigma^{2}\\mathbf{V}^{H})=\\sigma_1^{2}/\\sigma_n^{2}=\\operatorname{cond}(\\mathbf{A})^{2}$, also $10^{12}$.</p><p>Nach der Faustregel aus Woche 1 kostet $\\operatorname{cond}=10^{k}$ rund $k$ Dezimalstellen. Von 16 bleiben also <b>4</b> — für eine Messauswertung meist noch tragbar, aber knapp. Bei $\\operatorname{cond}(\\mathbf{A})=10^{8}$ wäre gar nichts mehr übrig.</p><p>Über QR oder SVD bleibt es bei $\\operatorname{cond}(\\mathbf{A})=10^{6}$, also bei 10 Stellen. Das ist der ganze Grund, warum Abschnitt 8.1.2 existiert: «Es ist deshalb nicht empfehlenswert, Normalengleichungen zur Lösung von linearen Ausgleichsproblemen zu verwenden, die durch eine schlecht konditionierte Matrix dargestellt werden.»</p>",
       "skriptRef": {
         "abschnitt": "8.1.1",
-        "seite": 270,
-        "nummer": "Herleitung S. 270"
+        "seite": 338,
+        "nummer": "Herleitung S. 338"
       }
     },
     {
@@ -301,7 +301,7 @@
       "erklaerung": "<p>Mit <code>Q, R = np.linalg.qr(A)</code> und <code>x = np.linalg.solve(R, Q.T @ b)</code> — oder gleich mit <code>np.linalg.lstsq(A, b, rcond=None)</code> — kommt $m=2.31878$, $c=624.70171$ heraus, genau wie im Skript.</p><p>Die Nullstelle $t=-c/m=-269.41\\,^{\\circ}$C ist die Schätzung des absoluten Nullpunkts; der wahre Wert ist $T_0=-273.15\\,^{\\circ}$C. Ein Fehler von $1.4\\,\\%$ — bemerkenswert für drei Messpunkte und eine Extrapolation um $75^{\\circ}$ über den Messbereich hinaus.</p><p>Das Residuum ist $\\|\\mathbf{A}\\mathbf{x}-\\mathbf{b}\\|_2=0.2515$ bei Druckwerten um $600$ — das Modell passt also sehr gut, und die verbleibende Abweichung vom wahren $T_0$ kommt nicht vom Fit, sondern von der Physik (Helium ist kein ideales Gas).</p><p><i>Beim Nachrechnen:</i> <code>np.linalg.qr</code> liefert $\\mathbf{Q}$ und $\\mathbf{R}$ mit anderen Vorzeichen als das Skript. Das ist die Vorzeichenfreiheit der QR-Zerlegung — $\\mathbf{x}$ ist identisch.</p>",
       "skriptRef": {
         "abschnitt": "8.1.2",
-        "seite": 275,
+        "seite": 342,
         "nummer": "Bsp. 8.1.17, Code 8.1.18"
       }
     },
@@ -324,8 +324,8 @@
       "erklaerung": "<p>Das Skript ordnet ausdrücklich zwei Fälle zu: «Im ersten Fall [voll besetzt, $n$ klein] bieten sich QR-Zerlegung und Singulärwertzerlegung aufgrund ihrer numerischen Stabilität an. Da beide jedoch die spezifische Struktur dünn besetzter Matrizen nicht ausnutzen können, wendet man auf Probleme der <b>zweiten Art</b> Normalengleichungen an.»</p><p>Der Grund: $\\mathbf{Q}$ ist bei dünn besetztem $\\mathbf{A}$ im Allgemeinen voll besetzt, und eine $m\\times m$-Matrix mit $m=10^{6}$ passt in keinen Speicher. Die SVD ist noch schlimmer.</p><p>Dass $\\mathbf{A}^{H}\\mathbf{A}$ dabei selbst auffüllt, ist das verbleibende Problem — und genau dafür gibt es das erweiterte System (8.1.5) mit $\\mathbf{B}=\\left(\\begin{smallmatrix}-\\mathbf{I}&\\mathbf{A}\\\\\\mathbf{A}^{H}&\\mathbf{0}\\end{smallmatrix}\\right)$, das $\\mathbf{A}$ unverändert enthält und deshalb dünn besetzt bleibt.</p><p>Die Lehre: «am stabilsten» ist nicht automatisch «am besten». Ein Verfahren, das nicht in den Speicher passt, hilft nicht.</p>",
       "skriptRef": {
         "abschnitt": "8.1.2",
-        "seite": 275,
-        "nummer": "S. 275, Bem. 8.1.11"
+        "seite": 342,
+        "nummer": "S. 342, Bem. 8.1.11"
       }
     },
     {
@@ -347,7 +347,7 @@
       "erklaerung": "<p>Hat $\\mathbf{A}$ einen nichttrivialen Kern, so löst mit $\\mathbf{x}$ auch jedes $\\mathbf{x}_g=\\mathbf{x}+\\mathbf{x}_n$ mit $\\mathbf{x}_n\\in\\ker\\mathbf{A}$ die Bedingung (i) — denn $\\mathbf{A}\\mathbf{x}_g=\\mathbf{A}\\mathbf{x}$. Die Lösungsmenge ist ein ganzer affiner Unterraum.</p><p>Bedingung (ii) pickt daraus genau einen Punkt: denjenigen mit kleinster Norm, also den <b>senkrecht auf dem Kern</b>. Das Skript zeigt in (8.1.9), dass $\\mathbf{x}=\\mathbf{V}_1\\boldsymbol\\Sigma_r^{+}\\mathbf{U}_1^{H}\\mathbf{b}$ in $\\operatorname{span}\\{\\mathbf{v}_1,\\dots,\\mathbf{v}_r\\}$ liegt und damit orthogonal zu $\\ker\\mathbf{A}=\\operatorname{span}\\{\\mathbf{v}_{r+1},\\dots,\\mathbf{v}_n\\}$ steht — «die Bedingung (ii) legt also genau eine spezielle Lösung fest».</p><p>Erst dadurch wird aus der Abbildung $\\mathbf{b}\\mapsto\\mathbf{x}$ eine wohldefinierte Funktion, und erst dadurch kann man die Pseudoinverse überhaupt definieren (Bem. 8.1.8).</p><p>Option 3 beschreibt eine Eigenschaft, die schon aus (i) folgt — die Normalengleichung sagt ja gerade $\\mathbf{A}^{H}(\\mathbf{b}-\\mathbf{A}\\mathbf{x})=\\mathbf{0}$.</p>",
       "skriptRef": {
         "abschnitt": "8.1",
-        "seite": 268,
+        "seite": 337,
         "nummer": "(8.1.3), Bem. 8.1.8, (8.1.9)"
       }
     },
@@ -370,7 +370,7 @@
       "erklaerung": "<p>Weil $\\mathbf{Q}$ unitär ist und die Norm erhält (Bem. 7.1.5), gilt (8.1.6):</p><p>$$\\|\\mathbf{A}\\mathbf{x}-\\mathbf{b}\\|_2=\\|\\mathbf{R}\\mathbf{x}-\\mathbf{Q}^{H}\\mathbf{b}\\|_2$$</p><p>$\\mathbf{R}$ hat unterhalb von Zeile $n$ nur Nullen. Die Summe zerfällt damit in zwei Teile: die oberen $n$ Komponenten lassen sich durch geeignetes $\\mathbf{x}$ <b>exakt auf null</b> bringen (Rückwärtssubstitution in $\\tilde{\\mathbf{R}}$), die unteren $m-n$ enthalten kein $\\mathbf{x}$ mehr und bleiben stehen. Sie sind das unvermeidbare Residuum.</p><p>Option 1 ist falsch, weil $\\mathbf{Q}\\mathbf{x}=\\mathbf{b}$ für $m&gt;n$ gar nicht lösbar ist und das Residuum eben nicht null wird. Option 3 wendet die Normalengleichungen auf $\\tilde{\\mathbf{R}}$ an — richtig, aber unnötig und mit quadrierter Kondition. Option 4 verlangt eine explizite Inverse, was Woche 10 ausdrücklich verbietet; ausserdem ist $\\mathbf{Q}^{-1}=\\mathbf{Q}^{H}$ gratis zu haben.</p>",
       "skriptRef": {
         "abschnitt": "8.1.2",
-        "seite": 272,
+        "seite": 340,
         "nummer": "(8.1.6)"
       }
     },
@@ -393,7 +393,7 @@
       "erklaerung": "<p>$(\\mathbf{A}^{H}\\mathbf{A})^{-1}\\mathbf{A}^{H}$ setzt voraus, dass $\\mathbf{A}^{H}\\mathbf{A}$ <b>invertierbar</b> ist — und das gilt nur bei vollem Spaltenrang $r=n$. Bei Rangdefekt ist $\\mathbf{A}^{H}\\mathbf{A}$ singulär und die Formel sinnlos.</p><p>Die SVD-Darstellung $\\mathbf{V}_1\\boldsymbol\\Sigma_r^{+}\\mathbf{U}_1^{H}$ dagegen ist <b>immer</b> definiert: man invertiert nur die $r$ von null verschiedenen Singulärwerte und lässt den Rest weg. Genau deshalb steht sie im Skript neben der anderen.</p><p>Dass $\\mathbf{A}^{+}\\mathbf{b}$ auch Bedingung (ii) erfüllt, folgt aus der Lage: das Ergebnis liegt in $\\operatorname{span}\\{\\mathbf{v}_1,\\dots,\\mathbf{v}_r\\}$, also senkrecht auf dem Kern — und hat damit unter allen Lösungen die kleinste Norm.</p><p>Praktischer Hinweis: auch wenn <code>pinv</code> existiert, ist <code>lstsq</code> für ein einzelnes $\\mathbf{b}$ die bessere Wahl — dieselbe Begründung wie beim Verbot von <code>inv</code> in Woche 10.</p>",
       "skriptRef": {
         "abschnitt": "8.1.2",
-        "seite": 275,
+        "seite": 342,
         "nummer": "Def. 8.1.15, (8.1.9)"
       }
     },
@@ -416,8 +416,8 @@
       "erklaerung": "<p>Multipliziert man $\\mathbf{A}$ mit $1000$ — etwa weil man von Metern auf Millimeter wechselt —, so werden alle $\\sigma_i$ tausendmal grösser. Ein absoluter Schwellenwert wie $10^{-6}$ würde dann plötzlich einen ganz anderen Rang liefern, obwohl sich am Problem nichts geändert hat.</p><p>Das Verhältnis $\\sigma_i/\\sigma_1$ ist von der Skalierung unabhängig und misst, was wirklich zählt: wie klein ein Singulärwert <i>im Vergleich zum grössten</i> ist. Das ist dieselbe Idee wie beim relativen statt absoluten Fehler in Woche 1.</p><p>Option 2 ist falsch — $\\sigma_1=\\|\\mathbf{A}\\|_2$ ist irgendeine positive Zahl. Option 3 trifft das Gegenteil: man <i>teilt</i> ja durch $\\sigma_1$. Vermieden wird die Division durch die <i>kleinen</i> $\\sigma_i$, und zwar dadurch, dass sie gar nicht erst mitgenommen werden.</p><p>Dieselbe Konvention benutzt <code>numpy.linalg.matrix_rank</code> mit der Vorgabe $\\texttt{tol}=\\max(m,n)\\cdot\\varepsilon_{\\text{mach}}$ und <code>lstsq</code> mit dem Parameter <code>rcond</code>.</p>",
       "skriptRef": {
         "abschnitt": "8.1.2",
-        "seite": 275,
-        "nummer": "Code 8.1.16, Bem. 7.1.44"
+        "seite": 342,
+        "nummer": "Code 8.1.16, Bem. 7.4.38"
       }
     },
     {
@@ -436,11 +436,11 @@
       ],
       "loesung": 1,
       "loesungsStatus": "eigene",
-      "erklaerung": "<p>«Was soll man tun, wenn <b>auch die Matrix</b> und die rechte Seite in $\\mathbf{A}\\mathbf{x}=\\mathbf{b}$ fehlerbehaftet sind?» Die gewöhnliche Methode der kleinsten Quadrate unterstellt, dass nur $\\mathbf{b}$ Fehler enthält — bei den Temperaturmessungen des Eingangsbeispiels ist aber auch die Temperatur ungenau gemessen.</p><p>Man sucht dann $\\hat{\\mathbf{A}},\\hat{\\mathbf{b}}$, die $\\|[\\mathbf{A}\\ \\mathbf{b}]-[\\hat{\\mathbf{A}}\\ \\hat{\\mathbf{b}}]\\|_F$ minimieren unter der Nebenbedingung $\\hat{\\mathbf{b}}\\in\\operatorname{Im}\\hat{\\mathbf{A}}$ — und das heisst genau, dass $\\hat{\\mathbf{C}}=[\\hat{\\mathbf{A}}\\ \\hat{\\mathbf{b}}]$ den Rang $n$ statt $n+1$ hat. Damit ist es das Problem $\\min_{\\operatorname{rank}\\hat{\\mathbf{C}}=n}\\|\\mathbf{C}-\\hat{\\mathbf{C}}\\|_F$, und «Theorem 7.1.53 weist uns den Weg zur Lösung»: SVD von $\\mathbf{C}$, kleinsten Singulärwert streichen.</p><p>Anschaulich: gewöhnliche kleinste Quadrate minimieren die <b>vertikalen</b> Abstände zur Geraden, die totale Ausgleichsrechnung die <b>senkrechten</b>. Option 4 beschreibt Woche 13, Option 3 ein ganz anderes Problem.</p>",
+      "erklaerung": "<p>«Was soll man tun, wenn <b>auch die Matrix</b> und die rechte Seite in $\\mathbf{A}\\mathbf{x}=\\mathbf{b}$ fehlerbehaftet sind?» Die gewöhnliche Methode der kleinsten Quadrate unterstellt, dass nur $\\mathbf{b}$ Fehler enthält — bei den Temperaturmessungen des Eingangsbeispiels ist aber auch die Temperatur ungenau gemessen.</p><p>Man sucht dann $\\hat{\\mathbf{A}},\\hat{\\mathbf{b}}$, die $\\|[\\mathbf{A}\\ \\mathbf{b}]-[\\hat{\\mathbf{A}}\\ \\hat{\\mathbf{b}}]\\|_F$ minimieren unter der Nebenbedingung $\\hat{\\mathbf{b}}\\in\\operatorname{Im}\\hat{\\mathbf{A}}$ — und das heisst genau, dass $\\hat{\\mathbf{C}}=[\\hat{\\mathbf{A}}\\ \\hat{\\mathbf{b}}]$ den Rang $n$ statt $n+1$ hat. Damit ist es das Problem $\\min_{\\operatorname{rank}\\hat{\\mathbf{C}}=n}\\|\\mathbf{C}-\\hat{\\mathbf{C}}\\|_F$, und «Theorem 7.4.47 weist uns den Weg zur Lösung»: SVD von $\\mathbf{C}$, kleinsten Singulärwert streichen.</p><p>Anschaulich: gewöhnliche kleinste Quadrate minimieren die <b>vertikalen</b> Abstände zur Geraden, die totale Ausgleichsrechnung die <b>senkrechten</b>. Option 4 beschreibt Woche 13, Option 3 ein ganz anderes Problem.</p>",
       "skriptRef": {
         "abschnitt": "8.1.3",
-        "seite": 276,
-        "nummer": "Abschnitt 8.1.3, Thm. 7.1.53"
+        "seite": 343,
+        "nummer": "Abschnitt 8.1.3, Thm. 7.4.47"
       }
     },
     {
@@ -462,10 +462,14 @@
       "erklaerung": "<p>$\\mathbf{A}^{H}\\mathbf{r}=\\mathbf{0}$ heisst: jede Spalte von $\\mathbf{A}$ hat mit $\\mathbf{r}$ das Skalarprodukt null. Das Residuum steht also senkrecht auf $\\operatorname{Im}\\mathbf{A}$ — daher der Name <b>Normalen</b>gleichung.</p><p>Das ist genau die Bedingung dafür, dass $\\mathbf{A}\\mathbf{x}$ die <b>orthogonale Projektion</b> von $\\mathbf{b}$ auf den Spaltenraum ist. Und das wiederum ist nach Pythagoras der nächstgelegene Punkt: jeder andere Punkt im Spaltenraum hat grösseren Abstand zu $\\mathbf{b}$. Die Minimumsbedingung $\\mathrm{D}f(\\mathbf{x})=0$ aus der Herleitung und die geometrische Anschauung sagen dasselbe.</p><p>Option 1 und 3 sind nur im Spezialfall richtig, dass $\\mathbf{b}$ ohnehin im Spaltenraum liegt — dann ist das System exakt lösbar und es gibt gar kein Ausgleichsproblem.</p><p>Die Projektionsmatrix ist übrigens $\\mathbf{Q}\\mathbf{Q}^{H}$ mit $\\mathbf{Q}$ aus der sparsamen QR-Zerlegung — genau der Projektor, der in Woche 10 schon aufgetaucht ist.</p>",
       "skriptRef": {
         "abschnitt": "8.1.1",
-        "seite": 269,
+        "seite": 337,
         "nummer": "Def. 8.1.9, (8.1.4)"
       }
     }
   ],
-  "codeexpert": []
+  "codeexpert": [],
+  "aufschrieb": {
+    "datei": "wochenplan_aufschrieb/AlleAufschriebe.pdf",
+    "seiten": "271–286"
+  }
 }

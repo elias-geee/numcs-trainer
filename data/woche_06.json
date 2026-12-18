@@ -1,10 +1,10 @@
 {
   "woche": 6,
-  "titel": "Stückweise polynomiale Interpolation",
+  "titel": "Stückweise polynomiale Interpolation und B-Splines",
   "status": "vollstaendig",
   "skript": {
-    "kapitel": "4.1–4.3",
-    "seiten": "110–118"
+    "kapitel": "4.1–4.5",
+    "seiten": "110–129"
   },
   "vorlage": "wochenplan/Vorlage06_StkwPolyInterpolation.pdf",
   "aufgabenUebersicht": {
@@ -295,7 +295,7 @@
       "skriptRef": {
         "abschnitt": "4.3",
         "seite": 116,
-        "nummer": "Def. 4.3.5, (4.3.8); Abgrenzung Def. 4.3.4"
+        "nummer": "Def. 4.3.5, (4.3.3); Abgrenzung Def. 4.3.4"
       }
     },
     {
@@ -315,11 +315,11 @@
       ],
       "loesung": 2,
       "loesungsStatus": "eigene",
-      "erklaerung": "<p>Abschnitt 4.2 beginnt genau damit: «Nehmen wir an, wir kennen die Funktionswerte $y_j$ und die Werte der Ableitung der Funktion, $c_j$, an den Messpunkten $x_0,\\dots,x_N$.» Die Bedingungen sind $s(x_j)=y_j$ <b>und</b> $s'(x_j)=c_j$, $j=0,\\dots,N$ — es werden also die Werte der <b>ersten</b> Ableitung zusätzlich gebraucht.</p><p>Der kubische Spline kommt dagegen mit den Funktionswerten aus: dort werden die $c_j$ nicht vorgegeben, sondern aus der Forderung «$s''$ stetig an allen inneren Knoten» <i>berechnet</i> — das ist das tridiagonale System (4.3.6). Das Skript hält den Gegensatz ausdrücklich fest: «Wenn uns nur die Werte $(x_j,y_j)$ vorliegen, dann haben wir noch die Freiheit, die $c_j$ zu wählen.»</p><p><b>Die falschen Optionen:</b></p><ul><li><b>a</b> verwechselt die Ordnung: $s''$ taucht beim <i>Spline</i> auf (Stetigkeit an inneren Knoten, Randbedingung beim natürlichen Spline) — nie als vorgegebene Hermite-Daten.</li><li><b>d</b> ist die Randbedingung des natürlichen Splines ($s''=0$ am Rand), betrifft also wieder den Spline und nur zwei Punkte.</li><li><b>b</b> wäre ein anderer Weg zu vier Bedingungen pro Subintervall (Lagrange-artig mit inneren Punkten); die Hermite-Konstruktion nutzt stattdessen zwei Werte <i>und</i> zwei Steigungen an den Rändern — genau das macht sie global $C^1$.</li></ul><p class=\"faint\">«Subintervallen» steht so im Original.</p>",
+      "erklaerung": "<p>Abschnitt 4.2 beginnt genau damit: «Nehmen wir an, wir kennen die Funktionswerte $y_j$ und die Werte der Ableitung der Funktion, $c_j$, an den Messpunkten $x_0,\\dots,x_N$.» Die Bedingungen sind $s(x_j)=y_j$ <b>und</b> $s'(x_j)=c_j$, $j=0,\\dots,N$ — es werden also die Werte der <b>ersten</b> Ableitung zusätzlich gebraucht.</p><p>Der kubische Spline kommt dagegen mit den Funktionswerten aus: dort werden die $c_j$ nicht vorgegeben, sondern aus der Forderung «$s''$ stetig an allen inneren Knoten» <i>berechnet</i> — das ist das tridiagonale System (4.3.1). Das Skript hält den Gegensatz ausdrücklich fest: «Wenn uns nur die Werte $(x_j,y_j)$ vorliegen, dann haben wir noch die Freiheit, die $c_j$ zu wählen.»</p><p><b>Die falschen Optionen:</b></p><ul><li><b>a</b> verwechselt die Ordnung: $s''$ taucht beim <i>Spline</i> auf (Stetigkeit an inneren Knoten, Randbedingung beim natürlichen Spline) — nie als vorgegebene Hermite-Daten.</li><li><b>d</b> ist die Randbedingung des natürlichen Splines ($s''=0$ am Rand), betrifft also wieder den Spline und nur zwei Punkte.</li><li><b>b</b> wäre ein anderer Weg zu vier Bedingungen pro Subintervall (Lagrange-artig mit inneren Punkten); die Hermite-Konstruktion nutzt stattdessen zwei Werte <i>und</i> zwei Steigungen an den Rändern — genau das macht sie global $C^1$.</li></ul><p class=\"faint\">«Subintervallen» steht so im Original.</p>",
       "skriptRef": {
         "abschnitt": "4.2",
         "seite": 111,
-        "nummer": "Anfang 4.2; Gegenstück: (4.3.6), S. 115"
+        "nummer": "Anfang 4.2; Gegenstück: (4.3.1), S. 115"
       }
     },
     {
@@ -364,11 +364,11 @@
       ],
       "loesung": 1,
       "loesungsStatus": "eigene",
-      "erklaerung": "<p>Die Einleitung zu Kapitel 4 (Skriptseite 110) begründet das ganze Kapitel genau so: globale Polynominterpolation funktioniert nur mit Chebyshev-Knoten und sehr glatten Funktionen; die Fehlerabschätzung (2.2.10) weist auf die neue Idee hin, das Intervall zu zerlegen. Damit bleibt der <b>Grad klein</b> ($n$ fest), und die Genauigkeit kommt über $h\\to 0$ statt über $n\\to\\infty$: $|f(x)-s(x)| &lt; \\frac{h^{n+1}}{(n+1)!}\\|f^{(n+1)}\\|_\\infty$ (4.0.1). Genau das war in Bsp. 2.3.11 der erste der beiden genannten Auswege aus dem Runge-Phänomen.</p><p><b>Die falschen Optionen:</b></p><ul><li><b>a</b> «immer» ist zu stark: für sehr glatte (analytische) Funktionen mit Chebyshev-Knoten konvergiert die globale Interpolation <i>exponentiell</i>, während (4.0.1) nur algebraische Ordnung $h^{n+1}$ liefert — das Skript schreibt ausdrücklich: «Das ist zwar keine exponentielle Konvergenz in $h$».</li><li><b>c</b> stimmt für den stückweise linearen Fall, aber nicht allgemein: der kubische Spline verlangt ein Gleichungssystem über alle Knoten (4.3.6) — einfacher ist das nicht, nur robuster.</li><li><b>d</b> ist falsch; die Zahl der Datenpunkte ist dieselbe, nur werden sie anders verwendet.</li></ul><p class=\"faint\">«weite Schwingungen bei äquidistanten Punkte» steht so im Original.</p>",
+      "erklaerung": "<p>Die Einleitung zu Kapitel 4 (Skriptseite 110) begründet das ganze Kapitel genau so: globale Polynominterpolation funktioniert nur mit Chebyshev-Knoten und sehr glatten Funktionen; die Fehlerabschätzung (2.2.6) weist auf die neue Idee hin, das Intervall zu zerlegen. Damit bleibt der <b>Grad klein</b> ($n$ fest), und die Genauigkeit kommt über $h\\to 0$ statt über $n\\to\\infty$: $|f(x)-s(x)| &lt; \\frac{h^{n+1}}{(n+1)!}\\|f^{(n+1)}\\|_\\infty$ (4.0.1). Genau das war in Bsp. 2.3.11 der erste der beiden genannten Auswege aus dem Runge-Phänomen.</p><p><b>Die falschen Optionen:</b></p><ul><li><b>a</b> «immer» ist zu stark: für sehr glatte (analytische) Funktionen mit Chebyshev-Knoten konvergiert die globale Interpolation <i>exponentiell</i>, während (4.0.1) nur algebraische Ordnung $h^{n+1}$ liefert — das Skript schreibt ausdrücklich: «Das ist zwar keine exponentielle Konvergenz in $h$».</li><li><b>c</b> stimmt für den stückweise linearen Fall, aber nicht allgemein: der kubische Spline verlangt ein Gleichungssystem über alle Knoten (4.3.1) — einfacher ist das nicht, nur robuster.</li><li><b>d</b> ist falsch; die Zahl der Datenpunkte ist dieselbe, nur werden sie anders verwendet.</li></ul><p class=\"faint\">«weite Schwingungen bei äquidistanten Punkte» steht so im Original.</p>",
       "skriptRef": {
         "abschnitt": "4 (Einleitung)",
         "seite": 110,
-        "nummer": "(4.0.1); Rückbezug Bsp. 2.3.11, S. 53"
+        "nummer": "(4.0.1); Rückbezug Bsp. 2.3.11, S. 54"
       }
     },
     {
@@ -389,11 +389,11 @@
       ],
       "loesung": 1,
       "loesungsStatus": "eigene",
-      "erklaerung": "<p>Auf jedem Subintervall $[x_{j-1},x_j]$ stehen vier Daten zur Verfügung: $y_{j-1},y_j$ (Werte) und $c_{j-1},c_j$ (Steigungen). Die vier Basisfunktionen sind genau die zugehörigen Gewichte. In der Variablen $t=(x-x_{j-1})/h_j$ lautet der Interpolant (Skriptseite 114):</p><p>$$s_j = y_{j-1}(1-3t^2+2t^3)+y_j(3t^2-2t^3)+h_j c_{j-1}(t-2t^2+t^3)+h_j c_j(-t^2+t^3)\\,,$$</p><p>und die vier Klammern sind der Reihe nach $\\varphi(1-t)$, $\\varphi(t)$, $-\\psi(1-t)$ und $\\psi(t)$.</p><p>Die Arbeitsteilung ist sauber: $\\varphi(t)=t^2(3-2t)$ hat $\\varphi(0)=0$, $\\varphi(1)=1$ und $\\varphi'(0)=\\varphi'(1)=0$ — sie transportiert <b>nur Werte</b>; $\\psi(t)=t^2(t-1)$ hat $\\psi(0)=\\psi(1)=0$ und $\\psi'(0)=0$, $\\psi'(1)=1$ — sie transportiert <b>nur Steigungen</b>. Deshalb ist $s_j=p_j+q_j$ (4.2.4)+(4.2.5) störungsfrei zusammensetzbar.</p><p><b>Die falschen Optionen:</b> <b>a</b> ist das Gegenteil — die Konstruktion ist ausdrücklich <i>lokal</i>, pro Subintervall. <b>c</b> verwechselt Basiswahl mit Datenbedarf; Hermite braucht eher <i>mehr</i> Information (die $c_j$). <b>d</b> beschreibt die Randbedingungen der Spline-Interpolation (Def. 4.3.4/4.3.5), die nur die beiden äussersten Punkte betreffen und mit der lokalen Basis nichts zu tun haben.</p>",
+      "erklaerung": "<p>Auf jedem Subintervall $[x_{j-1},x_j]$ stehen vier Daten zur Verfügung: $y_{j-1},y_j$ (Werte) und $c_{j-1},c_j$ (Steigungen). Die vier Basisfunktionen sind genau die zugehörigen Gewichte. In der Variablen $t=(x-x_{j-1})/h_j$ lautet der Interpolant (Skriptseite 114):</p><p>$$s_j = y_{j-1}(1-3t^2+2t^3)+y_j(3t^2-2t^3)+h_j c_{j-1}(t-2t^2+t^3)+h_j c_j(-t^2+t^3)\\,,$$</p><p>und die vier Klammern sind der Reihe nach $\\varphi(1-t)$, $\\varphi(t)$, $-\\psi(1-t)$ und $\\psi(t)$.</p><p>Die Arbeitsteilung ist sauber: $\\varphi(t)=t^2(3-2t)$ hat $\\varphi(0)=0$, $\\varphi(1)=1$ und $\\varphi'(0)=\\varphi'(1)=0$ — sie transportiert <b>nur Werte</b>; $\\psi(t)=t^2(t-1)$ hat $\\psi(0)=\\psi(1)=0$ und $\\psi'(0)=0$, $\\psi'(1)=1$ — sie transportiert <b>nur Steigungen</b>. Deshalb ist $s_j=p_j+q_j$ (4.2.1)+(4.2.2) störungsfrei zusammensetzbar.</p><p><b>Die falschen Optionen:</b> <b>a</b> ist das Gegenteil — die Konstruktion ist ausdrücklich <i>lokal</i>, pro Subintervall. <b>c</b> verwechselt Basiswahl mit Datenbedarf; Hermite braucht eher <i>mehr</i> Information (die $c_j$). <b>d</b> beschreibt die Randbedingungen der Spline-Interpolation (Def. 4.3.4/4.3.5), die nur die beiden äussersten Punkte betreffen und mit der lokalen Basis nichts zu tun haben.</p>",
       "skriptRef": {
         "abschnitt": "4.2",
         "seite": 111,
-        "nummer": "(4.2.4), (4.2.5); Darstellung in $t$ auf S. 114"
+        "nummer": "(4.2.1), (4.2.2); Darstellung in $t$ auf S. 114"
       }
     },
     {
@@ -463,8 +463,8 @@
       "erklaerung": "<p>Skriptseite 111 fasst beides zusammen: «Diese Interpolation ist lokal […] Die so konstruierte Funktion $s$ ist auf dem ganzen Intervall $[a,b]$ stetig, aber an den Knoten nicht differenzierbar.» Also $s\\in C^0=\\mathcal{S}_{1,\\mathcal{G}}$ (Bem. 4.3.2: Grad $d=1$ $\\Rightarrow$ $C^{d-1}=C^0$). Die Fehlerordnung folgt aus (4.0.1) mit $n=1$: $|f(x)-s(x)| &lt; \\frac{h^2}{2}\\|f''\\|_\\infty$.</p><p><b>Die falschen Optionen:</b> <b>b</b> verwechselt Stetigkeit mit Differenzierbarkeit — gleiche <i>Werte</i> an den Knoten genügen nur für $C^0$; für $C^1$ bräuchte man gleiche <i>Steigungen</i>, und genau dafür gibt es Abschnitt 4.2. <b>c</b> steht im Widerspruch zur Interpolationsbedingung: innerhalb eines Subintervalls ist $s$ ein Polynom, also glatt, und an den Knoten stimmen die einseitigen Werte überein. <b>d</b> verwechselt die Grade: der stückweise lineare Interpolant liegt in $\\mathcal{S}_{1,\\mathcal{G}}$.</p>",
       "skriptRef": {
         "abschnitt": "4.1",
-        "seite": 111,
-        "nummer": "(4.1.3) und Text danach; Bem. 4.3.2, S. 114"
+        "seite": 110,
+        "nummer": "(4.1.2) und Text danach; Bem. 4.3.2, S. 114"
       }
     },
     {
@@ -514,7 +514,7 @@
       "skriptRef": {
         "abschnitt": "4.2",
         "seite": 111,
-        "nummer": "vor (4.2.4) und nach (4.2.4)"
+        "nummer": "vor (4.2.1) und nach (4.2.1)"
       }
     },
     {
@@ -560,7 +560,7 @@
       "skriptRef": {
         "abschnitt": "4.3",
         "seite": 115,
-        "nummer": "(4.3.6), Def. 4.3.5 und (4.3.8), S. 116"
+        "nummer": "(4.3.1), Def. 4.3.5 und (4.3.3), S. 116"
       }
     },
     {
@@ -593,7 +593,7 @@
       },
       "typ": "numeric-multi",
       "thema": "Grösse des Gleichungssystems",
-      "frageHtml": "<p>Ein Gitter habe $N=8$ Subintervalle. Betrachtet wird das Gleichungssystem (4.3.6) für die Steigungen $c_j=s'(x_j)$ eines kubischen Splines. Geben Sie an (<b>ganze Zahlen</b>):</p>",
+      "frageHtml": "<p>Ein Gitter habe $N=8$ Subintervalle. Betrachtet wird das Gleichungssystem (4.3.1) für die Steigungen $c_j=s'(x_j)$ eines kubischen Splines. Geben Sie an (<b>ganze Zahlen</b>):</p>",
       "felder": [
         {
           "label": "\\text{Anzahl Unbekannte } c_j",
@@ -631,7 +631,7 @@
       "skriptRef": {
         "abschnitt": "4.3",
         "seite": 115,
-        "nummer": "(4.3.6); Bem. 4.3.3 (S. 114), Bem. 4.3.7 (S. 116)"
+        "nummer": "(4.3.1); Bem. 4.3.3 (S. 114), Bem. 4.3.7 (S. 116)"
       }
     },
     {
@@ -650,11 +650,11 @@
       ],
       "loesung": 2,
       "loesungsStatus": "eigene",
-      "erklaerung": "<p><b>Definition 4.3.4</b> (vollständig / eingespannt / clamped): $s'(x_0)=c_0$, $s'(x_N)=c_N$ mit vorgegebenen $c_0,c_N$. <b>Definition 4.3.5</b> (natürlich): $s''(x_0)=0$, $s''(x_N)=0$.</p><p>Auch die entstehenden Systeme unterscheiden sich sichtbar:</p><ul><li><b>vollständig:</b> $c_0$ und $c_N$ sind bekannt, man streicht die erste und die letzte Spalte von (4.3.6) und schiebt die Terme $-c_0b_0$ bzw. $-c_Nb_{N-1}$ auf die rechte Seite — ein $(N-1)\\times(N-1)$-System (4.3.7);</li><li><b>natürlich:</b> zwei Gleichungen kommen <i>hinzu</i>, es entsteht ein $(N+1)\\times(N+1)$-System (4.3.8) mit den Randzeilen $[2\\ 1\\ 0\\cdots]$ und $[\\cdots 0\\ 1\\ 2]$, tridiagonal, symmetrisch und positiv definit.</li></ul><p><b>Die falschen Optionen:</b> <b>a</b> vertauscht die beiden Definitionen genau — die klassische Falle. <b>b</b> ist falsch, beide interpolieren alle Datenpunkte. <b>d</b> ist falsch; die Namen stehen für verschiedene Randbedingungen (auch die Fehlerabschätzung Thm. 4.3.10 ist ausdrücklich für den <i>vollständigen</i> Spline formuliert).</p>",
+      "erklaerung": "<p><b>Definition 4.3.4</b> (vollständig / eingespannt / clamped): $s'(x_0)=c_0$, $s'(x_N)=c_N$ mit vorgegebenen $c_0,c_N$. <b>Definition 4.3.5</b> (natürlich): $s''(x_0)=0$, $s''(x_N)=0$.</p><p>Auch die entstehenden Systeme unterscheiden sich sichtbar:</p><ul><li><b>vollständig:</b> $c_0$ und $c_N$ sind bekannt, man streicht die erste und die letzte Spalte von (4.3.1) und schiebt die Terme $-c_0b_0$ bzw. $-c_Nb_{N-1}$ auf die rechte Seite — ein $(N-1)\\times(N-1)$-System (4.3.2);</li><li><b>natürlich:</b> zwei Gleichungen kommen <i>hinzu</i>, es entsteht ein $(N+1)\\times(N+1)$-System (4.3.3) mit den Randzeilen $[2\\ 1\\ 0\\cdots]$ und $[\\cdots 0\\ 1\\ 2]$, tridiagonal, symmetrisch und positiv definit.</li></ul><p><b>Die falschen Optionen:</b> <b>a</b> vertauscht die beiden Definitionen genau — die klassische Falle. <b>b</b> ist falsch, beide interpolieren alle Datenpunkte. <b>d</b> ist falsch; die Namen stehen für verschiedene Randbedingungen (auch die Fehlerabschätzung Thm. 4.3.10 ist ausdrücklich für den <i>vollständigen</i> Spline formuliert).</p>",
       "skriptRef": {
         "abschnitt": "4.3",
         "seite": 115,
-        "nummer": "Def. 4.3.4, (4.3.7); Def. 4.3.5, (4.3.8), S. 116"
+        "nummer": "Def. 4.3.4, (4.3.2); Def. 4.3.5, (4.3.3), S. 116"
       }
     },
     {
@@ -673,11 +673,11 @@
       ],
       "loesung": 1,
       "loesungsStatus": "eigene",
-      "erklaerung": "<p>Für die stückweise lineare Interpolation hält Skriptseite 111 die Lokalität explizit fest: «Wenn $y_k=\\delta_{kj}$ für $k=0,\\dots,N$, dann ist der Interpolant $s$ überall 0 ausser im Intervall $[x_{j-1},x_{j+1}]$.» Beim kubischen Hermite-Interpolanten ist jedes Stück allein durch $y_{j-1},y_j,c_{j-1},c_j$ bestimmt (vier Bedingungen, vier Parameter) — sind die $c_j$ vorgegeben, bleibt die Wirkung ebenfalls auf die Nachbarintervalle beschränkt.</p><p>Beim Spline ist das anders: die $c_j$ lösen das System (4.3.6), in dem jede Gleichung drei benachbarte $c_j$ koppelt. Die Inverse einer tridiagonalen Matrix ist im Allgemeinen <b>voll besetzt</b>; eine Änderung auf der rechten Seite wirkt sich deshalb auf alle $c_j$ aus — wenn auch mit rasch abklingender Amplitude. Genau das ist der Preis für $C^2$.</p><p><b>Die falschen Optionen:</b> <b>c</b> verwechselt die <i>Besetzungsstruktur</i> der Matrix (tridiagonal, daher $\\mathcal{O}(N)$ lösbar nach Bem. 4.3.7) mit der <i>Lokalität der Lösung</i> — zwei verschiedene Dinge. <b>a</b> und <b>d</b> verallgemeinern jeweils in die falsche Richtung.</p>",
+      "erklaerung": "<p>Für die stückweise lineare Interpolation hält Skriptseite 111 die Lokalität explizit fest: «Wenn $y_k=\\delta_{kj}$ für $k=0,\\dots,N$, dann ist der Interpolant $s$ überall 0 ausser im Intervall $[x_{j-1},x_{j+1}]$.» Beim kubischen Hermite-Interpolanten ist jedes Stück allein durch $y_{j-1},y_j,c_{j-1},c_j$ bestimmt (vier Bedingungen, vier Parameter) — sind die $c_j$ vorgegeben, bleibt die Wirkung ebenfalls auf die Nachbarintervalle beschränkt.</p><p>Beim Spline ist das anders: die $c_j$ lösen das System (4.3.1), in dem jede Gleichung drei benachbarte $c_j$ koppelt. Die Inverse einer tridiagonalen Matrix ist im Allgemeinen <b>voll besetzt</b>; eine Änderung auf der rechten Seite wirkt sich deshalb auf alle $c_j$ aus — wenn auch mit rasch abklingender Amplitude. Genau das ist der Preis für $C^2$.</p><p><b>Die falschen Optionen:</b> <b>c</b> verwechselt die <i>Besetzungsstruktur</i> der Matrix (tridiagonal, daher $\\mathcal{O}(N)$ lösbar nach Bem. 4.3.7) mit der <i>Lokalität der Lösung</i> — zwei verschiedene Dinge. <b>a</b> und <b>d</b> verallgemeinern jeweils in die falsche Richtung.</p>",
       "skriptRef": {
         "abschnitt": "4.1 / 4.3",
         "seite": 111,
-        "nummer": "Lokalität nach (4.1.3); (4.3.6) und Bem. 4.3.7, S. 115–116"
+        "nummer": "Lokalität nach (4.1.2); (4.3.1) und Bem. 4.3.7, S. 115–116"
       }
     },
     {
@@ -687,7 +687,7 @@
       },
       "typ": "numeric-multi",
       "thema": "Einträge der tridiagonalen Matrix",
-      "frageHtml": "<p>Für das System (4.3.6) sind $b_j:=\\frac{1}{h_{j+1}}$ und $a_j:=\\frac{2}{h_j}+\\frac{2}{h_{j+1}}$. Ein Gitter beginne mit $h_1=1$ und $h_2=2$. Berechnen Sie:</p>",
+      "frageHtml": "<p>Für das System (4.3.1) sind $b_j:=\\frac{1}{h_{j+1}}$ und $a_j:=\\frac{2}{h_j}+\\frac{2}{h_{j+1}}$. Ein Gitter beginne mit $h_1=1$ und $h_2=2$. Berechnen Sie:</p>",
       "felder": [
         {
           "label": "b_0",
@@ -716,7 +716,7 @@
       "skriptRef": {
         "abschnitt": "4.3",
         "seite": 115,
-        "nummer": "(4.3.6) und die Definition von $a_j,b_j$ darunter"
+        "nummer": "(4.3.1) und die Definition von $a_j,b_j$ darunter"
       }
     },
     {
@@ -1200,5 +1200,9 @@
       },
       "referenzPlot": "assets/ref/ce-w6-adaptivkurve.png"
     }
-  ]
+  ],
+  "aufschrieb": {
+    "datei": "wochenplan_aufschrieb/AlleAufschriebe.pdf",
+    "seiten": "92–110"
+  }
 }

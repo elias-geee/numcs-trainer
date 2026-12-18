@@ -4,7 +4,7 @@
   "status": "vollstaendig",
   "skript": {
     "kapitel": "6.1–6.9",
-    "seiten": "194–233"
+    "seiten": "216–255"
   },
   "vorlage": "wochenplan/Vorlage09_Nullstellen_V0.pdf",
   "einleitung": "<p>Gesucht ist $\\mathbf{x}^{*}$ mit $\\mathbf{F}(\\mathbf{x}^{*})=\\mathbf{0}$ für $\\mathbf{F}\\colon\\Omega\\subset\\mathbb{R}^{d}\\to\\mathbb{R}^{d}$. Geschlossene Formeln gibt es dafür nicht, also iteriert man. Das Skript warnt gleich zu Beginn: «Im Allgemeinen wissen wir nicht, ob eine Lösung existiert und, falls dies der Fall ist, ob sie eindeutig ist» — und über die fertigen Löser in <code>scipy.optimize.root</code>: sie «manchmal Erfolg haben, manchmal aber auch kläglich scheitern, trotz enormen Rechenaufwands. […] es gibt keine Methode, die immer funktioniert.»</p><p>Die zentrale Kenngrösse ist die <b>Konvergenzordnung</b>: sie bestimmt, wie viele Iterationen man braucht. Bezahlt wird sie mit Ableitungsinformation und mit einem <b>kleineren Einzugsbereich</b> — Newton konvergiert quadratisch, aber nur lokal. Der zweite rote Faden sind die <b>Abbruchkriterien</b>: man kennt $\\mathbf{x}^{*}$ ja nicht, also muss man den Fehler schätzen, ohne ihn zu kennen.</p>",
@@ -236,7 +236,7 @@
       "erklaerung": "<p>Der Newton-Schritt lautet $\\mathbf{x}^{(k+1)}=\\mathbf{x}^{(k)}-D\\mathbf{F}(\\mathbf{x}^{(k)})^{-1}\\mathbf{F}(\\mathbf{x}^{(k)})$. Die Jacobi-Matrix $D\\mathbf{F}$ muss also überhaupt existieren — und für den Konvergenzbeweis braucht es stetige Differenzierbarkeit, $\\mathbf{F}\\in C^{1}$ (für die quadratische Rate sogar $C^{2}$ in einer Umgebung von $\\mathbf{x}^{*}$).</p><p><b>Konvexität</b> gehört zur Optimierung, nicht zur Nullstellensuche — und $\\mathbf{F}\\colon\\mathbb{R}^{d}\\to\\mathbb{R}^{d}$ ist vektorwertig, für sie ist «konvex» gar nicht definiert. <b>Linear</b> wäre absurd: dann löst man einfach das LGS. Und «keine» ist falsch, weil man ohne $D\\mathbf{F}$ den Schritt nicht hinschreiben kann.</p><p>Nicht zu vergessen: $D\\mathbf{F}(\\mathbf{x}^{(k)})$ muss zusätzlich <i>regulär</i> sein, sonst ist das lineare System nicht lösbar.</p>",
       "skriptRef": {
         "abschnitt": "6.7",
-        "seite": 219,
+        "seite": 241,
         "nummer": "Newton-Verfahren in $\\mathbb{R}^{d}$"
       }
     },
@@ -259,8 +259,8 @@
       "loesungsStatus": "eigene",
       "erklaerung": "<p>Newton konvergiert <b>lokal</b> quadratisch — die Betonung liegt auf lokal. Nur wenn $\\mathbf{x}^{(0)}$ nahe genug bei $\\mathbf{x}^{*}$ liegt, greift der Satz. Weit weg kann die Folge oszillieren, in ein anderes Einzugsgebiet springen oder divergieren; wird $D\\mathbf{F}$ unterwegs fast singulär, schiesst ein einziger Schritt beliebig weit hinaus.</p><p>Genau deshalb gibt es das <b>gedämpfte</b> Newton-Verfahren: der Schritt wird mit $\\lambda\\in(0,1]$ skaliert und $\\lambda$ so lange halbiert, bis der Residuennorm tatsächlich fällt. Das kauft globale Robustheit, in der Nähe der Lösung wird wieder $\\lambda=1$ gewählt, damit die quadratische Rate erhalten bleibt.</p><p>Option 4 beschreibt das Sekanten- oder Broyden-Verfahren, nicht Newton.</p>",
       "skriptRef": {
-        "abschnitt": "6.7",
-        "seite": 224,
+        "abschnitt": "6.8",
+        "seite": 245,
         "nummer": "Gedämpftes Newton-Verfahren"
       }
     },
@@ -283,9 +283,9 @@
       "loesungsStatus": "eigene",
       "erklaerung": "<p>Eine Fixpunktiteration $\\mathbf{x}^{(k+1)}=\\boldsymbol\\Phi(\\mathbf{x}^{(k)})$ wertet nur $\\boldsymbol\\Phi$ aus — fertig. Die Ableitung taucht einzig in der <i>Analyse</i> auf (Konvergenz für $\\|D\\boldsymbol\\Phi(\\mathbf{x}^{*})\\|&lt;1$), nicht im Algorithmus.</p><p>Newton braucht $D\\mathbf{F}$ exakt. <b>Broyden</b> ist die Falle der Frage: es berechnet zwar keine Ableitung, führt aber sehr wohl eine <i>Approximation</i> $\\mathbf{J}_k$ der Jacobi-Matrix mit und aktualisiert sie in jedem Schritt — die Frage schliesst das durch «noch eine Approximation der Ableitung» ausdrücklich aus. Das Gradientenverfahren braucht den Gradienten, also ebenfalls eine Ableitung.</p><p>Die Intervallhalbierung stünde übrigens genauso zur Wahl — sie ist nur nicht angeboten.</p>",
       "skriptRef": {
-        "abschnitt": "6.2",
-        "seite": 199,
-        "nummer": "Fixpunktiteration, Satz 6.2.x"
+        "abschnitt": "6.3",
+        "seite": 225,
+        "nummer": "Fixpunktiteration"
       }
     },
     {
@@ -308,7 +308,7 @@
       "erklaerung": "<p>Newton ist genau die Linearisierung: man ersetzt $\\mathbf{F}$ durch ihre Tangentialebene $\\mathbf{F}(\\mathbf{x}^{(k)})+D\\mathbf{F}(\\mathbf{x}^{(k)})(\\mathbf{x}-\\mathbf{x}^{(k)})$ und nimmt deren Nullstelle als nächsten Iterierten. Deshalb steht in jedem Schritt das lineare System $D\\mathbf{F}(\\mathbf{x}^{(k)})\\,\\Delta\\mathbf{x}=-\\mathbf{F}(\\mathbf{x}^{(k)})$.</p><p>Das <b>Gradientenverfahren</b> benutzt den Gradienten einer skalaren Zielfunktion, nicht die Jacobi-Matrix einer vektorwertigen Abbildung. Die <b>Bisection-Methode</b> braucht überhaupt keine Ableitung, nur einen Vorzeichenwechsel, und existiert nur in einer Dimension.</p>",
       "skriptRef": {
         "abschnitt": "6.7",
-        "seite": 219,
+        "seite": 241,
         "nummer": "Newton als Linearisierung"
       }
     },
@@ -332,7 +332,7 @@
       "erklaerung": "<p>$D\\mathbf{F}$ hat $d^{2}$ Einträge. Bei $d=10^{4}$ sind das $10^{8}$ Zahlen, also rund 800 MB allein für die Matrix — und das <b>in jedem Iterationsschritt</b> neu. Dazu kommt das Lösen des LGS mit $O(d^{3})$ Operationen.</p><p>Daraus folgen die Gegenmassnahmen des Kapitels: das <b>vereinfachte</b> Newton-Verfahren behält $D\\mathbf{F}(\\mathbf{x}^{(0)})$ über mehrere Schritte (und fällt dafür auf lineare Konvergenz zurück), <b>Broyden</b> ersetzt die Neuberechnung durch ein Rang-1-Update, und bei dünn besetzten Problemen speichert man $D\\mathbf{F}$ sparse.</p><p>Die anderen Optionen sind schlicht falsch: die Jacobi-Matrix ist <i>eindeutig</i> bestimmt, benötigt keine Integration, und sie lässt sich problemlos numerisch per finiter Differenzen oder per automatischer Differentiation bilden.</p>",
       "skriptRef": {
         "abschnitt": "6.7",
-        "seite": 222,
+        "seite": 244,
         "nummer": "Aufwand des Newton-Schritts"
       }
     },
@@ -356,9 +356,9 @@
       "loesungsStatus": "eigene",
       "erklaerung": "<p>Broyden ist ein <b>Quasi-Newton-Verfahren</b>: statt $D\\mathbf{F}$ neu aufzustellen, trägt es eine Näherung $\\mathbf{J}_k$ mit und korrigiert sie nach jedem Schritt so, dass die Sekantenbedingung $\\mathbf{J}_{k+1}\\Delta\\mathbf{x}=\\Delta\\mathbf{F}$ erfüllt ist.</p><p>Der Preis: die Konvergenz ist nur noch <b>superlinear</b> statt quadratisch. Der Gewinn: pro Schritt genügt <i>eine</i> Auswertung von $\\mathbf{F}$, und das Update kostet $O(d^{2})$ statt $O(d^{3})$.</p><p>Option 1 ist das Gegenteil — gerade die exakte Berechnung will Broyden vermeiden. «FIxpunktiteration» ist ein Tippfehler des Originals.</p>",
       "skriptRef": {
-        "abschnitt": "6.8",
-        "seite": 228,
-        "nummer": "Broyden-Verfahren"
+        "abschnitt": "6.9",
+        "seite": 250,
+        "nummer": "Quasi-Newton (Broyden), Bsp. 6.9.2"
       }
     },
     {
@@ -380,9 +380,9 @@
       "loesungsStatus": "eigene",
       "erklaerung": "<p>Die Broyden-Formel lautet $\\mathbf{J}_{k+1}=\\mathbf{J}_{k}+\\frac{(\\Delta\\mathbf{F}-\\mathbf{J}_{k}\\Delta\\mathbf{x})\\,\\Delta\\mathbf{x}^{\\mathsf T}}{\\Delta\\mathbf{x}^{\\mathsf T}\\Delta\\mathbf{x}}$. Der Korrekturterm ist ein äusseres Produkt zweier Vektoren, hat also <b>Rang 1</b> — daher der Name.</p><p>Das ist nicht nur Kosmetik: über die Sherman-Morrison-Formel lässt sich die <i>Inverse</i> direkt mitführen, sodass der ganze Schritt mit $O(d^{2})$ auskommt statt mit $O(d^{3})$ für eine frische Zerlegung.</p><p>Eine <b>QR-Zerlegung</b> kann als Implementierungsdetail hinzukommen (man kann eine QR-Faktorisierung unter einem Rang-1-Update billig nachführen), ist aber nicht das Charakteristikum. Die <b>Hessematrix</b> gehört zur Optimierung — dort heisst das Pendant BFGS.</p>",
       "skriptRef": {
-        "abschnitt": "6.8",
-        "seite": 228,
-        "nummer": "Broyden-Update, Rang 1"
+        "abschnitt": "6.9",
+        "seite": 250,
+        "nummer": "Broyden-Update (Rang 1)"
       }
     },
     {
@@ -404,8 +404,8 @@
       "loesungsStatus": "eigene",
       "erklaerung": "<p>Das ist die Kernaussage: Newton berechnet $D\\mathbf{F}(\\mathbf{x}^{(k)})$ in jedem Schritt neu, Broyden <b>aktualisiert</b> eine mitgeführte Näherung.</p><p>Option 4 ist die interessante Verwechslung — «nur einmal aktualisieren» ist das <b>vereinfachte Newton-Verfahren</b>, das $D\\mathbf{F}(\\mathbf{x}^{(0)})$ einfriert und deshalb auf lineare Konvergenz zurückfällt. Broyden aktualisiert in <i>jedem</i> Schritt, nur eben billig, und bleibt damit superlinear.</p><p>Die Optionen 1 und 3 sind beide falsch: Broyden ist ein Iterationsverfahren und braucht sowohl $\\mathbf{x}^{(0)}$ als auch eine Startmatrix $\\mathbf{J}_0$ (üblicherweise $D\\mathbf{F}(\\mathbf{x}^{(0)})$ oder die Einheitsmatrix).</p>",
       "skriptRef": {
-        "abschnitt": "6.8",
-        "seite": 228,
+        "abschnitt": "6.9",
+        "seite": 250,
         "nummer": "Quasi-Newton gegen Newton"
       }
     },
@@ -429,7 +429,7 @@
       "erklaerung": "<p>Man sucht $\\mathbf{F}(\\mathbf{x}^{*})=\\mathbf{0}$, also bricht man ab, sobald $\\|\\mathbf{F}(\\mathbf{x}^{(k)})\\| \\le \\tau$ — das <b>Residuenkriterium</b>. Es ist sofort verfügbar, weil $\\mathbf{F}(\\mathbf{x}^{(k)})$ für den nächsten Schritt ohnehin berechnet wird.</p><p>In der Praxis kombiniert man es mit dem <b>Korrekturkriterium</b> $\\|\\mathbf{x}^{(k+1)}-\\mathbf{x}^{(k)}\\| \\le \\tau$ und mischt absolute mit relativen Toleranzen. Vorsicht bei schlechter Kondition: ein kleines Residuum garantiert dort <i>keinen</i> kleinen Fehler in $\\mathbf{x}$ — der Abstand zur Nullstelle kann um den Faktor $\\|D\\mathbf{F}^{-1}\\|$ grösser sein.</p><p>Eine <b>singuläre</b> Jacobi-Matrix (Option 1) ist ein Alarmsignal, kein Erfolgskriterium. Eine Iterationsobergrenze (Option 4) ist eine Notbremse gegen Endlosschleifen — sie signalisiert Misserfolg, nicht Konvergenz.</p>",
       "skriptRef": {
         "abschnitt": "6.3",
-        "seite": 205,
+        "seite": 227,
         "nummer": "Abbruchkriterien"
       }
     },
@@ -472,7 +472,7 @@
       "erklaerung": "<p><b>Intervallhalbierung:</b> linear, Ordnung 1 mit der exakten Rate $L=\\tfrac12$ — das Intervall halbiert sich pro Schritt.</p><p><b>Newton:</b> lokal quadratisch (Bem. 6.5.2), weil $\\phi'(x^{*})=\\frac{F(x^{*})F''(x^{*})}{(F'(x^{*}))^{2}}=0$ für $F(x^{*})=0$ und $F'(x^{*})\\neq0$. Bei einer <i>doppelten</i> Nullstelle fällt es auf linear zurück.</p><p><b>Vereinfachtes Newton:</b> nur linear — genau das ist der Preis dafür, die Jacobi-Matrix über mehrere Schritte wiederzuverwenden (Bem. 6.7.10).</p><p><b>Sekantenverfahren:</b> fraktionale Ordnung $p=\\tfrac12(1+\\sqrt5)\\approx1.618$, der goldene Schnitt. Dafür braucht es pro Schritt nur <i>eine</i> neue Auswertung von $F$ und keine von $F'$.</p>",
       "skriptRef": {
         "abschnitt": "6.4–6.7",
-        "seite": 212,
+        "seite": 234,
         "nummer": "Bem. 6.5.2, Bsp. 6.6.3, Bem. 6.7.10"
       }
     },
@@ -502,7 +502,7 @@
       "erklaerung": "<p>Nach $k$ Schritten hat das Intervall die Länge $\\frac{b-a}{2^{k}}$. Die Bedingung $\\frac{1}{2^{k}}\\le\\tau$ ergibt $k\\ge\\log_2(1/\\tau)$:</p><ul><li>$\\tau=10^{-6}$: $\\log_2(10^{6})=19.93$, also $k=\\mathbf{20}$. Kontrolle: $2^{-20}=9.54\\cdot10^{-7}$ ✓</li><li>$\\tau=10^{-10}$: $\\log_2(10^{10})=33.22$, also $k=\\mathbf{34}$. Kontrolle: $2^{-34}=5.82\\cdot10^{-11}$ ✓</li></ul><p><b>Das Besondere daran:</b> die Bisektion ist das einzige Verfahren dieses Kapitels, bei dem man die Schrittzahl <b>vorab</b> ausrechnen kann — sie hängt nur von $b-a$ und $\\tau$ ab, nicht von $F$. Der Preis ist die Langsamkeit: pro Schritt gewinnt man genau ein Bit. Für volle Maschinengenauigkeit braucht man rund 53 Schritte, Newton etwa 5.</p>",
       "skriptRef": {
         "abschnitt": "6.4",
-        "seite": 209
+        "seite": 231
       }
     },
     {
@@ -524,7 +524,7 @@
       "erklaerung": "<p>Hilfssatz 6.3.11: ist $\\|D\\phi(\\mathbf{x}^{*})\\| &lt; 1$, so konvergiert die Iteration lokal und mindestens linear mit $L=\\|D\\phi(\\mathbf{x}^{*})\\|$. In einer Dimension ist das $|\\phi'(x^{*})| &lt; 1$.</p><p>Abb. 6.3.10 zeigt alle vier Fälle: $-1 &lt; \\phi'\\le0$ und $0\\le\\phi' &lt; 1$ konvergieren, $\\phi' &lt; -1$ und $\\phi' &gt; 1$ divergieren. Das <b>Vorzeichen</b> bestimmt nur die <i>Form</i> (Spirale gegen Treppe), nicht ob konvergiert wird — deshalb ist Option c falsch.</p><p>Option a übersieht, dass Banach eine <b>Kontraktion</b> verlangt ($L &lt; 1$), nicht blosse Stetigkeit. Option d verwechselt $\\phi(x^{*})$ — das ist per Definition $x^{*}$ selbst — mit der Ableitung.</p><p><b>Nachgerechnet am Beispiel 6.3.2</b> mit $F(x)=xe^{x}-1$, $x^{*}=0.5671$: $\\phi_1'(x^{*})=-0.567$ (konvergent, linear), $\\phi_2'(x^{*})=0$ (quadratisch), $\\phi_3'(x^{*})=-1.763$ (divergent) — genau wie beobachtet.</p>",
       "skriptRef": {
         "abschnitt": "6.3",
-        "seite": 207,
+        "seite": 229,
         "nummer": "Hilfssatz 6.3.11, Abb. 6.3.10"
       }
     },
@@ -556,7 +556,7 @@
       "erklaerung": "<p>$x^{(1)}=\\frac{0.25+e^{-0.5}}{1.5}=\\frac{0.25+0.6065307}{1.5}=0.5710204$.</p><p>$x^{(2)}=\\frac{0.5710204^{2}+e^{-0.5710204}}{1.5710204}=\\frac{0.3260643+0.5649194}{1.5710204}=0.5671556$.</p><p><b>Die quadratische Konvergenz im Zeitraffer</b> — die Fehler gegenüber $x^{*}=0.567143290409784$:</p><div class=\"tbl-wrap\"><table class=\"tbl\"><thead><tr><th>$k$</th><th>$x^{(k)}$</th><th>Fehler</th></tr></thead><tbody><tr><td>1</td><td>0.5710204398</td><td>$3.9\\cdot10^{-3}$</td></tr><tr><td>2</td><td>0.5671555687</td><td>$1.2\\cdot10^{-5}$</td></tr><tr><td>3</td><td>0.5671432905</td><td>$1.2\\cdot10^{-10}$</td></tr><tr><td>4</td><td>0.5671432904</td><td>$1.1\\cdot10^{-16}$</td></tr></tbody></table></div><p>Die Zahl der korrekten Stellen verdoppelt sich in jedem Schritt: 3, dann 5, dann 10, dann 16 — genau die Aussage von (6.1.8). Dieselbe Folge erzeugt übrigens $\\phi_2$ aus Beispiel 6.3.2.</p>",
       "skriptRef": {
         "abschnitt": "6.5",
-        "seite": 211,
+        "seite": 233,
         "nummer": "(6.5.1), Bsp. 6.5.3"
       }
     },
@@ -579,7 +579,7 @@
       "erklaerung": "<p>Das Skript nennt genau diesen Grund für Kriterium (d): «Dies birgt jedoch Probleme, denn $\\|\\mathbf{F}(\\mathbf{x}^{(k)})\\|$ kann klein sein, obwohl $\\|\\mathbf{x}^{(k)}-\\mathbf{x}^{*}\\|$ gross ist (siehe Bild).» Abb. 6.2.1 zeigt eine Funktion mit einem langen flachen Stück — dort ist $F$ fast null, die Nullstelle aber weit weg.</p><p>Option a ist falsch herum: das Residuum ist gerade die Grösse, die man <b>ohne</b> Kenntnis von $\\mathbf{x}^{*}$ berechnen kann — das macht es ja attraktiv. Nicht anwendbar ist das <i>a-posteriori</i>-Kriterium (b) mit $\\|\\mathbf{x}^{(k)}-\\mathbf{x}^{*}\\| &lt; \\tau$.</p><p><b>Die brauchbare Alternative</b> bei linearer Konvergenz ist Bem. 6.2.2: $\\|\\mathbf{x}^{(k+1)}-\\mathbf{x}^{*}\\|\\le\\frac{L}{1-L}\\|\\mathbf{x}^{(k+1)}-\\mathbf{x}^{(k)}\\|$ — die beobachtbare Schrittweite als Fehlerschranke. Beim Newton-Verfahren nimmt man stattdessen die vereinfachte Newton-Korrektur (6.7.4).</p>",
       "skriptRef": {
         "abschnitt": "6.2",
-        "seite": 201,
+        "seite": 223,
         "nummer": "Abb. 6.2.1, Bem. 6.2.2"
       }
     },
@@ -602,7 +602,7 @@
       "erklaerung": "<p>Das Skript setzt diese Regel in Fettdruck: «<b>Beachte:</b> Man berechnet <b>niemals</b> die Inverse einer Matrix: $\\mathbf{s}=\\mathbf{A}^{-1}\\mathbf{b}$, sondern löst das Gleichungssystem $\\mathbf{A}\\mathbf{s}=\\mathbf{b}$.» In Code 6.7.3 steht entsprechend <code>s = solve(DF(x), F(x))</code>, und Code 6.7.5 kommentiert es noch einmal: «we never calculate the inverse of a matrix, we solve a linear system instead».</p><p>Der Grund ist doppelt: das Invertieren kostet rund dreimal so viel wie ein <code>solve</code>, und es ist numerisch schlechter konditioniert. Option d ist zusätzlich mathematisch falsch — die Jacobi-Matrix ist im Allgemeinen nicht orthogonal.</p><p><b>Verwandte Optimierung:</b> das <i>vereinfachte</i> Newton-Verfahren behält $D\\mathbf{F}(\\mathbf{x}^{(k-1)})$ über mehrere Schritte, sodass die <b>LU-Zerlegung</b> wiederverwendbar wird und jede Korrektur statt $\\mathcal{O}(d^{3})$ nur noch $\\mathcal{O}(d^{2})$ kostet — um den Preis bloss linearer Konvergenz (Bem. 6.7.10).</p>",
       "skriptRef": {
         "abschnitt": "6.7",
-        "seite": 214,
+        "seite": 236,
         "nummer": "(6.7.2), Code 6.7.3"
       }
     },
@@ -638,7 +638,7 @@
       "erklaerung": "<p>Bemerkung 6.7.9: «Im Falle vieler Dimensionen ($d\\gg1$) ist die Berechnung einer Newton-Korrektur teuer, denn $D\\mathbf{F}(\\mathbf{x}^{(k)})$ sind (volle) $d\\times d$-Matrizen.» Eine neue LU-Zerlegung kostet $\\mathcal{O}(d^{3})$.</p><p>Bemerkung 6.7.10: «Der Vorteil ist, dass in diesem Fall die LU-Zerlegung von $D\\mathbf{F}(\\mathbf{x}^{(k-1)})$ wiederverwendet werden kann, so dass die vereinfachte Newton-Korrektur $\\Delta\\bar{\\mathbf{x}}^{(k)}$ in $\\mathcal{O}(d^{2})$ Operationen zur Verfügung steht. Der Preis dafür ist der Verlust der quadratischen Konvergenzordnung: Das vereinfachte Newton-Verfahren konvergiert nur <b>linear</b>.»</p><p>Vorwärts- und Rückwärtssubstitution mit einer bereits vorhandenen LU-Zerlegung kosten je $\\mathcal{O}(d^{2})$ — die teure Faktorisierung entfällt.</p><p><b>Der Kompromiss dazwischen</b> ist Broyden (6.9): eine Rang-1-Aufdatierung der Jacobi-Matrix. Es konvergiert «langsamer als das Newton-Verfahren, aber schneller als das vereinfachte Newton-Verfahren» und ist in der Laufzeit bei grossem $d$ das schnellste der drei (Abb. 6.9.8).</p>",
       "skriptRef": {
         "abschnitt": "6.7",
-        "seite": 223,
+        "seite": 245,
         "nummer": "Bem. 6.7.9/6.7.10"
       }
     },
@@ -661,7 +661,7 @@
       "erklaerung": "<p>Das Skript: «Wir beobachten, dass die Korrekturen zu lang sind. Wir dämpfen sie mit dem schrittabhängigen Faktor $\\lambda^{(k)}$.» Für $F(x)=\\arctan(x)$ konvergiert ungedämpftes Newton nur für Startwerte in etwa $[-1.39,1.39]$.</p><p>In <b>Beispiel 6.8.7</b> ($x^{(0)}=20$, $q=\\tfrac12$) startet $\\lambda$ bei $0.03125$, verdoppelt sich Schritt für Schritt bis $\\lambda=1$ ab $k=6$ — die <b>Beobachtung</b> des Skripts lautet dort wörtlich «asymptotisch quadratische Konvergenz».</p><p><b>Beispiel 6.8.8</b> zeigt die Grenze: $F(x)=xe^{x}-1$ mit $x^{(0)}=-1.5$ bricht mit «Bailed out because of <code>lambda &lt; LMIN</code>» ab. Die Beobachtung: «Die Newton-Korrektur zeigt in die <i>falsche Richtung</i>, also haben wir keine Konvergenz.» Eine falsch gerichtete Korrektur wird durch Verkürzen nicht richtig.</p><p>Option c ist deshalb zu stark — die Wahl von $\\lambda^{(k)}$ ist ausdrücklich <b>heuristisch</b>. Option d beschreibt Broyden.</p>",
       "skriptRef": {
         "abschnitt": "6.8",
-        "seite": 226,
+        "seite": 248,
         "nummer": "Bsp. 6.8.7/6.8.8, Code 6.8.6"
       }
     },
@@ -684,7 +684,7 @@
       "erklaerung": "<p>Das Skript: «Im eindimensionalen Fall ($n=1$) ist $J_k$ eine durch (6.9.2) eindeutig definierte Zahl. Für $d\\ge2$ gibt es aber viele $d\\times d$-Matrizen $\\mathbf{J}_k$, die (6.9.2) erfüllen.» Genau deshalb braucht es eine Zusatzforderung.</p><p>Die Broyden-Bedingung: «$\\mathbf{J}_k$ und $\\mathbf{J}_{k-1}$ wirken in gleicher Weise auf den Raum, der orthogonal zur vorigen Korrektur ist» — man ändert also nur in der einen Richtung, in der neue Information vorliegt. Bemerkung 6.9.1 hält fest, dass das Update «die bezüglich der $\\|\\cdot\\|_2$-Norm minimale relative Korrektur zu $\\mathbf{J}_k$» ist.</p><p>Umgesetzt wird es über die <b>Sherman-Morrison-Woodbury-Formel</b>, die $\\mathbf{J}_{k+1}^{-1}$ direkt aus $\\mathbf{J}_k^{-1}$ gewinnt — ohne neue Faktorisierung. Startwert ist $\\mathbf{J}_0:=D\\mathbf{F}(\\mathbf{x}^{(0)})$.</p>",
       "skriptRef": {
         "abschnitt": "6.9",
-        "seite": 228,
+        "seite": 250,
         "nummer": "(6.9.2)/(6.9.3), Bem. 6.9.1"
       }
     },
@@ -707,10 +707,14 @@
       "erklaerung": "<p>Bemerkung 6.1.5 beschreibt genau diese beiden Hälften. Die Lehre ist, dass die Wahl des Verfahrens und die Wahl des Startwerts <b>gleichberechtigt</b> über Erfolg oder Misserfolg entscheiden — man kann nicht eines davon optimieren und das andere ignorieren.</p><p>Option d ist eine verbreitete, aber falsche Intuition: Newton kann von einem Startwert aus durchaus zu einer <i>weiter entfernten</i> Nullstelle springen, wenn die Tangente dorthin zeigt. Die Einzugsgebiete sind im Allgemeinen keine einfachen Umgebungen — Abb. 6.8.5 zeigt für $\\arctan(ax)$ den Wertebereich der Startwerte als schmale rote Zone, die mit wachsendem $a$ immer enger wird.</p><p>Der zweite Satz von Bem. 6.1.5 gibt die Entwarnung: «Wenn die Anfangswerte aber sehr nahe bei den exakten Lösungen $\\mathbf{a}_1,\\mathbf{a}_2$ oder $\\mathbf{a}_3$ liegen, dann liefert die Iteration Folgen, die zur jeweiligen exakten Lösung konvergieren.» Genau das heisst <b>lokale</b> Konvergenz.</p>",
       "skriptRef": {
         "abschnitt": "6.1",
-        "seite": 195,
+        "seite": 217,
         "nummer": "Bem. 6.1.5, Abb. 6.1.2"
       }
     }
   ],
-  "codeexpert": []
+  "codeexpert": [],
+  "aufschrieb": {
+    "datei": "wochenplan_aufschrieb/AlleAufschriebe.pdf",
+    "seiten": "189–215"
+  }
 }
