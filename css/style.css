@@ -284,6 +284,113 @@ details.herkunft { margin-top: 44px; font-size: 15px; color: var(--text-2); }
 .abfrage details.disclose > summary { display: block; position: relative; padding-right: 44px; }
 .abfrage details.disclose > summary::after { position: absolute; right: 19px; top: 19px; }
 
+/* Umfang: mit Erklärung oder nur Kurzfassung */
+.modus, .g-wahl > div { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 14px; background: var(--flaeche-2); }
+.modus { margin-bottom: 24px; }
+.modus button, .g-wahl button { border: 0; background: none; color: var(--text-2); border-radius: 11px; padding: 7px 14px; font: 600 16px/1.2 var(--display); cursor: pointer; }
+.modus button:hover, .g-wahl button:hover { color: var(--text); }
+.modus button[aria-pressed="true"], .g-wahl button[aria-pressed="true"] { background: var(--bg); color: var(--text); box-shadow: 0 0 0 2px var(--k); }
+.nur-kurz .lang { display: none !important; }
+.idee { font-size: 19px; line-height: 1.6; margin-bottom: 22px; }
+.idee > :last-child, .schritte li > div > :last-child { margin-bottom: 0; }
+.schritte { margin: 26px 0; }
+.schritte h3, .kurz-titel { font-size: 20px; margin-bottom: 14px; }
+.kurz-titel { margin-top: 30px; }
+.schritte ol { list-style: none; counter-reset: s; margin: 0; padding: 0; }
+.schritte li { counter-increment: s; position: relative; padding: 0 0 20px 46px; }
+.schritte li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 99px; background: var(--k); color: var(--tinte); font: 700 16px/1 var(--display); }
+.schritte li:not(:last-child)::after { content: ""; position: absolute; left: 14px; top: 36px; bottom: 6px; width: 2px; background: var(--flaeche-2); }
+.schritte li > b { display: block; font: 650 18px/1.45 var(--display); margin-bottom: 4px; }
+.schritte .katex-display { text-align: left; }
+.schritte .katex-display > .katex { text-align: left; }
+.vorwissen, .bruecke { margin-bottom: 56px; }
+.vorwissen h2, .bruecke h2 { margin-bottom: 8px; }
+.bruecke h2 { margin-bottom: 16px; }
+.bruecke-themen { margin-top: 12px; color: var(--text-2); font-size: 16px; }
+.bruecke-themen .link-btn { font-size: 16px; padding: 0; text-align: left; }
+
+/* ---------- Interaktive Grafiken ---------- */
+
+:root { --g1: #257de0; --g2: #f47230; --g3: #00b894; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --g1: #338ced; --g2: #e76624; --g3: #00a888; } }
+:root[data-theme="dark"] { --g1: #338ced; --g2: #e76624; --g3: #00a888; }
+.c1 { --c: var(--g1); } .c2 { --c: var(--g2); } .c3 { --c: var(--g3); } .grau { --c: var(--text-3); } .hilf { --c: var(--text-2); } .feld { --c: var(--rand); }
+
+.grafik { margin: 24px 0; padding: 20px 22px; border: 2px solid var(--flaeche-2); border-radius: 22px; }
+.grafik figcaption { margin-bottom: 16px; font-size: 17px; }
+.grafik figcaption > b { display: block; font: 650 18px/1.3 var(--display); margin-bottom: 4px; }
+.grafik .disclose { font-size: 17px; }
+.g-platz { min-height: 360px; }
+.g-platz.da { min-height: 0; }
+.g-plots.zwei { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 12px 22px; }
+.g-plot { min-width: 0; }
+.g-titel { font: 600 16px/1.3 var(--display); margin-bottom: 6px; }
+.g-flaeche { position: relative; }
+.g-svg { display: block; width: 100%; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.g-svg.zieht { cursor: grabbing; }
+.g-gitter line { stroke: var(--flaeche-2); stroke-width: 1; shape-rendering: crispEdges; }
+.g-gitter line.null { stroke: var(--text-3); }
+.g-gitter text { fill: var(--text-3); font: 400 13px var(--sans); font-variant-numeric: tabular-nums; }
+.g-gitter .achse { fill: var(--text-2); font-weight: 600; }
+.g-linie { fill: none; stroke: var(--c); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+.g-linie.duenn { stroke-width: 1.2; }
+.g-linie.hilf { stroke-width: 1.5; stroke-dasharray: 6 4; }
+.g-linie.strich { stroke-dasharray: 6 5; stroke-width: 1.8; }
+.g-linie.feld { stroke: var(--rand); stroke-width: 1.6; }
+.g-linie.blass, .g-punkte.blass { opacity: .5; }
+.g-punkte circle { fill: var(--c); stroke: var(--bg); stroke-width: 1.2; }
+.g-fuellung { fill: var(--c); fill-opacity: .2; }
+.g-feld { fill: var(--c); rx: 2px; }
+.g-feld.leer { fill: var(--flaeche-2); }
+.g-spitze { fill: var(--c); }
+.g-text { fill: var(--text); font: 600 14px var(--sans); }
+.g-griff { cursor: grab; touch-action: none; outline: none; }
+.g-griff.x { cursor: ew-resize; } .g-griff.y { cursor: ns-resize; }
+.g-griff .ziel { fill: var(--c); fill-opacity: .14; }
+.g-griff .knopf { fill: var(--c); stroke: var(--bg); stroke-width: 2; }
+.g-griff:hover .ziel { fill-opacity: .28; }
+.g-griff:focus-visible .ziel { fill-opacity: .28; stroke: var(--text); stroke-width: 2; }
+.g-hover { pointer-events: none; }
+.g-hover line { stroke: var(--text-3); stroke-width: 1; }
+.g-hover circle { fill: var(--c); stroke: var(--bg); stroke-width: 2; }
+.g-tip { position: absolute; pointer-events: none; z-index: 2; background: var(--bg); border: 2px solid var(--rand); border-radius: 10px; padding: 5px 10px; font-size: 14px; line-height: 1.5; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.g-tip-x { color: var(--text-2); }
+.g-legende { display: flex; flex-wrap: wrap; gap: 2px 16px; margin-top: 6px; font-size: 14.5px; color: var(--text-2); }
+.g-marke { display: inline-block; width: 14px; height: 4px; border-radius: 2px; margin-right: 6px; vertical-align: middle; background: var(--c); }
+.g-marke.punkt { width: 9px; height: 9px; border-radius: 99px; }
+.g-marke.flaeche { width: 12px; height: 12px; border-radius: 3px; }
+.g-marke.hilf, .g-marke.strich { background: repeating-linear-gradient(90deg, var(--c) 0 5px, transparent 5px 8px); }
+.g-marke.blass { opacity: .45; }
+.g-steuer { display: grid; gap: 10px; margin-top: 16px; }
+.g-wahl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 16px; }
+.g-wahl button { font-size: 15px; padding: 6px 11px; }
+.g-wahl > span, .g-regler > span { color: var(--text-2); }
+.g-regler { display: grid; grid-template-columns: minmax(130px, 34%) 1fr 78px; gap: 12px; align-items: center; font-size: 16px; }
+.g-regler output { text-align: right; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.g-regler input { width: 100%; min-width: 0; height: 28px; accent-color: var(--kd); cursor: pointer; }
+.g-regler[hidden], .g-wahl[hidden] { display: none; }
+.g-knoepfe { display: flex; flex-wrap: wrap; gap: 8px; }
+.g-knoepfe button { border: 2px solid var(--rand); background: none; color: var(--text); border-radius: 11px; padding: 6px 13px; font: 600 15px/1.2 var(--display); cursor: pointer; }
+.g-knoepfe button:hover { border-color: var(--text-3); }
+.g-knoepfe .g-zurueck { border-color: transparent; color: var(--text-2); margin-left: auto; padding-right: 0; }
+.g-sagt { margin-top: 14px; font-size: 17px; font-variant-numeric: tabular-nums; overflow-x: auto; }
+.g-sagt p { margin: 8px 0 0; }
+.g-sagt .g-tab { border-collapse: collapse; font-size: 15px; width: auto; }
+.g-sagt .g-tab th, .g-sagt .g-tab td { padding: 4px 14px 4px 0; border: 0; text-align: left; background: none; white-space: nowrap; }
+.g-tab .an { font-weight: 700; box-shadow: inset 0 -3px 0 var(--g2); }
+.g-tab .weg { color: var(--text-3); }
+.mono, .g-sagt .g-tab.mono td { font-family: var(--mono); font-size: 14px; font-variant-ligatures: none; }
+.g-reihe { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 20px; }
+.g-sagt .g-mat { border-collapse: separate; border-spacing: 4px; width: auto; margin: 0; }
+.g-sagt .g-mat td { min-width: 44px; padding: 7px 8px; border: 0; border-radius: 8px; text-align: center; background: var(--flaeche-2); font: 600 15px var(--mono); }
+.g-sagt .g-mat .m0 { background: color-mix(in srgb, var(--g1) 30%, var(--bg)); } .g-sagt .g-mat .m1 { background: color-mix(in srgb, var(--g2) 32%, var(--bg)); } .g-sagt .g-mat .m2 { background: color-mix(in srgb, var(--g3) 34%, var(--bg)); }
+@media (max-width: 560px) {
+  .grafik { padding: 16px 14px; }
+  .g-regler { grid-template-columns: 1fr auto; gap: 2px 12px; }
+  .g-regler input { grid-column: 1 / -1; grid-row: 2; }
+  .schritte li { padding-left: 40px; }
+}
+
 /* ---------- Eine Aufgabe pro Bildschirm ---------- */
 
 .strip { display: flex; gap: 5px; }

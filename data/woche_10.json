@@ -32,6 +32,17 @@
         "seite": 256,
         "nummer": "Def. 7.2.2"
       },
+      "idee": "<p>Drehen und Spiegeln verändern keine Längen und keine Winkel. Orthogonale Matrizen sind genau diese Bewegungen. Für den Computer ist das ein Geschenk: wenn nichts gestreckt wird, werden auch Rundungsfehler nicht vergrössert.</p>",
+      "schritte": [
+        {
+          "t": "Beispiel",
+          "h": "$Q=\\begin{bmatrix}0.6&-0.8\\\\0.8&0.6\\end{bmatrix}$. Spaltenlängen: $0.36+0.64=1$. Skalarprodukt: $-0.48+0.48=0$."
+        },
+        {
+          "t": "Inverse gratis",
+          "h": "$Q^{-1}=Q^T$. Zurückdrehen heisst nur Zeilen und Spalten vertauschen. $Qx=b$ löst man mit $x=Q^Tb$."
+        }
+      ],
       "kern": "$Q^TQ=I$: Spalten orthonormal. $Q$ erhält Längen und Winkel, darum verstärkt eine Multiplikation mit $Q$ keine Fehler. Permutationen, Drehungen und Spiegelungen sind orthogonal.",
       "formeln": [
         "Q^TQ=I,\\qquad \\|Qx\\|_2=\\|x\\|_2,\\qquad \\operatorname{cond}_2(Q)=1"
@@ -54,6 +65,30 @@
         "seite": 258,
         "nummer": "Thm. 7.3.1"
       },
+      "idee": "<p>Man hat schiefe Vektoren und will lauter rechte Winkel. Vorgehen: den ersten behalten und auf Länge $1$ bringen. Beim zweiten den Schatten auf dem ersten abziehen, dann bleibt nur, was senkrecht dazu steht. Beim dritten die Schatten auf den ersten beiden. Und so weiter.</p>",
+      "grafik": {
+        "id": "gramschmidt",
+        "frage": "<p>Geh die drei Schritte durch. Schieb dann $a_2$ fast auf die Richtung von $a_1$. Was passiert mit dem orangen Rest?</p>",
+        "schau": "<p>Der Rest wird winzig. Er entsteht aus der Differenz zweier fast gleicher Vektoren: wieder Auslöschung. Beim Normieren wird der Rundungsfehler darin gross gezogen, und $q_2$ steht nicht mehr senkrecht. Deshalb gibt es MGS, den zweiten Durchgang und Householder.</p>"
+      },
+      "schritte": [
+        {
+          "t": "$a_1=(3,4)$, $a_2=(2,1)$",
+          "h": "$R_{11}=\\|a_1\\|=5$, $q_1=(0.6,0.8)$."
+        },
+        {
+          "t": "Schatten",
+          "h": "$R_{12}=q_1^Ta_2=1.2+0.8=2$. Projektion: $2q_1=(1.2,1.6)$."
+        },
+        {
+          "t": "Abziehen und normieren",
+          "h": "Rest $(0.8,-0.6)$, Länge $R_{22}=1$, also $q_2=(0.8,-0.6)$. Probe: $q_1^Tq_2=0.48-0.48=0$."
+        },
+        {
+          "t": "Warum das $A=QR$ ist",
+          "h": "Rückwärts gelesen: $a_1=5q_1$ und $a_2=2q_1+1q_2$. Also $A=[q_1\\ q_2]\\begin{bmatrix}5&2\\\\0&1\\end{bmatrix}$. $R$ ist das Protokoll, was man abgezogen hat."
+        }
+      ],
       "kern": "Spalten nacheinander orthogonalisieren: von $a_j$ die Projektionen auf $q_1..q_{j-1}$ abziehen, normieren. Liefert $A=QR$. Klassisch (CGS) verliert in Gleitkomma die Orthogonalität; modifiziert (MGS) projiziert gegen den schon reduzierten Vektor und ist stabiler.",
       "fakten": [
         {
@@ -97,6 +132,25 @@
         "seite": 268,
         "nummer": "Lemma 7.4.4"
       },
+      "idee": "<p>LU ist keine neue Rechnung, sondern <b>Gauss mit Buchhaltung</b>. Man merkt sich, welches Vielfache man wo abgezogen hat. Kommt später eine andere rechte Seite, muss man die teure Elimination nicht wiederholen.</p>",
+      "schritte": [
+        {
+          "t": "Eliminieren",
+          "h": "$A=\\begin{bmatrix}2&1\\\\4&5\\end{bmatrix}$. Zweite Zeile minus $2$ mal erste: $U=\\begin{bmatrix}2&1\\\\0&3\\end{bmatrix}$."
+        },
+        {
+          "t": "Faktor notieren",
+          "h": "Die $2$ kommt an die Stelle, wo die Null entstand: $L=\\begin{bmatrix}1&0\\\\2&1\\end{bmatrix}$. Probe: $LU=A$."
+        },
+        {
+          "t": "Lösen für $b=(3,9)$",
+          "h": "Erst $Ly=b$: $y_1=3$, $y_2=9-6=3$. Dann $Ux=y$: $x_2=1$, $x_1=\\frac{3-1}2=1$."
+        },
+        {
+          "t": "Wozu Zeilen tauschen?",
+          "h": "Steht auf der Diagonalen $10^{-20}$, teilt man dadurch und bekommt riesige Faktoren, in denen alles andere untergeht. Man holt darum immer den grössten Eintrag der Spalte nach oben (Pivotisierung)."
+        }
+      ],
       "kern": "Gauss-Elimination speichert ihre Faktoren in $L$ (unten, Einsen auf der Diagonale) und das Ergebnis in $U$. Mit Zeilenvertauschung existiert sie für jede reguläre Matrix. Dann zwei Dreieckssysteme lösen.",
       "formeln": [
         "PA=LU:\\quad Ly=Pb,\\quad Ux=y"
@@ -142,6 +196,21 @@
         "seite": 268,
         "nummer": "Aufschrieb S. 219, nicht im Skript"
       },
+      "idee": "<p>Aus der Schule: man löst eine Gleichung nach $x$ auf und setzt in die andere ein. Genau das macht man hier mit ganzen Blöcken. Das lohnt sich, wenn ein Block besonders einfach ist.</p>",
+      "schritte": [
+        {
+          "t": "Mit Zahlen",
+          "h": "$2x+y=3$, $4x+5y=9$. Aus der ersten: $x=\\frac{3-y}2$. Eingesetzt: $(5-4\\cdot\\frac12\\cdot1)y=9-4\\cdot\\frac12\\cdot3$, also $3y=3$."
+        },
+        {
+          "t": "Mit Blöcken",
+          "h": "Aus der ersten Zeile: $x=A^{-1}(f-By)$. In die zweite eingesetzt: $(D-CA^{-1}B)y=g-CA^{-1}f$. Die Klammer ist das Schur-Komplement. Oben war es $5-4\\cdot\\frac12\\cdot1=3$."
+        },
+        {
+          "t": "Wann es hilft",
+          "h": "$A$ diagonal mit einer Million Einträgen, $S$ nur $3\\times3$: statt eines Riesensystems löst man ein winziges."
+        }
+      ],
       "kern": "Gauss-Elimination funktioniert auch mit ganzen Blöcken statt Zahlen. Mit dem Block $A$ eliminiert man $C$, rechts unten bleibt das Schur-Komplement $S$. Das lohnt sich, wenn Systeme mit $A$ billig sind (diagonal, Band, schon zerlegt) und $S$ klein ist.",
       "formeln": [
         "\\begin{bmatrix}I&0\\\\-CA^{-1}&I\\end{bmatrix}\\begin{bmatrix}A&B\\\\C&D\\end{bmatrix}=\\begin{bmatrix}A&B\\\\0&S\\end{bmatrix},\\qquad S=D-CA^{-1}B",
@@ -184,6 +253,21 @@
         "seite": 271,
         "nummer": "Cholesky-Zerlegung"
       },
+      "idee": "<p>Bei einer symmetrischen Matrix macht Gauss die halbe Arbeit doppelt: $L$ und $U$ enthalten dieselben Zahlen. $LDL^T$ speichert sie nur einmal, und die Pivots stehen separat in $D$.</p>",
+      "schritte": [
+        {
+          "t": "Beispiel",
+          "h": "$A=\\begin{bmatrix}4&2\\\\2&5\\end{bmatrix}$. Faktor $\\frac24=\\frac12$, zweiter Pivot $5-\\frac12\\cdot2=4$. $U=\\begin{bmatrix}4&2\\\\0&4\\end{bmatrix}$."
+        },
+        {
+          "t": "Pivots herausziehen",
+          "h": "Zeilen von $U$ durch ihren Pivot teilen: $\\begin{bmatrix}1&\\frac12\\\\0&1\\end{bmatrix}$. Das ist $L^T$. $D=\\operatorname{diag}(4,4)$."
+        },
+        {
+          "t": "Wurzel verteilen",
+          "h": "$\\sqrt D=\\operatorname{diag}(2,2)$. $R=\\sqrt DL^T=\\begin{bmatrix}2&1\\\\0&2\\end{bmatrix}$, und $R^TR=A$. Das ist Cholesky."
+        }
+      ],
       "kern": "Zieht man die Pivots aus $U$ in eine Diagonalmatrix $D$ heraus, steht links und rechts je ein Faktor mit Einsen auf der Diagonale. Ist $A$ symmetrisch, sind die beiden Faktoren transponiert zueinander. Sind ausserdem alle Pivots positiv, verteilt man $\\sqrt D$ auf beide Seiten: das ist Cholesky.",
       "formeln": [
         "A=LU=LD\\widetilde U,\\qquad D=\\operatorname{diag}(u_{11},\\dots,u_{nn}),\\quad\\widetilde u_{ij}=\\frac{u_{ij}}{u_{ii}}",
@@ -223,6 +307,22 @@
         "seite": 269,
         "nummer": "Def. 7.4.7"
       },
+      "idee": "<p>Zwei Geraden, die sich im rechten Winkel kreuzen, haben einen klaren Schnittpunkt. Sind sie fast parallel, verschiebt ein Haarstrich den Schnittpunkt um Meter. Das Problem selbst ist dann empfindlich, egal wie gut man rechnet. Die <b>Kondition</b> misst diese Empfindlichkeit.</p>",
+      "grafik": {
+        "id": "kondition",
+        "frage": "<p>Beide Geraden dürfen um $\\pm0.1$ wackeln, die orange Fläche zeigt alle möglichen Schnittpunkte. Verkleinere den Winkel von $60°$ auf $5°$.</p>",
+        "schau": "<p>Aus einem kleinen Fleck wird eine lange, dünne Nadel. Die Kondition ist ungefähr das Verhältnis ihrer Länge zur ursprünglichen Störung.</p>"
+      },
+      "schritte": [
+        {
+          "t": "Faustregel",
+          "h": "$\\operatorname{cond}=10^k$ kostet $k$ Stellen. Man startet mit $16$. Bei $\\operatorname{cond}=10^{10}$ bleiben $6$."
+        },
+        {
+          "t": "Residuum ist nicht Fehler",
+          "h": "$Ax$ kann fast perfekt zu $b$ passen und $x$ trotzdem falsch sein. Überall in der Nadel ist das Residuum klein."
+        }
+      ],
       "kern": "Relative Fehler in $A$ oder $b$ werden höchstens um $\\operatorname{cond}(A)$ verstärkt. Faustregel: man verliert $\\log_{10}\\operatorname{cond}(A)$ Stellen. Die Inverse explizit zu bilden ist dreimal teurer als LU und ungenauer.",
       "formeln": [
         "\\operatorname{cond}(A)=\\|A\\|\\,\\|A^{-1}\\|,\\qquad \\frac{\\|\\delta x\\|}{\\|x\\|}\\lesssim\\operatorname{cond}(A)\\frac{\\|\\delta b\\|}{\\|b\\|}"
@@ -256,6 +356,25 @@
         "seite": 320,
         "nummer": "Abschnitt 7.5.3"
       },
+      "idee": "<p>Cholesky ist die Wurzel einer Matrix. Wie $9=3\\cdot3$ schreibt man $A=R^TR$. Das klappt nur bei «positiven» Matrizen und kostet halb so viel wie LU, weil man die Symmetrie ausnutzt.</p>",
+      "schritte": [
+        {
+          "t": "Von Hand: $A=\\begin{bmatrix}4&2\\\\2&5\\end{bmatrix}$",
+          "h": "$r_{11}=\\sqrt4=2$."
+        },
+        {
+          "t": "Rest der Zeile",
+          "h": "$r_{12}=\\frac22=1$."
+        },
+        {
+          "t": "Nächste Diagonale",
+          "h": "$r_{22}=\\sqrt{5-1^2}=2$. Also $R=\\begin{bmatrix}2&1\\\\0&2\\end{bmatrix}$."
+        },
+        {
+          "t": "Test auf s.p.d.",
+          "h": "Steht irgendwann eine negative Zahl unter der Wurzel, war die Matrix nicht positiv definit. Schneller als Eigenwerte berechnen."
+        }
+      ],
       "kern": "Für symmetrisch positiv definite $A$ gilt $A=R^TR$ mit oberer Dreiecksmatrix $R$. Halber Aufwand von LU, keine Pivotisierung nötig. Scheitert sie (negative Wurzel), ist $A$ nicht s.p.d.",
       "formeln": [
         "A=R^TR,\\qquad r_{jj}=\\sqrt{a_{jj}-\\textstyle\\sum_{k&lt;j}r_{kj}^2}"
@@ -270,6 +389,7 @@
           "v": "<code>np.linalg.cholesky</code> wirft <code>LinAlgError</code>"
         }
       ],
+      "code": "import numpy as np\n\ndef cholesky(A):                            # A = R^T R, R oben\n    n = len(A); R = np.zeros((n, n))\n    for j in range(n):\n        d = A[j, j] - R[:j, j] @ R[:j, j]\n        if d <= 0: raise ValueError('nicht positiv definit')\n        R[j, j] = np.sqrt(d)\n        R[j, j+1:] = (A[j, j+1:] - R[:j, j] @ R[:j, j+1:]) / R[j, j]\n    return R",
       "abfrage": [
         {
           "f": "Wann kann man Cholesky verwenden?",
@@ -285,6 +405,30 @@
         "seite": 274,
         "nummer": "Abschnitt 7.4.2"
       },
+      "idee": "<p>Ziel: unter der Diagonalen sollen Nullen stehen. Gauss erreicht das durch Abziehen. Householder stellt einen <b>Spiegel</b> so hin, dass der ganze Spaltenvektor auf die erste Achse fällt. Danach sind alle anderen Einträge auf einmal null, und weil Spiegeln keine Längen ändert, bleibt alles stabil.</p>",
+      "grafik": {
+        "id": "spiegelung",
+        "frage": "<p>Beweg den blauen Vektor und schau, wo die Spiegelachse liegt. Schalte dann auf «Givens» um: was ist anders?</p>",
+        "schau": "<p>Householder spiegelt, Givens dreht. In 2D ist das Ergebnis bis aufs Vorzeichen dasselbe. Der Unterschied zeigt sich in hohen Dimensionen: eine Spiegelung erledigt eine ganze Spalte, eine Drehung genau einen Eintrag.</p>"
+      },
+      "schritte": [
+        {
+          "t": "$a=(3,4)$",
+          "h": "Länge $5$. Ziel ist $(\\pm5,0)$."
+        },
+        {
+          "t": "Spiegelrichtung",
+          "h": "$v=a+\\operatorname{sign}(a_1)\\|a\\|e_1=(8,4)$."
+        },
+        {
+          "t": "Kontrolle",
+          "h": "$Ha=a-2\\frac{v^Ta}{v^Tv}v=(3,4)-2\\cdot\\frac{40}{80}(8,4)=(-5,0)$. Stimmt."
+        },
+        {
+          "t": "Warum $+$ und nicht $-$",
+          "h": "$3-5$ wäre auch möglich. Ist $a$ aber schon fast auf der Achse, etwa $(5,10^{-9})$, wäre $5-\\|a\\|$ reine Auslöschung. Mit $+$ entsteht eine grosse Zahl."
+        }
+      ],
       "kern": "Spiegelt einen Vektor $a$ auf $\\pm\\|a\\|e_1$ und erzeugt so in einem Schritt alle Nullen unter der Diagonalen einer Spalte. $n-1$ Spiegelungen ergeben $R$. Vorzeichen so wählen, dass keine Auslöschung entsteht.",
       "formeln": [
         "H=I-2\\frac{vv^T}{v^Tv},\\qquad v=a+\\operatorname{sign}(a_1)\\|a\\|_2e_1"
@@ -299,6 +443,7 @@
           "v": "$v_j$ im unteren Teil von $A$"
         }
       ],
+      "code": "import numpy as np\n\ndef householder_qr(A):                       # m >= n\n    R = A.astype(float).copy(); m, n = R.shape; Q = np.eye(m)\n    for j in range(min(n, m - 1)):\n        v = R[j:, j].copy()\n        v[0] += np.copysign(np.linalg.norm(v), v[0])\n        if v @ v == 0: continue\n        v /= np.linalg.norm(v)\n        R[j:, j:] -= 2*np.outer(v, v @ R[j:, j:])     # H nie als Matrix bauen\n        Q[:, j:] -= 2*np.outer(Q[:, j:] @ v, v)\n    return Q, R",
       "abfrage": [
         {
           "f": "Warum wählt man das Vorzeichen $\\operatorname{sign}(a_1)$?",
@@ -314,6 +459,21 @@
         "seite": 275,
         "nummer": "Abschnitt 7.4.2"
       },
+      "idee": "<p>Householder ist der Hammer für eine ganze Spalte, Givens die Pinzette für <b>einen</b> Eintrag. Man dreht nur in der Ebene von zwei Zeilen, alle anderen bleiben unberührt. Ideal, wenn pro Spalte nur ein einziger Eintrag stört, also bei Band- und Hessenberg-Matrizen.</p>",
+      "schritte": [
+        {
+          "t": "$(a,b)=(3,4)$",
+          "h": "$r=5$, $\\gamma=\\frac35$, $\\sigma=\\frac45$."
+        },
+        {
+          "t": "Drehen",
+          "h": "$\\begin{bmatrix}0.6&0.8\\\\-0.8&0.6\\end{bmatrix}\\begin{bmatrix}3\\\\4\\end{bmatrix}=\\begin{bmatrix}5\\\\0\\end{bmatrix}$."
+        },
+        {
+          "t": "In einer grossen Matrix",
+          "h": "Nur die beiden beteiligten Zeilen neu berechnen. Das kostet $6$ Operationen pro Spalte statt eines vollen Matrixprodukts."
+        }
+      ],
       "kern": "Dreht in der Ebene zweier Koordinaten $i,k$ so, dass ein einzelner Eintrag null wird. Gezielt und billig, wenn nur wenige Einträge zu eliminieren sind (Band-, Hessenberg-, dünne Matrizen).",
       "formeln": [
         "\\begin{bmatrix}\\gamma&\\sigma\\\\-\\sigma&\\gamma\\end{bmatrix}\\begin{bmatrix}a\\\\b\\end{bmatrix}=\\begin{bmatrix}r\\\\0\\end{bmatrix},\\quad r=\\sqrt{a^2+b^2},\\ \\gamma=\\frac ar,\\ \\sigma=\\frac br"
@@ -328,6 +488,7 @@
           "v": "QR einer Tridiagonalmatrix mit $n-1$ Rotationen: $\\mathcal{O}(n)$"
         }
       ],
+      "code": "import numpy as np\n\ndef givens(a, b):\n    r = np.hypot(a, b)\n    return (1.0, 0.0) if r == 0 else (a/r, b/r)\n\ndef qr_tridiagonal(A):                       # ein Eintrag pro Spalte unter der Diagonalen\n    R = A.astype(float).copy(); m, n = R.shape; Q = np.eye(m)\n    for j in range(min(m - 1, n)):\n        g, s = givens(R[j, j], R[j+1, j])\n        G = np.array([[g, s], [-s, g]])\n        R[j:j+2, j:] = G @ R[j:j+2, j:]      # nur zwei Zeilen anfassen\n        Q[:, j:j+2] = Q[:, j:j+2] @ G.T\n    return Q, R",
       "abfrage": [
         {
           "f": "Givens für $(a,b)=(3,4)$?",
@@ -343,6 +504,7 @@
         "seite": 289,
         "nummer": "Code 7.4.27"
       },
+      "idee": "<p>Hat $A$ tausend Zeilen und drei Spalten, interessieren nur drei neue Achsen, nicht tausend. Die ökonomische Variante liefert genau diese drei. Der Rest von $Q$ würde nur mit Nullen multipliziert.</p>",
       "kern": "Voll: $Q\\in\\mathbb{R}^{m\\times m}$, $R\\in\\mathbb{R}^{m\\times n}$. Ökonomisch: $Q\\in\\mathbb{R}^{m\\times n}$, $R\\in\\mathbb{R}^{n\\times n}$, reicht für Ausgleich und spart Speicher. Mit Spaltenpivot erkennt man den Rang.",
       "code": "import numpy as np\nimport scipy.linalg\nQ, R = np.linalg.qr(A)                       # reduced (Standard)\nQ, R = scipy.linalg.qr(A, mode='economic')\nQ, R, P = scipy.linalg.qr(A, pivoting=True)  # |R_11| >= |R_22| >= ...",
       "fallen": [
@@ -363,6 +525,26 @@
         "seite": 308,
         "nummer": "Def. 7.5.1"
       },
+      "idee": "<p>In einem Netz mit einer Million Knoten hat jeder vielleicht sechs Nachbarn. Die Matrix dazu hat $10^{12}$ Plätze, aber nur etwa $7\\cdot10^6$ Einträge. Man speichert nur diese, zusammen mit ihrer Adresse.</p>",
+      "schritteTitel": "CSR von Hand",
+      "schritte": [
+        {
+          "t": "Matrix",
+          "h": "$\\begin{bmatrix}5&0&2\\\\0&0&0\\\\0&3&4\\end{bmatrix}$"
+        },
+        {
+          "t": "Werte und Spalten",
+          "h": "Zeile für Zeile lesen: <code>val = [5,2,3,4]</code>, die Spaltennummern dazu <code>ind = [0,2,1,2]</code>."
+        },
+        {
+          "t": "Wo beginnt jede Zeile?",
+          "h": "<code>ptr = [0,2,2,4]</code>: Zeile $0$ beginnt bei $0$, Zeile $1$ bei $2$, Zeile $2$ auch bei $2$ (Zeile $1$ ist leer), Ende bei $4$."
+        },
+        {
+          "t": "Zeile $i$ lesen",
+          "h": "<code>val[ptr[i]:ptr[i+1]]</code>. Zeilen sind also sofort da, Spalten muss man mühsam zusammensuchen. Für CSC ist es umgekehrt."
+        }
+      ],
       "kern": "Nur Nichtnulleinträge speichern: $\\mathcal{O}(\\text{nnz})$ statt $mn$. COO zum Aufbauen, CSR für Zeilen und Matvec, CSC für Spalten und direkte Löser, LIL/DOK zum schrittweisen Einfügen.",
       "formeln": [
         "(Ax)_i=\\sum_{k=\\text{ptr}_i}^{\\text{ptr}_{i+1}-1}\\text{val}_k\\,x_{\\text{ind}_k}"
@@ -400,6 +582,12 @@
         "abschnitt": "7.5.2",
         "seite": 313,
         "nummer": "Abschnitt 7.5.2"
+      },
+      "idee": "<p>Beim Eliminieren zieht man Zeilen voneinander ab. Hat die abgezogene Zeile an einer Stelle etwas, wo vorher eine Null war, ist die Null weg. So kann eine fast leere Matrix volllaufen. Wie schlimm es wird, hängt nur von der <b>Reihenfolge</b> der Gleichungen ab.</p>",
+      "grafik": {
+        "id": "fillin",
+        "frage": "<p>Zwei Pfeile, dasselbe Gleichungssystem, nur anders nummeriert. Eliminiere bei beiden eine Spalte.</p>",
+        "schau": "<p>Zeigt der Pfeil nach vorn, ist nach einer Spalte alles voll. Umnummeriert entsteht gar nichts. Genau das machen Umordnungsverfahren wie COLAMD automatisch.</p>"
       },
       "kern": "Bei LU/Cholesky entstehen Nichtnulleinträge an leeren Stellen (Fill-in). Eine gute Umordnung (AMD, COLAMD, Reverse Cuthill-McKee) reduziert ihn stark. Bei Bandmatrizen bleibt alles im Band: Aufwand $\\mathcal{O}(np^2)$.",
       "fakten": [
@@ -1645,6 +1833,69 @@
         "pruefcode": "import numpy as np\nsoll = 2*np.eye(6, 8) + np.eye(6, 8, 1) + np.eye(6, 8, -1)\nassert np.allclose(A0, soll), 'A muss 2 auf der Haupt- und 1 auf beiden Nebendiagonalen haben'\na = np.array([1.0, 3.0, -2.0, 4.0, 0.5])\nfor i, j in ((1, 3), (0, 1), (2, 4)):\n    G = planerot(i, j, a)\n    assert np.allclose(G @ G.T, np.eye(5)), 'planerot: G ist nicht orthogonal'\n    assert abs((G @ a)[j]) < 1e-12, 'planerot: (G a)[j] muss null sein'\n    assert abs((G @ a)[i]) > abs(a[i]), 'planerot: die Laenge muss in Komponente i landen'\n    rest = [k for k in range(5) if k not in (i, j)]\n    assert np.allclose((G @ a)[rest], a[rest]), 'planerot: die anderen Komponenten duerfen sich nicht aendern'\nassert np.allclose(planerot(0, 1, np.zeros(3)), np.eye(3)), 'planerot: fuer a_i = a_j = 0 die Einheitsmatrix liefern'\nassert np.allclose(np.tril(R, -1), 0, atol=1e-12), 'R muss obere Dreiecksform haben'\nassert np.allclose(Q.T @ Q, np.eye(6)), 'Q muss orthogonal sein'\nassert np.allclose(Q @ R, A0), 'Q R muss wieder A ergeben'\n"
       },
       "referenzPlot": "assets/ref/ce-w10-givens.png"
+    }
+  ],
+  "auffrischung": [
+    {
+      "t": "Gauss-Elimination",
+      "h": "<p>Man zieht Vielfache einer Zeile von den unteren ab, bis unter der Diagonalen nur Nullen stehen. Dann löst man von unten nach oben. Beispiel: $\\begin{bmatrix}2&1\\\\4&5\\end{bmatrix}$: zweite Zeile minus $2$ mal erste ergibt $\\begin{bmatrix}2&1\\\\0&3\\end{bmatrix}$.</p>"
+    },
+    {
+      "t": "Skalarprodukt und rechter Winkel",
+      "h": "<p>$a^Tb=a_1b_1+a_2b_2+\\dots$. Ist es null, stehen $a$ und $b$ senkrecht. Hat $q$ die Länge $1$, dann ist $q^Ta$ die Länge des Schattens von $a$ auf der Richtung $q$, und $(q^Ta)\\,q$ ist dieser Schatten als Vektor (die <b>Projektion</b>).</p>"
+    },
+    {
+      "t": "Was heisst symmetrisch positiv definit (s.p.d.)?",
+      "h": "<p>Symmetrisch: an der Diagonalen gespiegelt gleich. Positiv definit: $x^TAx&gt;0$ für jedes $x\\ne0$. Man kann es sich als Schüssel vorstellen, die in jede Richtung nach oben geht. In 1D wäre es einfach eine positive Zahl, und aus der kann man die Wurzel ziehen. Das ist Cholesky.</p>"
+    }
+  ],
+  "aufgabenhilfe": [
+    {
+      "id": "ce-w10-gramschmidt",
+      "karten": [
+        "w10-k2",
+        "w10-k1"
+      ],
+      "h": "<p>Der Unterschied zwischen beiden Varianten ist ein einziger Buchstabe: wird $q_i$ mit der Originalspalte oder mit der schon reduzierten Spalte multipliziert? Prüf <code>np.abs(Q.T @ Q - np.eye(n)).max()</code>.</p>"
+    },
+    {
+      "id": "ce-w10-rmatrizen",
+      "karten": [
+        "w10-k2",
+        "w10-k1"
+      ],
+      "h": "<p>Von rechts multiplizieren mischt Spalten. «Spalte $k$ normieren und aus allen späteren entfernen» ist also eine Matrix, die von der Einheitsmatrix nur in Zeile $k$ abweicht.</p>"
+    },
+    {
+      "id": "ce-w10-inverse",
+      "karten": [
+        "w10-k4",
+        "w10-k3"
+      ],
+      "h": "<p>Beobachte zwei verschiedene Dinge: das <b>Residuum</b> (passt $Ax$ zu $b$?) und den <b>Fehler</b> (stimmt $x$?). LU und QR haben immer ein kleines Residuum, die Inverse nicht. Der Fehler wächst bei allen mit der Kondition.</p>"
+    },
+    {
+      "id": "ce-w10-subdiagonale",
+      "karten": [
+        "w10-k9"
+      ],
+      "h": "<p>Nie einzelne Einträge setzen. $A$ in «ab Diagonale nach oben» und «ab zweiter Nebendiagonale nach unten» zerlegen, die neue Diagonale mit <code>sparse.diags</code> bauen, alles addieren.</p>"
+    },
+    {
+      "id": "ce-w10-transport",
+      "karten": [
+        "w10-k9",
+        "w10-k10"
+      ],
+      "h": "<p>Pro innerem Knoten eine Zeile: Anzahl Nachbarn auf die Diagonale, $-1$ für jeden inneren Nachbarn. Sammle Zeilen-, Spalten- und Wertlisten und bau daraus am Schluss eine COO-Matrix.</p>"
+    },
+    {
+      "id": "ce-w10-givens",
+      "karten": [
+        "w10-k7",
+        "w10-k10"
+      ],
+      "h": "<p>Die Givens-Matrix ist die Einheitsmatrix mit vier geänderten Einträgen. Pro Spalte gibt es nur einen Eintrag unter der Diagonalen, also fünf Rotationen. Gib nach jeder das Muster <code>np.abs(A) &gt; 1e-12</code> aus.</p>"
     }
   ]
 }

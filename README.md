@@ -41,6 +41,9 @@ numcs/
   js/quiz.js                 Fragetypen (Training und Prüfung)
   js/exam.js                 Prüfungsmodus: Timer, Abgabe, Auswertung
   js/codetask.js             CodeExpert-Stufen 1–3
+  js/grafik.js               Gerüst für interaktive Grafiken (Plot, Regler, Griffe)
+  js/grafiken-1.js           die Grafiken zu den Wochen 1–6
+  js/grafiken-2.js           die Grafiken zu den Wochen 7–15
   js/summary.js              Zusammenfassung und Abfragen als Kartenstapel
   js/app.js                  Router und Seiten
   data/index.json            Liste der Wochen
@@ -65,7 +68,7 @@ JSON-Datei plus einem Eintrag in `data/index.json`.
 
 | Woche | Thema | Skript | Karten / Abfragen | Moodle | CodeExpert |
 |---|---|---|---|---|---|
-| 1 | Rundungsfehler und Fehlerpropagation | 1.1 | 8 / 11 | 9 eigene | 3 (10 Lücken) |
+| 1 | Rundungsfehler und Fehlerpropagation | 1.1 | 9 / 15 | 9 eigene | 3 (10 Lücken) |
 | 2 | Rechenaufwand und Rechnen mit Matrizen | 1.2–1.3 | 9 / 9 | 10 eigene | 4 (11 Lücken) |
 | 3 | Polynominterpolation | 2.1–2.3 | 9 / 11 | **6 Original** + 7 eigene | 2 (8 Lücken) |
 | 4 | Chebyshev-Interpolation | 2.4 | 8 / 9 | 10 eigene | 4 (18 Lücken) |
@@ -81,7 +84,8 @@ JSON-Datei plus einem Eintrag in `data/index.json`.
 | 14 | Deep Neural Networks | 8.3 | 8 / 10 | 10 eigene | – (keine im Material) |
 | 15 | Gewöhnliche Differentialgleichungen | 9 | 11 / 21 | 13 eigene | 4 (19 Lücken) |
 
-**Alle 15 Wochen sind vollständig:** 143 Karten mit 197 Abfragen, 229 Moodle-Fragen
+**Alle 15 Wochen sind vollständig:** 144 Karten mit 201 Abfragen und
+42 interaktiven Grafiken, 229 Moodle-Fragen
 (67 davon Original aus den Quiz-Screenshots) und 46 CodeExpert-Aufgaben mit 215 Lücken.
 Dazu drei **Probeprüfungen**: die Originalprobe HS26 und zwei eigene im selben Stil.
 
@@ -129,6 +133,13 @@ Checker meckert, wenn beide auseinanderlaufen.
   "id": "w4-k1",
   "titel": "Chebyshev-Polynome",
   "ref": { "abschnitt": "2.4", "seite": 55, "nummer": "Def. 2.4.1" },
+  // Erklärung, vom Konkreten zum Abstrakten (blendet «Nur Kurzfassung» aus):
+  "idee": "<p>Worum geht es, ohne Formeln.</p>",
+  "grafik": { "id": "chebkreis", "frage": "<p>Erst vorhersagen …</p>",
+              "schau": "<p>Was man sieht.</p>", "opt": { "n": 4 } },
+  "schritteTitel": "Von Hand",                 // optional, sonst «Schritt für Schritt»
+  "schritte": [{ "t": "Kurzer Titel", "h": "Ein kleiner Schritt mit Zahlen." }],
+  // Spickzettel:
   "kern": "Zwei, drei kurze Sätze. Mathe als $…$.",
   "formeln": ["T_n(x)=\\cos(n\\arccos x)"],   // wird als $$…$$ gerendert
   "fakten":  [{ "k": "Nullstellen", "v": "$\\cos\\frac{(2k+1)\\pi}{2n}$" }],
@@ -145,7 +156,9 @@ Gitter (Woche 8) und Deep Neural Networks (Woche 14). Der Checker meldet, wenn
 solcher Stoff in einer Probeprüfung auftaucht.
 
 Auf Wochenebene dazu: `kurzueberblick`, `vergleich` (Tabelle), `pruefungsfokus`
-(Liste), `aufschrieb`. Der Reiter «Abfragen» zeigt alle Abfragen der Woche als Stapel.
+(Liste), `aufschrieb`, `auffrischung` (Vorwissen, Liste aus `t` und `h`) und
+`aufgabenhilfe` (pro CodeExpert-Aufgabe ein Ansatz `h` und die nötigen `karten`;
+Karten anderer Wochen als `{ "id", "woche", "titel" }`). Der Reiter «Abfragen» zeigt alle Abfragen der Woche als Stapel.
 
 > **Achtung `<` in Formeln.** In allen HTML-Feldern muss ein mathematisches
 > Kleiner-Zeichen als `&lt;` geschrieben werden (`$x &lt; 0$`), sonst
@@ -306,7 +319,7 @@ Die beiden prüfen Verschiedenes und ergänzen sich:
 | | prüft |
 |---|---|
 | `check_solutions.py` | führt Python aus: Musterlösung besteht den Test, Lückencode besteht ihn auch, Template besteht ihn **nicht**, und **jede** falsche MC-Option fällt durch |
-| `check_content.py` | statisch: LaTeX, das KaTeX nicht kennt, rohes `<` in HTML-Feldern, ungerade `$`-Zahl, fehlende Referenzgrafik oder Screenshot, `«Lk»` ohne Eintrag in `luecken`, `loesungsStatus`, unbekannte Schlüssel |
+| `check_content.py` | statisch: LaTeX, das KaTeX nicht kennt, rohes `<` in HTML-Feldern, ungerade `$`-Zahl, fehlende Referenzgrafik oder Screenshot, `«Lk»` ohne Eintrag in `luecken`, `loesungsStatus`, unbekannte Schlüssel, unbekannte Grafik-ids, Aufgaben ohne Ansatz |
 
 Die Liste der KaTeX-fremden Konstrukte in `check_content.py` ist im Browser
 nachgemessen, nicht geraten: `\begin{psmallmatrix}` etwa wirft keinen Fehler,

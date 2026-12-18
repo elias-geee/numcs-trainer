@@ -31,6 +31,17 @@
         "seite": 344,
         "nummer": "Bem. 8.2.1"
       },
+      "idee": "<p>Gleiches Ziel wie letzte Woche: ein Modell an Messdaten anpassen. Aber jetzt stecken die Parameter irgendwo im Innern, etwa im Exponenten von $ae^{bt}$. Dann ist die Fehlerlandschaft keine saubere Schüssel mehr, sondern kann Täler, Hügel und mehrere Tiefpunkte haben. Man braucht einen Startwert und tastet sich vor.</p>",
+      "schritte": [
+        {
+          "t": "Aufstellen",
+          "h": "Daten $(0,2),(1,1)$, Modell $ae^{bt}$. $F(a,b)=\\begin{bmatrix}a-2\\\\ae^b-1\\end{bmatrix}$."
+        },
+        {
+          "t": "Gradient der Quadratsumme",
+          "h": "$\\Phi=\\frac12(F_1^2+F_2^2+\\dots)$. Ableiten mit der Kettenregel: $\\nabla\\Phi=DF^TF$. Der Faktor $\\frac12$ ist nur da, damit sich die $2$ wegkürzt."
+        }
+      ],
       "kern": "Residuenvektor $F:\\mathbb{R}^n\\to\\mathbb{R}^m$, $m&gt;n$. Minimum von $\\Phi=\\frac12\\|F\\|^2$. Lösung muss weder existieren noch eindeutig sein; das Ergebnis hängt vom Startwert ab.",
       "formeln": [
         "x^*=\\arg\\min_x\\Phi(x),\\quad\\Phi(x)=\\tfrac12\\|F(x)\\|_2^2,\\qquad \\nabla\\Phi(x)=DF(x)^TF(x)"
@@ -50,6 +61,17 @@
         "seite": 345,
         "nummer": "(8.2.5)"
       },
+      "idee": "<p>Am tiefsten Punkt ist der Gradient null. «Gradient gleich null» ist ein Gleichungssystem, und Gleichungssysteme löst Newton (Woche 9). Seine Jacobi-Matrix ist die Hesse-Matrix von $\\Phi$. Bildlich: man legt in jedem Schritt eine passende Schüssel an die Landschaft und springt in deren Tiefpunkt.</p>",
+      "schritte": [
+        {
+          "t": "In 1D",
+          "h": "$\\Phi'(x)=0$ lösen: $x_{\\text{neu}}=x-\\frac{\\Phi'(x)}{\\Phi''(x)}$."
+        },
+        {
+          "t": "Woher die zwei Terme kommen",
+          "h": "$\\Phi'=F'F$. Nochmals ableiten (Produktregel): $\\Phi''=F'F'+F''F$. Der erste Term ist billig, der zweite braucht zweite Ableitungen. Gauss-Newton wirft den zweiten weg."
+        }
+      ],
       "kern": "Newton auf $\\nabla\\Phi=0$ anwenden. Die Hesse-Matrix enthält einen Term mit zweiten Ableitungen von $F$, gewichtet mit den Residuen. Teuer und braucht $F\\in C^2$.",
       "formeln": [
         "H_\\Phi(x)=DF^TDF+\\sum_{j=1}^mF_j(x)\\,D^2F_j(x),\\qquad H_\\Phi(x^{(k)})\\,s=\\nabla\\Phi(x^{(k)})"
@@ -70,6 +92,31 @@
         "seite": 346,
         "nummer": "Code 8.2.2"
       },
+      "idee": "<p>Das schwierige Modell in der Nähe des aktuellen Punkts durch ein <b>lineares</b> ersetzen. Dann hat man ein lineares Ausgleichsproblem, und das können wir seit letzter Woche. Lösen, hingehen, wieder ersetzen. Newton für Gleichungen, Gauss-Newton für Ausgleich: dieselbe Idee.</p>",
+      "grafik": {
+        "id": "gaussnewton",
+        "frage": "<p>Geh Schritt für Schritt mit dem guten Startwert. Wechsle dann auf «$a=1,b=2$». Und vergleich rechts: werden die Schritte mit exakten Daten anders klein als mit Messfehlern?</p>",
+        "schau": "<p>Mit dem guten Start liegt die Kurve nach drei bis vier Schritten auf den Punkten. Der schlechte Start läuft davon: die Tangente passt dort nicht zum Modell, und die Schritte werden nicht kleiner. Mit exakten Daten biegt die rechte Kurve nach unten (quadratisch), mit Messfehlern ist sie eine Gerade (linear).</p>"
+      },
+      "schritteTitel": "Ein Schritt von Hand",
+      "schritte": [
+        {
+          "t": "Daten und Start",
+          "h": "$(0,2),(1,1),(2,0.6)$, Modell $ae^{bt}$, Start $a=2$, $b=0$. Residuen: $F=(0,\\ 1,\\ 1.4)$."
+        },
+        {
+          "t": "Jacobi-Matrix",
+          "h": "Spalte $a$: $e^{bt}=(1,1,1)$. Spalte $b$: $ate^{bt}=(0,2,4)$."
+        },
+        {
+          "t": "Lineares Ausgleichsproblem",
+          "h": "$\\begin{bmatrix}1&0\\\\1&2\\\\1&4\\end{bmatrix}s\\approx\\begin{bmatrix}0\\\\1\\\\1.4\\end{bmatrix}$. Normalengleichung: $3s_1+6s_2=2.4$, $6s_1+20s_2=7.6$. Also $s=(0.1,\\ 0.35)$."
+        },
+        {
+          "t": "Schritt",
+          "h": "$a=1.9$, $b=-0.35$. Schon fast richtig: die Quadratsumme fiel von $2.96$ auf $0.24$."
+        }
+      ],
       "kern": "$F$ um $x^{(k)}$ linearisieren und das lineare Ausgleichsproblem für die Korrektur lösen (mit QR/<code>lstsq</code>, nicht mit Normalengleichung). Entspricht Newton ohne den Term mit $D^2F_j$. Bei kleinen Residuen fast so schnell wie Newton.",
       "formeln": [
         "s=\\arg\\min_s\\|DF(x^{(k)})\\,s-F(x^{(k)})\\|_2,\\qquad x^{(k+1)}=x^{(k)}-s"
@@ -110,6 +157,7 @@
         "seite": 348,
         "nummer": "Bsp. 8.2.6"
       },
+      "idee": "<p>Newton kennt die volle Krümmung und ist am Ende schneller. Gauss-Newton spart sich die zweiten Ableitungen und ist fast genauso gut, solange das Modell gut zu den Daten passt. In der Praxis gewinnt deshalb meist Gauss-Newton.</p>",
       "kern": "Im Skript (Wärmeleitfähigkeit Nickel, Modell mit 2 Parametern): Newton braucht weniger Schritte, aber einen grösseren Einzugsbereich hat das gedämpfte Newton; Gauss-Newton konvergiert für gute Startwerte robust und ohne Hesse-Matrix.",
       "abfrage": [
         {
@@ -126,6 +174,17 @@
         "seite": 352,
         "nummer": "Bsp. 8.2.9"
       },
+      "idee": "<p>Jeder Satellit sagt: «Du bist so und so weit von mir entfernt.» Das ergibt eine Kugel um jeden Satelliten, und du bist dort, wo sich alle schneiden. Weil die Uhr im Handy ungenau ist, kennt man den Abstand nur bis auf einen gemeinsamen Fehler. Das ist die vierte Unbekannte. Mit mehr Satelliten als nötig mittelt man die Messfehler weg.</p>",
+      "schritte": [
+        {
+          "t": "Gleichung pro Satellit",
+          "h": "$\\|p-s_i\\|+c\\,\\delta=d_i$ mit Position $p$, Satellit $s_i$, Uhrenfehler $\\delta$ und gemessener Distanz $d_i$."
+        },
+        {
+          "t": "Eine Zeile der Jacobi-Matrix",
+          "h": "Ableitung des Abstands nach $p$ ist der Einheitsvektor vom Satelliten zu dir. Die vierte Spalte ist die Konstante $c$."
+        }
+      ],
       "kern": "Unbekannt: Position $(x,y,z)$ und Uhrenfehler des Empfängers, also mindestens 4 Satelliten. Mit mehr Satelliten wird es ein nichtlineares Ausgleichsproblem, gelöst mit Gauss-Newton. Mehr Satelliten und genauere Zeitmessung verkleinern den Positionsfehler.",
       "abfrage": [
         {
@@ -142,6 +201,22 @@
         "seite": 355,
         "nummer": "Abschnitt 8.2.3"
       },
+      "idee": "<p>Im Nebel einen Berg hinunter: man spürt nur, wo es gerade am steilsten hinuntergeht. In einem engen Tal zeigt das fast nur auf die andere Talseite. Man hüpft hin und her und kommt kaum talabwärts voran.</p>",
+      "grafik": {
+        "id": "tal",
+        "frage": "<p>Finde die Lernrate, mit der du in $25$ Schritten am weitesten kommst. Was passiert über $0.1$?</p>",
+        "schau": "<p>Etwa bei $\\lambda=0.09$, kurz vor der Grenze: dort springt es sichtbar im Zickzack. Über $0.1$ wird jeder Sprung grösser, es divergiert. Momentum gleicht das Zickzack aus. Newton berücksichtigt die Krümmung und ist sofort da.</p>"
+      },
+      "schritte": [
+        {
+          "t": "Warum es eine Obergrenze gibt",
+          "h": "In Richtung $y$ ist die Krümmung $20$. Ein Schritt macht aus $y$ den Wert $(1-20\\lambda)y$. Das ist nur stabil, wenn $|1-20\\lambda|&lt;1$, also $\\lambda&lt;0.1$."
+        },
+        {
+          "t": "Warum es langsam ist",
+          "h": "In Richtung $x$ ist die Krümmung $1$: $x$ wird zu $(1-\\lambda)x$. Mit $\\lambda&lt;0.1$ bleiben pro Schritt über $90\\,\\%$ des Fehlers übrig."
+        }
+      ],
       "kern": "Schritt in Richtung des negativen Gradienten. Billig, aber bei schlecht skalierten Problemen langsam: in einem engen Tal springt man im Zickzack. Für $\\Phi=\\frac12(x_1^2+bx_2^2)$ mit exakter Liniensuche gilt $\\Phi^{(k)}=r^{2k}\\Phi^{(0)}$.",
       "formeln": [
         "s=\\lambda_k\\nabla\\Phi(x^{(k)}),\\qquad r=\\frac{1-b}{1+b}"
@@ -171,6 +246,21 @@
         "seite": 355,
         "nummer": "(8.2.14)"
       },
+      "idee": "<p>Gauss-Newton ist mutig und schnell, Gradient Descent vorsichtig und langsam. Levenberg-Marquardt hat einen Regler $\\lambda$ dazwischen. Hat der Schritt geholfen, wird es mutiger. War er schlecht, wird er verworfen und es wird vorsichtiger.</p>",
+      "schritte": [
+        {
+          "t": "$\\lambda$ klein",
+          "h": "$(DF^TDF)s=DF^TF$: normaler Gauss-Newton-Schritt."
+        },
+        {
+          "t": "$\\lambda$ gross",
+          "h": "$\\lambda s\\approx DF^TF$, also $s\\approx\\frac1\\lambda\\nabla\\Phi$: ein kurzes Stück den Hang hinunter. Das verbessert immer, wenn es kurz genug ist."
+        },
+        {
+          "t": "Nebeneffekt",
+          "h": "$DF^TDF+\\lambda I$ ist immer invertierbar, auch wenn $DF$ abhängige Spalten hat."
+        }
+      ],
       "kern": "Gauss-Newton mit Dämpfung: zu $DF^TDF$ ein Vielfaches der Identität addieren. Grosses $\\lambda$: kurzer Gradientenschritt (robust). Kleines $\\lambda$: Gauss-Newton (schnell). $\\lambda$ wird je nach Erfolg angepasst.",
       "formeln": [
         "\\big(DF^TDF+\\lambda I\\big)s=DF^TF"
@@ -181,6 +271,7 @@
           "v": "<code>scipy.optimize.least_squares(..., method='lm')</code>"
         }
       ],
+      "code": "import numpy as np\n\ndef levenberg_marquardt(F, DF, x, lam=1e-2, tol=1e-12, maxit=200):\n    f = F(x)\n    for _ in range(maxit):\n        J = DF(x)\n        s = np.linalg.solve(J.T @ J + lam*np.eye(len(x)), J.T @ f)\n        neu = F(x - s)\n        if neu @ neu < f @ f:                    # besser: annehmen, mutiger werden\n            x, f, lam = x - s, neu, lam/10\n        else:                                    # schlechter: verwerfen, vorsichtiger\n            lam *= 10\n        if np.linalg.norm(s) < tol*np.linalg.norm(x): break\n    return x",
       "abfrage": [
         {
           "f": "Was passiert bei Levenberg-Marquardt für $\\lambda\\to\\infty$?",
@@ -196,6 +287,7 @@
         "seite": 354,
         "nummer": "Abschnitt 8.2.3"
       },
+      "idee": "<p>Alle drei versuchen, aus der Vergangenheit zu lernen. <b>BFGS</b> merkt sich, wie sich der Gradient verändert hat, und schätzt daraus die Krümmung. <b>Momentum</b> rollt wie eine Kugel: das Hin und Her hebt sich auf, die Talrichtung addiert sich. <b>ADAM</b> gibt zusätzlich jeder Koordinate ihre eigene Schrittlänge.</p>",
       "kern": "BFGS baut eine Näherung der Hesse-Matrix aus Gradientendifferenzen auf (wie Broyden). Momentum mittelt vergangene Gradienten und dämpft das Zickzack. ADAM skaliert zusätzlich jede Komponente mit dem gleitenden Mittel der quadrierten Gradienten. SGD nutzt nur Gradienten von Teilmengen der Daten.",
       "fakten": [
         {
@@ -800,5 +892,19 @@
       }
     }
   ],
-  "codeexpert": []
+  "codeexpert": [],
+  "auffrischung": [
+    {
+      "t": "Gradient",
+      "h": "<p>Der Vektor aller partiellen Ableitungen. Er zeigt in die Richtung, in der die Funktion am steilsten <b>ansteigt</b>. Will man nach unten, geht man in die Gegenrichtung. Für $\\Phi=x^2+3y^2$ ist $\\nabla\\Phi=(2x,6y)$.</p>"
+    },
+    {
+      "t": "Hesse-Matrix",
+      "h": "<p>Alle zweiten Ableitungen in einer Tabelle. Sie sagt, wie gekrümmt die Landschaft in jede Richtung ist. Für $x^2+3y^2$: $\\begin{bmatrix}2&0\\\\0&6\\end{bmatrix}$, also in $y$-Richtung dreimal so stark gekrümmt.</p>"
+    },
+    {
+      "t": "Residuum",
+      "h": "<p>Modell minus Messung. $F_i(x)=f(t_i;x)-y_i$ für die $i$-te Messung. Alle zusammen bilden den Vektor $F$. Ein gutes Modell hat ein kurzes $F$.</p>"
+    }
+  ]
 }

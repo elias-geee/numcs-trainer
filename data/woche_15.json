@@ -33,6 +33,30 @@
         "seite": 384,
         "nummer": "Def. 9.2.2"
       },
+      "idee": "<p>Du sitzt in einem Boot auf einem Fluss. An jedem Ort weisst du, in welche Richtung und wie schnell die Strömung dich treibt. Wo bist du in einer Stunde? Die Strömung ist die Differentialgleichung, dein Startplatz der Anfangswert.</p><p>Physikalische Gesetze enthalten oft die <b>zweite</b> Ableitung (Beschleunigung). Verfahren verstehen aber nur die erste. Der Ausweg: Ort und Geschwindigkeit als zwei getrennte Grössen führen.</p>",
+      "schritteTitel": "Aus zweiter Ordnung wird erste",
+      "schritte": [
+        {
+          "t": "Gleichung",
+          "h": "$\\ddot y=-y-0.1\\dot y$ (Feder mit Reibung)."
+        },
+        {
+          "t": "Neue Grösse einführen",
+          "h": "$v=\\dot y$. Das ist schon die erste Gleichung: $\\dot y=v$."
+        },
+        {
+          "t": "Zweite Gleichung",
+          "h": "$\\dot v=\\ddot y=-y-0.1v$."
+        },
+        {
+          "t": "Als Vektor",
+          "h": "$z=(y,v)$, $\\dot z=(v,\\ -y-0.1v)$. Im Code: eine Funktion, die aus zwei Zahlen zwei Zahlen macht. Auch der Startwert hat jetzt zwei Zahlen."
+        },
+        {
+          "t": "Regel",
+          "h": "Ordnung $m$ gibt $m$ Komponenten: $y,\\dot y,\\ddot y,\\dots$ bis zur $(m-1)$-ten Ableitung. Alle ausser der letzten Gleichung sind «die Ableitung hiervon ist die nächste Komponente»."
+        }
+      ],
       "kern": "Gesucht ist $y:[t_0,T]\\to\\mathbb{R}^d$ mit $\\dot y=f(t,y)$ und $y(t_0)=y_0$. Autonom heisst $f$ hängt nicht von $t$ ab. Jede ODE höherer Ordnung wird durch neue Variablen ein System erster Ordnung.",
       "formeln": [
         "\\ddot y=g(y,\\dot y)\\quad\\Longrightarrow\\quad \\begin{bmatrix}y\\\\v\\end{bmatrix}^{\\cdot}=\\begin{bmatrix}v\\\\g(y,v)\\end{bmatrix}"
@@ -67,6 +91,7 @@
         "seite": 386,
         "nummer": "Def. 9.2.9"
       },
+      "idee": "<p>Der Evolutionsoperator ist eine Zeitmaschine: Zustand jetzt hinein, Zustand später heraus. Eine Stunde vor und dann nochmals eine Stunde ist dasselbe wie zwei Stunden. Numerische Verfahren bauen eine ungenaue Zeitmaschine für kurze Sprünge und benutzen sie oft hintereinander.</p>",
       "kern": "$\\Phi^{s,t}$ bildet den Zustand zur Zeit $s$ auf den Zustand zur Zeit $t$ ab. Ein numerisches Verfahren ist eine Näherung $\\Psi^{t,t+h}$ davon (diskreter Evolutionsoperator). Für autonome ODEs hängt $\\Phi$ nur von $t-s$ ab.",
       "formeln": [
         "\\Phi^{t,t}=\\mathrm{Id},\\qquad \\Phi^{s,r}=\\Phi^{t,r}\\circ\\Phi^{s,t},\\qquad y_{k+1}=\\Psi^{t_k,t_{k+1}}y_k"
@@ -86,6 +111,26 @@
         "seite": 388,
         "nummer": "Bsp. 9.2.15"
       },
+      "idee": "<p>Zwei Arten von Wachstum. <b>Logistisch:</b> Hefe im Teig vermehrt sich, bis der Zucker knapp wird, dann pendelt es sich ein. <b>Explosion:</b> je mehr da ist, desto überproportional schneller wächst es, und nach endlicher Zeit ist alles unendlich. Danach gibt es keine Lösung mehr, auch wenn der Computer brav weiterrechnet.</p>",
+      "grafik": {
+        "id": "ode",
+        "frage": "<p>$\\dot y=y^2$ mit $y(0)=1$ explodiert bei $t=1$. Was behauptet das Euler-Verfahren für $t=1.4$?</p>",
+        "schau": "<p>Es liefert eine endliche Zahl, die von der Schrittzahl abhängt und nichts bedeutet. Warnzeichen in der Praxis: halbiert man $h$ und das Ergebnis ändert sich völlig, stimmt etwas nicht.</p>",
+        "opt": {
+          "g": "explo",
+          "N": 10
+        }
+      },
+      "schritte": [
+        {
+          "t": "Fixpunkte finden",
+          "h": "$\\dot y=(\\alpha-\\beta y)y=0$ bei $y=0$ und $y=\\frac\\alpha\\beta$. Wer dort startet, bleibt dort."
+        },
+        {
+          "t": "Anziehend oder abstossend?",
+          "h": "Vorzeichen von $\\dot y$ daneben prüfen. Knapp über $0$ ist $\\dot y&gt;0$: man läuft weg, abstossend. Knapp unter $\\frac\\alpha\\beta$ ist $\\dot y&gt;0$, knapp darüber $\\dot y&lt;0$: man läuft hin, anziehend."
+        }
+      ],
       "kern": "Lösungen existieren nicht immer für alle Zeiten: $\\dot y=y^2$ explodiert bei $t=1/y_0$. Die logistische Gleichung hat einen abstossenden Fixpunkt $0$ und einen anziehenden $\\alpha/\\beta$.",
       "formeln": [
         "\\dot y=y^2:\\quad y(t)=\\frac{y_0}{1-y_0t}",
@@ -120,6 +165,34 @@
         "seite": 390,
         "nummer": "Abschnitt 9.3.1"
       },
+      "idee": "<p>Die einfachste Idee überhaupt: schau, wie schnell es sich <i>jetzt</i> ändert, und tu so, als bliebe das für die Zeit $h$ so. Neuer Wert = alter Wert + Zeit mal Geschwindigkeit. Das ist das explizite Euler-Verfahren.</p><p>Das implizite nimmt stattdessen die Steigung am <i>Ende</i> des Schritts. Die kennt man noch nicht, also muss man eine Gleichung lösen. Dafür ist es viel gutmütiger.</p>",
+      "grafik": {
+        "id": "ode",
+        "frage": "<p>$\\dot y=-4y$, die Lösung fällt ruhig auf null. Verringere die Schrittzahl beim expliziten Euler auf $4$ und dann auf $3$. Vergleich mit dem impliziten.</p>",
+        "schau": "<p>Mit $4$ Schritten ist $h=\\frac12$ und der Faktor $1-4h=-1$: es pendelt endlos. Mit $3$ Schritten schaukelt es sich auf, obwohl die wahre Lösung ausstirbt. Der implizite Euler bleibt bei jeder Schrittweite vernünftig. Im rechten Bild sieht man die Ordnungen als Steigungen: $1,1,2,4$.</p>",
+        "opt": {
+          "g": "zerfall",
+          "N": 6
+        }
+      },
+      "schritte": [
+        {
+          "t": "Drei Schritte explizit, $\\dot y=-2y$, $y_0=1$, $h=0.1$",
+          "h": "$1\\to1-0.2=0.8\\to0.8-0.16=0.64\\to0.512$. Exakt wäre $e^{-0.6}=0.549$."
+        },
+        {
+          "t": "Ein Schritt implizit",
+          "h": "$y_1=1+0.1\\cdot(-2y_1)$. Nach $y_1$ auflösen: $1.2\\,y_1=1$, also $0.833$. Exakt: $0.819$."
+        },
+        {
+          "t": "Warum der Fehler $\\sim h$ ist",
+          "h": "Pro Schritt vergisst man den Taylor-Term $\\frac{h^2}2\\ddot y$. Bis zur Zeit $T$ braucht man $\\frac Th$ Schritte. Zusammen $\\sim h$."
+        },
+        {
+          "t": "Was «steif» heisst",
+          "h": "Explizit wird pro Schritt mit $1+h\\lambda$ multipliziert. Bei $\\lambda=-1000$ muss $h&lt;0.002$ sein, nur damit nichts explodiert, auch wenn die Lösung längst ruhig ist. Implizit ist der Faktor $\\frac1{1-h\\lambda}$, immer zwischen $0$ und $1$. Dann lohnt sich der Mehraufwand."
+        }
+      ],
       "kern": "Explizit: Tangente am Anfang des Schritts. Implizit: Steigung am Ende, dafür ist pro Schritt eine (nicht)lineare Gleichung zu lösen. Beide: lokaler Fehler $\\mathcal{O}(h^2)$, global $\\mathcal{O}(h)$.",
       "formeln": [
         "\\text{eE: }y_{k+1}=y_k+hf(t_k,y_k)\\qquad \\text{iE: }y_{k+1}=y_k+hf(t_{k+1},y_{k+1})"
@@ -158,11 +231,31 @@
         "seite": 391,
         "nummer": "Abschnitt 9.3.1"
       },
+      "idee": "<p>Euler nimmt an, dass sich die Geschwindigkeit während des Schritts nicht ändert. Besser ist die Geschwindigkeit in der <b>Mitte</b> oder der Durchschnitt aus Anfang und Ende. Dafür muss man kurz vorausschauen: ein Probeschritt mit Euler, dort die Steigung messen, zurück und richtig gehen.</p>",
+      "schritte": [
+        {
+          "t": "Explizite Mittelpunktsregel für $\\dot y=-2y$, $y_0=1$, $h=0.1$",
+          "h": "$k_1=-2$."
+        },
+        {
+          "t": "Probeschritt zur Mitte",
+          "h": "$y=1+0.05\\cdot(-2)=0.9$. Dort ist die Steigung $k_2=-1.8$."
+        },
+        {
+          "t": "Richtiger Schritt",
+          "h": "$y_1=1+0.1\\cdot(-1.8)=0.82$. Exakt $0.8187$. Euler lag bei $0.8$: fünfzehnmal weiter daneben."
+        },
+        {
+          "t": "Dieselben Bilder wie bei der Quadratur",
+          "h": "Euler ist das Rechteck mit der linken Höhe, dann Mittelpunkt, dann Trapez. Die Ordnungen $1,2,2$ kennst du aus Woche 7."
+        }
+      ],
       "kern": "Steigung in der Intervallmitte (iM) oder Mittel der Endsteigungen (iT): implizit, lokal $\\mathcal{O}(h^3)$, global Ordnung $2$. Ersetzt man den unbekannten Endwert durch einen Euler-Schritt, erhält man die expliziten Varianten (auch Ordnung $2$).",
       "formeln": [
         "\\text{eMP: }k_1=f(t_0,y_0),\\ k_2=f\\big(t_0+\\tfrac h2,y_0+\\tfrac h2k_1\\big),\\ y_1=y_0+hk_2",
         "\\text{eTR: }k_1=f(t_0,y_0),\\ k_2=f(t_0+h,y_0+hk_1),\\ y_1=y_0+\\tfrac h2(k_1+k_2)"
       ],
+      "code": "def emp_schritt(f, t, y, h):              # explizite Mittelpunktsregel\n    k1 = f(t, y)\n    return y + h*f(t + h/2, y + h/2*k1)\n\ndef etr_schritt(f, t, y, h):              # explizite Trapezregel (Heun)\n    k1 = f(t, y)\n    k2 = f(t + h, y + h*k1)\n    return y + h/2*(k1 + k2)",
       "abfrage": [
         {
           "f": "Welche Ordnung hat die explizite Mittelpunktsregel?",
@@ -182,6 +275,26 @@
         "seite": 383,
         "nummer": "Aufschrieb S. 317–319, im Skript nur erwähnt"
       },
+      "idee": "<p>Ein Planet soll nach einer Million Umläufen immer noch auf seiner Bahn sein. Euler schiebt bei jedem Schritt ein bisschen Energie dazu oder nimmt etwas weg, und das summiert sich. Verlet macht auch Fehler, aber sie gleichen sich über einen Umlauf aus. Es ist nicht genauer, sondern <b>fairer</b>.</p>",
+      "grafik": {
+        "id": "verlet",
+        "frage": "<p>Ein Pendel ohne Reibung muss in diesem Bild im Kreis laufen. Probier alle drei Verfahren mit derselben Schrittweite. Was macht die Energie rechts?</p>",
+        "schau": "<p>Explizit nach aussen, implizit nach innen, Verlet bleibt auf der Bahn, selbst bei grossem $h$. Der Grund: Verlet ist zeitumkehrbar. Rückwärts gerechnet kommt man genau zum Start zurück, also kann keine Richtung bevorzugt werden.</p>"
+      },
+      "schritte": [
+        {
+          "t": "Woher die Formel kommt",
+          "h": "Zweite Ableitung als Differenz: $\\frac{y_{k+1}-2y_k+y_{k-1}}{h^2}\\approx\\ddot y=f(y_k)$. Nach $y_{k+1}$ auflösen, fertig."
+        },
+        {
+          "t": "Ein Schritt mit $\\ddot y=-y$, $y=1$, $v=0$, $h=0.1$",
+          "h": "Halber Schritt $v$: $0-0.05=-0.05$. Ganzer Schritt $y$: $1-0.005=0.995$. Halber Schritt $v$ mit der <i>neuen</i> Kraft: $-0.05-0.05\\cdot0.995=-0.09975$."
+        },
+        {
+          "t": "Kontrolle",
+          "h": "Exakt: $\\cos0.1=0.995004$, $-\\sin0.1=-0.099833$."
+        }
+      ],
       "kern": "Für $\\ddot y=f(y)$: Parabel durch drei Punkte, also zentrale zweite Differenz. Explizit, eine $f$-Auswertung pro Schritt, Ordnung $2$. Strukturerhaltend: die Energie schwankt, driftet aber auch über sehr lange Zeiten nicht weg (anders als Euler).",
       "formeln": [
         "y_{k+1}=2y_k-y_{k-1}+h^2f(y_k)",
@@ -224,6 +337,39 @@
         "seite": 393,
         "nummer": "Def. 9.4.2"
       },
+      "idee": "<p>Alle Verfahren bisher folgen demselben Muster: ein paarmal die Steigung messen, jedes Mal an einer etwas besseren Stelle, und dann einen gewichteten Mittelwert nehmen. Das <b>Butcher-Tableau</b> ist nur das Rezept dazu als Tabelle: wann wird gemessen, womit kommt man dorthin, und wie wird gemittelt.</p>",
+      "grafik": {
+        "id": "rkstufen",
+        "frage": "<p>Verfolge die vier Messungen eines RK4-Schritts. Welche der vier Steigungen passt am besten?</p>",
+        "schau": "<p>Die mittleren beiden sind die besten, darum zählen sie doppelt. Am Schluss liegt RK4 mit einem einzigen grossen Schritt fast auf der exakten Kurve, während Euler weit daneben wäre.</p>"
+      },
+      "schritteTitel": "Ein Tableau lesen und ausführen",
+      "schritte": [
+        {
+          "t": "Das Tableau",
+          "h": "$\\begin{array}{c|cc}0&&\\\\1&1&\\\\\\hline&\\frac12&\\frac12\\end{array}$"
+        },
+        {
+          "t": "Linke Spalte $c$: wann?",
+          "h": "Erste Messung bei $t$ ($c_1=0$), zweite bei $t+h$ ($c_2=1$)."
+        },
+        {
+          "t": "Zeilen von $A$: wie kommt man hin?",
+          "h": "Zeile $2$ sagt: mit $1\\cdot k_1$. Also $k_2=f(t+h,\\ y+h\\cdot k_1)$."
+        },
+        {
+          "t": "Unterste Zeile $b$: wie mitteln?",
+          "h": "$y_1=y+h(\\frac12k_1+\\frac12k_2)$."
+        },
+        {
+          "t": "Mit Zahlen: $\\dot y=y$, $y_0=1$, $h=1$",
+          "h": "$k_1=1$. $k_2=1+1=2$. $y_1=1+\\frac12(1+2)=2.5$. Exakt $e=2.718$, Euler gäbe $2$."
+        },
+        {
+          "t": "Explizit oder implizit?",
+          "h": "Kommt in der Formel für $k_i$ nur vor, was man schon kennt ($k_1,\\dots,k_{i-1}$), ist es explizit. Steht etwas auf oder über der Diagonalen von $A$, muss man ein Gleichungssystem lösen."
+        }
+      ],
       "kern": "Quadratur auf $\\int_{t_0}^{t_1}f(\\tau,y(\\tau))d\\tau$, die unbekannten Zwischenwerte selbst wieder durch Quadratur nähern. $s$ Stufen $k_i$. $A$ strikt untere Dreiecksmatrix ⇒ explizit, sonst implizit.",
       "formeln": [
         "k_i=f\\Big(t_0+c_ih,\\ y_0+h\\sum_{j=1}^sa_{ij}k_j\\Big),\\qquad y_1=y_0+h\\sum_{i=1}^sb_ik_i",
@@ -267,6 +413,30 @@
         "seite": 401,
         "nummer": "Def. 9.4.13"
       },
+      "idee": "<p>Die Ordnung sagt, was Halbieren bringt: bei Ordnung $4$ wird der Fehler $16$-mal kleiner. Ob ein Tableau eine bestimmte Ordnung hat, muss man nicht messen, man kann es mit ein paar Summen nachrechnen. Es sind dieselben Tests wie in Woche 7: wird $1$ richtig integriert, wird $x$ richtig integriert, und so weiter.</p>",
+      "schritteTitel": "Ordnung eines Tableaus prüfen",
+      "schritte": [
+        {
+          "t": "Beispiel",
+          "h": "$c=(0,1)$, $b=(\\frac12,\\frac12)$, $a_{21}=1$."
+        },
+        {
+          "t": "Ordnung 1?",
+          "h": "$\\sum b_i=1$. Ja."
+        },
+        {
+          "t": "Ordnung 2?",
+          "h": "$\\sum b_ic_i=0+\\frac12=\\frac12$. Ja."
+        },
+        {
+          "t": "Ordnung 3?",
+          "h": "$\\sum b_ic_i^2=\\frac12$, nötig wäre $\\frac13$. Nein. Also Ordnung $2$."
+        },
+        {
+          "t": "Fehler umrechnen",
+          "h": "Fehler $1.6\\cdot10^{-3}$, zweimal halbieren, Ordnung $2$: durch $4$ und nochmals durch $4$, also $10^{-4}$."
+        }
+      ],
       "kern": "Ordnung $q$: lokaler Fehler $\\mathcal{O}(h^{q+1})$, globaler $\\mathcal{O}(h^q)$. Die Gewichte $b,c$ müssen eine Quadraturformel der Ordnung $\\ge q$ bilden; ab $q=3$ kommen Bedingungen an $A$ dazu.",
       "formeln": [
         "q\\ge1:\\ \\sum_ib_i=1\\qquad q\\ge2:\\ \\sum_ib_ic_i=\\tfrac12",
@@ -305,6 +475,17 @@
         "seite": 402,
         "nummer": "Abschnitt 9.4.2"
       },
+      "idee": "<p>Man nimmt ein Polynom und verlangt, dass es die Differentialgleichung an ein paar ausgewählten Stellen genau erfüllt. Dazwischen hofft man das Beste. Wählt man die Stellen geschickt (die Gauss-Knoten aus Woche 7), bekommt man wieder die doppelte Ordnung.</p>",
+      "schritte": [
+        {
+          "t": "Einfachster Fall: Gerade",
+          "h": "$u(t)=y_0+t\\cdot k$. Verlange die Gleichung an einer Stelle $c$: $k=f(c\\,h,\\ y_0+c\\,h\\,k)$."
+        },
+        {
+          "t": "Welche Stelle?",
+          "h": "$c=0$: expliziter Euler. $c=1$: impliziter Euler. $c=\\frac12$: implizite Mittelpunktsregel, und das ist der Gauss-Knoten, darum Ordnung $2$ statt $1$."
+        }
+      ],
       "kern": "Polynom $u$ vom Grad $s$ mit $u(t_0)=y_0$, das die ODE in $s$ Knoten $t_0+c_ih$ exakt erfüllt. Das ist ein implizites RK mit $a_{ij}=\\int_0^{c_i}\\ell_j$, $b_i=\\int_0^1\\ell_i$. Ordnung = Ordnung der Quadraturformel.",
       "fakten": [
         {
@@ -343,6 +524,30 @@
         "seite": 416,
         "nummer": "Code 9.5.12"
       },
+      "idee": "<p>Auf der Autobahn fährst du schnell, in der Kurve langsam. Ein guter Löser macht das auch: grosse Schritte, wo wenig passiert, kleine, wo viel passiert. Um zu wissen, wie schwierig es gerade ist, rechnet er jeden Schritt auf <b>zwei Arten</b> und vergleicht.</p>",
+      "grafik": {
+        "id": "schrittweite",
+        "frage": "<p>Die Lösung macht bei $t=1.5$ plötzlich einen steilen Anstieg. Wie reagiert die Schrittweite? Verschärfe die Toleranz.</p>",
+        "schau": "<p>$h$ bricht am Anstieg ein und erholt sich danach. Beim ersten Kontakt mit dem Anstieg werden Schritte verworfen und kleiner wiederholt.</p>"
+      },
+      "schritte": [
+        {
+          "t": "Zwei Ergebnisse vergleichen",
+          "h": "Euler: $0.80$, Trapez: $0.82$. Trapez ist genauer, also ist Euler um etwa $0.02$ falsch. Das ist die Schätzung EST."
+        },
+        {
+          "t": "Annehmen oder verwerfen",
+          "h": "Erlaubt ist TOL $=0.005$. $0.02$ ist zu viel: verwerfen."
+        },
+        {
+          "t": "Neue Schrittweite ausrechnen",
+          "h": "Der lokale Fehler von Euler geht wie $h^2$. Er muss $4$-mal kleiner werden, also $h$ halbieren. Die Formel sagt dasselbe: $(\\frac{0.005}{0.02})^{1/2}=\\frac12$."
+        },
+        {
+          "t": "War der Schritt gut",
+          "h": "geht man weiter und darf den nächsten Schritt grösser machen, höchstens verdoppeln."
+        }
+      ],
       "kern": "Zwei Verfahren der Ordnung $p$ und $p+1$ auf denselben Schritt anwenden, Differenz als Fehlerschätzer. Schritt akzeptieren, wenn $\\text{EST}\\le\\text{TOL}$, und die nächste Schrittweite aus dem Fehlermodell $\\text{EST}\\approx Ch^{p+1}$ bestimmen.",
       "formeln": [
         "\\text{EST}=\\|\\tilde\\Psi^hy_k-\\Psi^hy_k\\|,\\qquad h_{\\text{neu}}=h\\cdot\\min\\Big(2,\\max\\Big(\\tfrac12,\\big(\\tfrac{\\text{TOL}}{\\text{EST}}\\big)^{1/(p+1)}\\Big)\\Big)"
@@ -361,6 +566,7 @@
           "v": "eE + eTR, oder RK4 mit halber Schrittweite"
         }
       ],
+      "code": "import numpy as np\n\ndef adaptiv_euler_trapez(f, t, T, y, h=0.1, rtol=1e-4, atol=1e-6):\n    ts, ys = [t], [np.atleast_1d(y).astype(float)]\n    while t < T:\n        h = min(h, T - t)\n        y = ys[-1]; k1 = f(t, y); k2 = f(t + h, y + h*k1)\n        tief = y + h*k1                          # Ordnung 1\n        hoch = y + h/2*(k1 + k2)                 # Ordnung 2\n        est = np.linalg.norm(hoch - tief)\n        tol = max(atol, rtol*np.linalg.norm(y))\n        if est <= tol:                           # annehmen, mit dem besseren weiter\n            t = t + h; ts.append(t); ys.append(hoch)\n        fak = np.sqrt(tol/est) if est > 0 else 2 # Exponent 1/(p+1) mit p = 1\n        h *= min(2, max(0.5, 0.9*fak))\n        if h < 1e-14*max(1, abs(T)): raise RuntimeError('h zu klein')\n    return np.array(ts), np.array(ys)",
       "fallen": [
         "Exponent $1/p$ statt $1/(p+1)$: der Schätzer misst den <i>lokalen</i> Fehler."
       ],
@@ -383,6 +589,25 @@
         "seite": 418,
         "nummer": "Bem. 9.5.14"
       },
+      "idee": "<p>In der Praxis schreibt man selten ein eigenes Verfahren. <code>solve_ivp</code> macht alles, was du in dieser Woche gelernt hast: Runge-Kutta, Fehlerschätzung, Schrittweite. Du musst nur die rechte Seite $f(t,y)$ liefern und wissen, welche Methode passt.</p>",
+      "schritte": [
+        {
+          "t": "Rechte Seite",
+          "h": "Reihenfolge der Argumente: zuerst $t$, dann $y$. Rückgabe: so viele Zahlen, wie $y$ Komponenten hat."
+        },
+        {
+          "t": "Resultat",
+          "h": "<code>sol.t</code> sind die Zeiten, <code>sol.y[0]</code> ist der Verlauf der ersten Komponente."
+        },
+        {
+          "t": "Dauert es ewig?",
+          "h": "Dann ist das Problem vermutlich steif. <code>method='Radau'</code> ausprobieren."
+        },
+        {
+          "t": "Immer prüfen",
+          "h": "<code>sol.success</code>, und einmal mit $100$-mal kleinerer Toleranz rechnen. Ändert sich das Bild, war die erste Rechnung zu ungenau."
+        }
+      ],
       "kern": "Standardlöser mit automatischer Schrittweite. <code>RK45</code> für nicht steife Probleme; bei steifen (sehr verschiedene Zeitskalen, explizite Löser brauchen winzige Schritte) <code>Radau</code> oder <code>BDF</code>.",
       "fakten": [
         {
@@ -1183,5 +1408,56 @@
       "referenzPlot": "assets/ref/ce-w15-explosion.png"
     }
   ],
-  "moodleHinweis": "Zu den Differentialgleichungen liegt kein Moodle-Quiz vor. Alle Fragen sind eigene im Stil der Quizzes und der Probeprüfung. Die Plots sind gerechnet (<code>tools/make_exam_plots.py</code>)."
+  "moodleHinweis": "Zu den Differentialgleichungen liegt kein Moodle-Quiz vor. Alle Fragen sind eigene im Stil der Quizzes und der Probeprüfung. Die Plots sind gerechnet (<code>tools/make_exam_plots.py</code>).",
+  "auffrischung": [
+    {
+      "t": "Was ist eine Differentialgleichung?",
+      "h": "<p>Man kennt nicht die Funktion, sondern eine Regel für ihre Veränderung. «Der Kaffee kühlt umso schneller ab, je heisser er ist»: $\\dot T=-k(T-20)$. Dazu ein Startwert, etwa $T(0)=90$. Gesucht ist der Verlauf $T(t)$.</p><p>$\\dot y$ ist nur eine andere Schreibweise für $y'(t)$, die Ableitung nach der Zeit.</p>"
+    },
+    {
+      "t": "Die eine Lösung, die du kennen musst",
+      "h": "<p>$\\dot y=\\lambda y$ hat die Lösung $y(t)=y_0e^{\\lambda t}$, denn $e^{\\lambda t}$ abgeleitet ist $\\lambda e^{\\lambda t}$. Ist $\\lambda$ negativ, stirbt die Lösung aus, ist es positiv, wächst sie. An diesem Beispiel testet man jedes Verfahren.</p>"
+    },
+    {
+      "t": "Integral und Differentialgleichung",
+      "h": "<p>$y(t+h)=y(t)+\\int_t^{t+h}f(\\tau,y(\\tau))\\,d\\tau$: neuer Wert = alter Wert plus aufsummierte Änderung. Jedes Verfahren dieser Woche ist eine Quadraturformel (Woche 7) für dieses Integral. Die Schwierigkeit: im Integranden steht das unbekannte $y$ selbst.</p>"
+    }
+  ],
+  "aufgabenhilfe": [
+    {
+      "id": "ce-w15-pendel",
+      "karten": [
+        "w15-k1",
+        "w15-k4",
+        "w15-k5",
+        "w15-k6"
+      ],
+      "h": "<p>Erst das System erster Ordnung aufschreiben: $y=(\\alpha,\\dot\\alpha)$. Dann sind alle Verfahren dieselbe Schleife mit einer anderen Schrittzeile. Die Energie ist der Test: sie sollte konstant bleiben.</p>"
+    },
+    {
+      "id": "ce-w15-streuung",
+      "karten": [
+        "w15-k1",
+        "w15-k6",
+        "w15-k11"
+      ],
+      "h": "<p>Vier Komponenten: $(x,y,v_x,v_y)$. Die Kraft ist der negative Gradient von $U$. Leite $U$ nach $r$ ab und multipliziere mit $\\frac xr$ und $\\frac yr$.</p>"
+    },
+    {
+      "id": "ce-w15-logistisch",
+      "karten": [
+        "w15-k3",
+        "w15-k1"
+      ],
+      "h": "<p>Richtungsfeld: an jedem Gitterpunkt $(t,y)$ ein Pfeil $(1,f(t,y))$ mit <code>plt.quiver</code> oder <code>streamplot</code>. Normiere die Pfeile, sonst sieht man nur die steilen.</p>"
+    },
+    {
+      "id": "ce-w15-explosion",
+      "karten": [
+        "w15-k3",
+        "w15-k11"
+      ],
+      "h": "<p>Rechne vorher aus, wann es explodiert ($t=\\frac1{\\lambda y_0}$), und integriere nur bis kurz davor. Sonst macht der Löser winzige Schritte und gibt auf.</p>"
+    }
+  ]
 }

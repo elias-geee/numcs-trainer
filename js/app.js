@@ -2,6 +2,7 @@
    app.js — Router und Seiten
    Routen:  #/                      Übersicht
             #/woche/<n>/<tab>       tab: zusammenfassung | abfragen | moodle | code
+                                    Ein viertes Stück springt zu einem Thema: …/zusammenfassung/w3-k7
             #/wiederholen           falsch gelöste Aufgaben, wochenübergreifend
             #/fortschritt           Export / Import / Zurücksetzen
             #/pruefung              Probeprüfungen + Prüfungsfokus
@@ -339,6 +340,7 @@ const App = (() => {
     const schluessel = parts.slice(0, 2).join('/');
     if (!(alt === 'woche' && parts[0] === 'woche' && schluessel === letzteSeite)) window.scrollTo(0, 0);
     letzteSeite = schluessel;
+    if (parts[3]) document.getElementById(parts[3])?.scrollIntoView();
   }
 
   /* ---------------- Theme ---------------- */

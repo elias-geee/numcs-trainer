@@ -32,6 +32,21 @@
         "seite": 131,
         "nummer": "Def. 5.3.1"
       },
+      "idee": "<p>Man misst die Funktion an ein paar Stellen und bildet einen gewichteten Durchschnitt mal Breite. Jede Quadraturformel ist genau das. Sie unterscheiden sich nur darin, <b>wo</b> man misst (Knoten) und <b>wie viel</b> jede Messung zählt (Gewichte).</p>",
+      "schritte": [
+        {
+          "t": "Gewichte herleiten für Knoten $0$ und $1$",
+          "h": "Durch die zwei Werte geht die Gerade $f(0)(1-x)+f(1)x$. Integriert von $0$ bis $1$: $\\frac12f(0)+\\frac12f(1)$. Die Gewichte sind $\\frac12,\\frac12$: die Trapezregel."
+        },
+        {
+          "t": "Allgemein",
+          "h": "Das Gewicht ist das Integral des Lagrange-Polynoms («Schalters») zu diesem Knoten."
+        },
+        {
+          "t": "Schnelltest",
+          "h": "Für $f=1$ muss die Breite $b-a$ herauskommen. Also ist die Summe der Gewichte immer $b-a$."
+        }
+      ],
       "kern": "$Q(f)=\\sum_iw_if(c_i)$. Gewichte entstehen, indem man $f$ durch ein Interpolationspolynom ersetzt und dieses exakt integriert: $w_i=\\int_a^b\\ell_i$.",
       "formeln": [
         "\\int_a^bf(x)\\,dx\\approx\\sum_{i=1}^sw_if(c_i),\\qquad w_i=\\int_a^b\\ell_i(x)\\,dx"
@@ -57,6 +72,30 @@
         "seite": 136,
         "nummer": "Def. 5.3.8"
       },
+      "idee": "<p>Wie gut ist eine Formel? Man gibt ihr immer schwierigere Testfunktionen: $1$, dann $x$, dann $x^2$ und so weiter. Die Ordnung ist die Nummer der <b>ersten, an der sie scheitert</b>. Das ist praktisch, weil diese Zahl direkt sagt, wie schnell der Fehler beim Verfeinern fällt.</p>",
+      "schritteTitel": "Simpson auf [0, 1] testen",
+      "schritte": [
+        {
+          "t": "Die Formel",
+          "h": "$Q(f)=\\frac16\\big(f(0)+4f(\\frac12)+f(1)\\big)$"
+        },
+        {
+          "t": "$1$ und $x$",
+          "h": "$\\frac{1+4+1}6=1$. Richtig. $\\frac{0+2+1}6=\\frac12$. Richtig."
+        },
+        {
+          "t": "$x^2$ und $x^3$",
+          "h": "$\\frac{0+1+1}6=\\frac13$. Richtig. $\\frac{0+\\frac12+1}6=\\frac14$. Auch richtig, obwohl nur eine Parabel dahintersteckt."
+        },
+        {
+          "t": "$x^4$",
+          "h": "$\\frac{0+\\frac14+1}6=\\frac5{24}\\approx0.208$, richtig wäre $0.2$. Gescheitert bei $4$: Ordnung $4$."
+        },
+        {
+          "t": "Warum $x^3$ geschenkt ist",
+          "h": "Symmetrie. Um die Mitte herum ist $x^3$ ungerade: was links zu viel ist, ist rechts zu wenig."
+        }
+      ],
       "kern": "Ordnung $q$: exakt für alle Polynome vom Grad $\\le q-1$, nicht für Grad $q$. Testen mit Monomen. Symmetrische Formeln haben gerade Ordnung (eine Stufe gratis).",
       "fakten": [
         {
@@ -91,10 +130,26 @@
         "seite": 134,
         "nummer": "Abschnitt 5.3"
       },
+      "idee": "<p>Formeln stehen in Büchern immer für ein festes Intervall, meist $[-1,1]$. Für dein Intervall schiebst und streckst du die Knoten hinein. Weil das Intervall dann anders breit ist, müssen auch die Gewichte mit demselben Faktor gestreckt werden.</p>",
+      "schritte": [
+        {
+          "t": "Beispiel: Gauss mit 2 Knoten auf $[1,4]$",
+          "h": "Referenz: $\\hat c=\\pm0.5774$, $\\hat w=1,1$. Halbe Breite: $\\frac{4-1}2=1.5$."
+        },
+        {
+          "t": "Knoten",
+          "h": "$1+1.5(\\hat c+1)$: $1.634$ und $3.366$."
+        },
+        {
+          "t": "Gewichte",
+          "h": "$1.5\\cdot1=1.5$ je. Summe $3$, die Breite des Intervalls. Stimmt."
+        }
+      ],
       "kern": "Formeln werden auf einem Referenzintervall angegeben (meist $[-1,1]$). Affin abbilden, Gewichte mit der halben Intervalllänge skalieren.",
       "formeln": [
         "c_j=a+\\tfrac{b-a}{2}(\\hat c_j+1),\\qquad w_j=\\tfrac{b-a}{2}\\hat w_j"
       ],
+      "code": "import numpy as np\n\ndef auf_intervall(c, w, a, b):           # c, w auf [-1, 1]\n    h = 0.5 * (b - a)\n    return a + h*(c + 1), h*w\n\ndef zusammengesetzt(f, c, w, a, b, N):   # beliebige Regel auf N Teilintervallen\n    r = np.linspace(a, b, N + 1); h = 0.5 * np.diff(r)\n    x = r[:-1, None] + h[:, None]*(c + 1)        # Form (N, s)\n    return np.sum(h[:, None] * w * f(x))",
       "fallen": [
         "Gewichte nicht skaliert: Ergebnis um Faktor $\\frac{b-a}{2}$ falsch."
       ],
@@ -113,6 +168,21 @@
         "seite": 137,
         "nummer": "(5.4.1)"
       },
+      "idee": "<p>Drei einfache Ideen für die Fläche: ein Rechteck auf Höhe der Mitte (Mittelpunkt), ein Trapez durch die Randwerte, eine Parabel durch Rand und Mitte (Simpson).</p>",
+      "schritte": [
+        {
+          "t": "Alle drei für $\\int_0^1x^2dx=\\frac13$",
+          "h": "Mittelpunkt: $\\frac14$. Trapez: $\\frac12$. Simpson: $\\frac16(0+1+1)=\\frac13$."
+        },
+        {
+          "t": "Ein hübscher Zusammenhang",
+          "h": "Mittelpunkt liegt um $\\frac1{12}$ zu tief, Trapez um $\\frac16$ zu hoch, also doppelt so weit auf der anderen Seite. Darum hebt $\\frac{2M+T}3$ den Fehler auf. Das <i>ist</i> Simpson."
+        },
+        {
+          "t": "Warum nicht einfach mehr Punkte?",
+          "h": "Viele gleichmässige Knoten heisst Polynom hohen Grades, also Runge. Ab 9 Knoten werden Gewichte sogar negativ."
+        }
+      ],
       "kern": "Äquidistante Knoten. Mittelpunkt, Trapez, Simpson sind die wichtigsten. Hohe Grade sind unbrauchbar: negative Gewichte, Instabilität (Runge).",
       "formeln": [
         "Q^M=(b-a)f\\big(\\tfrac{a+b}2\\big),\\quad Q^T=\\tfrac{b-a}2\\big(f(a)+f(b)\\big),\\quad Q^S=\\tfrac{b-a}6\\big(f(a)+4f(\\tfrac{a+b}2)+f(b)\\big)"
@@ -132,6 +202,26 @@
         "seite": 140,
         "nummer": "Thm. 5.4.4"
       },
+      "idee": "<p>Statt einer komplizierten Regel über das ganze Intervall nimmt man eine einfache auf vielen kleinen Stücken. Dasselbe Prinzip wie bei der stückweisen Interpolation.</p>",
+      "grafik": {
+        "id": "quadratur",
+        "frage": "<p>Nimm $N=4$ und wechsle zwischen den Regeln. Wie stark wird der Fehler kleiner, wenn du $N$ verdoppelst? Probier danach $\\sqrt x$ und $e^{\\cos x}$: bei einer der beiden wird Simpson plötzlich schlecht, bei der anderen Trapez plötzlich phantastisch.</p>",
+        "schau": "<p>Trapez und Mittelpunkt: viermal kleiner. Simpson: sechzehnmal. Bei $\\sqrt x$ ist die Steigung bei $0$ unendlich, dort hilft keine höhere Ordnung. Bei $e^{\\cos x}$ über eine volle Periode ist Trapez nach wenigen Punkten auf 15 Stellen genau (siehe nächstes Thema).</p>"
+      },
+      "schritte": [
+        {
+          "t": "Warum geht eine Ordnung verloren?",
+          "h": "Pro Stück ist der Fehler $\\sim h^{q+1}$. Es gibt $N=\\frac{b-a}h$ Stücke. Zusammen $\\frac1h\\cdot h^{q+1}=h^q$."
+        },
+        {
+          "t": "Die Gewichte bei Trapez",
+          "h": "Innere Punkte gehören zu zwei Stücken und zählen ganz, Randpunkte nur zu einem und zählen halb: $h(\\frac12,1,1,\\dots,1,\\frac12)$."
+        },
+        {
+          "t": "Ordnung aus zwei Messungen",
+          "h": "Fehler $3.2\\cdot10^{-3}$ bei $N=10$ und $2.0\\cdot10^{-4}$ bei $N=20$. Faktor $16=2^4$: Ordnung $4$."
+        }
+      ],
       "kern": "Intervall in $N$ Stücke der Länge $h$ teilen, Formel der Ordnung $q$ auf jedem anwenden. Lokaler Fehler $\\mathcal{O}(h^{q+1})$, $N\\sim1/h$ Stücke: global $\\mathcal{O}(h^q)$.",
       "formeln": [
         "\\Big|\\int_a^bf-Q_h(f)\\Big|\\le C\\,h^q\\,\\|f^{(q)}\\|_\\infty"
@@ -163,6 +253,17 @@
         "seite": 143,
         "nummer": "Bsp. 5.4.8"
       },
+      "idee": "<p>Bei einer periodischen Funktion gibt es keinen Anfang und kein Ende. Die Fehler der einzelnen Trapeze heben sich rundherum auf: wo die Kurve nach oben gewölbt ist, liegt das Trapez drunter, wo sie nach unten gewölbt ist, drüber. Über eine volle Periode gleicht sich das fast perfekt aus.</p>",
+      "schritte": [
+        {
+          "t": "Genauer",
+          "h": "Trapez auf einer Periode ist der Mittelwert der $N$ Messwerte, also $\\frac1Nc_0$ der DFT. Falsch daran sind nur die Frequenzen $N,2N,\\dots$, die sich als Frequenz $0$ tarnen (Aliasing)."
+        },
+        {
+          "t": "Folge",
+          "h": "Bei glatten periodischen Funktionen sind diese hohen Koeffizienten winzig. Daher exponentielle Konvergenz mit der einfachsten Regel überhaupt."
+        }
+      ],
       "kern": "Für glatte <i>periodische</i> Integranden über eine volle Periode konvergiert die Trapezregel exponentiell. Grund: sie ist dort die DFT-Formel für $\\hat f(0)$, der Fehler ist Aliasing der hohen Fourier-Koeffizienten.",
       "abfrage": [
         {
@@ -179,6 +280,21 @@
         "seite": 144,
         "nummer": "Bem. 5.4.10"
       },
+      "idee": "<p>Das ist genau Richardson aus Woche 1, nur mit der Trapezregel statt dem Differenzenquotienten. Auch hier ist der Fehler $c\\,h^2+\\dots$ mit nur geraden Potenzen. Also wieder: zweimal rechnen, Fehler wegkombinieren.</p>",
+      "schritte": [
+        {
+          "t": "Beispiel $\\int_0^1x^2dx$",
+          "h": "Trapez mit $h=1$: $0.5$. Mit $h=\\frac12$: $\\frac12(0+2\\cdot\\frac14+1)\\cdot\\frac12=0.375$."
+        },
+        {
+          "t": "Kombinieren",
+          "h": "$\\frac{4\\cdot0.375-0.5}3=\\frac13$. Exakt. Und es ist dieselbe Zahl wie bei Simpson."
+        },
+        {
+          "t": "Alte Werte wiederverwenden",
+          "h": "Beim Halbieren fallen die alten Gitterpunkte mit jedem zweiten neuen zusammen. Man muss $f$ nur an den neuen Punkten auswerten."
+        }
+      ],
       "kern": "Richardson-Extrapolation der Trapezregel: Fehlerentwicklung in geraden Potenzen von $h$, also dasselbe Tableau wie in Woche 1.",
       "formeln": [
         "R_{\\ell,k}=\\frac{4^kR_{\\ell,k-1}-R_{\\ell-1,k-1}}{4^k-1}"
@@ -189,6 +305,7 @@
           "v": "Ordnung $2k+2$"
         }
       ],
+      "code": "import numpy as np\n\ndef romberg(f, a, b, L=6):\n    R = np.zeros((L, L)); h = b - a\n    R[0, 0] = h/2 * (f(a) + f(b))\n    for l in range(1, L):\n        h /= 2\n        neu = a + h*np.arange(1, 2**l, 2)            # nur die neuen Punkte\n        R[l, 0] = R[l-1, 0]/2 + h*np.sum(f(neu))\n        for k in range(1, l + 1):\n            R[l, k] = (4**k*R[l, k-1] - R[l-1, k-1]) / (4**k - 1)\n    return R[-1, -1]",
       "abfrage": [
         {
           "f": "Welche Formel ist $R_{1,1}$?",
@@ -204,6 +321,26 @@
         "seite": 152,
         "nummer": "Thm. 5.5.2"
       },
+      "idee": "<p>Bisher waren die Messstellen festgelegt, und man hat nur die Gewichte angepasst. Gauss fragt: was, wenn ich mir auch die <b>Stellen</b> aussuchen darf? Dann hat man bei $s$ Knoten doppelt so viele freie Zahlen und kann doppelt so viele Bedingungen erfüllen. Das gibt doppelte Ordnung für dieselbe Arbeit.</p>",
+      "grafik": {
+        "id": "gauss2",
+        "frage": "<p>Zwei Knoten bei $\\pm c$, beide mit Gewicht $1$. Bei $c=1$ ist es die Trapezregel. Schieb $c$ nach innen, bis der Balken bei $k=2$ verschwindet. Was passiert dabei mit den Flächen links?</p>",
+        "schau": "<p>Bei $c=\\frac1{\\sqrt3}\\approx0.577$ werden die Flächen über und unter der Achse gleich gross: das Integral des Knotenpolynoms ist null. Auf einen Schlag springt die Ordnung von $2$ auf $4$.</p>"
+      },
+      "schritte": [
+        {
+          "t": "Die Bedingung aufschreiben",
+          "h": "$Q(f)=f(-c)+f(c)$ auf $[-1,1]$. $1$: $2=2$, stimmt. $x$: $0=0$, stimmt. $x^2$: $2c^2$ soll $\\frac23$ sein."
+        },
+        {
+          "t": "Lösen",
+          "h": "$c^2=\\frac13$, also $c=\\frac1{\\sqrt3}$. $x^3$ stimmt wegen der Symmetrie von selbst. Ordnung $4$ mit nur zwei Auswertungen, Simpson braucht drei."
+        },
+        {
+          "t": "Warum nicht noch mehr?",
+          "h": "Das Polynom $(x-c_1)^2(x-c_2)^2$ ist überall $\\ge0$, hat also ein positives Integral. Die Formel sieht aber nur seine Nullstellen und liefert $0$. Grad $2s$ ist immer zu viel."
+        }
+      ],
       "kern": "Mit $s$ Knoten ist Ordnung $2s$ das Maximum. Es wird genau erreicht, wenn die Knoten die Nullstellen des Legendre-Polynoms $P_s$ sind. Alle Gewichte sind positiv, daher stabil.",
       "fakten": [
         {
@@ -258,6 +395,25 @@
         "seite": 152,
         "nummer": "Thm. 5.5.1, Thm. 5.5.3"
       },
+      "idee": "<p>Für zwei Knoten konnte man die besten Stellen ausrechnen. Für viele braucht man ein Prinzip. Es lautet: das Knotenpolynom $M$ muss <b>senkrecht</b> auf allen einfacheren Polynomen stehen. Was das bringt, sieht man mit Division mit Rest.</p>",
+      "schritte": [
+        {
+          "t": "Division mit Rest",
+          "h": "Jedes Polynom $f$ vom Grad $\\le2s-1$ lässt sich schreiben als $f=M\\cdot q+r$, mit $q$ und $r$ vom Grad $\\le s-1$. Wie $17=5\\cdot3+2$."
+        },
+        {
+          "t": "Was die Formel sieht",
+          "h": "An den Knoten ist $M=0$. Die Formel bekommt also nur $r$ zu sehen, und $r$ integriert sie exakt."
+        },
+        {
+          "t": "Was das Integral sieht",
+          "h": "$\\int f=\\int Mq+\\int r$. Steht $M$ senkrecht auf allen $q$, ist $\\int Mq=0$. Dann stimmen beide überein. Genau das verlangt man."
+        },
+        {
+          "t": "Solche Polynome bauen",
+          "h": "Mit Gram-Schmidt: starte mit $1$. $x$ ist auf $[-1,1]$ schon senkrecht dazu. Von $x^2$ den Anteil in Richtung $1$ abziehen: $x^2-\\frac13$. Nullstellen $\\pm\\frac1{\\sqrt3}$. Da sind sie wieder."
+        }
+      ],
       "kern": "Warum ausgerechnet Nullstellen von Legendre-Polynomen? Eine Formel mit $s$ Knoten hat genau dann Ordnung $s+m$, wenn das Knotenpolynom $M$ senkrecht auf allen Polynomen vom Grad $\\le m-1$ steht. Für $m=s$ muss $M$ also das orthogonale Polynom $p_s$ sein. Man baut diese Polynome mit Gram-Schmidt, und weil $\\langle xf,g\\rangle=\\langle f,xg\\rangle$ gilt, bleiben nur drei Terme übrig.",
       "formeln": [
         "M(t)=\\prod_{i=1}^s(t-c_i),\\qquad\\langle f,g\\rangle=\\int_a^bf\\,g\\,w\\,dx",
@@ -299,6 +455,21 @@
         "seite": 162,
         "nummer": "Abb. 5.5.25"
       },
+      "idee": "<p>Manchmal hat der Integrand einen hässlichen Teil, den man genau kennt, etwa $\\frac1{\\sqrt{1-x^2}}$ mit unendlichen Werten am Rand. Statt sich daran die Zähne auszubeissen, baut man ihn <b>in die Gewichte ein</b>. Die Formel muss dann nur noch mit dem harmlosen Rest fertigwerden.</p>",
+      "schritte": [
+        {
+          "t": "Zerlegen",
+          "h": "$\\int_{-1}^1\\frac{x^2}{\\sqrt{1-x^2}}dx$: hässlicher Teil $\\omega=\\frac1{\\sqrt{1-x^2}}$, Rest $f=x^2$."
+        },
+        {
+          "t": "Passende Regel",
+          "h": "Gauss-Chebyshev mit $2$ Knoten: $c=\\pm\\frac1{\\sqrt2}$, Gewichte je $\\frac\\pi2$."
+        },
+        {
+          "t": "Rechnen",
+          "h": "$\\frac\\pi2\\cdot\\frac12+\\frac\\pi2\\cdot\\frac12=\\frac\\pi2$. Exakt, mit zwei Auswertungen. Und $\\omega$ musste man nirgends einsetzen."
+        }
+      ],
       "kern": "Steckt im Integranden ein bekannter, unangenehmer Faktor $\\omega$ (Randsingularität, unendliches Intervall), zieht man ihn in die Gewichte. Knoten sind dann die Nullstellen der zu $\\omega$ gehörenden orthogonalen Polynome. Ordnung wieder $2s$, gemessen am glatten Rest $f$.",
       "formeln": [
         "\\int_a^bf(x)\\,\\omega(x)\\,dx\\approx\\sum_{i=1}^sb_i\\,f(c_i)"
@@ -352,6 +523,17 @@
         "seite": 154,
         "nummer": "Bem. 5.5.7"
       },
+      "idee": "<p>Gauss benutzt nie die Randpunkte. Manchmal braucht man sie aber, zum Beispiel wenn der Endwert eines Intervalls der Anfang des nächsten ist (Differentialgleichungen, Woche 15). Jeder Knoten, den man festnagelt, kostet eine Freiheit und damit eine Ordnung.</p>",
+      "schritte": [
+        {
+          "t": "Merkhilfe",
+          "h": "$0$ feste Knoten: Gauss, $2s$. $1$ fester: Radau, $2s-1$. $2$ feste: Lobatto, $2s-2$."
+        },
+        {
+          "t": "Probe mit Simpson",
+          "h": "Drei Knoten, beide Ränder dabei: Lobatto mit $s=3$, Ordnung $2\\cdot3-2=4$. Stimmt."
+        }
+      ],
       "kern": "Fixiert man Randpunkte als Knoten, verliert man pro festem Knoten eine Ordnung. Lobatto (beide Ränder) ist Grundlage vieler ODE-Löser, Radau (ein Rand) ebenso (Woche 15).",
       "fakten": [
         {
@@ -382,6 +564,7 @@
         "seite": 159,
         "nummer": "Code 5.5.19"
       },
+      "idee": "<p>Nimm Chebyshev-Punkte, lege das Interpolationspolynom hindurch und integriere es. Das ist bequem, weil man bei doppelt so vielen Punkten die alten behalten kann. So lässt sich der Fehler billig schätzen: einmal mit $n$, einmal mit $2n$ rechnen und vergleichen.</p>",
       "kern": "Chebyshev-Abszissen als Knoten, Gewichte über FFT/DCT. Ordnung nur $n+1$, konvergiert aber für glatte $f$ fast so schnell wie Gauss und die Knoten sind geschachtelt (bei Verdopplung wiederverwendbar).",
       "abfrage": [
         {
@@ -398,6 +581,26 @@
         "seite": 164,
         "nummer": "Code 5.6.2"
       },
+      "idee": "<p>Wo die Funktion langweilig ist, reichen wenige Punkte. Wo sie eine schmale Spitze hat, braucht man viele. Ein adaptives Verfahren findet das selbst heraus: es rechnet jedes Stück auf zwei Arten, und wo die beiden nicht übereinstimmen, schaut es genauer hin.</p>",
+      "grafik": {
+        "id": "adaptiv",
+        "frage": "<p>Verkleinere die Toleranz Schritt für Schritt. Wo entstehen neue Intervalle?</p>",
+        "schau": "<p>Fast nur an der Spitze bei $0.35$. Ein gleichmässiges Gitter müsste überall so fein sein wie dort.</p>"
+      },
+      "schritte": [
+        {
+          "t": "Fehler schätzen, ohne die Lösung zu kennen",
+          "h": "Rechne das Stück mit Trapez und mit Simpson. Simpson ist viel genauer, also ist die Differenz ungefähr der Fehler von Trapez."
+        },
+        {
+          "t": "Entscheiden",
+          "h": "Summe aller Schätzungen unter der Toleranz? Fertig. Sonst das schlimmste Stück halbieren und wiederholen."
+        },
+        {
+          "t": "Dieselbe Idee nochmal",
+          "h": "In Woche 15 steuert genau dieser Trick die Schrittweite beim Lösen von Differentialgleichungen."
+        }
+      ],
       "kern": "Fehler pro Intervall schätzen (zwei Formeln verschiedener Ordnung vergleichen), Intervalle mit grossem Fehler halbieren, bis die Gesamttoleranz erreicht ist. Gut bei lokalen Spitzen oder Singularitäten.",
       "fakten": [
         {
@@ -409,6 +612,7 @@
           "v": "<code>scipy.integrate.quad</code>"
         }
       ],
+      "code": "import numpy as np\n\ndef adaptiv(f, a, b, tol=1e-6):\n    def stueck(a, b):\n        m = 0.5*(a + b); h = b - a\n        T = h/2*(f(a) + f(b)); S = h/6*(f(a) + 4*f(m) + f(b))\n        return abs(S - T), a, b, S\n    I = [stueck(a, b)]\n    while sum(s[0] for s in I) > tol:\n        s = max(I); I.remove(s)                  # Stueck mit dem groessten Fehler\n        _, a, b, _ = s; m = 0.5*(a + b)\n        I += [stueck(a, m), stueck(m, b)]\n    return sum(s[3] for s in I)",
       "bibliothek": "import numpy as np\nimport sympy\nfrom scipy.integrate import quad\nI, err = quad(lambda x: np.exp(-x**2), 0, np.inf)     # adaptiv, auch bis unendlich\nx = sympy.symbols('x')\nexakt = sympy.integrate(sympy.exp(-x**2), (x, 0, sympy.oo))   # sqrt(pi)/2\nfloat(exakt)                                          # als Zahl",
       "abfrage": [
         {
@@ -1274,6 +1478,49 @@
         "pruefcode": "\nimport numpy as np\nfrom scipy.integrate import quad as _quad\n\n# --- (1) Q: gewichtete Summe, exakt bis Grad 9, nicht bis 10 ---\ndef exakt_m11(m):\n    return 0.0 if m % 2 else 2.0 / (m + 1)\nfor m in range(10):\n    f = (lambda mm: (lambda s: np.asarray(s, dtype=float) ** mm))(m)\n    assert abs(float(Q(f, nodes, weights)) - exakt_m11(m)) < 1e-9, \\\n        f'die 5-Punkt-Regel muss x^{m} exakt integrieren'\nassert abs(float(Q(lambda s: np.asarray(s, dtype=float)**10, nodes, weights))\n           - exakt_m11(10)) > 1e-9, 'x^10 darf nicht mehr exakt sein'\nassert abs(float(Q(lambda s: np.ones_like(np.asarray(s, dtype=float)), nodes, weights))\n           - 2.0) < 1e-10, 'Q(1) muss die Intervalllaenge 2 ergeben'\n\n# --- (2) die ermittelte Ordnung ---\nassert k == 10, (f'die Ordnung der Regel ist 10 (5-Punkt-Gauss-Legendre: exakt bis '\n                 f'Grad 2n-1 = 9), bestimmt wurde {k}')\n\n# --- (3) composite_Q: Skalierung und Exaktheit ---\nassert abs(float(composite_Q(lambda s: np.ones_like(np.asarray(s, dtype=float)),\n                             1.0, 4.0, 7, nodes, weights)) - 3.0) < 1e-10, \\\n    'composite_Q muss fuer f = 1 auf [1,4] genau 3 liefern'\nfor m in range(10):\n    f = (lambda mm: (lambda s: np.asarray(s, dtype=float) ** mm))(m)\n    soll = (3.0**(m+1) - 0.0) / (m + 1)\n    for N in (1, 3, 8):\n        got = float(composite_Q(f, 0.0, 3.0, N, nodes, weights))\n        assert abs(got - soll) < 1e-7 * max(1.0, abs(soll)), \\\n            f'composite_Q muss x^{m} auf [0,3] mit N={N} exakt integrieren'\n\n# --- (4) die Stammfunktionen: F' = f, numerisch geprueft ---\ne = 1e-6\nfor F, f, name, punkte in ((F1, f1, 'F1', [0.3, 1.0, 2.5]),\n                           (F2, f2, 'F2', [0.3, 1.0, 2.5])):\n    for xp in punkte:\n        num = (float(F(xp + e)) - float(F(xp - e))) / (2*e)\n        assert abs(num - float(f(xp))) < 1e-6 * max(1.0, abs(float(f(xp)))), \\\n            f\"{name}'({xp}) = {num:.8f} stimmt nicht mit f({xp}) = {float(f(xp)):.8f} ueberein\"\n\n# --- (5) die Integralwerte gegen scipy.integrate.quad ---\nq1 = _quad(f1, 0.0, 3.0)[0]\nq2 = _quad(f2, 0.0, 3.0)[0]\nassert abs(I1 - q1) < 1e-9, f'I1 = {I1:.12f} weicht von quad = {q1:.12f} ab'\nassert abs(I2 - q2) < 1e-9, f'I2 = {I2:.12f} weicht von quad = {q2:.12f} ab'\n\n# --- (6) die Konvergenzraten ---\n# f1 ist analytisch auf [0,3] -> die volle Ordnung 10 schlaegt durch, bis der\n# Fehler in die Maschinengenauigkeit laeuft (deshalb die Maske).\nassert 8.0 < conv1 < 12.0, \\\n    (f'fuer das analytische f1 wird eine Rate nahe der Ordnung 10 erwartet, '\n     f'gemessen {conv1:.2f} — wurden die ausgereizten Werte maskiert?')\n# f2 = 0.03*x^(2/3) hat bei x=0 eine Singularitaet in der Ableitung: die Rate\n# bricht auf 5/3 ein, unabhaengig von der Ordnung der Regel.\nassert 1.5 < conv2 < 1.85, \\\n    f'fuer f2 = 0.03 x^(2/3) wird die Rate 5/3 = 1.667 erwartet, gemessen {conv2:.3f}'\nassert conv1 > 4.0 * conv2, \\\n    'die Glattheit des Integranden, nicht die Regel, bestimmt die Rate — f1 muss ' \\\n    'deutlich schneller konvergieren als f2'\n"
       },
       "referenzPlot": "assets/ref/ce-w7-unbekannteqf.png"
+    }
+  ],
+  "auffrischung": [
+    {
+      "t": "Was ist ein Integral nochmal?",
+      "h": "<p>Die Fläche unter der Kurve, mit Vorzeichen. Für Polynome kannst du es exakt: $\\int_0^1x^k\\,dx=\\frac1{k+1}$. Für die meisten Funktionen, etwa $e^{-x^2}$, gibt es keine Formel. Dann braucht man diese Woche.</p>"
+    },
+    {
+      "t": "Was heisst «eine Formel ist exakt für Grad 2»?",
+      "h": "<p>Setzt man irgendein Polynom vom Grad höchstens $2$ ein, kommt genau das richtige Integral heraus. Weil Integral und Formel beide linear sind, genügt es, $1$, $x$ und $x^2$ zu testen.</p>"
+    },
+    {
+      "t": "Senkrechte Funktionen",
+      "h": "<p>Zwei Vektoren sind senkrecht, wenn $\\sum a_ib_i=0$. Für Funktionen nimmt man statt der Summe das Integral: $f\\perp g$, wenn $\\int fg=0$. Beispiel auf $[-1,1]$: $\\int x\\cdot1\\,dx=0$, also ist $x$ senkrecht auf der konstanten Funktion. Alles, was du über rechte Winkel weisst, gilt weiter.</p>"
+    }
+  ],
+  "aufgabenhilfe": [
+    {
+      "id": "ce-w7-gausslegendre",
+      "karten": [
+        "w7-k5",
+        "w7-k8",
+        "w7-k3"
+      ],
+      "h": "<p>Drei Regeln sind reine Summen über ein Gitter. Bei Gauss musst du zusätzlich jedes Teilintervall auf $[-1,1]$ abbilden. Kontrolle für jede Regel: $f=1$ muss die Länge $b-a$ liefern. Erwartete Steigungen im Plot: $-2,-2,-4,-2s$.</p>"
+    },
+    {
+      "id": "ce-w7-radau",
+      "karten": [
+        "w7-k9",
+        "w7-k12",
+        "w7-k8"
+      ],
+      "h": "<p>Ein Knoten ist fix am Rand, die anderen sind Nullstellen eines Jacobi-Polynoms: <code>scipy.special.roots_jacobi(s-1, 0, 1)</code> oder mit vertauschten Parametern, je nach Seite. Dann die Gewichte durch $(1\\pm x)$ teilen. Test: Summe der Gewichte $2$ und exakt bis Grad $2s-2$.</p>"
+    },
+    {
+      "id": "ce-w7-unbekannteqf",
+      "karten": [
+        "w7-k2",
+        "w7-k3",
+        "w7-k5"
+      ],
+      "h": "<p>Schleife über $k$: $\\sum w_ic_i^k$ mit $\\int_{-1}^1x^kdx$ vergleichen. Das erste $k$, das nicht stimmt, ist die Ordnung. Danach die Formel auf jedes Teilintervall verschieben und summieren.</p>"
     }
   ]
 }

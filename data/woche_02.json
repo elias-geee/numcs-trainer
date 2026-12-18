@@ -31,6 +31,26 @@
         "seite": 21,
         "nummer": "Def. 1.2.1"
       },
+      "idee": "<p>Ob ein Programm auf deinem Laptop $3$ oder $5$ Sekunden braucht, ist meist egal. Wichtig ist, was bei zehnmal so grossen Daten passiert: braucht es zehnmal so lang oder tausendmal? Das sagt die <b>Komplexität</b>.</p>",
+      "grafik": {
+        "id": "aufwand",
+        "frage": "<p>Ein Computer schafft eine Milliarde Operationen pro Sekunde. Wie lange braucht er für $n=10^5$, wenn der Algorithmus $n^2$ Operationen braucht? Und bei $n^3$?</p>",
+        "schau": "<p>$n^2=10^{10}$, also $10$ Sekunden. $n^3=10^{15}$, also rund $12$ Tage. Derselbe Unterschied entscheidet, ob man eine Matrixstruktur ausnutzt oder nicht.</p>"
+      },
+      "schritte": [
+        {
+          "t": "Schleifen zählen",
+          "h": "Eine Schleife über $n$: $\\mathcal{O}(n)$. Zwei ineinander: $\\mathcal{O}(n^2)$. Drei: $\\mathcal{O}(n^3)$."
+        },
+        {
+          "t": "Matrixprodukte",
+          "h": "Jeder Eintrag von $AB$ ist ein Skalarprodukt der Länge $n$, kostet also $n$. Es gibt $n^2$ Einträge. Zusammen $n^3$."
+        },
+        {
+          "t": "Nacheinander heisst addieren",
+          "h": "Erst $n^3$, dann $n^2$ Operationen: für grosses $n$ ist das praktisch $n^3$. Nur der grösste Teil zählt."
+        }
+      ],
       "kern": "Rechenaufwand = Anzahl elementarer Operationen (+, −, ·, /). Asymptotische Komplexität = wie der Aufwand im schlimmsten Fall für $n\\to\\infty$ wächst. Auf moderner Hardware ist die Laufzeit nur grob proportional dazu (Speicherzugriffe, Vektorisierung).",
       "fakten": [
         {
@@ -61,6 +81,17 @@
         "seite": 22,
         "nummer": "Def. 1.2.3"
       },
+      "idee": "<p>Landau-Notation wirft alles weg, was bei grossen Zahlen keine Rolle spielt: feste Faktoren und kleinere Terme. Aus $3n^2+50n+1000$ wird $\\mathcal{O}(n^2)$.</p><p>Achtung, derselbe Buchstabe wird in zwei Richtungen gebraucht. Bei <b>Kosten</b> wächst $n$, und ein kleiner Exponent ist gut. Bei <b>Fehlern</b> schrumpft $h$, und ein grosser Exponent ist gut.</p>",
+      "schritte": [
+        {
+          "t": "Verdoppeln als Test",
+          "h": "Verdopple $n$ und miss die Zeit. Faktor $2$ heisst $\\mathcal{O}(n)$, Faktor $4$ heisst $\\mathcal{O}(n^2)$, Faktor $8$ heisst $\\mathcal{O}(n^3)$, denn $2^q$ ist der Faktor."
+        },
+        {
+          "t": "Aus zwei Messungen den Exponenten",
+          "h": "$T(1000)=0.2$ s und $T(4000)=3.2$ s. Faktor $16$ bei vierfachem $n$: $4^q=16$, also $q=2$. Allgemein $q=\\frac{\\log(T_2/T_1)}{\\log(n_2/n_1)}$. Dieselbe Formel gibt dir später die Konvergenzordnung aus zwei Fehlern."
+        }
+      ],
       "kern": "$F(n)=\\mathcal{O}(G(n))$, wenn $F(n)\\le C\\,G(n)$ für alle grossen $n$. Formal eine obere Schranke, in Komplexitätsangaben aber scharf gemeint. Bei Fehlern schreibt man $\\mathcal{O}(h^p)$ für $h\\to0$: dort ist <i>grosses</i> $p$ gut.",
       "formeln": [
         "F(n)=\\mathcal{O}(G(n))\\iff \\exists C,n_*:\\ F(n)\\le C\\,G(n)\\ \\ \\forall n\\ge n_*"
@@ -86,6 +117,17 @@
         "seite": 31,
         "nummer": "Bem. 1.3.3"
       },
+      "idee": "<p>$Ax$ kann man auf zwei Arten lesen. «Zeile mal Spalte» ist gut zum Ausrechnen. Zum <i>Verstehen</i> ist die andere besser: $x$ ist ein <b>Mischrezept</b>. Nimm $x_1$ Portionen der ersten Spalte, $x_2$ der zweiten, und mische.</p>",
+      "schritte": [
+        {
+          "t": "Beispiel",
+          "h": "$\\begin{bmatrix}1&2\\\\3&4\\end{bmatrix}\\begin{bmatrix}5\\\\6\\end{bmatrix}=5\\begin{bmatrix}1\\\\3\\end{bmatrix}+6\\begin{bmatrix}2\\\\4\\end{bmatrix}=\\begin{bmatrix}17\\\\39\\end{bmatrix}$"
+        },
+        {
+          "t": "Was man daraus sofort sieht",
+          "h": "$Ax$ kann nur Vektoren erreichen, die sich aus den Spalten mischen lassen. Das ist das <b>Bild</b> von $A$. $Ax=b$ ist genau dann lösbar, wenn $b$ im Bild liegt. In Woche 12 liegt $b$ daneben, und man sucht den nächsten Punkt."
+        }
+      ],
       "kern": "$\\mathbf{A}\\mathbf{x}$ ist eine Linearkombination der Spalten von $\\mathbf{A}$. Multiplikation von links wirkt auf Zeilen, von rechts auf Spalten. Ein Produkt erhöht den Rang nie.",
       "formeln": [
         "\\mathbf{A}\\mathbf{x}=\\sum_j x_j\\,\\mathbf{A}_{:,j},\\qquad \\operatorname{rank}(\\mathbf{A}\\mathbf{B})\\le\\min(\\operatorname{rank}\\mathbf{A},\\operatorname{rank}\\mathbf{B})"
@@ -115,6 +157,12 @@
         "seite": 34,
         "nummer": "Bsp. 1.3.9"
       },
+      "idee": "<p>Eine Diagonalmatrix macht nichts als Skalieren. Von links angewandt bekommt jede <b>Zeile</b> ihren Faktor, von rechts jede <b>Spalte</b>. Dafür ein volles Matrixprodukt zu rechnen heisst, fast nur mit Nullen zu multiplizieren.</p>",
+      "grafik": {
+        "id": "diagonal",
+        "frage": "<p>$d=(1,10,100)$. Welche Einträge von $A$ werden bei $DA$ mit $100$ multipliziert: die letzte Zeile oder die letzte Spalte?</p>",
+        "schau": "<p>Die letzte Zeile. Eselsbrücke: Faktor <b>l</b>inks wirkt auf Ze<b>il</b>en, weil bei «Zeile mal Spalte» die Zeilen vom linken Faktor kommen.</p>"
+      },
       "kern": "$\\mathbf{D}\\mathbf{A}$ skaliert die <i>Zeilen</i> von $\\mathbf{A}$, $\\mathbf{A}\\mathbf{D}$ die <i>Spalten</i>. Mit Broadcasting kostet das $\\mathcal{O}(n^2)$ statt $\\mathcal{O}(n^3)$ und braucht keine $n\\times n$-Matrix $\\mathbf{D}$.",
       "code": "import numpy as np\nDA = d[:, None] * A      # Zeilen skalieren  = np.diag(d) @ A\nAD = A * d[None, :]      # Spalten skalieren = A @ np.diag(d)",
       "fallen": [
@@ -136,6 +184,25 @@
         "seite": 38,
         "nummer": "Bsp. 1.3.17"
       },
+      "idee": "<p>Bei $a\\cdot b\\cdot x$ darf man klammern, wie man will, das Ergebnis ist gleich. Der Aufwand aber nicht. Es ist wie beim Rechnen mit $1000\\cdot37\\cdot0.001$: wer geschickt gruppiert, ist sofort fertig.</p>",
+      "schritte": [
+        {
+          "t": "Falsch herum",
+          "h": "$(ab^T)x$: zuerst entsteht eine $n\\times n$-Tabelle mit allen Produkten $a_ib_j$. Bei $n=10^5$ sind das $10^{10}$ Zahlen, also $80$ GB."
+        },
+        {
+          "t": "Richtig herum",
+          "h": "$a(b^Tx)$: $b^Tx$ ist eine einzige Zahl. Die multipliziert man mit $a$. Zusammen $3n$ Operationen."
+        },
+        {
+          "t": "Kleines Beispiel",
+          "h": "$a=(1,2)$, $b=(3,4)$, $x=(5,6)$. $b^Tx=15+24=39$. $a\\cdot39=(39,78)$. Fertig, ohne Matrix."
+        },
+        {
+          "t": "Regel",
+          "h": "Immer so klammern, dass möglichst früh ein Vektor oder eine Zahl entsteht."
+        }
+      ],
       "kern": "$(\\mathbf{a}\\mathbf{b}^T)\\mathbf{x}$ baut eine $n\\times n$-Matrix, $\\mathbf{a}(\\mathbf{b}^T\\mathbf{x})$ nur ein Skalarprodukt. Gleiches Ergebnis, $\\mathcal{O}(n)$ statt $\\mathcal{O}(n^2)$. Für Rang $p$: $\\mathbf{A}(\\mathbf{B}^T\\mathbf{x})$ kostet $\\mathcal{O}(np)$.",
       "code": "import numpy as np\ny = a * (b @ x)          # statt np.outer(a, b) @ x\ny = A @ (B.T @ x)        # Rang p, statt (A @ B.T) @ x",
       "abfrage": [
@@ -153,6 +220,25 @@
         "seite": 38,
         "nummer": "Bsp. 1.3.19"
       },
+      "idee": "<p>Ohne <code>triu</code> wäre es einfach: umklammern wie im vorigen Thema. Das Dreieck stört, weil jede Zeile nur über einen Teil der $j$ summiert. Schreibt man die Summen untereinander, sieht man: jede enthält die vorige plus einen Term. Man muss also nicht jedes Mal neu anfangen.</p>",
+      "schritte": [
+        {
+          "t": "Fall $p=1$, $n=3$ ausschreiben",
+          "h": "$$\\begin{aligned}y_1&=a_1(b_1x_1+b_2x_2+b_3x_3)\\\\y_2&=a_2(b_2x_2+b_3x_3)\\\\y_3&=a_3(b_3x_3)\\end{aligned}$$ In den Klammern stehen Summen <b>von hinten</b>."
+        },
+        {
+          "t": "Mit Zahlen",
+          "h": "$b\\odot x=(1,2,3)$. Von hinten aufsummiert: $3$, $3+2=5$, $5+1=6$. In richtiger Reihenfolge: $(6,5,3)$. Mal $a$, fertig."
+        },
+        {
+          "t": "In NumPy",
+          "h": "<code>np.cumsum</code> summiert von vorne. Also umdrehen, summieren, zurückdrehen: <code>np.cumsum(z[::-1])[::-1]</code>."
+        },
+        {
+          "t": "Fall $p>1$",
+          "h": "$AB^T$ ist eine Summe von $p$ Rang-1-Matrizen, eine pro Spalte. Dieselbe Rechnung für jede Spalte, dann über die Spalten addieren: daher <code>axis=0</code> beim <code>cumsum</code> und <code>axis=1</code> beim <code>sum</code>."
+        }
+      ],
       "kern": "$\\operatorname{triu}(\\mathbf{A}\\mathbf{B}^T)\\mathbf{x}$ zerfällt in $p$ Rang-1-Summanden. Für jeden gilt: $\\operatorname{triu}(\\mathbf{a}\\mathbf{b}^T)\\mathbf{x}=\\mathbf{a}\\odot\\big(\\text{Teilsummen von hinten von } \\mathbf{b}\\odot\\mathbf{x}\\big)$.",
       "formeln": [
         "\\big[\\operatorname{triu}(\\mathbf{a}\\mathbf{b}^T)\\mathbf{x}\\big]_i=a_i\\sum_{j\\ge i}b_jx_j"
@@ -177,6 +263,25 @@
         "seite": 40,
         "nummer": "Def. 1.3.21"
       },
+      "idee": "<p>$A\\otimes B$ ist eine Matrix aus lauter skalierten Kopien von $B$. Sie wird sehr schnell riesig, obwohl sie nur die Information von $A$ und $B$ enthält. Also rechnet man mit den beiden kleinen Matrizen und baut die grosse nie.</p>",
+      "schritte": [
+        {
+          "t": "Klein anschauen",
+          "h": "$\\begin{bmatrix}1&2\\\\0&3\\end{bmatrix}\\otimes B=\\begin{bmatrix}1B&2B\\\\0&3B\\end{bmatrix}$. Jeder Eintrag von $A$ wird zu einem Block."
+        },
+        {
+          "t": "$x$ zerlegen",
+          "h": "$x$ passt blockweise dazu: $x=(x^{(1)},x^{(2)})$. Oben kommt heraus: $1\\cdot Bx^{(1)}+2\\cdot Bx^{(2)}$. Es werden also immer dieselben Vektoren $Bx^{(j)}$ gebraucht, nur verschieden gemischt."
+        },
+        {
+          "t": "Zwei Schritte statt einer Riesenmatrix",
+          "h": "Schreib die Blöcke von $x$ als Zeilen einer Matrix $X$. Erst $B$ auf jede Zeile anwenden: $XB^T$. Dann mit $A$ mischen: $A(XB^T)$."
+        },
+        {
+          "t": "Was es spart",
+          "h": "Für $n\\times n$-Blöcke: $n^4$ Operationen mit der grossen Matrix, zwei Produkte zu je $n^3$ auf diesem Weg. Bei $n=100$ ist das ein Faktor $50$."
+        }
+      ],
       "kern": "$\\mathbf{A}\\otimes\\mathbf{B}$ ersetzt jeden Eintrag $a_{ij}$ durch den Block $a_{ij}\\mathbf{B}$. Nie aufbauen: $\\mathbf{x}$ als Matrix $\\mathbf{X}$ umformen, dann $\\mathbf{A}\\mathbf{X}\\mathbf{B}^T$ rechnen und wieder flachklopfen.",
       "formeln": [
         "(\\mathbf{A}\\otimes\\mathbf{B})\\,\\operatorname{vec}(\\mathbf{X})=\\operatorname{vec}(\\mathbf{A}\\mathbf{X}\\mathbf{B}^T)\\quad(\\text{zeilenweises vec})"
@@ -207,6 +312,7 @@
         "seite": 36,
         "nummer": "Code 1.3.13"
       },
+      "idee": "<p>Dein Computer macht nebenher immer noch anderes. Das kann eine Messung nur verlängern, nie verkürzen. Darum ist das Minimum aus mehreren Läufen die ehrlichste Zahl.</p>",
       "kern": "Laufzeit misst man mehrfach und nimmt das <b>Minimum</b>: Ausreisser entstehen durch andere Prozesse, nie durch einen zu schnellen Lauf. Darstellung im log-log-Plot gegen $n$.",
       "code": "import timeit\nt = min(timeit.repeat(lambda: f(x), number=1, repeat=7))",
       "abfrage": [
@@ -224,6 +330,17 @@
         "seite": 34,
         "nummer": "Bem. 1.3.8"
       },
+      "idee": "<p>Die Vandermonde-Matrix ist einfach eine Tabelle: Zeile $i$ gehört zum Punkt $x_i$, Spalte $j$ zur Potenz $j$. Sie kommt überall vor, wo man Polynome an Daten anpasst.</p>",
+      "schritte": [
+        {
+          "t": "Beispiel",
+          "h": "$x=(2,3)$, drei Spalten: $\\begin{bmatrix}1&2&4\\\\1&3&9\\end{bmatrix}$. Erste Spalte $x^0$, dann $x^1$, dann $x^2$."
+        },
+        {
+          "t": "Wozu",
+          "h": "$V\\alpha$ rechnet das Polynom $\\alpha_0+\\alpha_1x+\\alpha_2x^2$ an allen Punkten auf einmal aus. $V\\alpha=y$ zu lösen heisst also: finde das Polynom durch die Daten."
+        }
+      ],
       "kern": "Spalten der Vandermonde-Matrix sind Potenzen $x_i^j$. Statt Doppelschleife: Broadcasting <code>x[:,None]**np.arange(n)</code> oder kumulatives Produkt. Allgemeine Regel: Python-Schleifen durch Array-Operationen ersetzen.",
       "code": "import numpy as np\nV = x[:, None] ** np.arange(n)          # V[i, j] = x_i^j\nV = np.vander(x, n, increasing=True)    # dasselbe",
       "fallen": [
@@ -778,6 +895,52 @@
         "typ": "werte",
         "pruefcode": "import numpy as np\n\n# --- (a) rechteckig und aequidistant, wie im Original ---\nmq, nq = 7, 5\nt = np.linspace(0.0, 1.0, mq)          # die Funktionen lesen t als globale Groesse\nref = np.vander(t, nq, increasing=True)   # unabhaengig nachgerechnet\n\nZd = np.asarray(dirZ(np.ones((mq, nq))))\nZi = np.asarray(indirZ(np.ones((mq, nq))))\n\nassert Zd.shape == (mq, nq), f'dirZ liefert die Form {Zd.shape} statt {(mq, nq)}'\nassert Zi.shape == (mq, nq), f'indirZ liefert die Form {Zi.shape} statt {(mq, nq)}'\nassert np.allclose(Zd, ref), 'dirZ muss die Vandermonde-Matrix Z[i,j] = t_i**j liefern'\nassert np.allclose(Zi, ref), 'indirZ muss dieselbe Vandermonde-Matrix liefern'\nassert np.allclose(Zd, Zi), 'beide Konstruktionen muessen uebereinstimmen'\nassert np.allclose(Zd[:, 0], 1.0), 'die erste Spalte ist t**0, also lauter Einsen'\nassert not np.allclose(Zd[:, 1], 1.0), 'die zweite Spalte ist t selbst, nicht konstant 1'\n\n# --- (b) andere, nicht aequidistante Stuetzstellen und mehr Spalten als Zeilen ---\nt = np.array([0.3, 1.2, 2.0, 0.7, 1.5, 0.4])\nmq, nq = 6, 9\nref2 = np.vander(t, nq, increasing=True)\nassert np.allclose(np.asarray(dirZ(np.ones((mq, nq)))), ref2), 'dirZ: zweite Stuetzstellenmenge'\nassert np.allclose(np.asarray(indirZ(np.ones((mq, nq)))), ref2), 'indirZ: zweite Stuetzstellenmenge'\n\n# --- (c) die Rekursion muss wirklich spaltenweise fortschreiten ---\nZc = np.asarray(indirZ(np.ones((mq, nq))))\nfor j in range(1, nq):\n    assert np.allclose(Zc[:, j], Zc[:, j - 1] * t), f'Spalte {j} entsteht nicht aus Spalte {j - 1}'\n"
       }
+    }
+  ],
+  "auffrischung": [
+    {
+      "t": "Matrix mal Vektor von Hand",
+      "h": "<p>Zeile mal Spalte: $\\begin{bmatrix}1&2\\\\3&4\\end{bmatrix}\\begin{bmatrix}5\\\\6\\end{bmatrix}=\\begin{bmatrix}1\\cdot5+2\\cdot6\\\\3\\cdot5+4\\cdot6\\end{bmatrix}=\\begin{bmatrix}17\\\\39\\end{bmatrix}$. Für eine $n\\times n$-Matrix sind das $n$ Zeilen mit je $n$ Multiplikationen, also $n^2$.</p>"
+    },
+    {
+      "t": "Was ist der Rang?",
+      "h": "<p>Wie viele Spalten wirklich etwas Neues beitragen. Bei $\\begin{bmatrix}1&2\\\\3&6\\end{bmatrix}$ ist die zweite Spalte doppelt so gross wie die erste. Nur eine Richtung, also Rang $1$. So eine Matrix ist immer Spalte mal Zeile: $\\begin{bmatrix}1\\\\3\\end{bmatrix}\\begin{bmatrix}1&2\\end{bmatrix}$.</p>"
+    },
+    {
+      "t": "Broadcasting in NumPy",
+      "h": "<p>Passen zwei Arrays nicht zusammen, dehnt NumPy Achsen der Länge $1$ aus. Formen werden von <b>hinten</b> verglichen.</p><p><code>(3,3) * (3,)</code>: der Vektor wird als Zeile gelesen und auf jede Zeile angewandt, also bekommt jede <i>Spalte</i> ihren Faktor. <code>(3,3) * (3,1)</code>: eine stehende Spalte, also bekommt jede <i>Zeile</i> ihren Faktor. Aus <code>(3,)</code> wird <code>(3,1)</code> mit <code>d[:, None]</code>.</p>"
+    }
+  ],
+  "aufgabenhilfe": [
+    {
+      "id": "ce-w2-diagonal",
+      "karten": [
+        "w2-k4",
+        "w2-k8"
+      ],
+      "h": "<p>Schreib zuerst auf Papier eine $2\\times2$-Matrix und multipliziere von links mit $\\operatorname{diag}(2,10)$. Du siehst: ganze Zeilen werden skaliert. Im Code brauchst du nur die Diagonale als stehende Spalte.</p>"
+    },
+    {
+      "id": "ce-w2-kronecker",
+      "karten": [
+        "w2-k7"
+      ],
+      "h": "<p>Alles hängt an der richtigen Form beim <code>reshape</code>: Zeilen = Spalten von $A$, Spalten = Spalten von $B$. Prüf das mit kleinen, <i>verschieden grossen</i> $A$ und $B$ gegen <code>np.kron(A, B) @ x</code>. Mit quadratischen Matrizen fällt ein Dreher nicht auf.</p>"
+    },
+    {
+      "id": "ce-w2-lowrank",
+      "karten": [
+        "w2-k6",
+        "w2-k5"
+      ],
+      "h": "<p>Löse zuerst den Fall $p=1$ mit Vektoren, dann verallgemeinere. Teste mit $n=4$ gegen <code>np.triu(A @ B.T) @ x</code>.</p>"
+    },
+    {
+      "id": "ce-w2-vandermonde",
+      "karten": [
+        "w2-k9"
+      ],
+      "h": "<p>Direkt: Spaltenvektor hoch Zeilenvektor, Broadcasting macht den Rest. Indirekt: Spalte $j$ ist Spalte $j-1$ mal $t$.</p>"
     }
   ]
 }

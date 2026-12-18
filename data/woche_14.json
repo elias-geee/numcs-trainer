@@ -32,6 +32,7 @@
         "seite": 363,
         "nummer": "Abschnitt 8.3"
       },
+      "idee": "<p>Ein Netz ist eine Kette einfacher Schritte: mischen (Matrix), verschieben (Bias), verbiegen (Aktivierung), und wieder von vorn. Aus vielen kleinen Biegungen entsteht eine komplizierte Kurve.</p>",
       "kern": "Schicht $j$: affine Abbildung mit Gewichtsmatrix $W^{(j)}$ und Bias $b^{(j)}$, danach komponentenweise Aktivierung $\\sigma$. Die letzte Schicht ist meist linear. Tiefe = Anzahl verdeckter Schichten.",
       "formeln": [
         "a^{(j)}=W^{(j)}z^{(j-1)}+b^{(j)},\\qquad z^{(j)}=\\sigma(a^{(j)}),\\qquad \\hat y=a^{(K+1)}"
@@ -126,6 +127,7 @@
         "seite": 366,
         "nummer": "(8.3.9)"
       },
+      "idee": "<p>Frage: wenn ich an <i>diesem</i> Gewicht drehe, wie ändert sich das Ergebnis? Die Kettenregel beantwortet das für alle Gewichte auf einmal, wenn man hinten beim Fehler beginnt und sich nach vorne durcharbeitet. So wird jedes Zwischenergebnis nur einmal berechnet.</p>",
       "kern": "Kettenregel von hinten: Fehlerterm $\\delta^{(j)}=\\partial J/\\partial a^{(j)}$ mit der transponierten Gewichtsmatrix zurückgeben und mit $\\sigma'$ komponentenweise multiplizieren. Daraus folgen alle Gradienten.",
       "formeln": [
         "\\delta^{(K+1)}=\\hat y-y,\\qquad \\delta^{(j)}=\\big(W^{(j+1)T}\\delta^{(j+1)}\\big)\\odot\\sigma'(a^{(j)})",

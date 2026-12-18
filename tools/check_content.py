@@ -22,6 +22,8 @@ die man sonst nur im Browser sieht:
   9. Probeprüfungen enthalten keinen Stoff, der nicht prüfungsrelevant ist
      (dünne Gitter, neuronale Netze)
  10. Codeblöcke der Karten sind gültiges Python mit vollständigen Importen
+ 11. Erklärungen: jede Grafik-id gibt es in js/grafiken-*.js, jede Aufgabe und
+     jede Karte, auf die «Von der Theorie zu den Aufgaben» zeigt, existiert
 
 Aufruf:
     python3 tools/check_content.py
@@ -56,6 +58,8 @@ HTML_FIELDS = {
     # Spickzettel und Prüfungen
     "kern", "kurzueberblick", "musterloesung", "f", "a", "k", "v", "html",
     "untertitel", "fokus",
+    # Erklärungen der Karten, Vorwissen, Brücke zu den Aufgaben
+    "idee", "t", "h", "frage", "schau", "schritteTitel",
 }
 HTML_LISTS = {"optionen", "formeln", "fallen", "pruefungsfokus", "kriterien", "auswahl"}
 
@@ -64,9 +68,10 @@ ALLOWED = {
              "material", "moodleHinweis", "aufgabenUebersicht",
              "zusammenfassung", "moodle", "codeexpert",
              "kurzueberblick", "vergleich", "pruefungsfokus", "aufschrieb",
-             "pruefungsrelevant"},
+             "pruefungsrelevant", "auffrischung", "aufgabenhilfe"},
     "zus": {"id", "titel", "ref", "text", "formeln", "merke",
-            "kern", "fakten", "code", "bibliothek", "fallen", "abfrage", "pruefungsrelevant"},
+            "kern", "fakten", "code", "bibliothek", "fallen", "abfrage", "pruefungsrelevant",
+            "idee", "grafik", "schritte", "schritteTitel"},
     "moodle": {"id", "quelle", "typ", "thema", "frageHtml", "hinweisOriginal",
                "optionen", "loesung", "felder", "loesungsStatus",
                "damaligeAuswahl", "erklaerung", "skriptRef",
@@ -243,6 +248,43 @@ def check_code(w: str, code: str) -> None:
         fail(w, f"{name} wird benutzt, aber nicht importiert")
 
 
+GRAFIKEN = {m for f in (ROOT / "js").glob("grafiken-*.js")
+            for m in re.findall(r"^  K\.(\w+) = \{", f.read_text(encoding="utf-8"), re.M)}
+KARTEN = {z["id"]: z["titel"] for f in DATA.glob("woche_*.json")
+          for z in json.loads(f.read_text(encoding="utf-8")).get("zusammenfassung", [])}
+
+
+def check_erklaerung(name: str, week: dict) -> None:
+    """Grafiken, Schritte, Vorwissen und die Brücke zu den Aufgaben."""
+    for z in week.get("zusammenfassung", []):
+        w, g = f"{name}/{z['id']}", z.get("grafik")
+        if g is not None:
+            if set(g) - {"opt"} != {"id", "frage", "schau"}:
+                fail(w, "grafik braucht id, frage und schau (opt ist freiwillig)")
+            if g.get("id") not in GRAFIKEN:
+                fail(w, f"unbekannte Grafik {g.get('id')!r}")
+        for s in z.get("schritte") or []:
+            if set(s) != {"t", "h"}:
+                fail(w, "jeder Schritt braucht genau die Schlüssel t und h")
+    for s in week.get("auffrischung") or []:
+        if set(s) != {"t", "h"}:
+            fail(name, "auffrischung: jeder Eintrag braucht genau t und h")
+    aufgaben = {t["id"] for t in week.get("codeexpert", [])}
+    hilfen = [a["id"] for a in week.get("aufgabenhilfe") or []]
+    if set(hilfen) != aufgaben or len(hilfen) != len(aufgaben):
+        fail(name, f"aufgabenhilfe passt nicht zu den Aufgaben: {sorted(aufgaben ^ set(hilfen))}")
+    for a in week.get("aufgabenhilfe") or []:
+        for k in a["karten"]:
+            # eigene Woche: nur die id; andere Woche: {id, woche, titel}
+            id_ = k if isinstance(k, str) else k["id"]
+            if id_ not in KARTEN:
+                fail(f"{name}/{a['id']}", f"Karte {id_} gibt es nicht")
+            elif isinstance(k, str) != id_.startswith(f"w{week['woche']}-"):
+                fail(f"{name}/{a['id']}", f"Karte {id_}: Form passt nicht zur Woche")
+            elif not isinstance(k, str) and k["titel"] != KARTEN[id_]:
+                fail(f"{name}/{a['id']}", f"Titel von {id_} ist veraltet")
+
+
 def check_week(path: Path, seen: dict) -> None:
     global checked
     week = json.loads(path.read_text(encoding="utf-8"))
@@ -252,6 +294,7 @@ def check_week(path: Path, seen: dict) -> None:
     keys(path.name, week, ALLOWED["week"])
     walk_html(week, path.name)
     rng = page_range(week)
+    check_erklaerung(path.name, week)
 
     for z in week.get("zusammenfassung", []):
         w = f"{path.name}/{z.get('id')}"
