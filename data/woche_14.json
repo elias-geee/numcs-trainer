@@ -110,7 +110,7 @@
         "nummer": "Bsp. 8.3.3"
       },
       "kern": "Eingabe Schicht für Schicht durchreichen und alle $a^{(j)}$ und $z^{(j)}$ <i>speichern</i>, denn der Rückwärtsdurchlauf braucht sie.",
-      "code": "z = [t]; a = []\nfor W, b in zip(Ws[:-1], bs[:-1]):\n    a.append(W @ z[-1] + b); z.append(np.tanh(a[-1]))\ny_hat = Ws[-1] @ z[-1] + bs[-1]",
+      "code": "import numpy as np\nz = [t]; a = []\nfor W, b in zip(Ws[:-1], bs[:-1]):\n    a.append(W @ z[-1] + b); z.append(np.tanh(a[-1]))\ny_hat = Ws[-1] @ z[-1] + bs[-1]",
       "abfrage": [
         {
           "f": "Welche Grössen muss der Vorwärtsdurchlauf speichern?",
@@ -175,7 +175,7 @@
           "v": "genauer bei kleinen Netzen"
         }
       ],
-      "code": "res = scipy.optimize.minimize(J, theta0, jac=gradJ, method='BFGS')",
+      "code": "import scipy.optimize\nres = scipy.optimize.minimize(J, theta0, jac=gradJ, method='BFGS')",
       "abfrage": [
         {
           "f": "Was bringt die Batch-Verarbeitung?",

@@ -120,7 +120,7 @@
       "formeln": [
         "x_1=\\frac{-b-\\operatorname{sign}(b)\\sqrt{b^2-4c}}{2},\\qquad x_2=\\frac{c}{x_1}"
       ],
-      "code": "def stabzeros(b, c):\n    D = np.sqrt(b**2 - 4*c)\n    x1 = (-b - np.sign(b)*D) / 2   # gleiche Vorzeichen: keine Auslöschung\n    return x1, c / x1              # Vieta",
+      "code": "import numpy as np\n\ndef stabzeros(b, c):\n    D = np.sqrt(b**2 - 4*c)\n    x1 = (-b - np.sign(b)*D) / 2   # gleiche Vorzeichen: keine Auslöschung\n    return x1, c / x1              # Vieta",
       "abfrage": [
         {
           "f": "Welche der beiden Nullstellen von $x^2-10^8x+1$ wird mit der Schulformel falsch und warum?",
@@ -201,7 +201,8 @@
           "v": "$f$ analytisch und reell auf $\\mathbb{R}$, im Code nur komplex-taugliche Funktionen (kein <code>abs</code>)"
         }
       ],
-      "code": "df = np.imag(f(x + 1j*h)) / h    # h = 1e-20 ist erlaubt",
+      "code": "import numpy as np\ndf = np.imag(f(x + 1j*h)) / h    # h = 1e-20 ist erlaubt",
+      "bibliothek": "import sympy\nx = sympy.symbols('x')\nausdruck = sympy.exp(x) * sympy.sin(x)\ndf = sympy.lambdify(x, sympy.diff(ausdruck, x))   # exakte Ableitung als NumPy-Funktion",
       "fallen": [
         "<code>np.real</code> statt <code>np.imag</code>; durch $ih$ statt $h$ teilen."
       ],

@@ -260,6 +260,9 @@ body[data-route="kurs"] .main { max-width: 1120px; }
 .fakten > div { display: grid; grid-template-columns: minmax(120px, 30%) 1fr; gap: 18px; padding: 9px 0; border-top: 2px solid var(--flaeche-2); }
 .fakten dt { font-weight: 650; }
 .fakten dd { margin: 0; min-width: 0; }
+/* Überschrift über Codeblöcken: «Von Hand» / «Mit Library» */
+.code-titel { font-size: 16px; color: var(--text-2); margin: 20px 0 8px; }
+.code-titel + pre.code { margin-top: 0; }
 .fallen { background: var(--err-bg); border-radius: 18px; padding: 16px 20px 10px; margin: 18px 0; font-size: 17px; }
 .fallen h3 { color: var(--err); margin-bottom: 8px; }
 .weiter { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; background: var(--flaeche); border-radius: 22px; padding: 20px 24px; margin-bottom: 18px; }

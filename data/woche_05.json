@@ -162,7 +162,7 @@
           "v": "Koeffizienten mal $2\\pi ik$"
         }
       ],
-      "code": "N = len(y)\ngamma = np.fft.fftshift(np.fft.fft(y)) / N     # gamma_{-N/2} .. gamma_{N/2-1}\nk = np.arange(-N//2, N//2)\np = lambda t: np.real(np.exp(2j*np.pi*np.outer(t, k)) @ gamma)\ndp = lambda t: np.real(np.exp(2j*np.pi*np.outer(t, k)) @ (2j*np.pi*k*gamma))",
+      "code": "import numpy as np\nN = len(y)\ngamma = np.fft.fftshift(np.fft.fft(y)) / N     # gamma_{-N/2} .. gamma_{N/2-1}\nk = np.arange(-N//2, N//2)\np = lambda t: np.real(np.exp(2j*np.pi*np.outer(t, k)) @ gamma)\ndp = lambda t: np.real(np.exp(2j*np.pi*np.outer(t, k)) @ (2j*np.pi*k*gamma))",
       "fallen": [
         "Faktor $\\frac1N$ vergessen.",
         "Ohne <code>fftshift</code> stehen hohe Indizes für negative Frequenzen, Ableitung wird falsch."
@@ -337,7 +337,8 @@
           "v": "$\\mathcal{O}(N\\log N)$ statt $\\mathcal{O}(N^2)$ bei <code>np.convolve</code>"
         }
       ],
-      "code": "L = len(a) + len(b) - 1                  # fft(a, L) fuellt mit Nullen auf\nc = np.fft.ifft(np.fft.fft(a, L) * np.fft.fft(b, L)).real",
+      "code": "import numpy as np\nL = len(a) + len(b) - 1                  # fft(a, L) fuellt mit Nullen auf\nc = np.fft.ifft(np.fft.fft(a, L) * np.fft.fft(b, L)).real",
+      "bibliothek": "import numpy as np\nfrom scipy.signal import fftconvolve\nc = fftconvolve(a, b)          # linear, fuellt selber auf\nc = np.convolve(a, b)          # linear, direkt in O(N^2)",
       "fallen": [
         "<code>ifft(fft(a) * fft(b))</code> ohne Auffüllen ist die zyklische Faltung, nicht <code>np.convolve(a, b)</code>.",
         "Nicht verwechseln: hier kommen die Nullen ans <i>Ende</i> der Daten. Beim Zero-Padding zum feineren Auswerten kommen sie in die <i>Mitte</i> der Koeffizienten."
@@ -379,7 +380,7 @@
           "v": "$f(t)*\\overline{f(-t)}$ hat die Fourier-Koeffizienten $|\\hat f_k|^2$: das Energiespektrum ist die Autokorrelation im Frequenzbereich"
         }
       ],
-      "code": "c = np.fft.rfft(y)                       # reell: nur k = 0..N/2\nP = np.abs(c)**2 / len(y)\nf = np.fft.rfftfreq(len(y), d=T/len(y))  # in Hz\nautokorr = np.fft.ifft(np.abs(np.fft.fft(y))**2).real   # zyklisch",
+      "code": "import numpy as np\nc = np.fft.rfft(y)                       # reell: nur k = 0..N/2\nP = np.abs(c)**2 / len(y)\nf = np.fft.rfftfreq(len(y), d=T/len(y))  # in Hz\nautokorr = np.fft.ifft(np.abs(np.fft.fft(y))**2).real   # zyklisch",
       "fallen": [
         "Bei reellen Daten gibt es jede Spitze doppelt, bei $k$ und $N-k$. Nur die erste Hälfte ansehen."
       ],

@@ -116,7 +116,7 @@
         "nummer": "Bsp. 1.3.9"
       },
       "kern": "$\\mathbf{D}\\mathbf{A}$ skaliert die <i>Zeilen</i> von $\\mathbf{A}$, $\\mathbf{A}\\mathbf{D}$ die <i>Spalten</i>. Mit Broadcasting kostet das $\\mathcal{O}(n^2)$ statt $\\mathcal{O}(n^3)$ und braucht keine $n\\times n$-Matrix $\\mathbf{D}$.",
-      "code": "DA = d[:, None] * A      # Zeilen skalieren  = np.diag(d) @ A\nAD = A * d[None, :]      # Spalten skalieren = A @ np.diag(d)",
+      "code": "import numpy as np\nDA = d[:, None] * A      # Zeilen skalieren  = np.diag(d) @ A\nAD = A * d[None, :]      # Spalten skalieren = A @ np.diag(d)",
       "fallen": [
         "<code>d*A</code> (ohne <code>[:,None]</code>) skaliert die Spalten, nicht die Zeilen.",
         "<code>np.diag(d) @ A</code> ist richtig, aber $\\mathcal{O}(n^3)$ und $\\mathcal{O}(n^2)$ Speicher für Nullen."
@@ -137,7 +137,7 @@
         "nummer": "Bsp. 1.3.17"
       },
       "kern": "$(\\mathbf{a}\\mathbf{b}^T)\\mathbf{x}$ baut eine $n\\times n$-Matrix, $\\mathbf{a}(\\mathbf{b}^T\\mathbf{x})$ nur ein Skalarprodukt. Gleiches Ergebnis, $\\mathcal{O}(n)$ statt $\\mathcal{O}(n^2)$. Für Rang $p$: $\\mathbf{A}(\\mathbf{B}^T\\mathbf{x})$ kostet $\\mathcal{O}(np)$.",
-      "code": "y = a * (b @ x)          # statt np.outer(a, b) @ x\ny = A @ (B.T @ x)        # Rang p, statt (A @ B.T) @ x",
+      "code": "import numpy as np\ny = a * (b @ x)          # statt np.outer(a, b) @ x\ny = A @ (B.T @ x)        # Rang p, statt (A @ B.T) @ x",
       "abfrage": [
         {
           "f": "Welche Klammerung von $\\mathbf{A}\\mathbf{B}^T\\mathbf{x}$ ist günstiger für $\\mathbf{A},\\mathbf{B}\\in\\mathbb{R}^{n\\times p}$, $p\\ll n$?",
@@ -157,7 +157,7 @@
       "formeln": [
         "\\big[\\operatorname{triu}(\\mathbf{a}\\mathbf{b}^T)\\mathbf{x}\\big]_i=a_i\\sum_{j\\ge i}b_jx_j"
       ],
-      "code": "y = np.sum(A * np.cumsum((B * x[:, None])[::-1], axis=0)[::-1], axis=1)",
+      "code": "import numpy as np\ny = np.sum(A * np.cumsum((B * x[:, None])[::-1], axis=0)[::-1], axis=1)",
       "fallen": [
         "<code>cumsum</code> ohne doppeltes Umdrehen summiert $j\\le i$ (unterer Teil).",
         "Falsche Achse: <code>axis=0</code> summiert über die Zeilen, gebraucht ist die Summe über $\\ell=1..p$."
@@ -188,6 +188,7 @@
         }
       ],
       "code": "X = x.reshape(n, k)          # n = Spalten von A, k = Spalten von B\ny = (A @ X @ B.T).ravel()    # O(n^3) statt O(n^4) für n x n",
+      "bibliothek": "import numpy as np\ny = np.kron(A, B) @ x          # nur zur Kontrolle bei kleinem n",
       "fallen": [
         "<code>B @ X @ A.T</code> oder <code>reshape(k, n)</code>: falsche Reihenfolge, gleiche Form, falsches Ergebnis."
       ],
@@ -224,7 +225,7 @@
         "nummer": "Bem. 1.3.8"
       },
       "kern": "Spalten der Vandermonde-Matrix sind Potenzen $x_i^j$. Statt Doppelschleife: Broadcasting <code>x[:,None]**np.arange(n)</code> oder kumulatives Produkt. Allgemeine Regel: Python-Schleifen durch Array-Operationen ersetzen.",
-      "code": "V = x[:, None] ** np.arange(n)          # V[i, j] = x_i^j\nV = np.vander(x, n, increasing=True)    # dasselbe",
+      "code": "import numpy as np\nV = x[:, None] ** np.arange(n)          # V[i, j] = x_i^j\nV = np.vander(x, n, increasing=True)    # dasselbe",
       "fallen": [
         "<code>np.vander</code> ohne <code>increasing=True</code> liefert absteigende Potenzen (wie <code>polyfit</code>)."
       ],

@@ -132,7 +132,8 @@ Checker meckert, wenn beide auseinanderlaufen.
   "kern": "Zwei, drei kurze Sätze. Mathe als $…$.",
   "formeln": ["T_n(x)=\\cos(n\\arccos x)"],   // wird als $$…$$ gerendert
   "fakten":  [{ "k": "Nullstellen", "v": "$\\cos\\frac{(2k+1)\\pi}{2n}$" }],
-  "code":    "x = np.cos(…)",                 // optional
+  "code":    "import numpy as np\nx = np.cos(…)", // optional, mit Importen
+  "bibliothek": "from scipy.…",                // optional: fertiger Aufruf, erscheint als «Mit Library»
   "fallen":  ["Typische Fehler"],              // optional
   "abfrage": [{ "f": "Frage?", "a": "Antwort" }]
 }

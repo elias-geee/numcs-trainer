@@ -65,7 +65,8 @@
       "formeln": [
         "p(x)=\\big(\\dots((\\alpha_nx+\\alpha_{n-1})x+\\alpha_{n-2})x+\\dots\\big)x+\\alpha_0"
       ],
-      "code": "def horner(p, x):        # p absteigend wie bei np.polyval\n    y = p[0]\n    for c in p[1:]:\n        y = y * x + c\n    return y",
+      "code": "import numpy as np\n\ndef horner(p, x):        # p absteigend wie bei np.polyval\n    y = p[0]\n    for c in p[1:]:\n        y = y * x + c\n    return y",
+      "bibliothek": "import numpy as np\ny = np.polyval(p, x)           # p absteigend, rechnet mit Horner\np = np.polyfit(xk, yk, n)      # Interpolation, wenn len(xk) == n + 1",
       "abfrage": [
         {
           "f": "Wie viele Multiplikationen braucht Horner für Grad $n$?",
@@ -175,6 +176,7 @@
           "v": "$\\sum_i\\ell_i\\equiv1$ (interpoliert die Konstante 1)"
         }
       ],
+      "bibliothek": "import sympy\nx = sympy.symbols('x')\np = sympy.interpolate([(0, 1), (1, 3), (2, 2)], x)   # exakt: -3*x**2/2 + 7*x/2 + 1\nkoeff = sympy.Poly(p, x).all_coeffs()                # absteigend",
       "abfrage": [
         {
           "f": "Berechne $\\ell_0(3)$ für die Knoten $1,2,4,7$.",
@@ -205,7 +207,8 @@
           "v": "Differentialgleichung nur in den Knoten verlangen: wird zu einem Gleichungssystem für $y_i=u(x_i)$ (Spektralmethode)"
         }
       ],
-      "code": "def barycentric_weights(x):\n    n = len(x)\n    lam = np.ones(n)\n    for k in range(n):\n        lam[k] = 1 / np.prod(x[k] - np.delete(x, k))\n    return lam\n\ndef interp_barycentric(x, y, lam, xx):\n    diff = xx[:, None] - x[None, :]          # (N, n+1)\n    with np.errstate(divide='ignore', invalid='ignore'):\n        w = lam / diff\n        p = (w @ y) / w.sum(axis=1)\n    hit = np.isclose(diff, 0)                # Auswertung genau im Knoten\n    p[hit.any(axis=1)] = y[hit.argmax(axis=1)][hit.any(axis=1)]\n    return p",
+      "code": "import numpy as np\n\ndef barycentric_weights(x):\n    n = len(x)\n    lam = np.ones(n)\n    for k in range(n):\n        lam[k] = 1 / np.prod(x[k] - np.delete(x, k))\n    return lam\n\ndef interp_barycentric(x, y, lam, xx):\n    diff = xx[:, None] - x[None, :]          # (N, n+1)\n    with np.errstate(divide='ignore', invalid='ignore'):\n        w = lam / diff\n        p = (w @ y) / w.sum(axis=1)\n    hit = np.isclose(diff, 0)                # Auswertung genau im Knoten\n    p[hit.any(axis=1)] = y[hit.argmax(axis=1)][hit.any(axis=1)]\n    return p",
+      "bibliothek": "from scipy.interpolate import BarycentricInterpolator\np = BarycentricInterpolator(x, y)\nyy = p(xx)                     # behandelt die Knoten selber richtig\np.add_xi(x_neu, y_neu)         # Punkte dazu, ohne von vorne zu rechnen",
       "fallen": [
         "Im Knoten selbst teilt man durch $0$: diesen Fall separat behandeln.",
         "$\\prod_j(x_k-x_j)$ inklusive $j=k$ ergibt $0$."

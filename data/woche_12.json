@@ -45,7 +45,7 @@
           "v": "Residuumsnorm $\\|b-Ax^*\\|_2$"
         }
       ],
-      "code": "A = np.column_stack([np.ones_like(t), t, np.exp(t)])\nx, res, rank, s = np.linalg.lstsq(A, y, rcond=None)",
+      "code": "import numpy as np\nA = np.column_stack([np.ones_like(t), t, np.exp(t)])\nx, res, rank, s = np.linalg.lstsq(A, y, rcond=None)",
       "abfrage": [
         {
           "f": "Ist $y=a\\sin t+b\\,t^2$ ein lineares Ausgleichsproblem?",
@@ -136,7 +136,7 @@
           "v": "$\\|b-Ax^*\\|=\\|(I-QQ^T)b\\|$"
         }
       ],
-      "code": "Q, R = np.linalg.qr(A)                 # ökonomisch\nx = scipy.linalg.solve_triangular(R, Q.T @ b)",
+      "code": "import numpy as np\nimport scipy.linalg\nQ, R = np.linalg.qr(A)                 # ökonomisch\nx = scipy.linalg.solve_triangular(R, Q.T @ b)",
       "abfrage": [
         {
           "f": "Welches System löst man nach <code>Q, R = qr(A)</code>?",
@@ -162,7 +162,8 @@
           "v": "<code>np.linalg.pinv</code>, <code>np.linalg.lstsq(A, b, rcond=None)</code>"
         }
       ],
-      "code": "U, s, Vh = np.linalg.svd(A, full_matrices=False)\nr = np.sum(s > tol * s[0])\nx = Vh[:r].T @ ((U[:, :r].T @ b) / s[:r])",
+      "code": "import numpy as np\nU, s, Vh = np.linalg.svd(A, full_matrices=False)\nr = np.sum(s > tol * s[0])\nx = Vh[:r].T @ ((U[:, :r].T @ b) / s[:r])",
+      "bibliothek": "import numpy as np\nx = np.linalg.pinv(A) @ b\nx = np.linalg.lstsq(A, b, rcond=None)[0]   # dieselbe Loesung, ohne A^+ zu bilden",
       "abfrage": [
         {
           "f": "Was ist $A^\\dagger$ bei vollem Spaltenrang?",

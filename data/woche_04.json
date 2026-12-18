@@ -73,7 +73,7 @@
         "\\text{Knoten: } x_k=\\cos\\Big(\\frac{2k+1}{2(n+1)}\\pi\\Big),\\qquad \\text{Abszissen: } x_k=\\cos\\Big(\\frac{k}{n}\\pi\\Big),\\ k=0..n",
         "x\\in[-1,1]\\ \\mapsto\\ a+\\tfrac{b-a}{2}(x+1)"
       ],
-      "code": "k = np.arange(n + 1)\nxk = np.cos((2*k + 1) / (2*(n + 1)) * np.pi)       # Knoten\nxa = np.cos(k * np.pi / n)                           # Abszissen\nx_ab = a + 0.5*(b - a)*(xk + 1)                      # auf [a, b]",
+      "code": "import numpy as np\nk = np.arange(n + 1)\nxk = np.cos((2*k + 1) / (2*(n + 1)) * np.pi)       # Knoten\nxa = np.cos(k * np.pi / n)                           # Abszissen\nx_ab = a + 0.5*(b - a)*(xk + 1)                      # auf [a, b]",
       "fallen": [
         "$\\frac{2k+1}{2n}$ statt $\\frac{2k+1}{2(n+1)}$: dann sind es nicht die Nullstellen von $T_{n+1}$.",
         "Transformation $\\frac{b-a}{2}x$ ohne Verschiebung."
@@ -182,6 +182,7 @@
           "v": "DCT-I an den Abszissen, siehe CodeExpert „Schnelle Chebyshev-Interpolation“"
         }
       ],
+      "bibliothek": "from numpy.polynomial import chebyshev as C\nc = C.chebinterpolate(f, n)    # Koeffizienten c_0..c_n, f auf [-1, 1]\nc = C.chebfit(xk, yk, n)       # dasselbe aus gegebenen Daten",
       "fallen": [
         "$c_0$ hat den Faktor $\\frac{1}{n+1}$, nicht $\\frac{2}{n+1}$."
       ],
@@ -205,6 +206,7 @@
         "d_{n+1}=d_{n+2}=0,\\qquad d_k=c_k+2x\\,d_{k+1}-d_{k+2}\\ (k=n,\\dots,0),\\qquad p(x)=\\tfrac12(d_0-d_2)\\ \\text{bzw. } d_0-x\\,d_1"
       ],
       "code": "def clenshaw(c, x):\n    d1, d2 = 0.0, 0.0                  # d_{k+1}, d_{k+2}\n    for ck in c[:0:-1]:                # k = n, ..., 1\n        d1, d2 = ck + 2*x*d1 - d2, d1\n    return c[0] + x*d1 - d2            # = d_0 - x d_1",
+      "bibliothek": "from numpy.polynomial import chebyshev as C\ny = C.chebval(x, c)            # Clenshaw, c aufsteigend c_0..c_n",
       "fallen": [
         "Vorzeichen: $-d_{k+2}$, nicht $+$.",
         "Faktor $2x$ beim letzten Schritt ($k=0$) muss zu $x$ werden."

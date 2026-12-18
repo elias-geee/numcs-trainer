@@ -100,6 +100,7 @@
           "v": "Ordnung fällt auf die der Ableitungsschätzung"
         }
       ],
+      "bibliothek": "from scipy.interpolate import CubicHermiteSpline, PchipInterpolator, Akima1DInterpolator\ns = CubicHermiteSpline(x, y, dy)   # Steigungen dy gegeben\ns = PchipInterpolator(x, y)        # Steigungen geschaetzt, erhaelt Monotonie\ns = Akima1DInterpolator(x, y)      # Steigungen geschaetzt, glatter\nyy, dyy = s(xx), s(xx, 1)          # Wert und 1. Ableitung",
       "fallen": [
         "Faktor $h_j$ vor $\\psi$ vergessen: dann stimmt die Steigung nur für $h_j=1$.",
         "Vorzeichen beim $c_{j-1}$-Term: $-c_{j-1}h_j\\psi(\\cdot)$, weil das Argument $x_j-x$ rückwärts läuft."
@@ -203,6 +204,7 @@
           "v": "kleinste Gesamtkrümmung aller $C^2$-Interpolanten: Form eines elastischen Stabs durch die Punkte (Bem. 4.3.9)"
         }
       ],
+      "bibliothek": "from scipy.interpolate import CubicSpline\ns = CubicSpline(x, y)                                  # not-a-knot\ns = CubicSpline(x, y, bc_type='natural')\ns = CubicSpline(x, y, bc_type=((1, dya), (1, dyb)))    # s'(a) = dya, s'(b) = dyb\ns = CubicSpline(x, y, bc_type='periodic')              # braucht y[0] == y[-1]\nI = s.integrate(x[0], x[-1])",
       "fallen": [
         "Natürliche Randbedingung bei $f''(a)\\ne0$ kostet Genauigkeit am Rand: dort nur $\\mathcal{O}(h^2)$."
       ],
@@ -250,6 +252,7 @@
           "v": "Term mit Nenner $0$ zählt als $0$"
         }
       ],
+      "bibliothek": "from scipy.interpolate import make_interp_spline, BSpline\ns = make_interp_spline(x, y, k=3)      # loest das LGS fuer die Koeffizienten\ns.t, s.c                               # Knotenvektor und Koeffizienten\nN = BSpline.basis_element([0, 1, 2, 3, 4])   # ein einzelner kubischer B-Spline",
       "abfrage": [
         {
           "f": "Welchen Grad und welche Glattheit hat $N_j^3$ bei einfachen Knoten?",

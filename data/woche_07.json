@@ -142,7 +142,8 @@
           "v": "Ordnung fällt, z. B. $\\int_0^1\\sqrt x$: nur $h^{1.5}$"
         }
       ],
-      "code": "def trapez(f, a, b, N):\n    x = np.linspace(a, b, N + 1); h = (b - a) / N\n    return h * (np.sum(f(x)) - 0.5*(f(a) + f(b)))\n\ndef simpson(f, a, b, N):\n    x = np.linspace(a, b, N + 1); m = 0.5*(x[:-1] + x[1:]); h = (b - a) / N\n    return h/6 * (f(a) + 2*np.sum(f(x[1:-1])) + 4*np.sum(f(m)) + f(b))",
+      "code": "import numpy as np\n\ndef trapez(f, a, b, N):\n    x = np.linspace(a, b, N + 1); h = (b - a) / N\n    return h * (np.sum(f(x)) - 0.5*(f(a) + f(b)))\n\ndef simpson(f, a, b, N):\n    x = np.linspace(a, b, N + 1); m = 0.5*(x[:-1] + x[1:]); h = (b - a) / N\n    return h/6 * (f(a) + 2*np.sum(f(x[1:-1])) + 4*np.sum(f(m)) + f(b))",
+      "bibliothek": "import numpy as np\nfrom scipy.integrate import trapezoid, simpson\nx = np.linspace(a, b, 2*N + 1)         # Simpson: gerade Anzahl Teilintervalle\nT = trapezoid(f(x), x)\nS = simpson(f(x), x=x)                 # Werte zuerst, dann x=",
       "abfrage": [
         {
           "f": "Zusammengesetzte Regel, loglog-Steigung $-4$ bis $10^{-14}$. Welche Ordnung?",
@@ -234,6 +235,7 @@
           "v": "Golub-Welsch: Eigenwerte einer symmetrischen Tridiagonalmatrix, $\\mathcal{O}(s^2)$ bis $\\mathcal{O}(s^3)$; Bogaert-Townsend: $\\mathcal{O}(s)$; zum Vergleich Clenshaw-Curtis per FFT: $\\mathcal{O}(s\\log s)$"
         }
       ],
+      "bibliothek": "import numpy as np\nfrom scipy.special import roots_legendre\nfrom scipy.integrate import fixed_quad\nc, w = roots_legendre(s)\nI = 0.5*(b - a) * w @ f(a + 0.5*(b - a)*(c + 1))\nI, _ = fixed_quad(f, a, b, n=s)        # dasselbe in einem Aufruf",
       "fallen": [
         "Ordnung $2s$, nicht $2s-1$ (das ist Radau)."
       ],
@@ -327,7 +329,7 @@
           "v": "$(0,\\infty)$, $\\omega=x^\\alpha e^{-x}$: <code>roots_genlaguerre</code>, für $\\alpha=0$ <code>roots_laguerre</code>"
         }
       ],
-      "code": "x, b = scipy.special.roots_hermite(5)\nI = b @ np.cos(x)        # Integral von cos(x) * exp(-x**2) ueber ganz R",
+      "code": "import numpy as np\nimport scipy.special\nx, b = scipy.special.roots_hermite(5)\nI = b @ np.cos(x)        # Integral von cos(x) * exp(-x**2) ueber ganz R",
       "fallen": [
         "Nur $f$ auswerten, nicht $f\\cdot\\omega$: der Faktor $\\omega$ steckt schon in den Gewichten $b_i$."
       ],
@@ -407,6 +409,7 @@
           "v": "<code>scipy.integrate.quad</code>"
         }
       ],
+      "bibliothek": "import numpy as np\nimport sympy\nfrom scipy.integrate import quad\nI, err = quad(lambda x: np.exp(-x**2), 0, np.inf)     # adaptiv, auch bis unendlich\nx = sympy.symbols('x')\nexakt = sympy.integrate(sympy.exp(-x**2), (x, 0, sympy.oo))   # sqrt(pi)/2\nfloat(exakt)                                          # als Zahl",
       "abfrage": [
         {
           "f": "Wann lohnt sich adaptive Quadratur gegenüber einem gleichmässigen Gitter?",

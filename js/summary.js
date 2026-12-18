@@ -1,7 +1,7 @@
 /* ============================================================
    summary.js — Zusammenfassung und Abfragen einer Woche
    Zusammenfassung: Kurzüberblick, Prüfungsfokus, Vergleich und die
-   Themen (kern, formeln, fakten, code, text, fallen, abfrage) als
+   Themen (kern, formeln, fakten, code, bibliothek, text, fallen, abfrage) als
    ein durchgehender Text mit Sprungmarken.
    Abfragen: dieselben Fragen als Kartenstapel. Was nicht sass,
    wandert ans Ende und kommt nochmal.
@@ -30,7 +30,14 @@ const Summary = (() => {
         el('div', {}, [el('dt', { html: x.k }), el('dd', { html: x.v })]))));
     }
     if (z.text) box.appendChild(el('div', { class: 'sum-text', html: z.text }));
-    if (z.code) box.appendChild(el('pre', { class: 'code' }, pyCode(z.code)));
+    if (z.code) {
+      if (z.bibliothek) box.appendChild(el('h3', { class: 'code-titel' }, 'Von Hand'));
+      box.appendChild(el('pre', { class: 'code' }, pyCode(z.code)));
+    }
+    if (z.bibliothek) {
+      box.appendChild(el('h3', { class: 'code-titel' }, 'Mit Library'));
+      box.appendChild(el('pre', { class: 'code' }, pyCode(z.bibliothek)));
+    }
     if (z.fallen && z.fallen.length) {
       box.appendChild(el('div', { class: 'fallen' }, [
         el('h3', {}, z.fallen.length > 1 ? 'Typische Fehler' : 'Typischer Fehler'),

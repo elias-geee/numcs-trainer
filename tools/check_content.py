@@ -21,6 +21,7 @@ die man sonst nur im Browser sieht:
   8. unbekannte Schlüssel (Tippfehler wie "loesungStatus")
   9. Probeprüfungen enthalten keinen Stoff, der nicht prüfungsrelevant ist
      (dünne Gitter, neuronale Netze)
+ 10. Codeblöcke der Karten sind gültiges Python mit vollständigen Importen
 
 Aufruf:
     python3 tools/check_content.py
@@ -30,6 +31,7 @@ Aufruf:
 from __future__ import annotations
 
 import argparse
+import ast
 import json
 import re
 import sys
@@ -64,7 +66,7 @@ ALLOWED = {
              "kurzueberblick", "vergleich", "pruefungsfokus", "aufschrieb",
              "pruefungsrelevant"},
     "zus": {"id", "titel", "ref", "text", "formeln", "merke",
-            "kern", "fakten", "code", "fallen", "abfrage", "pruefungsrelevant"},
+            "kern", "fakten", "code", "bibliothek", "fallen", "abfrage", "pruefungsrelevant"},
     "moodle": {"id", "quelle", "typ", "thema", "frageHtml", "hinweisOriginal",
                "optionen", "loesung", "felder", "loesungsStatus",
                "damaligeAuswahl", "erklaerung", "skriptRef",
@@ -222,6 +224,25 @@ def check_typ(w: str, q: dict) -> None:
 
 
 
+def check_code(w: str, code: str) -> None:
+    """Codeblock einer Karte: gültiges Python, und np/scipy/sympy sind importiert."""
+    global checked
+    checked += 1
+    try:
+        baum = ast.parse(code)
+    except SyntaxError as e:
+        fail(w, f"kein gültiges Python: {e}")
+        return
+    importiert, benutzt = set(), set()
+    for k in ast.walk(baum):
+        if isinstance(k, (ast.Import, ast.ImportFrom)):
+            importiert |= {(a.asname or a.name).split(".")[0] for a in k.names}
+        elif isinstance(k, ast.Name):
+            benutzt.add(k.id)
+    for name in sorted({"np", "scipy", "sympy", "timeit"} & benutzt - importiert):
+        fail(w, f"{name} wird benutzt, aber nicht importiert")
+
+
 def check_week(path: Path, seen: dict) -> None:
     global checked
     week = json.loads(path.read_text(encoding="utf-8"))
@@ -238,6 +259,9 @@ def check_week(path: Path, seen: dict) -> None:
         check_ref(w, z.get("ref"), rng)
         if not (z.get("kern") or z.get("text")):
             fail(w, "Karte ohne 'kern'")
+        for feld in ("code", "bibliothek"):
+            if z.get(feld):
+                check_code(f"{w}.{feld}", z[feld])
         for i, x in enumerate(z.get("abfrage") or []):
             if set(x) != {"f", "a"}:
                 fail(w, f"abfrage[{i}] braucht genau die Schlüssel f und a")

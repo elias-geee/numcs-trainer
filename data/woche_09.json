@@ -54,7 +54,7 @@
           "v": "in $\\mathbb{R}^d$ sind alle Normen äquivalent (Thm. 6.1.10): <i>ob</i> eine Folge konvergiert, hängt nicht von der Norm ab, die Rate $L$ schon"
         }
       ],
-      "code": "e = np.abs(x - xstar)\np = np.log(e[2:] / e[1:-1]) / np.log(e[1:-1] / e[:-2])",
+      "code": "import numpy as np\ne = np.abs(x - xstar)\np = np.log(e[2:] / e[1:-1]) / np.log(e[1:-1] / e[:-2])",
       "abfrage": [
         {
           "f": "Fehlerfolge $10^{-1},10^{-2},10^{-4},10^{-8}$. Welche Ordnung?",
@@ -137,6 +137,7 @@
         "\\text{Schritte bis Toleranz }\\varepsilon:\\ k\\ge\\log_2\\frac{b-a}{\\varepsilon}"
       ],
       "code": "def bisect(f, a, b, tol=1e-12):\n    fa = f(a)\n    while b - a > tol:\n        m = 0.5*(a + b); fm = f(m)\n        if fa * fm <= 0: b = m\n        else: a, fa = m, fm\n    return 0.5*(a + b)",
+      "bibliothek": "from scipy.optimize import brentq\nx = brentq(f, a, b)                    # f(a), f(b) mit verschiedenem Vorzeichen",
       "abfrage": [
         {
           "f": "Wie viele Bisektionsschritte braucht man auf $[0,1]$ für $10^{-6}$?",
@@ -163,6 +164,7 @@
         }
       ],
       "code": "def newton(f, df, x, atol=1e-12, rtol=1e-12, maxit=50):\n    for _ in range(maxit):\n        dx = f(x) / df(x)\n        x = x - dx\n        if abs(dx) < atol + rtol*abs(x): break\n    return x",
+      "bibliothek": "import sympy\nfrom scipy.optimize import newton\nt = sympy.symbols('t')\nausdruck = sympy.exp(2*t) - sympy.sin(t) - 2\nf = sympy.lambdify(t, ausdruck)\ndf = sympy.lambdify(t, sympy.diff(ausdruck, t))\nx = newton(f, 0.5, fprime=df)",
       "fallen": [
         "$x+\\frac{f}{f'}$ statt $x-\\frac{f}{f'}$.",
         "Ableitung falsch: $\\frac{d}{dx}(e^{2x}-\\sin x)=2e^{2x}-\\cos x$."
@@ -190,6 +192,7 @@
       "formeln": [
         "x^{(k+1)}=x^{(k)}-f(x^{(k)})\\,\\frac{x^{(k)}-x^{(k-1)}}{f(x^{(k)})-f(x^{(k-1)})}"
       ],
+      "bibliothek": "from scipy.optimize import newton\nx = newton(f, x0)                      # ohne fprime: Sekantenverfahren\nx = newton(f, x0, x1=x1)               # zweiter Startwert selber gewaehlt",
       "fallen": [
         "Zwei Startwerte nötig.",
         "Nahe der Lösung kann $f(x^{(k)})-f(x^{(k-1)})$ auslöschen: früh abbrechen."
@@ -223,10 +226,12 @@
           "v": "$(DF)_{ij}=\\partial F_i/\\partial x_j$"
         }
       ],
-      "code": "for k in range(maxit):\n    s = np.linalg.solve(DF(x), -F(x))\n    x = x + s\n    if np.linalg.norm(s) < tol * np.linalg.norm(x): break",
+      "code": "import numpy as np\nfor k in range(maxit):\n    s = np.linalg.solve(DF(x), -F(x))\n    x = x + s\n    if np.linalg.norm(s) < tol * np.linalg.norm(x): break",
+      "bibliothek": "import sympy\nfrom scipy.optimize import root\nx, y = sympy.symbols('x y')\nF = sympy.Matrix([x**2 + y**2 - 4, x*y - 1])\nFn = sympy.lambdify((x, y), list(F))\nDFn = sympy.lambdify((x, y), F.jacobian([x, y]))      # exakte Jacobi-Matrix\nsol = root(lambda v: Fn(*v), [2.0, 0.5], jac=lambda v: DFn(*v))\nsol.x, sol.success                     # ohne jac= wird DF genaehert",
       "fallen": [
         "Zeilen und Spalten der Jacobi-Matrix vertauscht.",
-        "<code>np.linalg.inv(DF) @ F</code>: teurer und ungenauer als <code>solve</code>."
+        "<code>np.linalg.inv(DF) @ F</code>: teurer und ungenauer als <code>solve</code>.",
+        "In SymPy-Ausdrücken <code>sympy.sin</code> und <code>sympy.pi</code> verwenden, nicht <code>np.sin</code>. Erst <code>lambdify</code> macht daraus eine NumPy-Funktion."
       ],
       "abfrage": [
         {
@@ -286,6 +291,7 @@
           "v": "$DF(x^{(0)})$ einmal zerlegen, immer wiederverwenden: nur linear"
         }
       ],
+      "bibliothek": "from scipy.optimize import root, broyden1\nx = broyden1(F, x0, f_tol=1e-10)\nx = root(F, x0, method='broyden1').x",
       "abfrage": [
         {
           "f": "Was ist das Ziel des Broyden-Verfahrens?",

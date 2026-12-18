@@ -54,6 +54,7 @@
       "formeln": [
         "H_\\Phi(x)=DF^TDF+\\sum_{j=1}^mF_j(x)\\,D^2F_j(x),\\qquad H_\\Phi(x^{(k)})\\,s=\\nabla\\Phi(x^{(k)})"
       ],
+      "bibliothek": "import sympy\nfrom scipy.optimize import minimize\nx, y = sympy.symbols('x y')\nphi = (x - 1)**4 + (x - y)**2\ngrad = sympy.lambdify((x, y), [phi.diff(x), phi.diff(y)])\nH = sympy.lambdify((x, y), sympy.hessian(phi, (x, y)))\nPhi = sympy.lambdify((x, y), phi)\nres = minimize(lambda v: Phi(*v), [3.0, 0.0], jac=lambda v: grad(*v),\n               hess=lambda v: H(*v), method='Newton-CG')",
       "abfrage": [
         {
           "f": "Warum ist Newton für Ausgleichsprobleme teuer?",
@@ -83,10 +84,12 @@
           "v": "Zeile $i$: $[e^{bt_i},\\ a\\,t_ie^{bt_i}]$"
         }
       ],
-      "code": "def gauss_newton(x, F, DF, tol=1e-12, maxit=50):\n    for _ in range(maxit):\n        s = np.linalg.lstsq(DF(x), F(x), rcond=None)[0]\n        x = x - s\n        if np.linalg.norm(s) < tol * np.linalg.norm(x): break\n    return x",
+      "code": "import numpy as np\n\ndef gauss_newton(x, F, DF, tol=1e-12, maxit=50):\n    for _ in range(maxit):\n        s = np.linalg.lstsq(DF(x), F(x), rcond=None)[0]\n        x = x - s\n        if np.linalg.norm(s) < tol * np.linalg.norm(x): break\n    return x",
+      "bibliothek": "import numpy as np\nfrom scipy.optimize import curve_fit, least_squares\nmodell = lambda t, a, b: a * np.exp(b*t)\n(a, b), cov = curve_fit(modell, t, y, p0=[1.0, -1.0])\nres = least_squares(lambda p: modell(t, *p) - y, [1.0, -1.0])   # res.x\n\n# Jacobi-Matrix mit SymPy statt von Hand\nimport sympy\nT, A, B = sympy.symbols('T A B')\nf = A * sympy.exp(B*T)\nspalten = [sympy.lambdify((T, A, B), f.diff(p)) for p in (A, B)]\nDF = lambda p: np.column_stack([s(t, *p) for s in spalten])",
       "fallen": [
         "Vorzeichen: entweder $DF\\,s=F$ und $x-s$, oder $DF\\,s=-F$ und $x+s$.",
-        "Schlechter Startwert: Divergenz oder lokales Minimum (dann dämpfen oder LM)."
+        "Schlechter Startwert: Divergenz oder lokales Minimum (dann dämpfen oder LM).",
+        "Hängt eine Ableitung nicht von $t$ ab (z. B. beim Parameter $c$ in $c+ae^{bt}$), gibt <code>lambdify</code> nur eine Zahl zurück und <code>column_stack</code> bricht ab. Dann mit <code>np.ones_like(t)</code> multiplizieren."
       ],
       "abfrage": [
         {
@@ -204,6 +207,7 @@
           "v": "$v^{(k+1)}=\\beta v^{(k)}+\\nabla\\Phi$, $x^{(k+1)}=x^{(k)}-\\lambda v^{(k+1)}$"
         }
       ],
+      "bibliothek": "from scipy.optimize import minimize\nres = minimize(Phi, x0, jac=dPhi, method='BFGS')\nres.x, res.nit                         # ohne jac= wird der Gradient genaehert",
       "abfrage": [
         {
           "f": "Wozu dient der Momentum-Term?",

@@ -47,7 +47,7 @@
           "v": "$t$ als zusätzliche Komponente mit $\\dot t=1$"
         }
       ],
-      "code": "def f(t, z):                     # Pendel als System 1. Ordnung\n    alpha, p = z\n    return np.array([p, -g/l*np.sin(alpha)])",
+      "code": "import numpy as np\n\ndef f(t, z):                     # Pendel als System 1. Ordnung\n    alpha, p = z\n    return np.array([p, -g/l*np.sin(alpha)])",
       "abfrage": [
         {
           "f": "Wie viele Komponenten hat das System erster Ordnung zu $y'''=y\\,y'$?",
@@ -97,6 +97,7 @@
           "v": "$y^*$ mit $f(t,y^*)=0$ für alle $t$"
         }
       ],
+      "bibliothek": "import sympy\nt = sympy.symbols('t')\ny = sympy.Function('y')\nsol = sympy.dsolve(y(t).diff(t) - 5*(1 - y(t))*y(t), y(t), ics={y(0): sympy.Rational(1, 10)})\nexakt = sympy.lambdify(t, sol.rhs)     # zum Vergleich mit der Numerik",
       "fallen": [
         "Mit fester Schrittweite über die Explosionszeit hinaus rechnen: das Verfahren liefert endliche, sinnlose Werte."
       ],
@@ -133,7 +134,8 @@
           "v": "eE wächst, iE fällt"
         }
       ],
-      "code": "def euler(f, y0, T, N):\n    h = T / N; y = np.zeros((N + 1, len(y0))); y[0] = y0\n    for k in range(N):\n        y[k+1] = y[k] + h * f(k*h, y[k])\n    return y",
+      "code": "import numpy as np\n\ndef euler(f, y0, T, N):\n    h = T / N; y = np.zeros((N + 1, len(y0))); y[0] = y0\n    for k in range(N):\n        y[k+1] = y[k] + h * f(k*h, y[k])\n    return y",
+      "bibliothek": "from scipy.optimize import root\n# ein Schritt implizites Euler\ny_neu = root(lambda z: z - y - h*f(t + h, z), y).x",
       "fallen": [
         "Zeit vergessen: $f(t_k,y_k)$, nicht $f(y_k)$ bei nicht autonomen ODEs."
       ],
@@ -388,7 +390,7 @@
           "v": "<code>RK23</code>, <code>RK45</code>, <code>DOP853</code> (explizit), <code>Radau</code>, <code>BDF</code>, <code>LSODA</code>"
         }
       ],
-      "code": "from scipy.integrate import solve_ivp\nsol = solve_ivp(f, (0, T), y0, method='RK45', t_eval=np.linspace(0, T, 200),\n                rtol=1e-8, atol=1e-10)\nt, Y = sol.t, sol.y          # Y.shape == (d, len(t))",
+      "code": "import numpy as np\nfrom scipy.integrate import solve_ivp\nsol = solve_ivp(f, (0, T), y0, method='RK45', t_eval=np.linspace(0, T, 200),\n                rtol=1e-8, atol=1e-10)\nt, Y = sol.t, sol.y          # Y.shape == (d, len(t))",
       "fallen": [
         "Signatur <code>f(y, t)</code> (odeint-Stil) statt <code>f(t, y)</code>.",
         "<code>sol.y</code> ist <code>(d, N)</code>, nicht <code>(N, d)</code>.",
