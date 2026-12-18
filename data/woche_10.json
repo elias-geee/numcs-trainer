@@ -374,7 +374,7 @@
       "erklaerung": "<p>Bei der LU-Zerlegung einer dünnbesetzten Matrix entstehen an Stellen, wo $A$ null war, Einträge $\\ne0$ in $L$ und $U$. Die Faktoren werden im Extremfall voll. Umordnen der Zeilen und Spalten (<code>permc_spec='COLAMD'</code>) verringert das.</p>",
       "skriptRef": {
         "abschnitt": "7.5",
-        "seite": 313,
+        "seite": 316,
         "nummer": "Abb. 7.5.5"
       }
     },

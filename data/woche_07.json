@@ -334,11 +334,11 @@
         }
       ],
       "loesungsStatus": "eigene",
-      "erklaerung": "<p>Die Ordnung einer Lobatto-Formel mit $s$ Knoten ist laut dem vorangestellten Block $2s-2$. Aus $2s-2=6$ folgt $s=4$.</p><p>Zur Einordnung: eine Gauss-Legendre-Formel mit $s$ Knoten erreicht Ordnung $2s$ (Satz 5.5.6), hat dafür aber <i>keinen</i> Knoten auf dem Rand. Lobatto zahlt für die beiden festgehaltenen Randknoten $c_1=0$ und $c_s=1$ genau zwei Ordnungen ($2s \\to 2s-2$); Radau mit <i>einem</i> festen Randknoten liegt mit $2s-1$ dazwischen. Mit $s=4$ sind also nur noch die beiden inneren Knoten und die Gewichte frei.</p>",
+      "erklaerung": "<p>Die Ordnung einer Lobatto-Formel mit $s$ Knoten ist laut dem vorangestellten Block $2s-2$. Aus $2s-2=6$ folgt $s=4$.</p><p>Zur Einordnung: eine Gauss-Legendre-Formel mit $s$ Knoten erreicht Ordnung $2s$ (Thm. 5.5.2), hat dafür aber <i>keinen</i> Knoten auf dem Rand. Lobatto zahlt für die beiden festgehaltenen Randknoten $c_1=0$ und $c_s=1$ genau zwei Ordnungen ($2s \\to 2s-2$); Radau mit <i>einem</i> festen Randknoten liegt mit $2s-1$ dazwischen. Mit $s=4$ sind also nur noch die beiden inneren Knoten und die Gewichte frei.</p>",
       "skriptRef": {
         "abschnitt": "5.5",
         "seite": 152,
-        "nummer": "Satz 5.5.6 (Gauss: Ordnung $2s$)"
+        "nummer": "Thm. 5.5.2 (Gauss: Ordnung $2s$)"
       }
     },
     {
@@ -766,7 +766,7 @@
       "skriptRef": {
         "abschnitt": "5.2–5.5",
         "seite": 134,
-        "nummer": "Newton-Cotes, Satz 5.5.6 (Gauss: Ordnung $2s$)"
+        "nummer": "Newton-Cotes, Thm. 5.5.2 (Gauss: Ordnung $2s$)"
       },
       "braucht": [
         "numpy",
@@ -861,7 +861,7 @@
       "skriptRef": {
         "abschnitt": "5.5",
         "seite": 152,
-        "nummer": "Gauss-Quadratur, Satz 5.5.6; Formeln mit festen Knoten"
+        "nummer": "Gauss-Quadratur, Thm. 5.5.2; Formeln mit festen Knoten"
       },
       "braucht": [
         "numpy",
@@ -951,7 +951,7 @@
       "skriptRef": {
         "abschnitt": "5.3–5.5",
         "seite": 136,
-        "nummer": "Def. 5.3.8 (Ordnung), Satz 5.5.6, zusammengesetzte Formeln"
+        "nummer": "Def. 5.3.8 (Ordnung), Thm. 5.5.2, zusammengesetzte Formeln"
       },
       "braucht": [
         "numpy",

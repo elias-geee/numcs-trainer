@@ -36,17 +36,22 @@ numcs/
   js/util.js                 esc / el / KaTeX / Zahlen-Parser
   js/progress.js             localStorage, Export/Import
   js/pyodide-runner.js       Python im Browser, Plot-Capture, Ersatzmodule
-  js/quiz.js                 Moodle-Fragetypen
+  js/quiz.js                 Fragetypen (Training und Prüfung)
+  js/exam.js                 Prüfungsmodus: Timer, Abgabe, Auswertung
   js/codetask.js             CodeExpert-Stufen 1–3
-  js/summary.js              Zusammenfassung
+  js/summary.js              Spickzettel-Karten und Abfrage-Modus
   js/app.js                  Router, Sidebar, Views
   data/index.json            Liste der Wochen
   data/shims.json            Ersatzmodule (timerpro, plotstuff, …)
   data/woche_XX.json         eine Datei pro Woche — die einzige Inhaltsquelle
+  data/pruefungen.json       Liste der Probeprüfungen + Prüfungsfokus
+  data/probe_XX.json         eine Datei pro Prüfung
+  assets/exam, assets/w15    Plots für Zuordnungsfragen
   assets/ref/<taskId>.png    Referenzgrafiken (generiert)
   tools/check_solutions.py   führt alle Lösungen aus und prüft die Teststärke
   tools/check_content.py     statische Prüfung der Inhalte
   tools/pyodide-selftest.html prüft dieselben Lösungen im echten Browser
+  tools/make_exam_plots.py   rechnet die Plots für Zuordnungsfragen
   tools/testserver.py        Server dafür (nimmt das Ergebnis per POST entgegen)
   tools/rendercheck.html     prüft, dass jede Woche alle Fragen rendert
 ```
@@ -56,34 +61,32 @@ JSON-Datei plus einem Eintrag in `data/index.json`.
 
 ## Stand
 
-| Woche | Thema | Skript | Moodle | CodeExpert |
-|---|---|---|---|---|
-| 1 | Rundungsfehler und Fehlerpropagation | 1.1 | 9 eigene | 3 (10 Lücken) |
-| 2 | Rechenaufwand, Rechnen mit Matrizen | 1.2–1.3 | 10 eigene | 4 (11 Lücken) |
-| 3 | Polynominterpolation | 2.1–2.3 | **6 Original** + 6 eigene | 2 (8 Lücken) |
-| 4 | Chebyshev-Interpolation | 2.4 | 10 eigene | 4 (18 Lücken) |
-| 5 | Trigonometrische Interpolation, DFT | 3.1–3.6 | **4 Original** + 8 eigene | 5 (26 Lücken) |
-| 6 | Stückweise polynomiale Interpolation | 4.1–4.3 | **7 Original** + 10 eigene | 4 (25 Lücken) |
-| 7 | Numerische Quadratur | 5.1–5.6 | **4 Original** + 10 eigene | 3 (17 Lücken) |
-| 8 | Quadratur in $d$ Dimensionen, Monte-Carlo | 5.7–5.9 | **6 Original** + 10 eigene | 3 (19 Lücken) |
-| 9 | Nullstellensuche | 6.1–6.9 | **9 Original** + 10 eigene | – (keine im Material) |
-| 10 | Numerische lineare Algebra I | 7.1.1–7.1.2 | 10 eigene | folgt |
-| 11 | Numerische lineare Algebra II: SVD | 7.1.2–7.1.3 | 10 eigene | folgt |
-| 12 | Lineare Ausgleichsrechnung | 8.1 | 10 eigene | folgt |
-| 13 | Nichtlineare Ausgleichsrechnung | 8.2 | 10 eigene | folgt |
-| 14 | Deep Neural Networks | 8.3 | 10 eigene | folgt |
+| Woche | Thema | Skript | Karten / Abfragen | Moodle | CodeExpert |
+|---|---|---|---|---|---|
+| 1 | Rundungsfehler und Fehlerpropagation | 1.1 | 8 / 11 | 9 eigene | 3 (10 Lücken) |
+| 2 | Rechenaufwand und Rechnen mit Matrizen | 1.2–1.3 | 9 / 9 | 10 eigene | 4 (11 Lücken) |
+| 3 | Polynominterpolation | 2.1–2.3 | 9 / 10 | **6 Original** + 6 eigene | 2 (8 Lücken) |
+| 4 | Chebyshev-Interpolation | 2.4 | 8 / 9 | 10 eigene | 4 (18 Lücken) |
+| 5 | Trigonometrische Interpolation und DFT | 3.1–3.6 | 11 / 13 | **4 Original** + 8 eigene | 5 (26 Lücken) |
+| 6 | Stückweise polynomiale Interpolation und B-Splines | 4.1–4.5 | 10 / 13 | **7 Original** + 10 eigene | 4 (25 Lücken) |
+| 7 | Numerische Quadratur | 5.1–5.6 | 11 / 15 | **4 Original** + 10 eigene | 3 (17 Lücken) |
+| 8 | Quadratur in d Dimensionen, Monte-Carlo, Varianzreduktion | 5.7–5.10 | 9 / 11 | **6 Original** + 10 eigene | 3 (19 Lücken) |
+| 9 | Nullstellensuche | 6.1–6.9 | 9 / 13 | **9 Original** + 10 eigene | 4 (19 Lücken) |
+| 10 | Numerische lineare Algebra I: LU, QR, dünnbesetzte Matrizen | 7.2–7.5 | 10 / 14 | **11 Original** + 10 eigene | 6 (25 Lücken) |
+| 11 | Numerische lineare Algebra II: Singulärwertzerlegung | 7.4.3–7.4.4 | 7 / 9 | **6 Original** + 10 eigene | 1 (4 Lücken) |
+| 12 | Lineare Ausgleichsrechnung | 8.1 | 8 / 10 | 10 eigene | 3 (14 Lücken) |
+| 13 | Nichtlineare Ausgleichsrechnung | 8.2 | 8 / 9 | **14 Original** + 10 eigene | – (keine im Material) |
+| 14 | Deep Neural Networks | 8.3 | 8 / 10 | 10 eigene | – (keine im Material) |
+| 15 | Gewöhnliche Differentialgleichungen | 9 | 11 / 20 | 12 eigene | 4 (19 Lücken) |
 
-**Alle 14 Wochen haben eine Zusammenfassung und Übungsfragen:** 216 Kernpunkte mit
-Abschnitts- und Seitenverweis, 169 Moodle-Fragen (36 davon Original aus den
-Quiz-Screenshots) und 28 CodeExpert-Aufgaben mit 134 Lücken.
+**Alle 15 Wochen sind vollständig:** 136 Karten mit 176 Abfragen, 212 Moodle-Fragen
+(67 davon Original aus den Quiz-Screenshots) und 46 CodeExpert-Aufgaben mit 215 Lücken.
+Dazu drei **Probeprüfungen**: die Originalprobe HS26 und zwei eigene im selben Stil.
 
-Wochen 1–9 sind `vollstaendig`. Wochen 10–14 stehen auf `nur_zusammenfassung`:
-Zusammenfassung und eigene Fragen sind da, die Original-Moodle- und
-CodeExpert-Aufgaben kommen im Lauf des Semesters dazu.
-
+Alle Verweise beziehen sich auf das überarbeitete Skript `lnNPIinf26.pdf`.
 Seitenzahlen sind die **gedruckten** Nummern im Skript (PDF-Seite = Skriptseite + 1).
 
-> **Zu den Moodle-Lösungen:** In keinem der 36 Screenshots ist die offizielle
+> **Zu den Moodle-Lösungen:** In keinem der Screenshots ist die offizielle
 > Antwort markiert. Alle Lösungen sind selbst erarbeitet, im Interface als
 > «Eigene Lösung – nicht offiziell» gekennzeichnet und mit Skript-Verweis
 > begründet. Prüfe sie im Zweifel dort nach.
@@ -117,18 +120,24 @@ Am einfachsten `woche_01.json` kopieren und ersetzen. Gerüst:
 Danach den Eintrag in `data/index.json` auf denselben `status` setzen — der
 Checker meckert, wenn beide auseinanderlaufen.
 
-### Zusammenfassungspunkt
+### Zusammenfassungskarte
 
 ```jsonc
 {
-  "id": "w4-z1",
-  "titel": "Chebyshev-Polynome erster Art",
-  "ref": { "abschnitt": "2.4", "seite": 54, "nummer": "Def. 2.4.1, (2.4.19)" },
-  "text": "<p>HTML. Mathe als $…$ oder $$…$$.</p>",
+  "id": "w4-k1",
+  "titel": "Chebyshev-Polynome",
+  "ref": { "abschnitt": "2.4", "seite": 55, "nummer": "Def. 2.4.1" },
+  "kern": "Zwei, drei kurze Sätze. Mathe als $…$.",
   "formeln": ["T_n(x)=\\cos(n\\arccos x)"],   // wird als $$…$$ gerendert
-  "merke": "Ein Satz, der an der Prüfung trägt."
+  "fakten":  [{ "k": "Nullstellen", "v": "$\\cos\\frac{(2k+1)\\pi}{2n}$" }],
+  "code":    "x = np.cos(…)",                 // optional
+  "fallen":  ["Typische Fehler"],              // optional
+  "abfrage": [{ "f": "Frage?", "a": "Antwort" }]
 }
 ```
+
+Auf Wochenebene dazu: `kurzueberblick`, `vergleich` (Tabelle), `pruefungsfokus`
+(Liste), `aufschrieb`. Im Abfrage-Modus sind die Karten zugeklappt.
 
 > **Achtung `<` in Formeln.** In allen HTML-Feldern muss ein mathematisches
 > Kleiner-Zeichen als `&lt;` geschrieben werden (`$x &lt; 0$`), sonst
@@ -136,7 +145,7 @@ Checker meckert, wenn beide auseinanderlaufen.
 
 ### Moodle-Frage
 
-Zwei Typen, beide aus dem Originalmaterial abgeleitet:
+Fünf Typen: `mc-single`, `mc-multi`, `numeric-multi`, `zuordnung`, `kurzantwort`.
 
 ```jsonc
 {
@@ -170,9 +179,33 @@ Für Zahleneingaben `"typ": "numeric-multi"` und statt `optionen`/`loesung`:
 `tolTyp` ist `"rel"` oder `"abs"`. Eingaben dürfen Brüche (`4/9`), Komma und
 `2.1e-8` sein.
 
+Für `zuordnung`: `bilder` (je `{src, alt}` oder `{text}`), `auswahl` (Legende A, B, C …)
+und `loesung` als Liste mit einem Index pro Bild. Für `kurzantwort`:
+`musterloesung` und `kriterien`, bewertet wird selbst (voll, teilweise, falsch).
+Steht im Original dieselbe Antwort doppelt, gehört der zweite Index in `auchRichtig`.
+
 **Die Reihenfolge der Optionen bei Originalfragen nicht verändern** — sie soll
 dem Screenshot entsprechen. (Bei den CodeExpert-Lücken mischt die Seite
 automatisch, dort ist die Position also egal.)
+
+### Probeprüfung
+
+`data/probe_XX.json` plus Eintrag in `data/pruefungen.json`:
+
+```jsonc
+{
+  "id": "probe_02", "titel": "Probeprüfung 2", "quelle": { "typ": "eigene" },
+  "dauerMin": 90, "einleitung": "<p>…</p>",
+  "teile":  [{ "titel": "1. …", "woche": 5, "einleitung": "…",
+               "fragen": [{ /* wie Moodle-Frage, dazu "punkte" und "woche" */ }] }],
+  "coding": [{ "ref": "ce-w9-skalar", "woche": 9, "punkte": 10 },   // Wochenaufgabe
+             { "task": { /* ganze CodeExpert-Aufgabe */ }, "woche": 7, "punkte": 10 }]
+}
+```
+
+Feedback gibt es erst nach der Abgabe. Coding wird mit `pruefcode` automatisch
+bewertet, Kurzantworten selbst. Der Stand liegt getrennt vom Fortschritt unter
+`numcs.exam.v1`.
 
 ### CodeExpert-Aufgabe
 
@@ -291,7 +324,7 @@ Automatisiert (headless) geht es mit `tools/testserver.py`, der zusätzlich ein
 python3 tools/testserver.py 8765 /tmp/selftest.txt &
 "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new \
   --disable-gpu --user-data-dir=/tmp/numcs-chrome \
-  "http://127.0.0.1:8765/tools/pyodide-selftest.html?weeks=1,2,3,4,5,6,7,8,9" &
+  "http://127.0.0.1:8765/tools/pyodide-selftest.html?weeks=1,2,3,4,5,6,7,8,9,10,11,12,15&exams=probe_02,probe_03" &
 until [ -s /tmp/selftest.txt ]; do sleep 5; done; head -1 /tmp/selftest.txt
 ```
 
@@ -299,7 +332,8 @@ Ohne `--virtual-time-budget`: der Schalter lässt Chrome die Uhr vorspulen und
 beendet ihn, lange bevor Pyodide seine rund 50 MB geladen hat.
 
 Dasselbe gilt für `tools/rendercheck.html`, das jede Wochenseite in einem iframe
-lädt und zählt, ob alle Fragen tatsächlich im DOM landen:
+lädt und zählt, ob alle Fragen tatsächlich im DOM landen. Auch die Probeprüfungen
+und KaTeX-Fehler werden geprüft:
 
 ```bash
 python3 tools/testserver.py 8767 /tmp/render.txt &

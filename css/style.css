@@ -483,3 +483,6 @@ textarea.editor.kurz { min-height: 90px; font-family: var(--sans); font-size: 14
 .exam-start .btn-row select { padding: 6px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-panel); color: var(--text); }
 
 .exam-img { display: block; max-width: min(560px, 100%); margin: 8px 0; background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 6px; }
+
+/* Formeln in Versalien-Titeln nicht mitumwandeln */
+.kicker .katex, .tbl th .katex, .fallen b .katex { text-transform: none; letter-spacing: 0; }

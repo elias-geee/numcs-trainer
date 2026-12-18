@@ -43,8 +43,8 @@
           ],
           "skriptRef": {
             "abschnitt": "3.3",
-            "seite": 84,
-            "nummer": "FFT"
+            "seite": 87,
+            "nummer": "Abschnitt 3.3"
           }
         }
       ]
@@ -300,8 +300,8 @@
           "erklaerung": "<p>$2^{-k}\\le10^{-6}$, also $k\\ge6\\log_2 10=19.93$. Es braucht $k=20$ ($2^{20}=1\\,048\\,576$). Merkregel: zehn Schritte für drei Dezimalstellen.</p>",
           "skriptRef": {
             "abschnitt": "6.4",
-            "seite": 232,
-            "nummer": "Bisektion"
+            "seite": 231,
+            "nummer": "Abschnitt 6.4"
           }
         },
         {

@@ -327,12 +327,14 @@
     {
       "ref": "ce-w3-barycentric",
       "woche": 3,
-      "punkte": 10
+      "punkte": 10,
+      "beschreibung": "<p>Das Polynom $f(t)=1+(1+2^{20})t^4+t^8$ wird auf $[-0.5,0.5]$ mit $36$ Stützstellen interpoliert. Plotten Sie jeweils Funktion, Interpolationspolynom und Fehler.</p><ol type=\"a\"><li>äquidistante Stützstellen, <code>np.polyfit</code> und <code>np.polyval</code>,</li><li>äquidistante Stützstellen, baryzentrische Formel,</li><li>Chebyshev-Abszissen $x_k=\\cos\\!\\left(\\frac{2k+1}{2n}\\pi\\right)$ (auf $[a,b]$ transformiert), baryzentrische Formel,</li><li>alle drei Fehler in einer Grafik.</li></ol>"
     },
     {
       "ref": "ce-w9-skalar",
       "woche": 9,
-      "punkte": 10
+      "punkte": 10,
+      "beschreibung": "<p>Berechnen Sie die positive Lösung von $$\\mathrm{e}^{2x}-\\sin(x)=2$$</p><ol type=\"a\"><li>mit einer Funktion aus <code>scipy.optimize</code>,</li><li>mit dem Bisektionsverfahren,</li><li>mit dem Newton-Verfahren,</li><li>mit dem Newton-Verfahren, wobei die Ableitung durch finite Differenzen geschätzt wird,</li><li>mit dem Sekantenverfahren $$x^{(k+1)}=x^{(k)}-\\frac{x^{(k)}-x^{(k-1)}}{f(x^{(k)})-f(x^{(k-1)})}\\,f(x^{(k)}).$$</li></ol>"
     }
   ]
 }
