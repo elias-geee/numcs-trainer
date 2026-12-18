@@ -100,6 +100,13 @@
       "kapitel": "8.3",
       "seiten": "362–382",
       "status": "nur_zusammenfassung"
+    },
+    {
+      "woche": 15,
+      "titel": "Gewöhnliche Differentialgleichungen",
+      "kapitel": "9",
+      "seiten": "383–428",
+      "status": "vollstaendig"
     }
   ]
 }

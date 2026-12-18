@@ -1,0 +1,395 @@
+{
+  "woche": 15,
+  "titel": "Gewöhnliche Differentialgleichungen",
+  "status": "vollstaendig",
+  "skript": {
+    "kapitel": "9",
+    "seiten": "383–428"
+  },
+  "vorlage": null,
+  "aufschrieb": {
+    "datei": "wochenplan_aufschrieb/AlleAufschriebe.pdf",
+    "seiten": "311–336"
+  },
+  "kurzueberblick": "<p>Ein Anfangswertproblem $\\dot y=f(t,y)$, $y(t_0)=y_0$ löst man schrittweise: aus $y_k$ wird mit einem <b>Einschrittverfahren</b> $y_{k+1}=\\Psi^h y_k$. Lokaler Fehler $\\mathcal{O}(h^{q+1})$ ergibt nach $N\\sim1/h$ Schritten den globalen Fehler $\\mathcal{O}(h^q)$. <b>Runge-Kutta</b>-Verfahren entstehen aus Quadraturformeln und werden durch das <b>Butcher-Tableau</b> beschrieben; explizite haben Ordnung $\\le s$, implizite (Kollokation: Gauss, Radau, Lobatto) bis $2s$. Die <b>Schrittweitensteuerung</b> vergleicht zwei Verfahren verschiedener Ordnung. Für Mechanik erhält <b>Störmer-Verlet</b> die Energie langfristig.</p>",
+  "pruefungsfokus": [
+    "Butcher-Tableau lesen: explizit/implizit, Stufen $s$, Ordnung über die Bedingungen $\\sum b_i=1$, $\\sum b_ic_i=\\frac12$, $\\sum b_ic_i^2=\\frac13$, $\\sum b_ia_{ij}c_j=\\frac16$.",
+    "Einen Schritt von Hand: explizites Euler, explizite Mittelpunktsregel oder RK4 für $\\dot y=-2y$ o.ä.",
+    "Konvergenzplots zuordnen: Steigung $1$ (Euler), $2$ (Mittelpunkt, Trapez, Verlet), $4$ (RK4).",
+    "ODE höherer Ordnung als System erster Ordnung schreiben (Pendel, Newton-Gleichung).",
+    "<code>solve_ivp</code> korrekt aufrufen: <code>f(t, y)</code>-Signatur, <code>t_span</code>, <code>t_eval</code>, <code>method</code>, <code>rtol/atol</code>; <code>sol.y</code> hat Form <code>(d, N)</code>.",
+    "Explosion in endlicher Zeit ($\\dot y=y^2$) und logistisches Wachstum: Lösung, Fixpunkte, Verhalten der Verfahren."
+  ],
+  "vergleich": {
+    "titel": "Einschrittverfahren",
+    "html": "\n<table>\n<tr><th>Verfahren</th><th>Formel</th><th>Stufen</th><th>Ordnung</th><th>Typ</th></tr>\n<tr><td>explizites Euler (eE)</td><td>$y_1=y_0+hf(t_0,y_0)$</td><td>1</td><td>1</td><td>explizit</td></tr>\n<tr><td>implizites Euler (iE)</td><td>$y_1=y_0+hf(t_1,y_1)$</td><td>1</td><td>1</td><td>implizit (Radau, $c=1$)</td></tr>\n<tr><td>implizite Mittelpunktsregel (iM)</td><td>$y_1=y_0+hf(t_0+\\frac h2,\\frac{y_0+y_1}2)$</td><td>1</td><td>2</td><td>Gauss, $s=1$</td></tr>\n<tr><td>implizite Trapezregel (iT)</td><td>$y_1=y_0+\\frac h2(f_0+f_1)$</td><td>2</td><td>2</td><td>Lobatto, $s=2$</td></tr>\n<tr><td>explizite Trapez / Mittelpunkt</td><td>eE als Prädiktor</td><td>2</td><td>2</td><td>explizit</td></tr>\n<tr><td>klassisches RK4</td><td>Simpson-artig</td><td>4</td><td>4</td><td>explizit</td></tr>\n<tr><td>Gauss-Legendre-Kollokation</td><td>Gauss-Knoten</td><td>$s$</td><td>$2s$</td><td>implizit</td></tr>\n<tr><td>Radau IIA</td><td>$c_s=1$</td><td>$s$</td><td>$2s-1$</td><td>implizit, steif</td></tr>\n<tr><td>Lobatto IIIA</td><td>$c_1=0,c_s=1$</td><td>$s$</td><td>$2s-2$</td><td>implizit</td></tr>\n<tr><td>Störmer-Verlet</td><td>für $\\ddot y=f(y)$</td><td>–</td><td>2</td><td>explizit, energieerhaltend</td></tr>\n<tr><td>Dormand-Prince 5(4)</td><td>RK45 in <code>solve_ivp</code></td><td>7 (6 effektiv)</td><td>5</td><td>explizit, adaptiv</td></tr>\n</table>"
+  },
+  "zusammenfassung": [
+    {
+      "id": "w15-k1",
+      "titel": "Anfangswertproblem",
+      "ref": {
+        "abschnitt": "9.2.1",
+        "seite": 384,
+        "nummer": "Def. 9.2.2"
+      },
+      "kern": "Gesucht ist $y:[t_0,T]\\to\\mathbb{R}^d$ mit $\\dot y=f(t,y)$ und $y(t_0)=y_0$. Autonom heisst $f$ hängt nicht von $t$ ab. Jede ODE höherer Ordnung wird durch neue Variablen ein System erster Ordnung.",
+      "formeln": [
+        "\\ddot y=g(y,\\dot y)\\quad\\Longrightarrow\\quad \\begin{bmatrix}y\\\\v\\end{bmatrix}^{\\cdot}=\\begin{bmatrix}v\\\\g(y,v)\\end{bmatrix}"
+      ],
+      "fakten": [
+        {
+          "k": "Pendel",
+          "v": "$\\ddot\\alpha=-\\frac gl\\sin\\alpha$ ⇒ $\\dot\\alpha=p$, $\\dot p=-\\frac gl\\sin\\alpha$"
+        },
+        {
+          "k": "nicht autonom → autonom",
+          "v": "$t$ als zusätzliche Komponente mit $\\dot t=1$"
+        }
+      ],
+      "code": "def f(t, z):                     # Pendel als System 1. Ordnung\n    alpha, p = z\n    return np.array([p, -g/l*np.sin(alpha)])",
+      "abfrage": [
+        {
+          "f": "Wie viele Komponenten hat das System erster Ordnung zu $y'''=y\\,y'$?",
+          "a": "Drei: $(y,y',y'')$."
+        },
+        {
+          "f": "Was ist $f$ für $\\ddot x=-x$ als System?",
+          "a": "$f(t,(x,v))=(v,-x)$."
+        }
+      ]
+    },
+    {
+      "id": "w15-k2",
+      "titel": "Evolutionsoperator",
+      "ref": {
+        "abschnitt": "9.2.2",
+        "seite": 386,
+        "nummer": "Def. 9.2.9"
+      },
+      "kern": "$\\Phi^{s,t}$ bildet den Zustand zur Zeit $s$ auf den Zustand zur Zeit $t$ ab. Ein numerisches Verfahren ist eine Näherung $\\Psi^{t,t+h}$ davon (diskreter Evolutionsoperator). Für autonome ODEs hängt $\\Phi$ nur von $t-s$ ab.",
+      "formeln": [
+        "\\Phi^{t,t}=\\mathrm{Id},\\qquad \\Phi^{s,r}=\\Phi^{t,r}\\circ\\Phi^{s,t},\\qquad y_{k+1}=\\Psi^{t_k,t_{k+1}}y_k"
+      ],
+      "abfrage": [
+        {
+          "f": "Was ist $\\Phi^t(y_0)$ für $\\dot y=-\\lambda y$?",
+          "a": "$e^{-\\lambda t}y_0$."
+        }
+      ]
+    },
+    {
+      "id": "w15-k3",
+      "titel": "Explosion und logistisches Wachstum",
+      "ref": {
+        "abschnitt": "9.2.2",
+        "seite": 388,
+        "nummer": "Bsp. 9.2.15"
+      },
+      "kern": "Lösungen existieren nicht immer für alle Zeiten: $\\dot y=y^2$ explodiert bei $t=1/y_0$. Die logistische Gleichung hat einen abstossenden Fixpunkt $0$ und einen anziehenden $\\alpha/\\beta$.",
+      "formeln": [
+        "\\dot y=y^2:\\quad y(t)=\\frac{y_0}{1-y_0t}",
+        "\\dot y=(\\alpha-\\beta y)y:\\quad y(t)=\\frac{\\alpha y_0}{\\beta y_0+(\\alpha-\\beta y_0)e^{-\\alpha t}}"
+      ],
+      "fakten": [
+        {
+          "k": "Fixpunkt",
+          "v": "$y^*$ mit $f(t,y^*)=0$ für alle $t$"
+        }
+      ],
+      "fallen": [
+        "Mit fester Schrittweite über die Explosionszeit hinaus rechnen: das Verfahren liefert endliche, sinnlose Werte."
+      ],
+      "abfrage": [
+        {
+          "f": "Wann explodiert die Lösung von $\\dot y=y^2$, $y(0)=2$?",
+          "a": "Bei $t=\\frac12$."
+        },
+        {
+          "f": "Gegen welchen Wert strebt die logistische Lösung für $y_0&gt;0$?",
+          "a": "$\\alpha/\\beta$."
+        }
+      ]
+    },
+    {
+      "id": "w15-k4",
+      "titel": "Euler-Verfahren",
+      "ref": {
+        "abschnitt": "9.3.1",
+        "seite": 390,
+        "nummer": "Abschnitt 9.3.1"
+      },
+      "kern": "Explizit: Tangente am Anfang des Schritts. Implizit: Steigung am Ende, dafür ist pro Schritt eine (nicht)lineare Gleichung zu lösen. Beide: lokaler Fehler $\\mathcal{O}(h^2)$, global $\\mathcal{O}(h)$.",
+      "formeln": [
+        "\\text{eE: }y_{k+1}=y_k+hf(t_k,y_k)\\qquad \\text{iE: }y_{k+1}=y_k+hf(t_{k+1},y_{k+1})"
+      ],
+      "fakten": [
+        {
+          "k": "iE lösen",
+          "v": "Newton bzw. <code>fsolve</code> auf $G(z)=z-y_k-hf(t_{k+1},z)$, Startwert $y_k$"
+        },
+        {
+          "k": "Energie (Oszillator)",
+          "v": "eE wächst, iE fällt"
+        }
+      ],
+      "code": "def euler(f, y0, T, N):\n    h = T / N; y = np.zeros((N + 1, len(y0))); y[0] = y0\n    for k in range(N):\n        y[k+1] = y[k] + h * f(k*h, y[k])\n    return y",
+      "fallen": [
+        "Zeit vergessen: $f(t_k,y_k)$, nicht $f(y_k)$ bei nicht autonomen ODEs."
+      ],
+      "abfrage": [
+        {
+          "f": "Ein Schritt eE für $\\dot y=-2y$, $y_0=1$, $h=0.1$?",
+          "a": "$y_1=1-0.2=0.8$."
+        },
+        {
+          "f": "Ein Schritt iE für dasselbe Problem?",
+          "a": "$y_1=\\frac{1}{1+0.2}\\approx0.833$."
+        }
+      ]
+    },
+    {
+      "id": "w15-k5",
+      "titel": "Mittelpunkts- und Trapezregel",
+      "ref": {
+        "abschnitt": "9.3.1",
+        "seite": 391,
+        "nummer": "Abschnitt 9.3.1"
+      },
+      "kern": "Steigung in der Intervallmitte (iM) oder Mittel der Endsteigungen (iT): implizit, lokal $\\mathcal{O}(h^3)$, global Ordnung $2$. Ersetzt man den unbekannten Endwert durch einen Euler-Schritt, erhält man die expliziten Varianten (auch Ordnung $2$).",
+      "formeln": [
+        "\\text{eMP: }k_1=f(t_0,y_0),\\ k_2=f\\big(t_0+\\tfrac h2,y_0+\\tfrac h2k_1\\big),\\ y_1=y_0+hk_2",
+        "\\text{eTR: }k_1=f(t_0,y_0),\\ k_2=f(t_0+h,y_0+hk_1),\\ y_1=y_0+\\tfrac h2(k_1+k_2)"
+      ],
+      "abfrage": [
+        {
+          "f": "Welche Ordnung hat die explizite Mittelpunktsregel?",
+          "a": "$2$."
+        },
+        {
+          "f": "Was ist das Besondere an der impliziten Mittelpunktsregel beim harmonischen Oszillator?",
+          "a": "Sie erhält die Energie (quadratische Invarianten) exakt."
+        }
+      ]
+    },
+    {
+      "id": "w15-k6",
+      "titel": "Störmer-Verlet",
+      "ref": {
+        "abschnitt": "9.2",
+        "seite": 383,
+        "nummer": "Aufschrieb S. 317–319, im Skript nur erwähnt"
+      },
+      "kern": "Für $\\ddot y=f(y)$: Parabel durch drei Punkte, also zentrale zweite Differenz. Explizit, eine $f$-Auswertung pro Schritt, Ordnung $2$. Strukturerhaltend: die Energie schwankt, driftet aber auch über sehr lange Zeiten nicht weg (anders als Euler).",
+      "formeln": [
+        "y_{k+1}=2y_k-y_{k-1}+h^2f(y_k)",
+        "\\text{velocity-Verlet: }v_{k+\\frac12}=v_k+\\tfrac h2f(y_k),\\ y_{k+1}=y_k+hv_{k+\\frac12},\\ v_{k+1}=v_{k+\\frac12}+\\tfrac h2f(y_{k+1})"
+      ],
+      "fakten": [
+        {
+          "k": "Start (Zweischrittform)",
+          "v": "$y_1=y_0+hv_0+\\frac{h^2}2f(y_0)$"
+        },
+        {
+          "k": "Eigenschaften",
+          "v": "zeitumkehrbar, symplektisch, Energiefehler beschränkt"
+        }
+      ],
+      "code": "for k in range(N):\n    v_half = v + 0.5*h*F(x)\n    x = x + h*v_half\n    v = v_half + 0.5*h*F(x)",
+      "fallen": [
+        "Im velocity-Verlet $F$ zweimal am selben $x$ auswerten statt einmal am alten und einmal am neuen."
+      ],
+      "abfrage": [
+        {
+          "f": "Welche Ordnung hat Störmer-Verlet?",
+          "a": "$2$."
+        },
+        {
+          "f": "Warum nimmt man für Planetenbahnen Verlet statt RK4 mit grossem $h$?",
+          "a": "Verlet hat keine Energiedrift; RK4 ist pro Schritt genauer, verliert aber über lange Zeiten systematisch Energie."
+        }
+      ]
+    },
+    {
+      "id": "w15-k7",
+      "titel": "Runge-Kutta und Butcher-Tableau",
+      "ref": {
+        "abschnitt": "9.4.1",
+        "seite": 393,
+        "nummer": "Def. 9.4.2"
+      },
+      "kern": "Quadratur auf $\\int_{t_0}^{t_1}f(\\tau,y(\\tau))d\\tau$, die unbekannten Zwischenwerte selbst wieder durch Quadratur nähern. $s$ Stufen $k_i$. $A$ strikt untere Dreiecksmatrix ⇒ explizit, sonst implizit.",
+      "formeln": [
+        "k_i=f\\Big(t_0+c_ih,\\ y_0+h\\sum_{j=1}^sa_{ij}k_j\\Big),\\qquad y_1=y_0+h\\sum_{i=1}^sb_ik_i",
+        "\\begin{array}{c|c}c&A\\\\\\hline&b^T\\end{array}\\qquad c_i=\\sum_ja_{ij}"
+      ],
+      "fakten": [
+        {
+          "k": "RK4",
+          "v": "$c=(0,\\frac12,\\frac12,1)$, $b=(\\frac16,\\frac13,\\frac13,\\frac16)$, $a_{21}=a_{32}=\\frac12$, $a_{43}=1$"
+        }
+      ],
+      "code": "def rk_step(f, t, y, h, A, b, c):        # explizit\n    s = len(b); k = []\n    for i in range(s):\n        k.append(f(t + c[i]*h, y + h*sum(A[i][j]*k[j] for j in range(i))))\n    return y + h*sum(b[i]*k[i] for i in range(s))",
+      "fallen": [
+        "Im expliziten Fall nur über $j&lt;i$ summieren.",
+        "$c_i$ (Zeit) und $b_i$ (Gewichte) verwechselt."
+      ],
+      "abfrage": [
+        {
+          "f": "Wie erkennt man im Tableau ein explizites Verfahren?",
+          "a": "$A$ ist strikt untere Dreiecksmatrix (Diagonale und darüber null)."
+        },
+        {
+          "f": "Tableau mit $c=(0,1)$, $a_{21}=1$, $b=(\\frac12,\\frac12)$?",
+          "a": "Explizite Trapezregel (Heun), Ordnung $2$."
+        }
+      ]
+    },
+    {
+      "id": "w15-k8",
+      "titel": "Konsistenzordnung",
+      "ref": {
+        "abschnitt": "9.4.1",
+        "seite": 401,
+        "nummer": "Def. 9.4.13"
+      },
+      "kern": "Ordnung $q$: lokaler Fehler $\\mathcal{O}(h^{q+1})$, globaler $\\mathcal{O}(h^q)$. Die Gewichte $b,c$ müssen eine Quadraturformel der Ordnung $\\ge q$ bilden; ab $q=3$ kommen Bedingungen an $A$ dazu.",
+      "formeln": [
+        "q\\ge1:\\ \\sum_ib_i=1\\qquad q\\ge2:\\ \\sum_ib_ic_i=\\tfrac12",
+        "q\\ge3:\\ \\sum_ib_ic_i^2=\\tfrac13,\\quad \\sum_{i,j}b_ia_{ij}c_j=\\tfrac16"
+      ],
+      "fakten": [
+        {
+          "k": "explizit, $s$ Stufen",
+          "v": "$q\\le s$ (Thm. 9.4.18)"
+        },
+        {
+          "k": "implizit",
+          "v": "$q\\le2s$"
+        },
+        {
+          "k": "Butcher-Schranken",
+          "v": "Ordnung $5$ braucht explizit $6$ Stufen, Ordnung $8$ braucht $11$"
+        }
+      ],
+      "abfrage": [
+        {
+          "f": "Kann ein explizites 3-stufiges RK Ordnung 4 haben?",
+          "a": "Nein, explizit gilt $q\\le s=3$."
+        },
+        {
+          "f": "Fehler im loglog-Plot gegen die Schrittzahl $N$ hat Steigung $-4$. Welche Ordnung?",
+          "a": "$4$: wegen $h\\sim1/N$ ist Fehler $\\sim h^4\\sim N^{-4}$ (gegen $h$ wäre die Steigung $+4$)."
+        }
+      ]
+    },
+    {
+      "id": "w15-k9",
+      "titel": "Kollokationsverfahren",
+      "ref": {
+        "abschnitt": "9.4.2",
+        "seite": 402,
+        "nummer": "Abschnitt 9.4.2"
+      },
+      "kern": "Polynom $u$ vom Grad $s$ mit $u(t_0)=y_0$, das die ODE in $s$ Knoten $t_0+c_ih$ exakt erfüllt. Das ist ein implizites RK mit $a_{ij}=\\int_0^{c_i}\\ell_j$, $b_i=\\int_0^1\\ell_i$. Ordnung = Ordnung der Quadraturformel.",
+      "fakten": [
+        {
+          "k": "$s=1$",
+          "v": "$c=0$: eE; $c=1$: iE; $c=\\frac12$: iM"
+        },
+        {
+          "k": "Gauss-Legendre",
+          "v": "Ordnung $2s$ (s=2: 4, s=3: 6)"
+        },
+        {
+          "k": "Radau IIA",
+          "v": "$c_s=1$, Ordnung $2s-1$; letzte Zeile von $A$ ist $b^T$; <code>method='Radau'</code>"
+        },
+        {
+          "k": "Lobatto IIIA",
+          "v": "$c_1=0$, $c_s=1$, Ordnung $2s-2$; $s=2$: iT"
+        }
+      ],
+      "abfrage": [
+        {
+          "f": "Welche Ordnung hat das 3-stufige Radau-IIA-Verfahren?",
+          "a": "$5$."
+        },
+        {
+          "f": "Welches Kollokationsverfahren mit $s=2$ ist die implizite Trapezregel?",
+          "a": "Lobatto mit Knoten $0,1$ (Ordnung $2$)."
+        }
+      ]
+    },
+    {
+      "id": "w15-k10",
+      "titel": "Schrittweitensteuerung",
+      "ref": {
+        "abschnitt": "9.5",
+        "seite": 416,
+        "nummer": "Code 9.5.12"
+      },
+      "kern": "Zwei Verfahren der Ordnung $p$ und $p+1$ auf denselben Schritt anwenden, Differenz als Fehlerschätzer. Schritt akzeptieren, wenn $\\text{EST}\\le\\text{TOL}$, und die nächste Schrittweite aus dem Fehlermodell $\\text{EST}\\approx Ch^{p+1}$ bestimmen.",
+      "formeln": [
+        "\\text{EST}=\\|\\tilde\\Psi^hy_k-\\Psi^hy_k\\|,\\qquad h_{\\text{neu}}=h\\cdot\\min\\Big(2,\\max\\Big(\\tfrac12,\\big(\\tfrac{\\text{TOL}}{\\text{EST}}\\big)^{1/(p+1)}\\Big)\\Big)"
+      ],
+      "fakten": [
+        {
+          "k": "TOL",
+          "v": "$\\max(\\text{rtol}\\,\\|y_k\\|,\\ \\text{atol})$"
+        },
+        {
+          "k": "Dormand-Prince 5(4)",
+          "v": "rechnet mit Ordnung 5 weiter, Ordnung 4 nur zur Schätzung; <code>RK45</code>"
+        },
+        {
+          "k": "einfache Paare",
+          "v": "eE + eTR, oder RK4 mit halber Schrittweite"
+        }
+      ],
+      "fallen": [
+        "Exponent $1/p$ statt $1/(p+1)$: der Schätzer misst den <i>lokalen</i> Fehler."
+      ],
+      "abfrage": [
+        {
+          "f": "Welche Rolle spielt das Verfahren höherer Ordnung im Schätzer?",
+          "a": "Es dient als «fast exakte» Referenz für den Fehler des niedrigeren."
+        },
+        {
+          "f": "$\\text{EST}=4\\,\\text{TOL}$, $p=1$. Neue Schrittweite (ohne Begrenzung)?",
+          "a": "$h\\cdot(1/4)^{1/2}=h/2$; Schritt wird verworfen."
+        }
+      ]
+    },
+    {
+      "id": "w15-k11",
+      "titel": "solve_ivp in der Praxis",
+      "ref": {
+        "abschnitt": "9.5",
+        "seite": 418,
+        "nummer": "Bem. 9.5.14"
+      },
+      "kern": "Standardlöser mit automatischer Schrittweite. <code>RK45</code> für nicht steife Probleme; bei steifen (sehr verschiedene Zeitskalen, explizite Löser brauchen winzige Schritte) <code>Radau</code> oder <code>BDF</code>.",
+      "fakten": [
+        {
+          "k": "Methoden",
+          "v": "<code>RK23</code>, <code>RK45</code>, <code>DOP853</code> (explizit), <code>Radau</code>, <code>BDF</code>, <code>LSODA</code>"
+        }
+      ],
+      "code": "from scipy.integrate import solve_ivp\nsol = solve_ivp(f, (0, T), y0, method='RK45', t_eval=np.linspace(0, T, 200),\n                rtol=1e-8, atol=1e-10)\nt, Y = sol.t, sol.y          # Y.shape == (d, len(t))",
+      "fallen": [
+        "Signatur <code>f(y, t)</code> (odeint-Stil) statt <code>f(t, y)</code>.",
+        "<code>sol.y</code> ist <code>(d, N)</code>, nicht <code>(N, d)</code>.",
+        "Ohne <code>t_eval</code> bekommt man nur die adaptiven Schrittpunkte."
+      ],
+      "abfrage": [
+        {
+          "f": "Welche Methode für ein steifes Problem?",
+          "a": "Implizit: <code>Radau</code> oder <code>BDF</code>."
+        }
+      ]
+    }
+  ],
+  "moodle": [],
+  "codeexpert": []
+}
