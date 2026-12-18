@@ -407,3 +407,75 @@ table.tbl th { font-weight: 650; color: var(--text-soft); font-size: 12px; text-
 
 /* KaTeX soll bei breiten Formeln scrollen statt die Seite zu sprengen */
 .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+
+/* ---------- Spickzettel (Zusammenfassung) ---------- */
+
+.sum-toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+.sum-toolbar .btn { margin-left: auto; padding: 5px 11px; font-size: 13px; }
+.lede-sm { font-size: 15px; color: var(--text); }
+.kern { font-size: 15px; margin: 2px 0 8px; }
+.kern p { margin: 0 0 6px; }
+.fakten {
+  display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px;
+  margin: 8px 0; padding: 8px 12px; background: var(--bg-sunken); border-radius: 8px; font-size: 14px;
+}
+.fakten dt { font-weight: 650; color: var(--text-soft); }
+.fakten dd { margin: 0; }
+.sum-code { font-size: 12.5px; margin: 8px 0; }
+.fallen {
+  border-left: 3px solid var(--err); background: var(--err-soft);
+  border-radius: 0 8px 8px 0; padding: 7px 12px; margin: 10px 0 0; font-size: 13.5px;
+}
+.fallen b { color: var(--err); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+.fallen ul { margin: 4px 0 0; padding-left: 18px; }
+.abfrage { margin-top: 8px; }
+.abfrage details.disclose { margin-top: 6px; }
+.abfrage details.disclose > summary { font-weight: 550; color: var(--text); }
+.abfrage .disclose-body { color: var(--text); }
+.fokus ul, .sum-text ul { padding-left: 20px; }
+.fokus li { margin-bottom: 4px; }
+
+/* Tabellen in Inhalten (auch ohne class="tbl") */
+.summary table, .q-body table, .fb table, .exam table {
+  border-collapse: collapse; width: 100%; font-size: 13.5px; margin: 8px 0;
+}
+.summary th, .summary td, .q-body th, .q-body td, .fb th, .fb td, .exam th, .exam td {
+  text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--border-soft); vertical-align: top;
+}
+.summary th, .q-body th, .fb th, .exam th {
+  font-weight: 650; color: var(--text-soft); font-size: 12px; text-transform: uppercase; letter-spacing: .03em;
+}
+
+/* Abfrage-Modus: nur Titel und Abfragen */
+.summary.recall .kern, .summary.recall .sum-formula, .summary.recall .fakten,
+.summary.recall .sum-text, .summary.recall .sum-code, .summary.recall .fallen,
+.summary.recall .merke, .summary.recall .vergleich { display: none; }
+
+/* ---------- Zuordnung & Kurzantwort ---------- */
+
+.zu-legende { list-style: none; padding: 0; margin: 0 0 10px; display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.zu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.zu-fig { margin: 0; background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 6px; }
+.zu-fig img { width: 100%; display: block; }
+.zu-fig figcaption { color: #1a1d23; font-size: 13px; padding: 6px 2px 2px; display: flex; align-items: center; gap: 6px; }
+.q-body img { max-width: 100%; }
+textarea.editor.kurz { min-height: 90px; font-family: var(--sans); font-size: 14px; }
+.selbst .btn { padding: 5px 11px; font-size: 13px; }
+
+/* ---------- Prüfungsmodus ---------- */
+
+.exam-bar {
+  position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 9px 14px; margin-bottom: 14px; box-shadow: var(--shadow);
+}
+.exam-timer { font-family: var(--mono); font-size: 18px; font-weight: 700; }
+.exam-timer.low { color: var(--err); }
+.exam-bar .btn { margin-left: auto; }
+.exam-part h2 { margin-top: 0; }
+.exam-q { border-top: 1px solid var(--border-soft); padding-top: 12px; margin-top: 14px; }
+.exam-q:first-of-type { border-top: 0; margin-top: 0; padding-top: 0; }
+.exam-q-head { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.exam-q-head .pts { margin-left: auto; font-family: var(--mono); font-size: 12.5px; color: var(--text-soft); }
+.exam-score { font-size: 30px; font-weight: 750; }
+.exam-start .btn-row select { padding: 6px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-panel); color: var(--text); }

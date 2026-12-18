@@ -50,8 +50,9 @@ const CodeTask = (() => {
   }
 
   /** stdout, Fehler und Plots anzeigen. */
-  function renderRun(res, task, host) {
+  function renderRun(res, task, host, opts = {}) {
     host.replaceChildren();
+    if (opts.nurAusgabe) return renderOutput(res, task, host, false);
 
     const verdict = el('div', { class: 'fb ' + (res.bestanden ? 'fb-ok' : 'fb-err') });
     if (res.bestanden) {
@@ -70,7 +71,13 @@ const CodeTask = (() => {
       verdict.appendChild(el('p', {}, 'Der Code läuft, liefert aber nicht die erwarteten Werte.'));
     }
     host.appendChild(verdict);
+    renderOutput(res, task, host, true);
+  }
 
+  /** Fehler, stdout und Plots; Referenzgrafik nur, wenn `mitRef`. */
+  function renderOutput(res, task, host, mitRef) {
+    if (!mitRef && res.ok) host.appendChild(el('div', { class: 'fb fb-info' },
+      'Code lief ohne Fehler. Bewertet wird bei der Abgabe mit versteckten Tests.'));
     if (res.error) {
       host.appendChild(el('div', { class: 'out err' }, res.error));
     }
@@ -90,7 +97,7 @@ const CodeTask = (() => {
         ])
       ]));
     });
-    const refs = [].concat(task.referenzPlot || []);
+    const refs = mitRef ? [].concat(task.referenzPlot || []) : [];
     refs.forEach((src, i) => {
       figs.push(el('div', { class: 'plot' }, [
         el('figure', {}, [
@@ -405,12 +412,10 @@ const CodeTask = (() => {
 
   function renderList(tasks, host, status) {
     if (!tasks || !tasks.length) {
-      const pending = status === 'nur_zusammenfassung';
       host.appendChild(el('div', { class: 'empty' }, [
-        el('div', { class: 'empty-mark' }, pending ? '⏳' : '—'),
-        el('p', {}, pending
-          ? 'Die CodeExpert-Aufgaben dieser Woche liegen noch nicht vor.'
-          : 'Für diese Woche liegen keine CodeExpert-Aufgaben vor.')
+        el('div', { class: 'empty-mark' }, '—'),
+        el('p', {}, 'Zu diesem Kapitel gibt es im Kursmaterial keine CodeExpert-Aufgabe. ' +
+          'Coding-Übung dazu findest du in den Probeprüfungen.')
       ]));
       return;
     }
@@ -421,5 +426,57 @@ const CodeTask = (() => {
     });
   }
 
-  return { render, renderList };
+  /* ---------------- Prüfungsmodus ---------------- */
+
+  /**
+   * Editor wie Stufe 3, aber ohne Testurteil und ohne Referenzgrafik:
+   * «Ausführen» zeigt nur Ausgabe und eigene Plots. Bewertet wird in
+   * exam.js bei der Abgabe über pruefe().
+   */
+  function examEditor(task, host, { code, onChange, gesperrt } = {}) {
+    const ta = el('textarea', { class: 'editor', spellcheck: 'false', autocapitalize: 'off' });
+    ta.value = code ?? task.template;
+    ta.readOnly = !!gesperrt;
+    host.appendChild(ta);
+    ta.addEventListener('input', () => onChange && onChange(ta.value));
+    ta.addEventListener('keydown', e => {
+      if (e.key !== 'Tab' || ta.readOnly) return;
+      e.preventDefault();
+      const s = ta.selectionStart, t = ta.selectionEnd;
+      ta.value = ta.value.slice(0, s) + '    ' + ta.value.slice(t);
+      ta.selectionStart = ta.selectionEnd = s + 4;
+      onChange && onChange(ta.value);
+    });
+    const outHost = el('div');
+    if (!gesperrt) {
+      const row = runButtonRow('Ausführen', async () => {
+        // ohne Prüfcode: der Test bleibt bis zur Abgabe verborgen
+        const res = await Py.run({
+          code: ta.value, pruefcode: null,
+          packages: task.braucht && task.braucht.length ? task.braucht : ['numpy']
+        });
+        renderRun(res, task, outHost, { nurAusgabe: true });
+      });
+      const resetBtn = el('button', { class: 'btn' }, 'Template zurücksetzen');
+      resetBtn.addEventListener('click', () => {
+        if (!confirm('Eigenen Code verwerfen und Template wiederherstellen?')) return;
+        ta.value = task.template;
+        onChange && onChange(ta.value);
+        outHost.replaceChildren();
+      });
+      row.appendChild(resetBtn);
+      host.appendChild(row);
+    }
+    host.appendChild(outHost);
+    return { get: () => ta.value };
+  }
+
+  /** Code mit Test ausführen und Ergebnis (inkl. Referenz) anzeigen. */
+  async function pruefe(task, code, host) {
+    const res = await execute(task, code);
+    if (host) renderRun(res, task, host);
+    return res.bestanden;
+  }
+
+  return { render, renderList, examEditor, pruefe, solutionDisclosure };
 })();

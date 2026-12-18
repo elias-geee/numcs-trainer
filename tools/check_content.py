@@ -49,17 +49,29 @@ HTML_FIELDS = {
     "frageHtml", "erklaerung", "text", "merke", "beschreibung", "einleitung",
     "material", "moodleHinweis", "hinweisUmgebung", "hinweisOriginal",
     "hinweis", "titel", "label", "anzeige",
+    # Spickzettel und Prüfungen
+    "kern", "kurzueberblick", "musterloesung", "f", "a", "k", "v", "html",
+    "untertitel", "fokus",
 }
-HTML_LISTS = {"optionen", "formeln"}
+HTML_LISTS = {"optionen", "formeln", "fallen", "pruefungsfokus", "kriterien", "auswahl"}
 
 ALLOWED = {
     "week": {"woche", "titel", "status", "skript", "vorlage", "einleitung",
              "material", "moodleHinweis", "aufgabenUebersicht",
-             "zusammenfassung", "moodle", "codeexpert"},
-    "zus": {"id", "titel", "ref", "text", "formeln", "merke"},
+             "zusammenfassung", "moodle", "codeexpert",
+             "kurzueberblick", "vergleich", "pruefungsfokus", "aufschrieb"},
+    "zus": {"id", "titel", "ref", "text", "formeln", "merke",
+            "kern", "fakten", "code", "fallen", "abfrage"},
     "moodle": {"id", "quelle", "typ", "thema", "frageHtml", "hinweisOriginal",
                "optionen", "loesung", "felder", "loesungsStatus",
-               "damaligeAuswahl", "erklaerung", "skriptRef"},
+               "damaligeAuswahl", "erklaerung", "skriptRef",
+               "bilder", "auswahl", "musterloesung", "kriterien"},
+    "examfrage": {"id", "nr", "typ", "punkte", "woche", "frageHtml", "optionen",
+                  "loesung", "felder", "bilder", "auswahl", "musterloesung",
+                  "kriterien", "erklaerung", "skriptRef", "hinweisOriginal", "thema"},
+    "exam": {"id", "titel", "quelle", "dauerMin", "einleitung", "teile", "coding"},
+    "teil": {"titel", "einleitung", "woche", "fragen"},
+    "coding": {"ref", "woche", "punkte", "beschreibung", "task"},
     "code": {"id", "titel", "quelle", "skriptRef", "braucht", "beschreibung",
              "hinweisUmgebung", "luecken_template", "luecken", "template",
              "loesung", "test", "referenzPlot"},
@@ -156,6 +168,54 @@ def check_ref(where: str, ref, rng) -> None:
         warn(where, f"Seite {p} liegt ausserhalb des Wochenbereichs {rng[0]}–{rng[1]}")
 
 
+def check_typ(w: str, q: dict) -> None:
+    """Typspezifische Prüfung einer Frage (Moodle und Prüfung)."""
+    if q["typ"] == "mc-single":
+        opts = q.get("optionen") or []
+        if len(opts) < 3:
+            fail(w, f"nur {len(opts)} Optionen")
+        if not isinstance(q.get("loesung"), int) or not (0 <= q["loesung"] < len(opts)):
+            fail(w, "loesung ist kein gültiger Index")
+        if "damaligeAuswahl" in q and not (0 <= q["damaligeAuswahl"] < len(opts)):
+            fail(w, "damaligeAuswahl ist kein gültiger Index")
+    elif q["typ"] == "mc-multi":
+        opts = q.get("optionen") or []
+        sol = q.get("loesung")
+        if len(opts) < 3:
+            fail(w, f"nur {len(opts)} Optionen")
+        if not isinstance(sol, list) or len(sol) < 2:
+            fail(w, "loesung muss bei mc-multi eine Liste mit mindestens "
+                    "zwei Indizes sein — sonst ist es mc-single")
+        elif len(set(sol)) != len(sol):
+            fail(w, "loesung enthält einen Index doppelt")
+        elif any(not isinstance(i, int) or not (0 <= i < len(opts)) for i in sol):
+            fail(w, "loesung enthält einen ungültigen Index")
+        elif len(sol) == len(opts):
+            fail(w, "alle Optionen sind richtig — die Frage ist trivial")
+    elif q["typ"] == "numeric-multi":
+        for i, f_ in enumerate(q.get("felder") or []):
+            if "wert" not in f_:
+                fail(w, f"Feld {i} ohne 'wert'")
+            if "tol" not in f_ or f_.get("tolTyp") not in ("rel", "abs"):
+                fail(w, f"Feld {i} ohne gültige tol/tolTyp")
+    elif q["typ"] == "zuordnung":
+        bilder, auswahl, sol = q.get("bilder") or [], q.get("auswahl") or [], q.get("loesung")
+        if len(bilder) < 2 or len(auswahl) < 2:
+            fail(w, "zuordnung braucht mindestens 2 Bilder und 2 Auswahlen")
+        for b in bilder:
+            if not (ROOT / b.get("src", "")).exists():
+                fail(w, f"Bild fehlt: {b.get('src')}")
+        if not isinstance(sol, list) or len(sol) != len(bilder) or any(
+                not isinstance(i, int) or not (0 <= i < len(auswahl)) for i in sol):
+            fail(w, "loesung muss pro Bild einen gültigen Index in auswahl enthalten")
+    elif q["typ"] == "kurzantwort":
+        if not q.get("musterloesung"):
+            fail(w, "kurzantwort ohne musterloesung")
+    else:
+        fail(w, f"unbekannter Fragetyp {q['typ']!r}")
+
+
+
 def check_week(path: Path, seen: dict) -> None:
     global checked
     week = json.loads(path.read_text(encoding="utf-8"))
@@ -170,6 +230,14 @@ def check_week(path: Path, seen: dict) -> None:
         w = f"{path.name}/{z.get('id')}"
         keys(w, z, ALLOWED["zus"])
         check_ref(w, z.get("ref"), rng)
+        if not (z.get("kern") or z.get("text")):
+            fail(w, "Karte ohne 'kern'")
+        for i, x in enumerate(z.get("abfrage") or []):
+            if set(x) != {"f", "a"}:
+                fail(w, f"abfrage[{i}] braucht genau die Schlüssel f und a")
+        for i, x in enumerate(z.get("fakten") or []):
+            if set(x) != {"k", "v"}:
+                fail(w, f"fakten[{i}] braucht genau die Schlüssel k und v")
 
     for q in week.get("moodle", []):
         w = f"{path.name}/{q.get('id')}"
@@ -196,36 +264,7 @@ def check_week(path: Path, seen: dict) -> None:
         elif quelle.get("typ") != "zusatz":
             fail(w, f"quelle.typ muss 'original' oder 'zusatz' sein, nicht {quelle.get('typ')!r}")
 
-        if q["typ"] == "mc-single":
-            opts = q.get("optionen") or []
-            if len(opts) < 3:
-                fail(w, f"nur {len(opts)} Optionen")
-            if not isinstance(q.get("loesung"), int) or not (0 <= q["loesung"] < len(opts)):
-                fail(w, "loesung ist kein gültiger Index")
-            if "damaligeAuswahl" in q and not (0 <= q["damaligeAuswahl"] < len(opts)):
-                fail(w, "damaligeAuswahl ist kein gültiger Index")
-        elif q["typ"] == "mc-multi":
-            opts = q.get("optionen") or []
-            sol = q.get("loesung")
-            if len(opts) < 3:
-                fail(w, f"nur {len(opts)} Optionen")
-            if not isinstance(sol, list) or len(sol) < 2:
-                fail(w, "loesung muss bei mc-multi eine Liste mit mindestens "
-                        "zwei Indizes sein — sonst ist es mc-single")
-            elif len(set(sol)) != len(sol):
-                fail(w, "loesung enthält einen Index doppelt")
-            elif any(not isinstance(i, int) or not (0 <= i < len(opts)) for i in sol):
-                fail(w, "loesung enthält einen ungültigen Index")
-            elif len(sol) == len(opts):
-                fail(w, "alle Optionen sind richtig — die Frage ist trivial")
-        elif q["typ"] == "numeric-multi":
-            for i, f_ in enumerate(q.get("felder") or []):
-                if "wert" not in f_:
-                    fail(w, f"Feld {i} ohne 'wert'")
-                if "tol" not in f_ or f_.get("tolTyp") not in ("rel", "abs"):
-                    fail(w, f"Feld {i} ohne gültige tol/tolTyp")
-        else:
-            fail(w, f"unbekannter Fragetyp {q['typ']!r}")
+        check_typ(w, q)
 
         check_ref(w, q.get("skriptRef"), rng)
         if not q.get("erklaerung"):
@@ -264,6 +303,64 @@ def check_week(path: Path, seen: dict) -> None:
                     f"luecken {sorted(ids)}")
 
 
+def check_exams(seen: dict) -> None:
+    global checked
+    lst_path = DATA / "pruefungen.json"
+    if not lst_path.exists():
+        return
+    lst = json.loads(lst_path.read_text(encoding="utf-8"))
+    walk_html(lst, "pruefungen.json")
+    codes = {}
+    for wp in DATA.glob("woche_*.json"):
+        for t in json.loads(wp.read_text(encoding="utf-8")).get("codeexpert", []):
+            codes[t["id"]] = int(wp.stem.split("_")[1])
+    for p in lst["pruefungen"]:
+        path = DATA / f"{p['id']}.json"
+        print(f"\n{DIM}-- {path.name} — {p['titel']}{RESET}")
+        if not path.exists():
+            fail(path.name, "Prüfungsdatei fehlt")
+            continue
+        ex = json.loads(path.read_text(encoding="utf-8"))
+        keys(path.name, ex, ALLOWED["exam"])
+        if ex.get("id") != p["id"]:
+            fail(path.name, "id passt nicht zum Dateinamen")
+        walk_html({k: v for k, v in ex.items() if k != "coding"}, path.name)
+        for t in ex.get("teile", []):
+            keys(f"{path.name}/{t.get('titel')}", t, ALLOWED["teil"])
+            for q in t.get("fragen", []):
+                w = f"{path.name}/{q.get('id')}"
+                checked += 1
+                keys(w, q, ALLOWED["examfrage"])
+                if q["id"] in seen:
+                    fail(w, f"ID doppelt (auch in {seen[q['id']]})")
+                seen[q["id"]] = path.name
+                check_typ(w, q)
+                if not q.get("erklaerung") and q["typ"] != "kurzantwort":
+                    fail(w, "keine Erklärung")
+                if not isinstance(q.get("punkte"), (int, float)):
+                    fail(w, "punkte fehlen")
+        for c in ex.get("coding", []):
+            keys(f"{path.name}/coding", c, ALLOWED["coding"])
+            checked += 1
+            if "ref" in c:
+                if codes.get(c["ref"]) != c.get("woche"):
+                    fail(f"{path.name}/coding", f"Verweis {c['ref']} nicht in Woche {c.get('woche')}")
+            elif "task" in c:
+                t = c["task"]
+                w = f"{path.name}/{t.get('id')}"
+                keys(w, t, ALLOWED["code"])
+                walk_html(t, w)
+                if t["id"] in seen:
+                    fail(w, f"ID doppelt (auch in {seen[t['id']]})")
+                seen[t["id"]] = path.name
+                for r in ([t["referenzPlot"]] if isinstance(t.get("referenzPlot"), str)
+                                                    else (t.get("referenzPlot") or [])):
+                    if not (ROOT / r).exists():
+                        fail(w, f"Referenzgrafik fehlt: {r}")
+            else:
+                fail(f"{path.name}/coding", "weder ref noch task")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -283,6 +380,9 @@ def main() -> int:
             fail(path.name, f"Status weicht von index.json ab "
                             f"({week.get('status')} vs {by_num.get(n, {}).get('status')})")
         check_week(path, seen)
+
+    if args.week is None:
+        check_exams(seen)
 
     print("\n" + "=" * 72)
     if problems:

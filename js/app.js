@@ -4,6 +4,8 @@
             #/woche/<n>/<tab>       tab: zusammenfassung | moodle | code
             #/wiederholen           falsch gelöste Aufgaben, wochenübergreifend
             #/fortschritt           Export / Import / Zurücksetzen
+            #/pruefung              Probeprüfungen + Prüfungsfokus
+            #/pruefung/<id>         eine Probeprüfung im Prüfungsmodus
    ============================================================ */
 
 const App = (() => {
@@ -65,6 +67,21 @@ const App = (() => {
       ]));
     }
 
+    side.appendChild(el('div', { class: 'side-label', style: 'margin-top:14px' }, 'Prüfung'));
+    try {
+      const pl = await Exam.getList();
+      side.appendChild(el('a', { class: 'side-item' + (activeWeek === 'pruefung' ? ' active' : ''), href: '#/pruefung' }, [
+        el('span', { class: 'side-num' }, '✎'),
+        el('span', { class: 'side-title' }, 'Übersicht & Prüfungsfokus')
+      ]));
+      pl.pruefungen.forEach((p, i) => side.appendChild(el('a', {
+        class: 'side-item' + (activeWeek === p.id ? ' active' : ''), href: '#/pruefung/' + p.id
+      }, [
+        el('span', { class: 'side-num' }, 'P' + (i + 1)),
+        el('span', { class: 'side-title' }, p.kurz || p.titel)
+      ])));
+    } catch { /* ohne Prüfungsdaten keine Gruppe */ }
+
     side.appendChild(el('div', { class: 'side-label', style: 'margin-top:14px' }, 'Werkzeuge'));
     side.appendChild(el('a', { class: 'side-item', href: '#/wiederholen' }, [
       el('span', { class: 'side-num' }, '↻'),
@@ -84,9 +101,15 @@ const App = (() => {
     host.appendChild(el('div', { class: 'kicker' }, 'ETH Zürich · 401-0663-00'));
     host.appendChild(el('h1', {}, 'Numerical Methods for Computer Science'));
     host.appendChild(el('p', { class: 'lede' },
-      'Training zu den Original-Moodle-Fragen und CodeExpert-Aufgaben. ' +
-      'Jeder Punkt der Zusammenfassung verweist auf Abschnitt und Seite im Skript — ' +
-      'das Skript ist an der Prüfung erlaubt.'));
+      'Spickzettel, Original-Moodle-Fragen, CodeExpert-Aufgaben und drei Probeprüfungen. ' +
+      'Jede Karte verweist auf Abschnitt und Seite im Skript (lnNPIinf26), ' +
+      'denn das Skript ist an der Prüfung erlaubt.'));
+    host.appendChild(el('div', { class: 'card' }, [
+      el('div', { class: 'kicker' }, 'Prüfungsvorbereitung'),
+      el('p', {}, 'Die Prüfung findet am Computer in CodeExpert statt. Die Probeprüfungen üben genau das: ' +
+        'Theoriefragen, Handrechnung, Plots deuten und Python-Code ergänzen, mit Timer und Auswertung.'),
+      el('a', { class: 'btn btn-primary', href: '#/pruefung' }, 'Zu den Probeprüfungen')
+    ]));
 
     // Wochen für die Fortschrittsbalken vorladen (klein, lokal).
     const loaded = await Promise.all(idx.wochen.map(async w => {
@@ -103,10 +126,6 @@ const App = (() => {
       const badges = [];
       if (w.status === 'platzhalter') badges.push(el('span', { class: 'pill pill-warn' }, 'Aufgaben folgen'));
       else if (w.status === 'in_arbeit') badges.push(el('span', { class: 'pill pill-warn' }, 'in Arbeit'));
-      else if (w.status === 'nur_zusammenfassung') {
-        badges.push(el('span', { class: 'pill pill-warn' }, 'Original folgt'));
-        if (t.total) badges.push(el('span', { class: 'pill pill-ok' }, t.richtig + '/' + t.total));
-      }
       else if (!t.total) badges.push(el('span', { class: 'pill' }, 'nur Zusammenfassung'));
       else badges.push(el('span', { class: 'pill pill-ok' }, t.richtig + '/' + t.total));
 
@@ -149,7 +168,7 @@ const App = (() => {
     host.appendChild(el('p', { class: 'lede' }, [
       document.createTextNode('Skript Kapitel ' + (week.skript?.kapitel || '—') +
         ', Seiten ' + (week.skript?.seiten || '—') + ' · Wochenplan '),
-      el('code', {}, week.vorlage || '—')
+      week.vorlage ? el('code', {}, week.vorlage) : document.createTextNode('—')
     ]));
 
     const tabs = el('div', { class: 'tabs' });
@@ -284,7 +303,8 @@ const App = (() => {
     document.querySelectorAll('.topnav a').forEach(a => {
       a.classList.toggle('active',
         (route === 'wiederholen' && a.dataset.nav === 'wiederholen') ||
-        (route === 'uebersicht' && a.dataset.nav === 'uebersicht'));
+        (route === 'uebersicht' && a.dataset.nav === 'uebersicht') ||
+        (route === 'pruefung' && a.dataset.nav === 'pruefung'));
     });
   }
 
@@ -294,8 +314,14 @@ const App = (() => {
     const hash = location.hash.replace(/^#\/?/, '');
     const parts = hash.split('/').filter(Boolean);
 
+    Exam.stopTicker();
     try {
-      if (parts[0] === 'woche') {
+      if (parts[0] === 'pruefung') {
+        markTopnav('pruefung');
+        await renderSidebar(parts[1] || 'pruefung');
+        if (parts[1]) await Exam.view(host, parts[1]);
+        else await Exam.viewList(host);
+      } else if (parts[0] === 'woche') {
         const n = parseInt(parts[1], 10);
         const tab = parts[2] || 'zusammenfassung';
         markTopnav(null);
@@ -353,7 +379,10 @@ const App = (() => {
     route();
   }
 
-  return { init };
+  /** Aktuelle Route neu zeichnen (z. B. nach Start/Abgabe einer Prüfung). */
+  function rerender() { route(); }
+
+  return { init, rerender };
 })();
 
 document.addEventListener('DOMContentLoaded', App.init);

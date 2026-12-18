@@ -265,6 +265,16 @@ def check_moodle(q: dict) -> None:
             bad(f"{qid}: ein Feld hat keinen Wert")
         else:
             ok(f"{qid}: Zahleneingabe, {len(felder)} Feld(er)")
+    elif q["typ"] == "zuordnung":
+        sol, aus = q.get("loesung"), q.get("auswahl", [])
+        if not isinstance(sol, list) or len(sol) != len(q.get("bilder", [])) or any(
+                not isinstance(i, int) or not (0 <= i < len(aus)) for i in sol):
+            bad(f"{qid}: Zuordnung ungültig")
+        else:
+            ok(f"{qid}: Zuordnung, {len(sol)} Bilder")
+    elif q["typ"] == "kurzantwort":
+        (ok if q.get("musterloesung") else bad)(f"{qid}: Kurzantwort mit Musterlösung")
+        return
     else:
         bad(f"{qid}: unbekannter Fragetyp {q['typ']!r}")
 
@@ -335,6 +345,29 @@ def main() -> int:
                 bad(f"doppelte ID {t['id']} (auch in {seen_ids[t['id']]})")
             seen_ids[t["id"]] = path.name
             check_codetask(t, args.plots)
+
+    # Probeprüfungen: Fragen und eigene Coding-Aufgaben
+    lst = DATA / "pruefungen.json"
+    if args.week is None and lst.exists():
+        for p in json.loads(lst.read_text(encoding="utf-8"))["pruefungen"]:
+            ex = json.loads((DATA / f"{p['id']}.json").read_text(encoding="utf-8"))
+            print(f"\n{'=' * 72}\nProbeprüfung {p['id']} — {ex['titel']}\n{'=' * 72}")
+            for t in ex.get("teile", []):
+                for q in t.get("fragen", []):
+                    if q["id"] in seen_ids:
+                        bad(f"doppelte ID {q['id']} (auch in {seen_ids[q['id']]})")
+                    seen_ids[q["id"]] = p["id"]
+                    check_moodle(q)
+            for c in ex.get("coding", []):
+                if "task" in c:
+                    if c["task"]["id"] in seen_ids:
+                        bad(f"doppelte ID {c['task']['id']}")
+                    seen_ids[c["task"]["id"]] = p["id"]
+                    check_codetask(c["task"], args.plots)
+                elif c.get("ref") not in seen_ids:
+                    bad(f"{p['id']}: Coding-Verweis {c.get('ref')} existiert nicht")
+                else:
+                    ok(f"{p['id']}: Coding-Verweis {c['ref']} vorhanden")
 
     print(f"\n{'=' * 72}")
     if failures:
