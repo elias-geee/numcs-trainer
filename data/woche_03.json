@@ -7,145 +7,248 @@
     "seiten": "42–54"
   },
   "vorlage": "wochenplan/Vorlage03_PolynomInterpolation.pdf",
-  "aufgabenUebersicht": {
-    "moodle": 12,
-    "codeexpert": 2
+  "aufschrieb": {
+    "datei": "wochenplan_aufschrieb/AlleAufschriebe.pdf",
+    "seiten": "34–44"
   },
-  "einleitung": "<p>Ein Interpolationspolynom durch $n+1$ Punkte ist nach Theorem 2.1.10 <b>eindeutig</b>. Die ganze Woche geht es also nicht um verschiedene Polynome, sondern um verschiedene <b>Basen</b>, in denen man dasselbe Polynom darstellt — und darum, dass die Wahl der Basis über Rechenaufwand und numerische Stabilität entscheidet.</p><ul><li><b>Monombasis</b> — anschaulich, aber die Vandermonde-Matrix ist schlecht konditioniert.</li><li><b>Newton-Basis</b> — neue Datenpunkte lassen sich hinzufügen, ohne alles neu zu rechnen; Koeffizienten über dividierte Differenzen in $\\mathcal{O}(n^2)$.</li><li><b>Lagrange-Basis</b> — theoretisch ideal (Fehleranalyse), praktisch untauglich; stattdessen nutzt man die daraus abgeleitete <b>baryzentrische Formel</b>.</li></ul><p>Am Ende steht die Erkenntnis, die ins nächste Kapitel führt: bei äquidistanten Stützstellen wächst die Lebesgue-Konstante exponentiell (Runge-Phänomen) — also <i>niemals</i> äquidistante Stützstellen für Interpolation hohen Grades.</p>",
+  "kurzueberblick": "<p>Gesucht ist das Polynom $p$ vom Grad $\\le n$ mit $p(x_i)=y_i$ an $n+1$ verschiedenen Knoten. Es ist eindeutig, aber man kann es in verschiedenen <b>Basen</b> darstellen: Monome (schlecht konditioniert), Newton (dividierte Differenzen, leicht erweiterbar) und Lagrange bzw. baryzentrisch (stabil, $\\mathcal{O}(n)$ pro Auswertung). Bei äquidistanten Knoten und grossem $n$ droht das <b>Runge-Phänomen</b>.</p>",
+  "pruefungsfokus": [
+    "Newton-Koeffizienten von Hand mit dem Schema der dividierten Differenzen (kam in der Probeprüfung: $p(x)=1+2x-3x^2+4x^3$ an $0,\\frac13,\\frac23,1$ ergibt $1,\\frac{13}{9},1,4$).",
+    "Lagrange-Polynom $\\ell_i(x)$ an einer Stelle auswerten, Kontrolle $\\sum_i\\ell_i(x)=1$.",
+    "Baryzentrische Gewichte und Formel implementieren (CodeExpert und Probeprüfungs-Coding).",
+    "Aufwand: Vorbereitung $\\mathcal{O}(n^2)$, jede Auswertung $\\mathcal{O}(n)$; Monombasis: LGS $\\mathcal{O}(n^3)$.",
+    "Warum <code>polyfit</code> mit vielen äquidistanten Punkten versagt (Vandermonde schlecht konditioniert, Runge)."
+  ],
+  "vergleich": {
+    "titel": "Drei Darstellungen desselben Polynoms",
+    "html": "\n<table>\n<tr><th>Basis</th><th>Koeffizienten</th><th>Auswertung</th><th>Neuer Knoten</th><th>Stabilität</th></tr>\n<tr><td>Monome $x^j$</td><td>Vandermonde-LGS $\\mathcal{O}(n^3)$</td><td>Horner $\\mathcal{O}(n)$</td><td>alles neu</td><td>schlecht</td></tr>\n<tr><td>Newton $N_j$</td><td>div. Differenzen $\\mathcal{O}(n^2)$</td><td>Horner-artig $\\mathcal{O}(n)$</td><td>$\\mathcal{O}(n)$ dazu</td><td>mittel</td></tr>\n<tr><td>Lagrange / baryzentrisch</td><td>$\\lambda_k$: $\\mathcal{O}(n^2)$, Koeff. $=y_i$</td><td>$\\mathcal{O}(n)$</td><td>$\\lambda_k$ in $\\mathcal{O}(n)$ anpassen</td><td>gut</td></tr>\n</table>"
+  },
   "zusammenfassung": [
     {
-      "id": "w3-z1",
-      "titel": "Interpolationsbedingung und Basiswahl",
+      "id": "w3-k1",
+      "titel": "Existenz und Eindeutigkeit",
       "ref": {
         "abschnitt": "2.1",
-        "seite": 41,
-        "nummer": "(2.1.1)"
+        "seite": 44,
+        "nummer": "Thm. 2.1.10"
       },
-      "text": "<p>Gegeben Datenpunkte $\\begin{bmatrix}x_0&\\cdots&x_n\\\\ y_0&\\cdots&y_n\\end{bmatrix}$ mit <b>Stützstellen</b> (Knoten) $x_i$ und Werten $y_i$; gesucht ist $\\tilde f$ mit $\\tilde f(x_i)=y_i$ für alle $i$ — <b>exakt</b>, nicht im Sinne der Ausgleichsrechnung (Bem. 2.1.1).</p><p>Man sucht $\\tilde f$ in einem endlichdimensionalen Unterraum $\\mathcal{V}_n$ mit Basis $b_1,\\dots,b_n$, also $f(x)\\approx\\sum_j\\alpha_j b_j(x)$. Die drei Basen der Vorlesung (Bsp. 2.1.3): $b_j(x)=x^{j-1}$ (polynomiell), $b_j(x)=\\cos((j-1)\\arccos x)$ (Chebyshev), $b_j(x)=e^{i2\\pi jx}$ (trigonometrisch).</p><p>Nach dem <b>Satz von Peano</b> (Thm. 2.1.5) lässt sich jede stetige Funktion in der $\\|\\cdot\\|_\\infty$-Norm beliebig gut durch ein Polynom approximieren — die Existenz ist also nie das Problem, nur die Konstruktion.</p>",
-      "merke": "Die Taylor-Formel (Bsp. 2.1.4) ist für numerische Zwecke untauglich: sie approximiert nur <i>lokal</i> und braucht Ableitungen, die man oft nicht hat."
-    },
-    {
-      "id": "w3-z2",
-      "titel": "Der Raum $\\mathcal{P}_k$ und die Monombasis",
-      "ref": {
-        "abschnitt": "2.1",
-        "seite": 43,
-        "nummer": "Def. 2.1.7, Thm. 2.1.9/2.1.10"
-      },
-      "text": "<p>$\\mathcal{P}_k=\\{x\\mapsto\\alpha_kx^k+\\dots+\\alpha_1x+\\alpha_0\\}$ ist ein Vektorraum der Dimension $\\boxed{k+1}$, und $\\mathcal{P}_k\\subset C^\\infty(\\mathbb{R})$. Die Monome $1,x,\\dots,x^k$ bilden eine Basis — daher $k+1$, nicht $k$.</p><p><b>Theorem 2.1.10 (Eindeutigkeit):</b> Ein Polynom vom Grad $k$ ist durch $k+1$ Punkte eindeutig bestimmt. Alle Methoden dieser Woche liefern also <i>dasselbe</i> Polynom, nur anders dargestellt.</p><p>In der Monombasis führt die Interpolationsbedingung auf ein LGS mit der <b>Vandermonde-Matrix</b>:</p>",
-      "formeln": [
-        "\\begin{bmatrix}1&x_0&\\cdots&x_0^{n}\\\\ 1&x_1&\\cdots&x_1^{n}\\\\ \\vdots&\\vdots&\\ddots&\\vdots\\\\ 1&x_n&\\cdots&x_n^{n}\\end{bmatrix}\\begin{bmatrix}\\alpha_0\\\\ \\alpha_1\\\\ \\vdots\\\\ \\alpha_n\\end{bmatrix}=\\begin{bmatrix}y_0\\\\ y_1\\\\ \\vdots\\\\ y_n\\end{bmatrix}"
+      "kern": "Zu $n+1$ paarweise verschiedenen Knoten gibt es genau ein $p\\in\\mathcal{P}_n$ mit $p(x_i)=y_i$. Grund: zwei solche Polynome unterscheiden sich um ein Polynom vom Grad $\\le n$ mit $n+1$ Nullstellen, also um $0$.",
+      "fakten": [
+        {
+          "k": "$\\dim\\mathcal{P}_n$",
+          "v": "$n+1$"
+        },
+        {
+          "k": "Monombasis",
+          "v": "$1,x,\\dots,x^n$, Matrix: Vandermonde"
+        }
       ],
-      "merke": "Die Vandermonde-Matrix ist <b>sehr schlecht konditioniert</b> (Bem. 2.1.12). Deshalb warnt <code>np.polyfit</code> mit <code>RankWarning: Polyfit may be poorly conditioned</code>, und deshalb wird die Monombasis praktisch kaum benutzt."
+      "fallen": [
+        "$\\mathcal{P}_n$ hat Dimension $n+1$, nicht $n$. Grad $n$ braucht $n+1$ Knoten."
+      ],
+      "abfrage": [
+        {
+          "f": "Welche Dimension hat der Raum der Polynome vom Grad $\\le 5$ in einer Variablen?",
+          "a": "$6$."
+        }
+      ]
     },
     {
-      "id": "w3-z3",
+      "id": "w3-k2",
       "titel": "Horner-Schema",
       "ref": {
-        "abschnitt": "2.1",
-        "seite": 44,
-        "nummer": "Def. 2.1.13, (2.1.4), Code 2.1.15"
-      },
-      "text": "<p>Statt jede Potenz einzeln auszuwerten, klammert man aus:</p><p>Das kostet $n$ Multiplikationen und $n$ Additionen, also $\\mathcal{O}(n)$ statt $\\mathcal{O}(n^2)$. In NumPy ist das <code>np.polyval(p, x)</code>, wobei $\\texttt{p}=[\\alpha_n,\\alpha_{n-1},\\dots,\\alpha_0]$ — also <b>absteigend</b> sortiert.</p><pre class=\"code\">def horner(p, x):\n    y = p[0]\n    for i in range(1, len(p)):\n        y = x * y + p[i]\n    return y</pre>",
-      "formeln": [
-        "p(x)=\\bigl(x\\dots x\\left(x(\\alpha_nx+\\alpha_{n-1})+\\dots+\\alpha_1\\right)+\\alpha_0\\bigr)"
-      ],
-      "merke": "Horner wirkt <b>stabilisierend</b> (Bem. 2.1.16): obwohl <code>polyfit</code> grosse Fehler in den Koeffizienten produziert, liefert <code>polyval</code> wieder relativ gute Werte."
-    },
-    {
-      "id": "w3-z4",
-      "titel": "Newton-Basis und dividierte Differenzen",
-      "ref": {
         "abschnitt": "2.2",
-        "seite": 44,
-        "nummer": "Thm. 2.2.3, (2.2.5)"
+        "seite": 45,
+        "nummer": "Def. 2.1.13"
       },
-      "text": "<p>Motivation (Bsp. 2.2.1): In der Monombasis muss man beim Hinzufügen eines Datenpunkts alles neu rechnen. Die Newton-Basis erlaubt es, das bisherige Polynom zu <b>behalten</b> und nur einen Term zu ergänzen:</p><p>$p_1(x)=p_0(x)+(x-x_0)\\frac{y_1-y_0}{x_1-x_0}$, dann $p_2(x)=p_1(x)+\\ldots\\,(x-x_0)(x-x_1)$, und so weiter.</p><p>Das zugehörige LGS ist <b>untere Dreiecksmatrix</b> — daher die effiziente Lösung über dividierte Differenzen.</p>",
+      "kern": "Auswertung in der Monombasis durch Ausklammern: $n$ Multiplikationen und $n$ Additionen statt Potenzen einzeln zu berechnen.",
       "formeln": [
-        "N_0(x)=1,\\quad N_1(x)=x-x_0,\\quad N_2(x)=(x-x_0)(x-x_1),\\ \\dots,\\ N_n(x)=\\prod_{i=0}^{n-1}(x-x_i)"
+        "p(x)=\\big(\\dots((\\alpha_nx+\\alpha_{n-1})x+\\alpha_{n-2})x+\\dots\\big)x+\\alpha_0"
       ],
-      "merke": "Die Newton-Basis hängt von den Knoten ab — aber nur von $x_0,\\dots,x_{n-1}$, nicht von $x_n$. Genau deshalb lässt sich ein Punkt anhängen."
+      "code": "def horner(p, x):        # p absteigend wie bei np.polyval\n    y = p[0]\n    for c in p[1:]:\n        y = y * x + c\n    return y",
+      "abfrage": [
+        {
+          "f": "Wie viele Multiplikationen braucht Horner für Grad $n$?",
+          "a": "$n$."
+        }
+      ]
     },
     {
-      "id": "w3-z5",
-      "titel": "Dividierte Differenzen — Definition, Schema, Aufwand",
+      "id": "w3-k3",
+      "titel": "Newton-Basis",
       "ref": {
         "abschnitt": "2.2",
         "seite": 46,
-        "nummer": "Def. 2.2.5, (2.2.6)–(2.2.7), Thm. 2.2.8"
+        "nummer": "Thm. 2.2.3"
       },
-      "text": "<p>Rekursiv definiert durch $y[x_i]=y_i$ und</p><p>Das Dreiecksschema (2.2.7) arbeitet sich spaltenweise vor; nach <b>Theorem 2.2.8 (Newton, 1676)</b> sind die Koeffizienten in der Newton-Basis genau $\\beta_j=y[x_0,\\dots,x_j]$:</p><p>$$p(x)=y[x_0]+y[x_0,x_1](x-x_0)+\\dots+y[x_0,\\dots,x_n](x-x_0)\\cdots(x-x_{n-1}).$$</p><p><b>Aufwand (Bem. 2.2.9):</b> $\\mathcal{O}(n^2)$ für die Berechnung der dividierten Differenzen, danach $\\mathcal{O}(n)$ für <b>jede</b> Auswertung (abgewandeltes Horner-Schema).</p><p>Bem. 2.2.10: man braucht nur die Diagonale des Schemas, also einen Vektor der Länge $n$ statt einer $n\\times n$-Matrix — das ist die In-place-Variante <code>y[i:] = (y[i:] - y[i-1:-1]) / (x[i:] - x[:-i])</code>.</p><p>Bei <b>äquidistanten</b> Knoten $x_j=x_0+jh$ vereinfacht sich alles zu $y[x_0,\\dots,x_n]=\\frac{1}{n!\\,h^n}\\Delta^n y_0$ (2.2.8).</p>",
+      "kern": "$N_0=1$, $N_j(x)=\\prod_{i&lt;j}(x-x_i)$. Das LGS für die Koeffizienten ist untere Dreiecksgestalt, die Koeffizienten sind die dividierten Differenzen. Neuer Knoten: ein Summand mehr, die alten Koeffizienten bleiben.",
       "formeln": [
-        "y[x_i,\\dots,x_{i+k}]=\\frac{y[x_{i+1},\\dots,x_{i+k}]-y[x_i,\\dots,x_{i+k-1}]}{x_{i+k}-x_i}"
+        "p(x)=\\sum_{j=0}^n y[x_0,\\dots,x_j]\\,N_j(x)"
       ],
-      "merke": "Der führende Koeffizient $\\beta_n=y[x_0,\\dots,x_n]$ ist nach Thm. 2.2.11 gleich $\\frac{f^{(n)}(\\xi)}{n!}$ — die dividierte Differenz ist also eine diskrete Version der $n$-ten Ableitung."
+      "fakten": [
+        {
+          "k": "Führender Koeffizient",
+          "v": "$y[x_0,\\dots,x_n]$ = Koeffizient von $x^n$ in Monombasis"
+        }
+      ],
+      "abfrage": [
+        {
+          "f": "Warum ist das Gleichungssystem in der Newton-Basis leicht lösbar?",
+          "a": "$N_j(x_i)=0$ für $i&lt;j$: die Matrix ist untere Dreiecksmatrix, Vorwärtseinsetzen genügt."
+        }
+      ]
     },
     {
-      "id": "w3-z6",
+      "id": "w3-k4",
+      "titel": "Dividierte Differenzen",
+      "ref": {
+        "abschnitt": "2.2",
+        "seite": 47,
+        "nummer": "Def. 2.2.5"
+      },
+      "kern": "Rekursiv aus den Daten, Schema wie ein Dreieck. Jede Spalte teilt die Differenz zweier Nachbarn durch den Abstand der <i>äussersten</i> Knoten.",
+      "formeln": [
+        "y[x_i]=y_i,\\qquad y[x_i,\\dots,x_{i+k}]=\\frac{y[x_{i+1},\\dots,x_{i+k}]-y[x_i,\\dots,x_{i+k-1}]}{x_{i+k}-x_i}"
+      ],
+      "fakten": [
+        {
+          "k": "Aufwand",
+          "v": "$\\mathcal{O}(n^2)$"
+        },
+        {
+          "k": "Kontrolle",
+          "v": "letzte Differenz = führender Monom-Koeffizient"
+        }
+      ],
+      "text": "<p><b>Beispiel</b> ($p=1+2x-3x^2+4x^3$, Knoten $0,\\frac13,\\frac23,1$):</p>\n<table><tr><th>$x_i$</th><th>$y_i$</th><th>1.</th><th>2.</th><th>3.</th></tr>\n<tr><td>$0$</td><td>$1$</td><td>$\\frac{13}{9}$</td><td>$1$</td><td>$4$</td></tr>\n<tr><td>$\\frac13$</td><td>$\\frac{40}{27}$</td><td>$\\frac{19}{9}$</td><td>$5$</td><td></td></tr>\n<tr><td>$\\frac23$</td><td>$\\frac{59}{27}$</td><td>$\\frac{49}{9}$</td><td></td><td></td></tr>\n<tr><td>$1$</td><td>$4$</td><td></td><td></td><td></td></tr></table>\n<p>Newton-Koeffizienten = oberste Zeile: $1,\\ \\frac{13}{9},\\ 1,\\ 4$.</p>",
+      "fallen": [
+        "Durch $x_{i+1}-x_i$ statt $x_{i+k}-x_i$ teilen.",
+        "Funktionswerte statt der obersten Zeile als Koeffizienten nehmen."
+      ],
+      "abfrage": [
+        {
+          "f": "Wie lauten die Newton-Koeffizienten für $y=(1,3,2)$ an $x=(0,1,2)$?",
+          "a": "$1$; $\\frac{3-1}{1}=2$; $\\frac{(2-3)-2}{2}=-\\frac32$. Also $1,\\,2,\\,-\\frac32$."
+        }
+      ]
+    },
+    {
+      "id": "w3-k5",
       "titel": "Interpolationsfehler",
       "ref": {
         "abschnitt": "2.2",
-        "seite": 48,
-        "nummer": "Thm. 2.2.12, (2.2.10)–(2.2.11)"
+        "seite": 49,
+        "nummer": "Thm. 2.2.12"
       },
-      "text": "<p>Ist $f$ auf $[a,b]$ $(n+1)$-mal stetig differenzierbar und $p$ das Interpolationspolynom in $x_0,\\dots,x_n$, so gibt es zu jedem $x$ ein $\\xi\\in\\,]a,b[$ mit</p><p>woraus die maximale Fehlerschranke $(b-a)^{n+1}\\frac{\\|f^{(n+1)}\\|_\\infty}{(n+1)!}$ folgt.</p><p>Entscheidend für alles Weitere: der Faktor $(x-x_0)\\cdots(x-x_n)$ hängt <b>nur von der Wahl der Stützstellen</b> ab. Die naheliegende Frage «für welche $x_1,\\dots,x_n$ wird $\\max_{x\\in[a,b]}|(x-x_0)\\cdots(x-x_n)|$ minimal?» führt direkt zu den Chebyshev-Knoten (Kapitel 2.4).</p>",
+      "kern": "Der Fehler ist das Knotenpolynom mal eine Ableitung. Er hängt also von der Glattheit von $f$ <i>und</i> von der Lage der Knoten ab.",
       "formeln": [
-        "f(x)-p(x)=(x-x_0)\\cdots(x-x_n)\\,\\frac{f^{(n+1)}(\\xi)}{(n+1)!}"
+        "f(x)-p(x)=\\frac{f^{(n+1)}(\\xi)}{(n+1)!}\\prod_{i=0}^n(x-x_i)",
+        "\\|f-p\\|_\\infty\\le\\frac{\\|f^{(n+1)}\\|_\\infty}{(n+1)!}\\,(b-a)^{n+1}"
       ],
-      "merke": "Zwei Stellschrauben: die Glattheit von $f$ (gegeben) und die Lage der Stützstellen (frei wählbar)."
+      "abfrage": [
+        {
+          "f": "Welcher Teil der Fehlerformel lässt sich durch die Knotenwahl beeinflussen?",
+          "a": "Das Knotenpolynom $\\prod(x-x_i)$. Chebyshev-Knoten minimieren seine Maximumsnorm (Woche 4)."
+        }
+      ]
     },
     {
-      "id": "w3-z7",
+      "id": "w3-k6",
       "titel": "Lagrange-Polynome",
       "ref": {
         "abschnitt": "2.3",
-        "seite": 49,
-        "nummer": "Def. 2.3.1, (2.3.12), Thm. 2.3.3, Bem. 2.3.4"
+        "seite": 50,
+        "nummer": "Def. 2.3.1"
       },
-      "text": "<p>Zu den Knoten $x_0,\\dots,x_n$ definiert man</p><p>Damit ist das Interpolationspolynom direkt hingeschrieben, ohne jedes Gleichungssystem: $p(x)=\\sum_{i=0}^{n}y_i\\ell_i(x)$ (2.3.13).</p><p><b>Eigenschaften (Bem. 2.3.4):</b> $\\ell_i(x_j)=0$ für $j\\neq i$, $\\ell_i(x_i)=1$ (zusammen: $\\ell_i(x_j)=\\delta_{ij}$); $\\deg\\ell_i=n$ für <b>alle</b> $i$; und $\\sum_{k=0}^n\\ell_k(x)=1$ für alle $x$, während $\\sum_k\\ell_k^{(m)}(x)=0$ für $m>0$.</p>",
+      "kern": "$\\ell_i$ ist $1$ in $x_i$ und $0$ in allen anderen Knoten. Dann ist $p=\\sum y_i\\ell_i$, die Koeffizienten sind direkt die Daten.",
       "formeln": [
-        "\\ell_i(x)=\\prod_{\\substack{j=0\\\\ j\\neq i}}^{n}\\frac{x-x_j}{x_i-x_j}"
+        "\\ell_i(x)=\\prod_{j\\ne i}\\frac{x-x_j}{x_i-x_j},\\qquad \\sum_{i=0}^n\\ell_i(x)=1"
       ],
-      "merke": "$\\sum_k\\ell_k(x)=1$ ist die Partition der Eins — sie folgt daraus, dass das Interpolationspolynom der konstanten Funktion $1$ eben $1$ ist. Praktische Kontrolle beim Rechnen von Hand!"
+      "fakten": [
+        {
+          "k": "Partition der Eins",
+          "v": "$\\sum_i\\ell_i\\equiv1$ (interpoliert die Konstante 1)"
+        }
+      ],
+      "abfrage": [
+        {
+          "f": "Berechne $\\ell_0(3)$ für die Knoten $1,2,4,7$.",
+          "a": "$\\frac{(3-2)(3-4)(3-7)}{(1-2)(1-4)(1-7)}=\\frac{4}{-18}=-\\frac29$."
+        }
+      ]
     },
     {
-      "id": "w3-z8",
-      "titel": "Baryzentrische Interpolationsformel",
-      "ref": {
-        "abschnitt": "2.3",
-        "seite": 51,
-        "nummer": "(2.3.14)"
-      },
-      "text": "<p>Mit $L(x)=(x-x_0)\\cdots(x-x_n)$ und den <b>baryzentrischen Gewichten</b></p><p>$$\\lambda_k=\\prod_{j\\neq k}\\frac{1}{x_k-x_j}$$</p><p>lässt sich $p$ umschreiben zu $p(x)=L(x)\\sum_k\\frac{\\lambda_k}{x-x_k}y_k$. Für das konstante Polynom $1$ gilt $1=L(x)\\sum_k\\frac{\\lambda_k}{x-x_k}$; Division beider Gleichungen eliminiert $L(x)$ und ergibt die <b>baryzentrische Formel</b>:</p><p><b>Aufwand:</b> die $\\lambda_k$ einmal in $\\mathcal{O}(n^2)$ vorab, danach kostet jede Auswertung nur noch $\\mathcal{O}(n)$. Die Formel ist <b>skalierungsinvariant</b> und für $x\\in[a,b]$ extrem stabil. Zusätzliche Stützstellen lassen sich leicht ergänzen.</p><p>Für die $n+1$ Chebyshev-Abszissen $x_k=\\cos(k\\pi/n)$ sind die Gewichte besonders einfach: $\\lambda_k=(-1)^k\\delta_k$ mit $\\delta_0=\\delta_n=\\tfrac12$ und $\\delta_k=1$ sonst.</p>",
-      "formeln": [
-        "p(x)=\\frac{\\displaystyle\\sum_{k=0}^{n}\\frac{\\lambda_k}{x-x_k}y_k}{\\displaystyle\\sum_{k=0}^{n}\\frac{\\lambda_k}{x-x_k}}"
-      ],
-      "merke": "Die Formel hat eine Division durch $x-x_k$ — <b>Sonderfall abfangen</b>, wenn $x$ genau ein Knoten ist: dann ist $p(x)=y_k$. Genau diese Abfrage steckt in der CodeExpert-Aufgabe."
-    },
-    {
-      "id": "w3-z9",
-      "titel": "Lebesgue-Konstante und Messfehler",
+      "id": "w3-k7",
+      "titel": "Baryzentrische Formel",
       "ref": {
         "abschnitt": "2.3",
         "seite": 52,
-        "nummer": "Def. 2.3.5, (2.3.17), Thm. 2.3.7/2.3.8"
+        "nummer": "(2.3.3)"
       },
-      "text": "<p>Sind die Werte $\\tilde y_i$ mit Messfehlern behaftet, folgt aus der Lagrange-Darstellung $|p(x)-\\tilde p(x)|\\le\\max_i|y_i-\\tilde y_i|\\cdot\\sum_i|\\ell_i(x)|$. Das motiviert die <b>Lebesgue-Konstante</b></p><p>Sie hängt <b>nur von der Wahl der Stützstellen</b> ab (Bem. 2.3.6) und ist die bestmögliche Konstante in $\\max_x|p(x)-\\tilde p(x)|\\le\\Lambda_n\\max_i|y_i-\\tilde y_i|$ (Thm. 2.3.7). Nach Thm. 2.3.8 gilt ausserdem $\\|f-p\\|_\\infty\\le(1+\\Lambda_n)\\min_{q\\in\\mathcal{P}_n}\\|f-q\\|_\\infty$ — $\\Lambda_n$ misst also, wie weit die Interpolation von der <i>besten</i> Approximation entfernt ist.</p><p><b>Bei äquidistanten Stützstellen auf $[-1,1]$ (Bsp. 2.3.9):</b> $\\Lambda_{10}\\approx 40$, $\\Lambda_{20}\\approx 30\\,000$, $\\Lambda_{40}\\approx 10^{10}$ — asymptotisch $\\Lambda_n\\approx\\frac{2^{n+1}}{n\\log n}$, also exponentiell.</p>",
+      "kern": "Lagrange umgeschrieben: Gewichte $\\lambda_k$ einmal in $\\mathcal{O}(n^2)$ vorberechnen, danach jede Auswertung in $\\mathcal{O}(n)$. Numerisch stabil. Gemeinsame Faktoren in $\\lambda_k$ kürzen sich weg.",
       "formeln": [
-        "\\Lambda_n:=\\max_{x\\in[a,b]}\\sum_{i=0}^{n}|\\ell_i(x)|"
+        "\\lambda_k=\\frac{1}{\\prod_{j\\ne k}(x_k-x_j)},\\qquad p(x)=\\frac{\\sum_k\\frac{\\lambda_k}{x-x_k}y_k}{\\sum_k\\frac{\\lambda_k}{x-x_k}}"
       ],
-      "merke": "$\\Lambda_{40}\\approx10^{10}$ heisst: ein Messfehler von $10^{-10}$ macht das Ergebnis wertlos. Die Lebesgue-Konstante ist die Konditionszahl der Interpolation."
+      "code": "def barycentric_weights(x):\n    n = len(x)\n    lam = np.ones(n)\n    for k in range(n):\n        lam[k] = 1 / np.prod(x[k] - np.delete(x, k))\n    return lam\n\ndef interp_barycentric(x, y, lam, xx):\n    diff = xx[:, None] - x[None, :]          # (N, n+1)\n    with np.errstate(divide='ignore', invalid='ignore'):\n        w = lam / diff\n        p = (w @ y) / w.sum(axis=1)\n    hit = np.isclose(diff, 0)                # Auswertung genau im Knoten\n    p[hit.any(axis=1)] = y[hit.argmax(axis=1)][hit.any(axis=1)]\n    return p",
+      "fallen": [
+        "Im Knoten selbst teilt man durch $0$: diesen Fall separat behandeln.",
+        "$\\prod_j(x_k-x_j)$ inklusive $j=k$ ergibt $0$."
+      ],
+      "abfrage": [
+        {
+          "f": "Warum kürzt sich ein gemeinsamer Faktor aller $\\lambda_k$?",
+          "a": "Er steht in Zähler und Nenner der Formel."
+        }
+      ]
     },
     {
-      "id": "w3-z10",
-      "titel": "Runge-Phänomen",
+      "id": "w3-k8",
+      "titel": "Lebesgue-Konstante",
       "ref": {
         "abschnitt": "2.3",
         "seite": 53,
-        "nummer": "Bsp. 2.3.11, Abb. 2.2/2.3"
+        "nummer": "Def. 2.3.5"
       },
-      "text": "<p>Die Runge-Funktion $f(x)=\\frac{1}{1+x^2}$ auf $[-5,5]$ mit äquidistanten Knoten zeigt starke Oszillationen an den Rändern — und ein <b>höherer</b> Polynomgrad macht den Fehler <b>grösser</b>, nicht kleiner (Abb. 2.3). Ursache ist die exponentiell wachsende Lebesgue-Konstante.</p><p>Daraus die Grundregel des Skripts, fett gesetzt: <b>Verwende für eine Interpolation hohen Grades niemals äquidistant verteilte Stützstellen!</b></p><p>Zwei Auswege, die die restliche Vorlesung strukturieren:</p><ol><li>Das Intervall in kleine Teile zerlegen und stückweise interpolieren → <b>Splines und finite Elemente</b> (Kapitel 4).</li><li>Die Stützstellen ideal verteilen → <b>Chebyshev-Knoten</b> (Kapitel 2.4).</li></ol>",
-      "merke": "Das Runge-Phänomen ist kein Rundungsfehler — es tritt auch in exakter Arithmetik auf. Es ist ein Approximationsproblem der äquidistanten Knotenwahl."
+      "kern": "$\\Lambda_n=\\max_x\\sum_i|\\ell_i(x)|$ misst, wie stark Datenfehler verstärkt werden. Sie hängt nur von den Knoten ab.",
+      "formeln": [
+        "\\|p-\\tilde p\\|_\\infty\\le\\Lambda_n\\max_i|y_i-\\tilde y_i|,\\qquad \\|f-p\\|_\\infty\\le(1+\\Lambda_n)\\min_{q\\in\\mathcal{P}_n}\\|f-q\\|_\\infty"
+      ],
+      "fakten": [
+        {
+          "k": "äquidistant",
+          "v": "$\\Lambda_n\\sim\\frac{2^{n+1}}{e\\,n\\log n}$, exponentiell"
+        },
+        {
+          "k": "Chebyshev",
+          "v": "$\\Lambda_n\\le\\frac{2}{\\pi}\\log(n+1)+1$"
+        }
+      ],
+      "abfrage": [
+        {
+          "f": "Was bedeutet $\\Lambda_{20}\\approx 10^4$ praktisch?",
+          "a": "Messfehler von $10^{-3}$ können im Interpolanten zu Fehlern von $10$ werden."
+        }
+      ]
+    },
+    {
+      "id": "w3-k9",
+      "titel": "Runge-Phänomen",
+      "ref": {
+        "abschnitt": "2.3",
+        "seite": 54,
+        "nummer": "Bsp. 2.3.11"
+      },
+      "kern": "$f(x)=\\frac{1}{1+25x^2}$ auf $[-1,1]$ mit äquidistanten Knoten: für wachsendes $n$ oszilliert $p$ an den Rändern immer stärker, der Fehler divergiert, obwohl $f$ glatt ist. Abhilfe: Chebyshev-Knoten oder stückweise Interpolation.",
+      "abfrage": [
+        {
+          "f": "Konvergiert die Interpolation von $1/(1+25x^2)$ an äquidistanten Knoten für $n\\to\\infty$?",
+          "a": "Nein, der Fehler wächst exponentiell an den Rändern."
+        },
+        {
+          "f": "Was passiert, wenn man mit <code>polyfit</code> ein Polynom 8. Grades an 36 äquidistanten Punkten interpoliert?",
+          "a": "In exakter Arithmetik käme das Polynom zurück. Numerisch ist die Vandermonde-Matrix extrem schlecht konditioniert, die hohen Koeffizienten sind Rauschen und der Fehler wächst zu den Rändern hin."
+        }
+      ]
     }
   ],
   "moodleHinweis": "Die ersten sechs Fragen stammen wörtlich aus <code>moodle quizes/Quiz2/</code> (inklusive der Tippfehler des Originals). In <b>keinem</b> Screenshot ist die korrekte Antwort markiert — alle Lösungen sind von mir erarbeitet und mit Skript-Verweis begründet. Danach folgen sechs Zusatzfragen im gleichen Stil.",
@@ -654,9 +757,5 @@
         "assets/ref/ce-w3-barycentric-4.png"
       ]
     }
-  ],
-  "aufschrieb": {
-    "datei": "wochenplan_aufschrieb/AlleAufschriebe.pdf",
-    "seiten": "34–44"
-  }
+  ]
 }

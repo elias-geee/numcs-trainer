@@ -7,231 +7,312 @@
     "seiten": "66–109"
   },
   "vorlage": "wochenplan/Vorlage05_TrigonometrischeInterpolation.pdf",
-  "aufgabenUebersicht": {
-    "moodle": 12,
-    "codeexpert": 5
+  "aufschrieb": {
+    "datei": "wochenplan_aufschrieb/AlleAufschriebe.pdf",
+    "seiten": "57–91"
   },
-  "einleitung": "<p>Bis hierher wurde mit <b>Polynomen</b> interpoliert, und die Lehre aus Kapitel 2 war: bei äquidistanten Stützstellen geht das schief (Runge). Kapitel 3 wechselt die Basis — statt $1,x,x^2,\\dots$ nimmt man die <b>trigonometrischen Polynome</b> $e^{2\\pi i k t}$. Für <i>periodische</i> Funktionen dreht sich damit alles um: äquidistante Stützstellen sind jetzt genau die <b>richtige</b> Wahl.</p><p>Der rote Faden in fünf Schritten:</p><ol><li><b>Fourier-Reihe (3.1):</b> die $e^{2\\pi ikt}$ bilden eine vollständige Orthonormalbasis von $L^2(0,1)$ (Thm. 3.1.9). Jede quadratintegrierbare Funktion ist der $L^2$-Grenzwert ihrer Fourier-Reihe; Parseval verbindet Funktionsnorm und Koeffizienten.</li><li><b>Diskretisierung (3.2):</b> die Koeffizientenintegrale werden mit der Trapezregel auf äquidistanten Punkten genähert. Das Überraschende: die so entstehende <i>Approximation</i> ist in den Abtastpunkten exakt — sie <b>interpoliert</b>. Daraus wird die DFT.</li><li><b>Lineare Algebra (3.2.4):</b> die DFT ist eine Basiswechselmatrix $\\mathbf{F}_N$, $\\tfrac{1}{\\sqrt N}\\mathbf{F}_N$ ist unitär, und die Fourier-Basis diagonalisiert <i>jede</i> zirkulante Matrix — daher das Faltungstheorem.</li><li><b>FFT (3.3):</b> dieselbe Rechnung in $\\mathcal{O}(N\\log N)$ statt $\\mathcal{O}(N^2)$. Erst das macht alles praktisch brauchbar.</li><li><b>Fehler (3.5/3.6):</b> die Konvergenz hängt nicht vom Grad ab, sondern von der <b>Glattheit der periodischen Fortsetzung</b> — exponentiell für glatte Funktionen, nur algebraisch bei Knäcken, und an Sprungstellen bleibt das <b>Gibbs-Phänomen</b>. Zum Schluss schliesst sich der Kreis: die Chebyshev-Interpolation aus Woche 4 ist über $x=\\cos(2\\pi s)$ nichts anderes als eine DFT.</li></ol>",
+  "kurzueberblick": "<p>Periodische Funktionen interpoliert man mit trigonometrischen Polynomen $\\sum\\gamma_ke^{2\\pi ikt}$. An $N$ äquidistanten Punkten liefert die <b>DFT</b> die Koeffizienten, die <b>FFT</b> rechnet sie in $\\mathcal{O}(N\\log N)$. Wie schnell der Fehler fällt, hängt nur von der Glattheit der <b>periodischen Fortsetzung</b> ab: Sprung oder Knick am Rand bremst, analytisch-periodisch gibt exponentielle Konvergenz.</p>",
+  "pruefungsfokus": [
+    "<b>Plot-Zuordnung</b> wie in der Probeprüfung: Fehler von $f$ und $f'$ gegen $N$. Trig. Polynom → sofort exakt; analytisch periodisch → exponentiell bis $10^{-15}$; Knick in der Fortsetzung → algebraisch; Sprung → langsam, Fehler von $f'$ wächst.",
+    "DFT eines kurzen Vektors von Hand ($N=2$ oder $4$).",
+    "<code>fft</code>/<code>ifft</code>-Konventionen, Faktor $\\frac1N$, <code>fftshift</code>, Ableitung mit $2\\pi ik$.",
+    "Aufwand DFT $\\mathcal{O}(N^2)$ gegen FFT $\\mathcal{O}(N\\log N)$; Zero-Padding zum Auswerten auf feinem Gitter.",
+    "Faltungstheorem: zirkulante Matrix mal Vektor per FFT."
+  ],
+  "vergleich": {
+    "titel": "Konvergenz der trigonometrischen Interpolation",
+    "html": "\n<table>\n<tr><th>periodische Fortsetzung von $f$</th><th>Beispiel auf $[0,1)$</th><th>Fehler von $f$</th><th>Fehler von $f'$</th></tr>\n<tr><td>trig. Polynom vom Grad $m$</td><td>$\\sin(10\\pi x)$</td><td>exakt ab $N&gt;2m$</td><td>exakt (Rundung wächst leicht)</td></tr>\n<tr><td>analytisch</td><td>$\\frac{1}{2+\\sin(6\\pi x)}$</td><td>exponentiell, Plateau $\\approx10^{-15}$</td><td>exponentiell, Plateau höher</td></tr>\n<tr><td>stetig, Knick am Rand</td><td>$\\sin(\\pi x)$</td><td>algebraisch, langsam</td><td>langsamer, $\\mathcal{O}(1)$-nah</td></tr>\n<tr><td>Sprung am Rand</td><td>$x$, $\\frac{1}{2+\\sin 7x}$</td><td>sehr langsam (Gibbs)</td><td>wächst mit $N$</td></tr>\n</table>"
+  },
   "zusammenfassung": [
     {
-      "id": "w5-z1",
-      "titel": "Trigonometrische Polynome",
-      "ref": {
-        "abschnitt": "3.1",
-        "seite": 65,
-        "nummer": "Def. 3.1.1, Bem. 3.1.2, (3.1.1)/(3.1.2)"
-      },
-      "text": "<p>Ein <b>trigonometrisches Polynom vom Grad $\\le m$</b> ist (3.1.1)</p><p>mit $\\gamma_j\\in\\mathbb{C}$. Nach Bem. 3.1.2 ist $p_m:\\mathbb{R}\\to\\mathbb{C}$ <b>periodisch mit Periode 1</b> — das ist der entscheidende Unterschied zu algebraischen Polynomen.</p><p>Gilt $\\gamma_{-j}=\\overline{\\gamma_j}$ für alle $j$, so nimmt $p_m$ nur reelle Werte an und lässt sich reell schreiben (3.1.2):</p><p>$$p_m(t)=\\frac{a_0}{2}+\\sum_{j=1}^{m}\\bigl(a_j\\cos(2\\pi jt)+b_j\\sin(2\\pi jt)\\bigr)$$</p><p>mit $a_0=2\\gamma_0$, $a_j=2\\,\\mathrm{Re}(\\gamma_j)$, $b_j=-2\\,\\mathrm{Im}(\\gamma_j)$. In der Physik heisst das «Uberlagerung von Schwingungen».</p>",
-      "formeln": [
-        "p_m(t):=t\\mapsto\\sum_{j=-m}^{m}\\gamma_je^{2\\pi ijt},\\quad \\gamma_j\\in\\mathbb{C},\\ t\\in\\mathbb{R}"
-      ],
-      "merke": "Die komplexe Form hat $2m+1$ Koeffizienten $\\gamma_{-m},\\dots,\\gamma_m$ — genau so viele wie die reelle Form mit $a_0,a_1,\\dots,a_m,b_1,\\dots,b_m$."
-    },
-    {
-      "id": "w5-z2",
-      "titel": "$L^2(0,1)$ und die Orthonormalbasis $e^{2\\pi ikx}$",
+      "id": "w5-k1",
+      "titel": "Trigonometrische Polynome und Fourier-Reihe",
       "ref": {
         "abschnitt": "3.1",
         "seite": 66,
-        "nummer": "Def. 3.1.3, (3.1.3)/(3.1.4), Bem. 3.1.6"
+        "nummer": "Def. 3.1.1"
       },
-      "text": "<p>$L^2(0,1):=\\{f:(0,1)\\to\\mathbb{C}:\\|f\\|_{L^2(0,1)}&lt;\\infty\\}$ (3.1.3), mit dem Skalarprodukt (3.1.4)</p><p>und der induzierten Norm $\\|f\\|_{L^2(0,1)}=\\sqrt{\\langle f,f\\rangle}$. Nach Bem. 3.1.5 enthält $L^2(0,1)$ auch nur stückweise stetige und deutlich unglattere Funktionen — genau deshalb ist dieser Raum der richtige Rahmen.</p><p><b>Bemerkung 3.1.6:</b> die Funktionen $\\varphi_k(x)=\\exp(2\\pi ikx)$ sind orthogonal, $\\langle\\varphi_k,\\varphi_j\\rangle=0$ für $k\\neq j$ und $=1$ für $k=j$ — also sogar <b>orthonormal</b> — und bilden eine Basis des Unterraums der trigonometrischen Polynome.</p><p>Bem. 3.1.4: auf $[-\\tfrac T2,\\tfrac T2]$ arbeitet man analog mit $\\exp(i\\tfrac{2\\pi j}{T}t)$ und $\\tfrac1T\\int$; der Einfachheit halber bleibt das Skript bei $T=1$ auf $[0,1]$.</p>",
+      "kern": "Auf $[0,1)$ bilden die $e^{2\\pi ikt}$ eine Orthonormalbasis von $L^2(0,1)$. Jede $L^2$-Funktion ist ihre Fourier-Reihe, die Energie bleibt erhalten (Parseval).",
       "formeln": [
-        "\\langle g,f\\rangle_{L^2(0,1)}:=\\int_0^1\\overline{g(x)}f(x)\\,dx"
+        "\\hat f(k)=\\int_0^1 f(t)e^{-2\\pi ikt}\\,dt,\\qquad f=\\sum_{k\\in\\mathbb{Z}}\\hat f(k)e^{2\\pi ikt},\\qquad \\sum|\\hat f(k)|^2=\\|f\\|_{L^2}^2"
       ],
-      "merke": "Orthonormalität ist der Grund, weshalb die Koeffizienten einzeln durch ein Integral berechenbar sind — kein Gleichungssystem nötig, anders als bei der Monombasis."
+      "fakten": [
+        {
+          "k": "reelle $f$",
+          "v": "$\\hat f(-k)=\\overline{\\hat f(k)}$"
+        }
+      ],
+      "abfrage": [
+        {
+          "f": "Welche Symmetrie haben die Koeffizienten einer reellen Funktion?",
+          "a": "$\\hat f(-k)=\\overline{\\hat f(k)}$."
+        }
+      ]
     },
     {
-      "id": "w5-z3",
-      "titel": "Theorem 3.1.9: Fourier-Reihe und Parseval",
-      "ref": {
-        "abschnitt": "3.1",
-        "seite": 66,
-        "nummer": "Thm. 3.1.9, (3.1.5)/(3.1.6)/(3.1.7), Bem. 3.1.10"
-      },
-      "text": "<p><b>Theorem 3.1.9.</b> Jede Funktion $f\\in L^2(0,1)$ ist der $L^2$-Grenzwert ihrer Fourier-Reihe (3.1.5), mit den Fourier-Koeffizienten (3.1.6):</p><p>$$f(t)=\\sum_{k=-\\infty}^{\\infty}\\widehat f(k)e^{2\\pi ikt},\\qquad \\widehat f(k)=\\int_0^1f(t)e^{-2\\pi ikt}dt,\\quad k\\in\\mathbb{Z}.$$</p><p>Dabei gilt die <b>Parseval'sche Gleichung</b> (3.1.7):</p><p>Kurzform (Bem. 3.1.10): die $\\varphi_k(t)=\\exp(2\\pi ikt)$ bilden eine <b>vollständige Orthonormalbasis</b> von $L^2(0,1)$. Bem. 3.1.11: man darf eine Funktion deshalb wahlweise im <b>Zeitbereich</b> $t\\mapsto f(t)$ oder im <b>Frequenzbereich</b> $k\\mapsto\\widehat f(k)$ ansehen und zwischen beiden wechseln — NMR, IR-Spektroskopie, Audio.</p><p>Achtung auf den Konvergenzbegriff (Def. 3.1.7, Bem. 3.1.8): $L^2$-Konvergenz ist <b>schwächer</b> als punktweise oder gleichmässige Konvergenz — eine Art Mittelwert.</p>",
-      "formeln": [
-        "\\sum_{k=-\\infty}^{\\infty}|\\widehat f(k)|^2=\\|f\\|^2_{L^2(0,1)}"
-      ],
-      "merke": "Aus Parseval folgt sofort (Bem. 3.1.14): die Fourier-Koeffizienten einer $L^2$-Funktion fallen schneller als $\\tfrac{1}{\\sqrt k}$ ab, sonst könnte die Reihe nicht konvergieren."
-    },
-    {
-      "id": "w5-z4",
-      "titel": "Glattheit $\\Leftrightarrow$ Abfall der Fourier-Koeffizienten",
-      "ref": {
-        "abschnitt": "3.1",
-        "seite": 68,
-        "nummer": "Thm. 3.1.15, Thm. 3.1.16"
-      },
-      "text": "<p>Leitet man (3.1.5) nach $t$ ab, erhält man $f'(t)=\\sum_k 2\\pi ik\\widehat f(k)e^{2\\pi ikt}$. <b>Theorem 3.1.15:</b> sind $f$ und $f'$ integrierbar auf $(0,1)$, so gilt</p><p>und allgemeiner $\\widehat{f^{(n)}}(k)=(2\\pi ik)^n\\widehat f(k)$ sowie $\\|f^{(n)}\\|^2_{L^2}=(2\\pi)^{2n}\\sum_k k^{2n}|\\widehat f(k)|^2$.</p><p><b>Theorem 3.1.16:</b> ist $\\int_0^1|f^{(n)}(t)|dt&lt;\\infty$, dann ist $\\widehat f(k)=\\mathcal{O}(k^{-n})$.</p><p>Das ist die <b>zentrale Verbindung</b> des Kapitels: <i>je glatter die Funktion, desto schneller der Abfall der Fourier-Koeffizienten</i> — und damit desto schneller die Konvergenz der Reihe. In Abb. 3.1.12 sieht man das direkt: <code>smooth</code> fällt bis auf Maschinengenauigkeit ab, <code>hat</code> langsamer, <code>ramp</code> (Sprung durch die Periodisierung) am langsamsten.</p>",
-      "formeln": [
-        "\\widehat{f'}(k)=2\\pi ik\\,\\widehat f(k)\\quad\\text{für }k\\in\\mathbb{Z}"
-      ],
-      "merke": "Ableiten = Multiplikation mit $2\\pi ik$ im Frequenzbereich. Darum ist das Lösen von Differentialgleichungen mit konstanten Koeffizienten per Fourier-Transformation so einfach — und darum steckt genau dieser Faktor in <code>evaliDtrig</code>."
-    },
-    {
-      "id": "w5-z5",
-      "titel": "Gibbs-Phänomen an Sprungstellen",
-      "ref": {
-        "abschnitt": "3.1",
-        "seite": 68,
-        "nummer": "Bsp. 3.1.17, Bem. 3.1.18, Abb. 3.5.3"
-      },
-      "text": "<p>Die Fourier-Reihe der charakteristischen Funktion von $[a,b]\\subset\\,]0,1[$ lässt sich analytisch angeben (Bsp. 3.1.17):</p><p>mit $c=\\pi(a+b)$ und $d=\\pi(b-a)$. Die Koeffizienten fallen nur wie $1/k$ ab, also sehr langsam.</p><p>An den Sprungstellen kommt es zu <b>Überschwingungen</b>, die mit wachsendem $n$ immer näher an den Sprung rücken, aber <b>nicht kleiner werden</b> (rund 9 % der Sprunghöhe) — das <b>Gibbs-Phänomen</b>. In der Sprache der Konvergenz: $L^2$-Konvergenz ja, punktweise Konvergenz an der Sprungstelle nein.</p><p><b>Bemerkung 3.1.18:</b> ist $f$ stetig und stückweise stetig differenzierbar, konvergiert die Fourier-Reihe punktweise <i>und</i> gleichmässig. Bei beschränkter Variation konvergiert sie punktweise, sofern der Funktionswert das Mittel aus linkem und rechtem Grenzwert ist.</p>",
-      "formeln": [
-        "b-a+\\frac{1}{\\pi}\\sum_{k\\neq0}e^{-ikc}\\,\\frac{\\sin kd}{k}\\,e^{i2\\pi kt},\\quad t\\in[0,1]"
-      ],
-      "merke": "Genau an der Sprungstelle liefert die Partialsumme das <b>Mittel</b> der beiden einseitigen Grenzwerte, hier also $\\tfrac12$ — eine bequeme Kontrolle beim Programmieren."
-    },
-    {
-      "id": "w5-z6",
-      "titel": "Von der Fourier-Reihe zur berechenbaren Näherung: Trapezregel",
+      "id": "w5-k2",
+      "titel": "Glattheit ⇔ Abfall der Koeffizienten",
       "ref": {
         "abschnitt": "3.1",
         "seite": 69,
-        "nummer": "Bem. 3.1.19, (3.1.8)–(3.1.10)"
+        "nummer": "Thm. 3.1.15"
       },
-      "text": "<p>Die Integrale $\\widehat f(k)$ kennt man in der Praxis nicht analytisch. Man wertet $f$ an den äquidistanten Knoten $t_\\ell=\\tfrac{\\ell}{N}$, $\\ell=0,\\dots,N-1$, aus und nimmt die <b>Trapezregel</b> (3.1.8); wegen der Periodizität $f(1)=f(0)$ ist das einfach das arithmetische Mittel:</p><p>Zwei Approximationsschritte übereinander:</p><ol><li><b>Abbruch</b> der Reihe: $f(t)\\approx\\sum_{k=-N/2}^{N/2-1}\\widehat f(k)e^{2\\pi ikt}=:p_{N-1}(t)$ — die orthogonale Projektion auf $\\mathcal{T}_N$.</li><li><b>Quadratur</b> der Koeffizienten: $\\widehat f(k)\\approx\\hat f_N(k)$, also $f(t)\\approx\\sum_{k=-N/2}^{N/2-1}\\hat f_N(k)e^{2\\pi ikt}=:\\tilde p_{N-1}(t)$ (3.1.10).</li></ol><p>$N$ wird dabei stets als <b>gerade</b> angenommen; die Basis von $\\mathcal{T}_N$ ist $e^{2\\pi i(-\\frac N2)t},\\dots,e^{2\\pi i(\\frac N2-1)t}$, also $N$ Funktionen.</p>",
+      "kern": "Ableiten multipliziert $\\hat f(k)$ mit $2\\pi ik$. Ist die <i>periodische</i> Fortsetzung $p$-mal stetig differenzierbar, fallen die Koeffizienten wie $|k|^{-(p+1)}$ oder schneller. Analytisch: exponentiell.",
       "formeln": [
-        "\\widehat f(k)\\approx\\frac1N\\sum_{\\ell=0}^{N-1}f(t_\\ell)e^{-2\\pi ikt_\\ell}=:\\hat f_N(k)"
+        "\\widehat{f'}(k)=2\\pi ik\\,\\hat f(k)"
       ],
-      "merke": "Die Trapezregel ist auf periodischen Funktionen ausserordentlich genau — deshalb kostet dieser zweite Approximationsschritt fast nichts."
-    },
-    {
-      "id": "w5-z7",
-      "titel": "Einheitswurzel und diskrete Orthogonalität",
-      "ref": {
-        "abschnitt": "3.2.1",
-        "seite": 71,
-        "nummer": "Def. 3.2.1, Bem. 3.2.2, (3.2.11)–(3.2.15)"
-      },
-      "text": "<p>Die <b>$N$-te Einheitswurzel</b> ist $\\omega_N:=\\exp\\!\\bigl(\\tfrac{-2\\pi i}{N}\\bigr)=\\cos\\tfrac{2\\pi}{N}-i\\sin\\tfrac{2\\pi}{N}$ (Def. 3.2.1). Bem. 3.2.2 sammelt die Rechenregeln:</p><ul><li>$\\omega_N^{k+jN}=\\omega_N^k$ für alle $j,k\\in\\mathbb{Z}$ (3.2.11) — <b>$N$-periodisch</b>;</li><li>$\\omega_N^{t+kN}=\\omega_N^t$ für $t\\in\\mathbb{R}$ (3.2.12);</li><li>$\\omega_N^N=1$ (3.2.13) und $\\omega_N^{N/2}=-1$ (3.2.14, für gerades $N$);</li><li>die <b>diskrete Orthogonalität</b> (3.2.15).</li></ul><p>Der Beweis von (3.2.15) ist die geometrische Summe: für $j\\not\\equiv0$ ist $\\sum_{k=0}^{N-1}(\\omega_N^j)^k=\\frac{1-(\\omega_N^N)^j}{1-\\omega_N^j}=\\frac{1-1}{1-\\omega_N^j}=0$.</p><p>Diese eine Formel trägt das ganze Kapitel: sie macht die Fourier-Vektoren orthogonal, sie beweist die Interpolationseigenschaft und sie ist die Antwort auf die erste Moodle-Frage.</p>",
-      "formeln": [
-        "\\sum_{k=0}^{N-1}\\omega_N^{kj}=\\begin{cases}N,&\\text{wenn }j\\equiv0\\ (\\mathrm{mod}\\ N)\\\\ 0,&\\text{sonst}\\end{cases}"
+      "fakten": [
+        {
+          "k": "Sprung",
+          "v": "$\\hat f(k)\\sim 1/k$"
+        },
+        {
+          "k": "Knick",
+          "v": "$\\hat f(k)\\sim1/k^2$"
+        }
       ],
-      "merke": "Diskrete Orthogonalität liefert $N$ (nicht $1$!), wenn die Frequenzen übereinstimmen — die Normierung $\\tfrac1N$ steckt deshalb in der Koeffizientenformel."
+      "fallen": [
+        "$f=x$ auf $[0,1)$ ist glatt, aber nicht periodisch: die Fortsetzung springt bei $t=1$."
+      ],
+      "abfrage": [
+        {
+          "f": "Wie schnell fallen die Fourier-Koeffizienten von $\\sin(\\pi x)$ auf $[0,1)$?",
+          "a": "Wie $1/k^2$: die Fortsetzung ist stetig, hat aber einen Knick bei $0$."
+        }
+      ]
     },
     {
-      "id": "w5-z8",
-      "titel": "Das Verblüffende: die Approximation interpoliert",
+      "id": "w5-k3",
+      "titel": "Gibbs-Phänomen",
       "ref": {
-        "abschnitt": "3.2.1",
-        "seite": 72,
-        "nummer": "(3.2.16)/(3.2.17), S. 72, vgl. Bem. 3.4.1"
+        "abschnitt": "3.1",
+        "seite": 69,
+        "nummer": "Bsp. 3.1.17"
       },
-      "text": "<p>Wertet man die Fourier-Approximation $p_{N-1}$ mit den <i>genäherten</i> Koeffizienten $\\hat f_N(k)$ an der Stelle $t_\\ell=\\tfrac{\\ell}{N}$ aus und vertauscht die beiden Summen, so bleibt wegen (3.2.15) nur der Term $j=\\ell$ übrig:</p><p>$$p_{N-1}(t_\\ell)=\\frac1N\\bigl(0+\\dots+0+f(\\tfrac{\\ell}{N})N+0+\\dots+0\\bigr)=f(t_\\ell).$$</p><p>Also: <b>Fourier-Approximation + zusammengesetzte Trapezregel auf äquidistanten Punkten = trigonometrische Interpolation.</b> Die beiden Fehler (Abbruch der Reihe und Quadratur der Koeffizienten) heben sich in den Knoten exakt auf.</p><p>Damit erfüllt $p_{N-1}(t)=\\sum_{k=-N/2}^{N/2-1}\\hat f_N(k)e^{2\\pi ikt}$ die Interpolationsbedingungen $p_{N-1}(t_\\ell)=f(t_\\ell)$ für $\\ell=0,1,\\dots,N-1$.</p>",
-      "merke": "Das ist der Grund, warum <code>evaliptrig</code> die Daten in den Stützstellen exakt reproduzieren <i>muss</i> — ein scharfer Test für jede Implementierung."
+      "kern": "An einer Sprungstelle überschwingt die abgeschnittene Fourier-Reihe um etwa $9\\%$ der Sprunghöhe. Mehr Terme schieben das Überschwingen nur näher an den Sprung, es verschwindet nicht.",
+      "abfrage": [
+        {
+          "f": "Wird das Überschwingen bei mehr Fourier-Termen kleiner?",
+          "a": "Nein, die Höhe bleibt $\\approx9\\%$, nur die Breite schrumpft."
+        }
+      ]
     },
     {
-      "id": "w5-z9",
-      "titel": "Trigonometrische Basis, Fouriermatrix und DFT",
+      "id": "w5-k4",
+      "titel": "DFT und Fouriermatrix",
       "ref": {
         "abschnitt": "3.2.2",
-        "seite": 73,
-        "nummer": "Def. 3.2.3 (3.2.18), Def. 3.2.4 (3.2.20), Def. 3.2.5 (3.2.21), Thm. 3.2.6"
-      },
-      "text": "<p>Mit $w_N=\\exp(\\tfrac{2\\pi i}{N})=\\overline{\\omega_N}$ definiert Def. 3.2.3 die <b>trigonometrische Basis</b> von $\\mathbb{C}^N$ durch $\\mathbf{v}_k=(w_N^{j\\cdot k})_{j=0}^{N-1}$ (3.2.18). Diese Vektoren sind paarweise orthogonal; mit $\\mathbf{V}=[\\mathbf{v}_0\\dots\\mathbf{v}_{N-1}]$ gilt</p><p>$$\\mathbf{V}^H\\mathbf{V}=N\\mathbf{I}_N.$$</p><p>$\\mathbf{V}$ ist symmetrisch, aber <b>nicht</b> hermitesch. Für den Koordinatenwechsel gilt $\\mathbf{y}=\\mathbf{V}\\mathbf{z}$ und $\\mathbf{z}=\\tfrac1N\\mathbf{V}^H\\mathbf{y}=\\tfrac1N\\mathbf{F}_N\\mathbf{y}$ mit der <b>Fouriermatrix</b> $\\mathbf{F}_N:=\\mathbf{V}^H=(\\omega_N^{jk})_{j,k=0}^{N-1}$ (3.2.20).</p><p>Die <b>diskrete Fourier-Transformation</b> (Def. 3.2.5) ist die lineare Abbildung $\\mathcal{F}_N(\\mathbf{y}):=\\mathbf{F}_N\\mathbf{y}$, komponentenweise (3.2.21):</p><p><b>Theorem 3.2.6:</b> die skalierte Fouriermatrix $\\tfrac{1}{\\sqrt N}\\mathbf{F}_N$ ist <b>unitär</b>, also $\\mathbf{F}_N^{-1}=\\tfrac1N\\mathbf{F}_N^H=\\tfrac1N\\overline{\\mathbf{F}_N}$.</p>",
-      "formeln": [
-        "c_k=\\sum_{j=0}^{N-1}y_j\\,\\omega_N^{kj},\\qquad k=0,1,\\dots,N-1"
-      ],
-      "merke": "NumPy folgt genau dieser Konvention: <code>np.fft.fft</code> $=\\mathbf{F}_N\\mathbf{y}$ <b>ohne</b> Vorfaktor, <code>np.fft.ifft</code> $=\\tfrac1N\\mathbf{F}_N^H\\mathbf{c}$. Der Faktor $\\tfrac1N$ sitzt also in der Rücktransformation."
-    },
-    {
-      "id": "w5-z10",
-      "titel": "Zweimal DFT, Eigenwerte, Zeit- und Frequenzbereich",
-      "ref": {
-        "abschnitt": "3.2.2",
-        "seite": 74,
-        "nummer": "Bem. 3.2.7, Bem. 3.2.8"
-      },
-      "text": "<p><b>Bemerkung 3.2.7:</b> wendet man die normierte Transformation <i>zweimal</i> an, erhält man die Ausgangsdaten in <b>umgekehrter Reihenfolge</b>, bis auf das erste Element:</p><p>$$\\tfrac1N\\mathbf{F}_N\\mathbf{F}_N[y_0,y_1,\\dots,y_{N-1}]^T=[y_0,y_{N-1},\\dots,y_2,y_1]^T$$</p><p>(Zeitumkehr modulo $N$). Folglich ist $\\tfrac{1}{N^2}\\mathbf{F}_N^4=\\mathbf{I}$, und die Eigenwerte von $\\tfrac{1}{\\sqrt N}\\mathbf{F}_N$ liegen in $\\{1,-1,i,-i\\}$.</p><p><b>Bemerkung 3.2.8:</b> $\\mathbf{y}$ enthält die Messwerte $f(t_\\ell)$ im <b>Zeit-/Ortsbereich</b>, $\\mathbf{c}$ die genäherten Fourier-Koeffizienten im <b>Frequenzbereich</b>. Je nach Konvention definiert man die DFT mit $w_N$ oder $\\omega_N$; das Skript wählt $\\omega_N$, um mit <code>numpy</code> und <code>FFTW</code> konsistent zu sein.</p><p>Abb. 3.2.10 zeigt die Fourier-Basisvektoren für $N=16$: die <i>mittleren</i> Indizes ($j\\approx8$) oszillieren am stärksten, die ersten <i>und</i> die letzten am wenigsten. Hohe Frequenzen sitzen also in der Mitte des Vektors — im Gegensatz zur Formel (3.1.1).</p>",
-      "merke": "Hohe Frequenzen in der <b>Mitte</b> des Koeffizientenvektors, niedrige an beiden <b>Rändern</b>. Genau deshalb werden beim Zero-Padding die Nullen in der Mitte eingefügt."
-    },
-    {
-      "id": "w5-z11",
-      "titel": "<code>fftshift</code>: Umsortierung auf $\\gamma_{-N/2},\\dots,\\gamma_{N/2-1}$",
-      "ref": {
-        "abschnitt": "3.2.3",
         "seite": 75,
-        "nummer": "Bem. 3.2.9, Bem. 3.2.11 (3.2.22)/(3.2.23), Bsp. 3.2.12"
+        "nummer": "Def. 3.2.5"
       },
-      "text": "<p>Will man eine Darstellung analog zu (3.1.1) mit Frequenzen von $-\\tfrac N2$ bis $\\tfrac N2-1$, muss man umsortieren. Für gerades $N=2n$ gilt (3.2.23)</p><p>$$z_j=\\begin{cases}\\gamma_j,&0\\le j\\le n-1=\\tfrac N2-1\\\\ \\gamma_{j-N},&n\\le j\\le 2n-1=N-1\\end{cases}\\qquad\\Longleftrightarrow\\qquad \\gamma_k=\\begin{cases}z_k,&0\\le k\\le\\tfrac N2-1\\\\ z_{k+N},&-\\tfrac N2\\le k&lt;0.\\end{cases}$$</p><p>Genau das leistet <code>np.fft.fftshift</code>. Mit $\\mathbf{z}=\\tfrac1N\\mathbf{F}_N\\mathbf{y}$ und $\\zeta=\\texttt{fft.fftshift}(\\mathbf{z})$ wird daraus die kompakte Form</p><p>$$f(x)\\approx\\sum_{k=-N/2}^{N/2-1}\\zeta_ke^{2\\pi ikx}.$$</p><p><b>Beispiel 3.2.12:</b> für $N=8$ liefert <code>fft.fft</code> den Vektor $(c_0,\\dots,c_7)$; <code>fft.fftshift</code> stellt ihn als $(c_4,c_5,c_6,c_7,c_0,c_1,c_2,c_3)$ dar, was den Koeffizienten $(\\gamma_{-4},\\gamma_{-3},\\gamma_{-2},\\gamma_{-1},\\gamma_0,\\gamma_1,\\gamma_2,\\gamma_3)$ entspricht.</p>",
-      "merke": "<code>fftshift</code> verschiebt den Nullpunkt der Frequenzachse in die Mitte. Unverzichtbar, sobald man Koeffizienten <i>plottet</i> oder mit exakt berechneten $\\widehat f(k)$ vergleicht (Bsp. 3.2.14)."
-    },
-    {
-      "id": "w5-z12",
-      "titel": "Energiespektrum und Ableitung im Frequenzbereich",
-      "ref": {
-        "abschnitt": "3.2.3",
-        "seite": 77,
-        "nummer": "Bem. 3.2.13, Bsp. 3.2.14, Code 3.2.15"
-      },
-      "text": "<p>Aus der diskreten Approximation folgt direkt (Bem. 3.2.13)</p><p>$$\\|f\\|^2_{L^2}\\approx\\Bigl\\|\\sum_{k=-N/2}^{N/2-1}\\zeta_ke^{2\\pi ikt}\\Bigr\\|^2_{L^2}=\\sum_{k=-N/2}^{N/2-1}|\\zeta_k|^2=\\|\\mathbf{z}\\|^2_{\\ell^2}$$</p><p>und — für die CodeExpert-Aufgaben zentral — die Ableitung:</p><p>Ohne Shift stehen die Faktoren $(2\\pi ik)$ in der Reihenfolge $k=0,1,\\dots,\\tfrac N2-1,-\\tfrac N2,-\\tfrac N2+1,\\dots,-1$. Die Berechnung der Ableitung reduziert sich also auf eine <b>punktweise Multiplikation im Frequenzbereich</b>.</p><p><b>Beispiel 3.2.14 (Frequenzanalyse):</b> das <b>Energiespektrum</b> / die spektrale Leistungsdichte $p_k=|c_k|^2$ verrät die dominanten Frequenzen eines verrauschten Signals. Anwendungen im Skript: Herzschlag aus EKG-Daten (Bsp. 3.2.17, $84$ bpm), Materialbestimmung im MRI (Bsp. 3.2.19), Eigenfrequenzen eines Motors (Bsp. 3.2.21), Sprachkompression (Bsp. 3.2.23).</p>",
+      "kern": "Mit $\\omega_N=e^{-2\\pi i/N}$ ist die DFT ein Matrix-Vektor-Produkt. $\\frac{1}{\\sqrt N}\\mathbf{F}_N$ ist unitär, die Inverse ist bis auf $\\frac1N$ die konjugierte Matrix.",
       "formeln": [
-        "f'(t)\\approx\\sum_{k=-N/2}^{N/2-1}(2\\pi ik)\\,\\zeta_k\\,e^{2\\pi ikt}"
+        "c_k=\\sum_{j=0}^{N-1}y_j\\,\\omega_N^{kj},\\qquad \\mathbf{F}_N^{-1}=\\tfrac1N\\overline{\\mathbf{F}_N}",
+        "\\sum_{k=0}^{N-1}\\omega_N^{kj}=\\begin{cases}N&j\\equiv0\\bmod N\\\\0&\\text{sonst}\\end{cases}"
       ],
-      "merke": "Rauschen ist unglatt und entspricht damit <b>grossen</b> Koeffizienten $|\\widehat f(k)|$ bei <b>grossen</b> $|k|$ — das ist die Rechtfertigung für die Filterung in der CodeExpert-Aufgabe."
-    },
-    {
-      "id": "w5-z13",
-      "titel": "Zirkulanten, Faltung und das Faltungstheorem",
-      "ref": {
-        "abschnitt": "3.2.4",
-        "seite": 82,
-        "nummer": "Def. 3.2.25, Bem. 3.2.26, Thm. 3.2.27, Def. 3.2.28/3.2.29, (3.2.24)"
-      },
-      "text": "<p>Eine <b>zirkulante Matrix</b> $\\mathbf{C}=\\mathrm{circ}[\\mathbf{c}]$ (Def. 3.2.25) entsteht, indem jede Spalte ein zyklischer Shift der vorherigen ist. Die Shift-Matrix $\\mathbf{S}_N$ ist eine Permutationsmatrix, ihre Eigenwerte sind die $N$-ten Einheitswurzeln $\\lambda_k=e^{2\\pi i\\frac{-k}{N}}$, und (Bem. 3.2.26) der $k$-te Fourier-Vektor $\\mathbf{v}_k$ ist Eigenvektor zu $\\lambda_k$.</p><p><b>Theorem 3.2.27 (Gleichzeitige Diagonalisierung):</b> die trigonometrische Basis diagonalisiert <b>jede</b> zirkulante Matrix: $\\mathbf{C}=p(\\mathbf{S}_N)=\\mathbf{U}p(\\mathbf{D})\\mathbf{U}^H$ mit $\\mathbf{U}=\\tfrac{1}{\\sqrt N}\\mathbf{V}$.</p><p>Die <b>zyklische Faltung</b> (Def. 3.2.29) ist $c_k=\\sum_{j=0}^{N-1}a_jb_{(k-j)\\ \\mathrm{mod}\\ N}$; sie entspricht der Multiplikation mit dem Zirkulanten, $\\mathbf{c}=\\mathbf{A}\\mathbf{b}$ (Bem. 3.2.32). Daraus das <b>Faltungstheorem</b> (3.2.24):</p><p><b>Bemerkung 3.2.30:</b> Multiplikation im Zeitbereich $=$ Faltung im Frequenzbereich — und umgekehrt. <b>Bemerkung 3.2.34:</b> weil die DFT in $\\mathcal{O}(N\\log N)$ geht, kostet die zyklische Faltung ebenfalls nur $\\mathcal{O}(N\\log N)$ statt der erwarteten $\\mathcal{O}(N^2)$.</p>",
-      "formeln": [
-        "\\mathbf{F}_N\\mathbf{c}=\\mathrm{diag}(\\mathbf{F}_N\\mathbf{a})\\,\\mathbf{F}_N\\mathbf{b}"
+      "fakten": [
+        {
+          "k": "NumPy",
+          "v": "<code>np.fft.fft</code> $=\\mathbf{F}_N$, <code>ifft</code> enthält $\\frac1N$"
+        },
+        {
+          "k": "Beispiel $N=2$",
+          "v": "$(y_0+y_1,\\ y_0-y_1)$"
+        },
+        {
+          "k": "Beispiel $N=4$",
+          "v": "$c=(y_0+y_1+y_2+y_3,\\ y_0-iy_1-y_2+iy_3,\\dots)$"
+        }
       ],
-      "merke": "Beispiel aus dem Skript (S. 85): $(1,2,4)*(3,0,5)=(3,6,17,10,20)$ als gewöhnliche Faltung, aber $(1,2,4)\\circledast(3,0,5)=(13,26,17)$ als <b>zyklische</b> Faltung."
+      "abfrage": [
+        {
+          "f": "DFT von $y=(1,0,0,0)$?",
+          "a": "$(1,1,1,1)$."
+        },
+        {
+          "f": "DFT von $y=(1,1,1,1)$?",
+          "a": "$(4,0,0,0)$."
+        }
+      ]
     },
     {
-      "id": "w5-z14",
-      "titel": "FFT: $\\mathcal{O}(N\\log N)$ statt $\\mathcal{O}(N^2)$",
-      "ref": {
-        "abschnitt": "3.3",
-        "seite": 86,
-        "nummer": "Bsp. 3.3.1, Code 3.3.4, Bem. 3.3.5, Abb. 3.3.3"
-      },
-      "text": "<p>Naiv ist die DFT eine Matrix-Vektor-Multiplikation mit einer vollbesetzten Matrix, also $\\mathcal{O}(N^2)$. Die <b>FFT</b> (Gauss 1805, wiederentdeckt von Cooley und Tukey 1965) schafft dasselbe in $\\mathcal{O}(N\\log N)$ — laut <i>Science</i> einer der 10 wichtigsten Algorithmen des 20. Jahrhunderts.</p><p><b>Divide and Conquer</b>: für $N=2m$ spaltet man die Summe in gerade und ungerade Indizes auf,</p><p>$$c_k=\\sum_{j=0}^{m-1}y_{2j}e^{-\\frac{2\\pi i}{N/2}jk}+e^{-\\frac{2\\pi i}{N}k}\\sum_{j=0}^{m-1}y_{2j+1}e^{-\\frac{2\\pi i}{N/2}jk},$$</p><p>also zwei DFTs halber Länge. Rekursiv angewendet auf $N=2^L$: es gibt <b>$L$ Stufen</b> mit je $\\mathcal{O}(2^L)=\\mathcal{O}(N)$ Operationen, zusammen $\\mathcal{O}(N\\log N)$.</p><p>Als Matrixzerlegung (Bem. 3.3.5): $P_m^{\\mathrm{OE}}\\mathbf{F}_N$ zerfällt in Blöcke $\\mathbf{F}_m$ und $\\mathbf{D}_m\\mathbf{F}_m$. Für $N=pq$ nimmt man den Cooley-Tukey-Algorithmus; am schnellsten sind Zweierpotenzen, am langsamsten Primzahlen.</p>",
-      "merke": "Abb. 3.3.3 ist die Pointe: <code>fft</code> ist bei $n\\approx2000$ rund <b>vier Grössenordnungen</b> schneller als die naive Schleife."
-    },
-    {
-      "id": "w5-z15",
-      "titel": "Trigonometrische Interpolation in der Praxis und Zero-Padding",
+      "id": "w5-k5",
+      "titel": "Trigonometrische Interpolation mit der FFT",
       "ref": {
         "abschnitt": "3.4",
-        "seite": 93,
-        "nummer": "Abschnitt 3.4.2, Code 3.4.3/3.4.4, Code 3.4.2"
+        "seite": 94,
+        "nummer": "Code 3.4.2"
       },
-      "text": "<p>Die Interpolationsaufgabe in $\\mathcal{T}_N=\\mathrm{span}\\{e^{2\\pi ijt}\\}$ an Punkten $t_\\ell\\in[0,1[$ hat <b>zwei</b> Lösungswege:</p><ol><li>als lineares Gleichungssystem $\\sum_j\\gamma_je^{2\\pi ijt_\\ell}=f(t_\\ell)$ — kostet $\\mathcal{O}(N^3)$, funktioniert aber für <b>beliebige</b> $t_\\ell$;</li><li>mittels <b>FFT</b> in $\\mathcal{O}(N\\log N)$, falls die Punkte äquidistant sind, $t_\\ell=\\tfrac{\\ell}{N}$ — dann ist die Systemmatrix genau $\\mathbf{F}_N^{-1}$.</li></ol><p><b>Zero-Padding (3.4.2):</b> um $p_{N-1}\\in\\mathcal{T}_N$ an $M>N$ äquidistanten Punkten $\\tfrac{k}{M}$ auszuwerten, fasst man $p_{N-1}\\in\\mathcal{T}_N\\subset\\mathcal{T}_M$ auf — das heisst: <b>Nullen in den Koeffizientenvektor einfügen, und zwar in der Mitte</b>, dort, wo die hohen Frequenzen sitzen. Anschliessend eine inverse FFT der Länge $M$.</p><p>Code 3.4.3 (mit <code>ifft</code>) ist etwas schneller, aber <b>nur für reelle</b> $f$ korrekt; Code 3.4.4 (mit <code>fft</code> und Skalierung $1/n$ bzw. $\\cdot N$) ist <b>immer</b> korrekt. Der Nyquist-Koeffizient $c_{n/2}$ muss dabei <b>hälftig auf beide Seiten</b> verteilt werden, sonst stimmt die Symmetrie nicht mehr; ausserdem ist mit $N/n$ zu skalieren, weil <code>ifft</code> durch die neue Länge $N$ teilt.</p>",
-      "merke": "Zero-Padding im Frequenzbereich $=$ ideale (bandbegrenzte) Interpolation im Zeitbereich. Die ursprünglichen Stützstellen müssen danach <b>exakt</b> wieder getroffen werden — jeder $N/n$-te Wert."
+      "kern": "An $t_j=j/N$ interpoliert $p(t)=\\sum_{k=-N/2}^{N/2-1}\\gamma_ke^{2\\pi ikt}$ mit $\\gamma=\\frac1N\\,\\mathrm{fft}(y)$, umsortiert. Die Trapezregel für $\\hat f(k)$ ergibt genau diese Koeffizienten.",
+      "fakten": [
+        {
+          "k": "fftshift",
+          "v": "Frequenzen $0..N-1$ → $-N/2..N/2-1$"
+        },
+        {
+          "k": "Ableitung",
+          "v": "Koeffizienten mal $2\\pi ik$"
+        }
+      ],
+      "code": "N = len(y)\ngamma = np.fft.fftshift(np.fft.fft(y)) / N     # gamma_{-N/2} .. gamma_{N/2-1}\nk = np.arange(-N//2, N//2)\np = lambda t: np.real(np.exp(2j*np.pi*np.outer(t, k)) @ gamma)\ndp = lambda t: np.real(np.exp(2j*np.pi*np.outer(t, k)) @ (2j*np.pi*k*gamma))",
+      "fallen": [
+        "Faktor $\\frac1N$ vergessen.",
+        "Ohne <code>fftshift</code> stehen hohe Indizes für negative Frequenzen, Ableitung wird falsch."
+      ],
+      "abfrage": [
+        {
+          "f": "Wo landet $\\gamma_{-1}$ in <code>np.fft.fft(y)/N</code>?",
+          "a": "Am Ende, bei Index $N-1$."
+        }
+      ]
     },
     {
-      "id": "w5-z16",
-      "titel": "Fehlerabschätzungen: Aliasing, Abtasttheorem, Konvergenzordnung",
+      "id": "w5-k6",
+      "titel": "FFT",
+      "ref": {
+        "abschnitt": "3.3",
+        "seite": 90,
+        "nummer": "Code 3.3.4"
+      },
+      "kern": "Teile die Summe in gerade und ungerade Indizes: zwei DFTs halber Länge plus $\\mathcal{O}(N)$ Arbeit. Rekursiv ergibt das $\\mathcal{O}(N\\log N)$.",
+      "formeln": [
+        "c_k=\\underbrace{\\textstyle\\sum_j y_{2j}\\omega_{N/2}^{jk}}_{\\text{gerade}}+\\omega_N^k\\underbrace{\\textstyle\\sum_j y_{2j+1}\\omega_{N/2}^{jk}}_{\\text{ungerade}}"
+      ],
+      "fakten": [
+        {
+          "k": "DFT als Matrix",
+          "v": "$\\mathcal{O}(N^2)$"
+        },
+        {
+          "k": "FFT",
+          "v": "$\\mathcal{O}(N\\log N)$, am schnellsten für $N=2^m$"
+        }
+      ],
+      "abfrage": [
+        {
+          "f": "Wie viel schneller ist FFT als DFT für $N=2^{20}$ grob?",
+          "a": "$N/\\log_2N\\approx 5\\cdot10^4$-mal."
+        }
+      ]
+    },
+    {
+      "id": "w5-k7",
+      "titel": "Zero-Padding",
+      "ref": {
+        "abschnitt": "3.4.2",
+        "seite": 95,
+        "nummer": "Code 3.4.3"
+      },
+      "kern": "Um $p$ auf $M&gt;N$ äquidistanten Punkten auszuwerten: Koeffizientenvektor in der Mitte mit Nullen auf Länge $M$ auffüllen, dann <code>ifft</code> und mit $M$ skalieren. Kostet $\\mathcal{O}(M\\log M)$.",
+      "fallen": [
+        "Nullen am Ende statt in der Mitte anhängen: die negativen Frequenzen werden zu hohen positiven."
+      ],
+      "abfrage": [
+        {
+          "f": "Was bewirkt Zero-Padding im Frequenzbereich im Zeitbereich?",
+          "a": "Auswertung desselben trig. Polynoms auf einem feineren Gitter (keine neue Information)."
+        }
+      ]
+    },
+    {
+      "id": "w5-k8",
+      "titel": "Aliasing und Abtasttheorem",
       "ref": {
         "abschnitt": "3.5",
-        "seite": 95,
-        "nummer": "Def. 3.5.1, Thm. 3.5.6 (3.5.28), Kor. 3.5.7 (3.5.30), Thm. 3.5.8 (3.5.31), Kor. 3.5.9, Thm. 3.5.11 (3.5.35)/(3.5.36)"
+        "seite": 99,
+        "nummer": "Thm. 3.5.6"
       },
-      "text": "<p><b>Def. 3.5.1:</b> <i>algebraische</i> Konvergenz heisst $E(n)=\\mathcal{O}(n^{-p})$ mit $p>0$, <i>exponentielle</i> Konvergenz $E(n)=\\mathcal{O}(q^n)$ mit $0\\le q&lt;1$. Die drei Testfunktionen des Skripts: Stufenfunktion (3.5.25) und Hutfunktion (3.5.27) konvergieren nur algebraisch, die glatte periodische Funktion (3.5.26) exponentiell (Abb. 3.5.2).</p><p><b>Theorem 3.5.6 (Aliasing):</b> der $k$-te Koeffizient des Interpolanten unterscheidet sich vom wahren um die Summe aller um Vielfache von $N$ verschobenen Koeffizienten (3.5.28):</p><p><b>Korollar 3.5.7:</b> für $f\\in C^p([0,1])$, $p\\ge1$, $1$-periodisch, gilt $|\\widehat p_N(k)-\\widehat f(k)|=\\mathcal{O}(N^{-p})$ für $|k|\\le\\tfrac N2$ (3.5.30).</p><p><b>Theorem 3.5.8:</b> $|p_N(x)-f(x)|\\le 2\\sum_{|k|\\ge N/2}|\\widehat f(k)|$ (3.5.31) — der Fehler wird allein durch die <b>abgeschnittenen</b> Koeffizienten beschränkt.</p><p><b>Korollar 3.5.9 (Abtasttheorem):</b> hat $f$ die maximale Frequenz $m$ ($\\widehat f(k)=0$ für $|k|>m$) und ist $N>2m$, so gilt $p_N\\equiv f$ — <b>perfekte</b> Rekonstruktion. Tastet man zu grob ab, erscheint die hohe Frequenz als niedrige: der <b>Aliasing-Effekt</b> (Abb. 3.5.10 für $f(t)=\\cos(2\\pi\\cdot19t)$), bekannt vom scheinbaren Rückwärtslaufen von Wagenrädern im Film.</p><p><b>Theorem 3.5.11:</b> $\\|f-p_N(f)\\|_{L^2(0,1)}\\le\\sqrt{1+c_k}\\,N^{-k}\\|f^{(k)}\\|_{L^2(0,1)}$ mit $c_k=2\\sum_{l=1}^{\\infty}(2l-1)^{-2k}$ (3.5.35)/(3.5.36). Je mehr Ableitungen in $L^2(0,1)$ liegen, desto kleiner der Fehler.</p><p><b>Beispiel 3.5.4</b> (die CodeExpert-Aufgabe): für $f(t)=\\bigl(1-\\alpha\\sin(2\\pi t)\\bigr)^{-1/2}$ auf $[0,1]$ und $\\alpha\\in[0,1)$ beobachtet man exponentielle Konvergenz in $n$, die für <b>kleineres $\\alpha$ schneller</b> ist — die Funktion ist zwar für jedes $\\alpha&lt;1$ beliebig oft differenzierbar, kommt aber für $\\alpha\\to1$ einer Singularität immer näher.</p>",
+      "kern": "Die diskreten Koeffizienten sind die echten plus alle um Vielfache von $N$ verschobenen. Hohe Frequenzen tarnen sich als tiefe. Ist $f$ ein trig. Polynom vom Grad $&lt;N/2$, ist die Interpolation exakt.",
       "formeln": [
-        "\\widehat p_N(k)-\\widehat f(k)=\\sum_{j\\in\\mathbb{Z},\\,j\\neq0}\\widehat f(k+jN)"
+        "\\hat p_N(k)=\\hat f(k)+\\sum_{j\\ne0}\\hat f(k+jN)"
       ],
-      "merke": "Nicht der Grad entscheidet über die Qualität, sondern die <b>Glattheit der periodischen Fortsetzung</b>. Eine glatte, aber nicht periodische Funktion bekommt durch die Periodisierung einen Sprung bei $0$ und $1$ — siehe die Rampenfunktion in Abb. 3.5.15."
+      "fakten": [
+        {
+          "k": "Abtasttheorem",
+          "v": "$N&gt;2\\cdot$ höchste Frequenz"
+        }
+      ],
+      "abfrage": [
+        {
+          "f": "Ab wie vielen Punkten wird $\\sin(10\\pi x)$ exakt interpoliert?",
+          "a": "Frequenz $5$: $k=\\pm5$ muss im Bereich $-N/2,\\dots,N/2-1$ liegen, also $N\\ge12$."
+        }
+      ]
     },
     {
-      "id": "w5-z17",
-      "titel": "DFT und Chebyshev-Interpolation",
+      "id": "w5-k9",
+      "titel": "Fehler der trigonometrischen Interpolation",
+      "ref": {
+        "abschnitt": "3.5",
+        "seite": 100,
+        "nummer": "Thm. 3.5.8"
+      },
+      "kern": "Für periodische $f\\in C^p$ fällt der Fehler wie $N^{-p}$ (algebraisch). Für analytisch-periodische $f$ exponentiell. Der Fehler von $f'$ ist eine Ordnung schlechter, weil $2\\pi ik$ hohe Frequenzen verstärkt.",
+      "fakten": [
+        {
+          "k": "loglog",
+          "v": "Steigung $=-p$"
+        },
+        {
+          "k": "semilogy",
+          "v": "Gerade ⇒ exponentiell"
+        }
+      ],
+      "abfrage": [
+        {
+          "f": "Der Fehler von $f'$ wächst mit $N$, der von $f$ fällt langsam. Welche Eigenschaft hat $f$?",
+          "a": "Die periodische Fortsetzung springt (z. B. $f=x$)."
+        },
+        {
+          "f": "Warum hat der Fehler von $f'$ ein höheres Rundungsplateau?",
+          "a": "Die Koeffizienten werden mit bis zu $\\pi N$ multipliziert, Rundungsfehler ebenso."
+        }
+      ]
+    },
+    {
+      "id": "w5-k10",
+      "titel": "Faltung und zirkulante Matrizen",
+      "ref": {
+        "abschnitt": "3.2.4",
+        "seite": 85,
+        "nummer": "Thm. 3.2.27"
+      },
+      "kern": "Zirkulante Matrizen werden alle von der Fouriermatrix diagonalisiert. Zyklische Faltung $=$ zirkulante Matrix mal Vektor $=$ punktweises Produkt im Frequenzbereich.",
+      "formeln": [
+        "\\mathbf{a}*\\mathbf{b}=\\mathrm{ifft}\\big(\\mathrm{fft}(\\mathbf{a})\\odot\\mathrm{fft}(\\mathbf{b})\\big)"
+      ],
+      "fakten": [
+        {
+          "k": "Aufwand",
+          "v": "$\\mathcal{O}(N\\log N)$ statt $\\mathcal{O}(N^2)$"
+        },
+        {
+          "k": "Filtern",
+          "v": "FFT, Koeffizienten ab $|k|&gt;k_0$ null setzen, iFFT"
+        }
+      ],
+      "abfrage": [
+        {
+          "f": "Was sind die Eigenwerte einer zirkulanten Matrix mit erster Spalte $\\mathbf{c}$?",
+          "a": "Die Einträge von $\\mathrm{fft}(\\mathbf{c})$."
+        }
+      ]
+    },
+    {
+      "id": "w5-k11",
+      "titel": "DFT für Chebyshev-Interpolation",
       "ref": {
         "abschnitt": "3.6",
-        "seite": 102,
-        "nummer": "(3.6.37), Code 3.6.1, Bem. 3.6.2, Bem. 3.6.3, Code 3.6.4"
+        "seite": 106,
+        "nummer": "Code 3.6.1"
       },
-      "text": "<p>Zum Schluss schliesst sich der Kreis zu Woche 4. Mit den Chebyshev-Knoten $t_k=\\cos\\!\\bigl(\\tfrac{2k+1}{2(n+1)}\\pi\\bigr)$ und den Hilfsfunktionen $g(s):=f(\\cos2\\pi s)$, $q(s):=p(\\cos2\\pi s)$ rechnet man nach:</p><p>$$q(s)=p(\\cos2\\pi s)=\\sum_{j=0}^{n}a_jT_j(\\cos2\\pi s)=\\sum_{j=0}^{n}a_j\\cos(2\\pi js)=\\sum_{j=-n}^{n}c_je^{2\\pi ijs},$$</p><p>mit $c_j=\\tfrac12a_{|j|}$ für $j\\neq0$ und $c_0=a_0$. Also ist $q\\in\\mathcal{T}_n$ ein <b>trigonometrisches Polynom</b>, und die Interpolationsbedingungen werden durch die Symmetrie $q(s)=q(1-s)$ zu (3.6.37) erweitert. Ergebnis:</p><p><b>Die Chebyshev-Interpolation lässt sich durch eine DFT durchführen</b> — in $\\mathcal{O}(n\\log n)$ statt $\\mathcal{O}(n^2)$ —, und die Fehlerabschätzungen der trigonometrischen Interpolation übertragen sich direkt auf die Chebyshev-Interpolation.</p><p>Code 3.6.1 (Chebyshev-<b>Knoten</b>, Nullstellen von $T_{n+1}$) und Code 3.6.4 (Chebyshev-<b>Abszissen</b> $\\zeta_k=\\cos(\\tfrac{k\\pi}{n})$, die Extrema von $T_n$, Bem. 3.6.3) zeigen die Implementierung. Bem. 3.6.2: beides ist im Kern nichts anderes als eine <b>Diskrete Cosinus-Transformation</b> (DCT) — Typ II bei den Knoten, Typ I bei den Abszissen.</p><p>Die Auswertung geht wie oben per Zero-Padding in $\\mathcal{O}(M\\log M)$, allerdings nur auf feineren Chebyshev-Gittern; für beliebige Gitter braucht man Clenshaw mit $\\mathcal{O}(nM)$.</p>",
-      "merke": "Chebyshev-Interpolation auf $[-1,1]$ $=$ trigonometrische Interpolation einer geraden, periodischen Funktion — via $x=\\cos(2\\pi s)$. Deshalb erbt sie Geschwindigkeit <i>und</i> Fehlertheorie der FFT."
+      "kern": "Mit $x=\\cos\\theta$ wird $T_k(x)=\\cos k\\theta$. Chebyshev-Interpolation ist also trigonometrische Interpolation einer geraden Funktion von $\\theta$: die $c_k$ kommen aus einer FFT der Länge $2n$ (bzw. DCT).",
+      "abfrage": [
+        {
+          "f": "Welche Substitution verbindet Chebyshev und Fourier?",
+          "a": "$x=\\cos\\theta$, dann $T_k(\\cos\\theta)=\\cos(k\\theta)$."
+        }
+      ]
     }
   ],
   "moodleHinweis": "Die ersten vier Fragen stammen wörtlich aus <code>moodle quizes/Quiz3/</code>, inklusive der Eigenheiten des Originals — in einer Option steht rohes, nicht gerendertes LaTeX. In <b>keinem</b> Screenshot ist die korrekte Antwort markiert; sichtbar ist nur, was damals angekreuzt wurde. Alle Lösungen sind von mir aus dem Skript erarbeitet und mit Verweis begründet, die damalige Auswahl ist jeweils vermerkt. Danach folgen acht Zusatzfragen im gleichen Stil.",
@@ -1054,9 +1135,5 @@
       },
       "referenzPlot": "assets/ref/ce-w5-konvtrig.png"
     }
-  ],
-  "aufschrieb": {
-    "datei": "wochenplan_aufschrieb/AlleAufschriebe.pdf",
-    "seiten": "57–91"
-  }
+  ]
 }

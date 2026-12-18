@@ -7,220 +7,306 @@
     "seiten": "110–129"
   },
   "vorlage": "wochenplan/Vorlage06_StkwPolyInterpolation.pdf",
-  "aufgabenUebersicht": {
-    "moodle": 17,
-    "codeexpert": 4
+  "aufschrieb": {
+    "datei": "wochenplan_aufschrieb/AlleAufschriebe.pdf",
+    "seiten": "92–110"
   },
-  "einleitung": "<p>Woche 3 endete mit einer Warnung und zwei Auswegen. Die Warnung: bei äquidistanten Stützstellen wächst die Lebesgue-Konstante exponentiell, das Interpolationspolynom oszilliert an den Rändern (<b>Runge-Phänomen</b>, Bsp. 2.3.11). Die beiden Auswege standen schon dort: <i>(1) die Stützstellen ideal verteilen</i> — das war Woche 4 mit den Chebyshev-Knoten — oder <i>(2) das Intervall in kleine Teile zerlegen und stückweise interpolieren</i>. Weg (2) wird diese Woche ausgeführt.</p><p>Die Logik dahinter steckt in der alten Fehlerformel (2.2.11): der Fehler eines Interpolationspolynoms vom Grad $n$ auf $[a,b]$ ist durch $(b-a)^{n+1}\\|f^{(n+1)}\\|_\\infty/(n+1)!$ beschränkt. Statt $n$ zu erhöhen (was $\\|f^{(n+1)}\\|_\\infty$ explodieren lässt), hält man $n$ <b>klein</b> und macht die Intervalllänge klein: aus $b-a$ wird die Subintervalllänge $h$, und man bekommt (4.0.1).</p><ul><li><b>4.1 Stückweise linear</b> — Grad 1, denkbar einfach, lokal, aber an den Knoten nur stetig und nicht differenzierbar.</li><li><b>4.2 Kubische Hermite-Interpolation</b> — Grad 3; zusätzlich werden die <i>Ableitungswerte</i> $c_j$ vorgeschrieben, damit wird $s\\in C^1$. Vier Basisfunktionen $\\varphi(t),\\varphi(1-t),\\psi(t),\\psi(1-t)$ gewichten die vier Daten pro Subintervall.</li><li><b>4.3 Splines</b> — dieselbe kubische Darstellung, aber die $c_j$ werden <i>nicht</i> vorgegeben, sondern so <b>berechnet</b>, dass auch $s''$ an den inneren Knoten stetig ist. Das koppelt alle Subintervalle über ein tridiagonales Gleichungssystem und liefert $s\\in C^2$ — zum Preis globaler Abhängigkeit.</li></ul><p>Der rote Faden ist also eine Tauschbeziehung: <b>Glattheit gegen Lokalität</b>. Stückweise linear und Hermite sind lokal, der Spline ist glatter, aber jeder Datenpunkt beeinflusst die ganze Kurve.</p><p class=\"faint\">Für diese Woche gibt es kein CodeExpert-Material; dafür ist die Zusammenfassung ausführlicher und das Moodle-Training umfangreicher.</p>",
+  "kurzueberblick": "<p>Statt den Grad zu erhöhen, zerlegt man $[a,b]$ in kleine Stücke der Länge $h$ und interpoliert auf jedem Stück mit niedrigem Grad $n$. Fehler $\\mathcal{O}(h^{n+1})$, keine Runge-Oszillation. Drei Varianten: <b>linear</b> (stetig), <b>kubisch Hermite</b> ($C^1$, Ableitungen vorgegeben, lokal) und <b>kubische Splines</b> ($C^2$, Ableitungen aus einem tridiagonalen System, global). Neu im Skript: <b>B-Splines</b> als lokale Basis desselben Splineraums.</p>",
+  "pruefungsfokus": [
+    "Probeprüfung: «Hauptvorteil stückweiser Interpolation?» und «Bedingung eines kubischen Splines an inneren Knoten?» (Kurzantworten unten in den Abfragen).",
+    "Freiheitsgrade zählen: $\\dim\\mathcal{S}_3=N+3$, Interpolation liefert $N+1$ Bedingungen, es fehlen $2$ (Randbedingungen).",
+    "Konvergenzordnungen ablesen: linear $h^2$, Hermite und Spline $h^4$ (loglog-Steigung).",
+    "Hermite-Basis $\\varphi,\\psi$ und das Spline-LGS (Lückencode CodeExpert)."
+  ],
+  "vergleich": {
+    "titel": "Stückweise Interpolanten im Vergleich",
+    "html": "\n<table>\n<tr><th></th><th>linear</th><th>kubisch Hermite</th><th>kubischer Spline</th></tr>\n<tr><td>Glattheit</td><td>$C^0$</td><td>$C^1$</td><td>$C^2$</td></tr>\n<tr><td>Daten</td><td>$y_j$</td><td>$y_j$ und $c_j=f'(x_j)$</td><td>$y_j$ + 2 Randbedingungen</td></tr>\n<tr><td>Fehler $\\|f-s\\|_\\infty$</td><td>$\\frac{h^2}{8}\\|f''\\|$</td><td>$\\frac{h^4}{384}\\|f^{(4)}\\|$</td><td>$\\frac{5h^4}{384}\\|f^{(4)}\\|$</td></tr>\n<tr><td>lokal?</td><td>ja</td><td>ja</td><td>nein (LGS koppelt alles)</td></tr>\n<tr><td>Aufwand</td><td>$\\mathcal{O}(N)$</td><td>$\\mathcal{O}(N)$</td><td>$\\mathcal{O}(N)$, tridiagonal</td></tr>\n<tr><td>Auswertung pro Punkt</td><td colspan=\"3\">Intervall suchen $\\mathcal{O}(\\log N)$, dann $\\mathcal{O}(1)$</td></tr>\n</table>"
+  },
   "zusammenfassung": [
     {
-      "id": "w6-z1",
-      "titel": "Die Idee: zerlegen statt den Grad erhöhen",
+      "id": "w6-k1",
+      "titel": "Idee: Gitter verfeinern statt Grad erhöhen",
       "ref": {
-        "abschnitt": "4 (Einleitung)",
+        "abschnitt": "4.1",
         "seite": 110,
         "nummer": "(4.0.1)"
       },
-      "text": "<p>Das Skript eröffnet das Kapitel mit der Diagnose: «Globale Interpolation mit Polynomen funktioniert nur dann gut, wenn wir die Interpolationspunkte als die Chebyshev-Knoten oder -Abszissen verwenden und wenn die Funktion sehr glatt ist.»</p><p>Die Fehlerabschätzung (2.2.10) aus Theorem 2.2.12 weist auf die neue Idee hin: man zerlegt $[a,b]$ in viele kleine Intervalle (möglicherweise verschiedener Länge) mit Knoten ($\\textit{breakpoints}$) $a = x_0 &lt; x_1 &lt; \\dots &lt; x_N = b$ und wendet auf jedem kleinen Intervall die Polynominterpolation mit $n+1$ Punkten an. Ergebnis ist ein Interpolant $s$, der <b>stückweise</b> — d.h. auf jedem $[x_{j-1},x_j]$ — ein Polynom vom Grad $n$ ist.</p>",
-      "merke": "Nicht der Grad wird gross, sondern das Gitter fein. Der neue freie Parameter ist die Subintervalllänge $h$ — und über sie steuert man die Genauigkeit."
-    },
-    {
-      "id": "w6-z2",
-      "titel": "Knoten, breakpoints und Subintervalllänge",
-      "ref": {
-        "abschnitt": "4 / 4.1",
-        "seite": 110,
-        "nummer": "Einleitung Kap. 4, (4.1.2)"
-      },
-      "text": "<p>Gegeben sind $N+1$ Messungen $(x_j,y_j)_{j=0,\\dots,N}$; die Messpunkte werden als <b>Knoten</b> («breakpoints») verwendet. Das Gitter ist</p><p>$$a = x_0 &lt; x_1 &lt; \\dots &lt; x_N = b\\,,$$</p><p>es hat also $N+1$ Knoten und $N$ Subintervalle. Zu unterscheiden sind:</p><ul><li>die <b>lokale</b> Schrittweite $h_j = x_j - x_{j-1}$ — sie gehört zum Subintervall $[x_{j-1},x_j]$ und steht in allen Formeln;</li><li>die <b>maximale</b> Subintervalllänge $h = \\max_{j=1,\\dots,N}(x_j-x_{j-1})$ — sie ist der Parameter des Gitters und steht in allen Fehlerabschätzungen.</li></ul><p>Die Knoten dürfen ausdrücklich <i>verschiedene</i> Abstände haben; nur in Theorem 4.3.10 wird ein äquidistantes Gitter vorausgesetzt.</p>",
+      "kern": "Fehlerformel aus Woche 3 auf jedes Teilintervall der Länge $\\le h$ anwenden: Fehler $\\mathcal{O}(h^{n+1})$ bei festem kleinem Grad $n$. Man braucht nur $f\\in C^{n+1}$, keine hohen Ableitungen.",
       "formeln": [
-        "h_j = x_j - x_{j-1}\\,,\\qquad h = \\max_{j=1,\\dots,N}\\,(x_j-x_{j-1})"
+        "\\|f-s\\|_\\infty\\le\\frac{h^{n+1}}{(n+1)!}\\|f^{(n+1)}\\|_\\infty"
       ],
-      "merke": "$N$ Subintervalle, $N+1$ Knoten — diese Verschiebung um eins ist die häufigste Fehlerquelle beim Abzählen von Unbekannten und Bedingungen."
+      "fakten": [
+        {
+          "k": "Gitter",
+          "v": "$a=x_0&lt;\\dots&lt;x_N=b$: $N$ Intervalle, $N+1$ Knoten, $h=\\max_j(x_j-x_{j-1})$"
+        }
+      ],
+      "abfrage": [
+        {
+          "f": "Hauptvorteil der stückweisen Interpolation gegenüber einem Polynom hohen Grades?",
+          "a": "Konvergenz durch Verfeinern ($h\\to0$) bei festem niedrigem Grad: keine Runge-Oszillationen, stabile Lebesgue-Konstante, lokale Kontrolle, flexible Knotenwahl."
+        }
+      ]
     },
     {
-      "id": "w6-z3",
-      "titel": "Fehlerabschätzung (4.0.1) — hergeleitet aus (2.2.11)",
-      "ref": {
-        "abschnitt": "4 (Einleitung) / 2.2",
-        "seite": 110,
-        "nummer": "(4.0.1); Herleitung aus Thm. 2.2.12, (2.2.10)–(2.2.11), S. 48"
-      },
-      "text": "<p><b>Theorem 2.2.12</b> (Skriptseite 48): ist $f$ auf $[a,b]$ $(n+1)$-mal stetig differenzierbar und $p$ das Interpolationspolynom in $x_0,\\dots,x_n$, so gibt es zu jedem $x$ ein $\\xi\\in\\,]a,b[$ mit $f(x)-p(x)=(x-x_0)\\cdots(x-x_n)\\frac{f^{(n+1)}(\\xi)}{(n+1)!}$ (2.2.10); daraus folgt die maximale Schranke $(b-a)^{n+1}\\frac{\\|f^{(n+1)}\\|_\\infty}{(n+1)!}$ (2.2.11).</p><p>Wendet man (2.2.11) nicht auf $[a,b]$, sondern auf ein einzelnes Subintervall der Länge $\\le h$ an, so ersetzt $h$ den Faktor $b-a$ — und weil die Schranke auf <i>jedem</i> Subintervall gilt, gilt sie auf ganz $[a,b]$:</p><p>Das Skript kommentiert nüchtern: «Das ist zwar keine exponentielle Konvergenz in $h$, jedoch ermöglicht eine flexible Wahl des Gitters und den praktischen Umständen angepasste Interpolationen.»</p>",
-      "formeln": [
-        "|f(x)-s(x)| &lt; \\frac{h^{n+1}}{(n+1)!}\\,\\|f^{(n+1)}\\|_\\infty"
-      ],
-      "merke": "Konvergenzordnung $n+1$ in $h$ bei stückweisen Polynomen vom Grad $n$: linear ($n=1$) gibt $\\mathcal{O}(h^2)$, kubisch ($n=3$) gibt $\\mathcal{O}(h^4)$. Die Glattheitsforderung bleibt dabei <b>mild</b> ($f\\in C^{n+1}$), während globale Interpolation $f^{(N+1)}$ bräuchte."
-    },
-    {
-      "id": "w6-z4",
-      "titel": "Stückweise lineare Interpolation",
+      "id": "w6-k2",
+      "titel": "Stückweise linear",
       "ref": {
         "abschnitt": "4.1",
         "seite": 110,
-        "nummer": "(4.1.2)"
+        "nummer": "(4.1.1)"
       },
-      "text": "<p>Auf jedem Subintervall wird schlicht die Gerade durch die beiden Randpunkte gelegt. Mit $h_j=x_j-x_{j-1}$:</p><p>Nachrechnen der Interpolationsbedingung: $s_j(x_{j-1}) = y_{j-1}\\frac{h_j}{h_j}+y_j\\cdot 0 = y_{j-1}$ und $s_j(x_j)=y_j$. Die beiden Vorfaktoren summieren sich für jedes $x$ zu $1$ — es ist eine <b>konvexe Kombination</b> der beiden Knotenwerte, der Interpolant bleibt also zwischen $\\min(y_{j-1},y_j)$ und $\\max(y_{j-1},y_j)$.</p><p>Das Skript betont, dass diese Formel zwar offensichtlich ist, es sich aber lohnt, «diese Konstruktion langsamer anzugehen» — denn genau dieselbe Konstruktion trägt anschliessend den kubischen Fall.</p>",
+      "kern": "Auf jedem Intervall die Gerade durch die beiden Randpunkte. Konvexkombination der Nachbarwerte, also keine Überschwinger. Stetig, aber Knicke an den Knoten.",
       "formeln": [
-        "s_j(x)=y_{j-1}\\frac{x_j-x}{h_j}+y_j\\frac{x-x_{j-1}}{h_j}\\,,\\quad \\text{für } x\\in[x_{j-1},x_j]"
+        "s(x)=y_{j-1}\\frac{x_j-x}{h_j}+y_j\\frac{x-x_{j-1}}{h_j},\\quad x\\in[x_{j-1},x_j]"
       ],
-      "merke": "Grad 1 pro Stück $\\Rightarrow$ nach (4.0.1) Fehler $\\mathcal{O}(h^2)$, genauer $\\frac{h^2}{2}\\|f''\\|_\\infty$."
-    },
-    {
-      "id": "w6-z5",
-      "titel": "Referenzintervall, $\\chi$ und der Variablenwechsel $t\\in[0,1]$",
-      "ref": {
-        "abschnitt": "4.1",
-        "seite": 111,
-        "nummer": "(4.1.3)"
-      },
-      "text": "<p>Die «langsamere» Konstruktion: man baut das Interpolationsproblem einmal auf dem <b>Referenzintervall</b> $t\\in[0,1]$ und transportiert es dann auf jedes Subintervall. Mit $\\chi(t)=t$ gilt $\\chi(0)=0$ und $\\chi(1)=1$; deshalb hat</p><p>$$f(t)=y_0\\chi(1-t)+y_1\\chi(t)$$</p><p>die Interpolationseigenschaften $f(0)=y_0$, $f(1)=y_1$ und ist linear in $t$. Der <b>Variablenwechsel</b> lautet</p><p>$$t\\in[0,1]\\ \\longleftrightarrow\\ x\\in[x_{j-1},x_j],\\qquad t=\\frac{x-x_{j-1}}{h_j}\\ \\longleftrightarrow\\ x=x_{j-1}+h_jt\\,,$$</p><p>und liefert (4.1.3), also genau (4.1.2) in anderer Schreibweise. Man beachte: $\\chi(t)$ gehört zu $y_j$ (rechter Knoten, dort ist $t=1$), $\\chi(1-t)$ zu $y_{j-1}$ (linker Knoten).</p>",
-      "formeln": [
-        "s_j(x)=y_{j-1}\\,\\chi\\!\\left(\\frac{x_j-x}{h_j}\\right)+y_j\\,\\chi\\!\\left(\\frac{x-x_{j-1}}{h_j}\\right)\\,,\\quad x\\in[x_{j-1},x_j]"
+      "fakten": [
+        {
+          "k": "Fehler",
+          "v": "$\\frac{h^2}{8}\\|f''\\|_\\infty$"
+        },
+        {
+          "k": "NumPy",
+          "v": "<code>np.interp(xx, x, y)</code>"
+        }
       ],
-      "merke": "Das Prinzip trägt das ganze Kapitel: <b>eine</b> Basisfunktion auf $[0,1]$ konstruieren, über $t=(x-x_{j-1})/h_j$ auf jedes Subintervall transportieren, und ihr Spiegelbild $t\\mapsto 1-t$ für den anderen Knoten nehmen."
+      "abfrage": [
+        {
+          "f": "Welche Konvergenzordnung zeigt die stückweise lineare Interpolation im loglog-Plot?",
+          "a": "Steigung $2$: $\\mathcal{O}(h^2)$."
+        }
+      ]
     },
     {
-      "id": "w6-z6",
-      "titel": "Lokal, stetig — aber an den Knoten nicht differenzierbar",
-      "ref": {
-        "abschnitt": "4.1",
-        "seite": 111,
-        "nummer": "nach (4.1.3)"
-      },
-      "text": "<p>Zwei Eigenschaften hält das Skript ausdrücklich fest:</p><ul><li><b>Lokal:</b> «Wenn $y_k=\\delta_{kj}$ für $k=0,\\dots,N$, dann ist der Interpolant $s$ überall 0 ausser im Intervall $[x_{j-1},x_{j+1}]$.» Ein Datenpunkt wirkt sich also nur auf seine beiden Nachbarintervalle aus — die zugehörige Basisfunktion ist die bekannte <i>Hutfunktion</i>.</li><li><b>Glattheit:</b> «Die so konstruierte Funktion $s$ ist auf dem ganzen Intervall $[a,b]$ stetig, aber an den Knoten nicht differenzierbar.» Also $s\\in C^0[a,b]$, und an den Knoten entstehen im Allgemeinen Knicke.</li></ul><p>Genau diese fehlende Differenzierbarkeit ist die Motivation für Abschnitt 4.2.</p>",
-      "merke": "Lokalität und Glattheit stehen in Konkurrenz: der stückweise lineare Interpolant ist maximal lokal und minimal glatt ($C^0$); der kubische Spline ist maximal glatt ($C^2$) und nicht mehr lokal."
-    },
-    {
-      "id": "w6-z7",
-      "titel": "Kubische Hermite-Interpolation: die vier Bedingungen pro Subintervall",
-      "ref": {
-        "abschnitt": "4.2",
-        "seite": 111,
-        "nummer": "Anfang 4.2"
-      },
-      "text": "<p>Gesucht ist jetzt ein $s$, das auf $[a,b]$ <b>stetig differenzierbar</b> ist und auf jedem $[x_{j-1},x_j]$ ein Polynom vom Grad 3. Angenommen, man kennt neben den Funktionswerten $y_j$ auch die Ableitungswerte $c_j$ an den Messpunkten. Dann stellen die Bedingungen</p><p>$$s(x_j)=y_j\\,,\\quad j=0,1,\\dots,N\\,,\\qquad s'(x_j)=c_j\\,,\\quad j=0,1,\\dots,N$$</p><p>«automatisch sicher, dass $s$ auf $[a,b]$ stetig differenzierbar ist» — die beiden angrenzenden Stücke haben an $x_j$ denselben Wert <i>und</i> dieselbe Steigung.</p><p><b>Das Abzählen passt:</b> pro Subintervall gibt es vier Bedingungen ($y_{j-1},y_j,c_{j-1},c_j$) und ein Polynom vom Grad 3 hat genau vier Parameter. Jedes Stück ist damit <b>unabhängig</b> von den anderen bestimmt — die Methode bleibt lokal.</p>",
-      "merke": "Hermite verlangt <b>zusätzliche Daten</b> (die $c_j$), der Spline nicht. Das ist der entscheidende Unterschied der beiden Abschnitte."
-    },
-    {
-      "id": "w6-z8",
-      "titel": "Die Basisfunktion $\\varphi$ und der Funktionswert-Anteil $p_j$",
-      "ref": {
-        "abschnitt": "4.2",
-        "seite": 111,
-        "nummer": "(4.2.4)"
-      },
-      "text": "<p>Auf $[0,1]$ setzt man $\\varphi(t)=t^2(3-2t)=3t^2-2t^3$. Eigenschaften:</p><ul><li>$\\varphi(0)=0$, $\\varphi(1)=1$ — daher erfüllt $f(t)=y_0\\varphi(1-t)+y_1\\varphi(t)$ die Interpolationsbedingungen $f(0)=y_0$, $f(1)=y_1$;</li><li>$\\varphi'(t)=6t-6t^2=6t(1-t)$, also $\\varphi'(0)=\\varphi'(1)=0$: <b>die Ableitung verschwindet an beiden Enden</b>.</li></ul><p>Mit dem Variablenwechsel $t=(x-x_{j-1})/h_j$ ergibt sich der Funktionswert-Anteil (4.2.4). Weil $\\varphi'$ an beiden Rändern null ist, «leistet $p_j$ keinen Beitrag zu den Ableitungen von $s$ an den Knoten» — die Funktionswerte und die Ableitungswerte lassen sich also <b>getrennt</b> einstellen.</p>",
-      "formeln": [
-        "p_j(x)=y_{j-1}\\,\\varphi\\!\\left(\\frac{x_j-x}{h_j}\\right)+y_j\\,\\varphi\\!\\left(\\frac{x-x_{j-1}}{h_j}\\right)\\,,\\quad x\\in[x_{j-1},x_j]"
-      ],
-      "merke": "$\\varphi$ ist der kubische Ersatz für $\\chi$: gleiche Werte an den Enden ($0$ und $1$), aber zusätzlich <b>waagrechte</b> Tangenten dort."
-    },
-    {
-      "id": "w6-z9",
-      "titel": "Die Basisfunktion $\\psi$, der Ableitungs-Anteil $q_j$ und $s_j=p_j+q_j$",
-      "ref": {
-        "abschnitt": "4.2",
-        "seite": 112,
-        "nummer": "(4.2.5)"
-      },
-      "text": "<p>Für die Ableitungen braucht es eine zweite Funktion: $\\psi(t)=t^2(t-1)=t^3-t^2$. Sie verschwindet an beiden Enden ($\\psi(0)=\\psi(1)=0$, stört also die Funktionswerte nicht) und hat $\\psi'(t)=3t^2-2t=t(3t-2)$, somit $\\psi'(0)=0$ und $\\psi'(1)=1$.</p><p>Beim Transport auf $[x_{j-1},x_j]$ ist die <b>Kettenregel</b> zu beachten: $\\frac{d}{dx}\\psi(t(x))=\\psi'(t)\\,t'(x)=\\psi'(t)/h_j$. Deshalb steht in (4.2.5) der Faktor $h_j$ — er kompensiert genau diesen $1/h_j$:</p><p>Der vollständige Interpolant ist die Summe beider Teile: $s_j(x)=p_j(x)+q_j(x)$ für $x\\in[x_{j-1},x_j]$. In der Variablen $t$ ausgeschrieben (Skriptseite 114) sieht man alle vier Basisfunktionen nebeneinander:</p><p>$$s_j = s(x_{j-1})(1-3t^2+2t^3)+s(x_j)(3t^2-2t^3)+h_j s'(x_{j-1})(t-2t^2+t^3)+h_j s'(x_j)(-t^2+t^3)\\,.$$</p><p>Die vier Funktionen $\\varphi(1-t),\\ \\varphi(t),\\ \\psi(1-t),\\ \\psi(t)$ <b>gewichten</b> also genau die vier Daten $y_{j-1},\\ y_j,\\ c_{j-1},\\ c_j$ des Subintervalls.</p>",
-      "formeln": [
-        "q_j(x)=c_j h_j\\,\\psi\\!\\left(\\frac{x-x_{j-1}}{h_j}\\right)-c_{j-1}h_j\\,\\psi\\!\\left(\\frac{x_j-x}{h_j}\\right)\\,,\\quad x\\in[x_{j-1},x_j]"
-      ],
-      "merke": "Arbeitsteilung der Basis: $\\varphi$-Paar trägt die <b>Werte</b> (und hat Ableitung 0 an den Enden), $\\psi$-Paar trägt die <b>Steigungen</b> (und hat Wert 0 an den Enden). Deshalb addieren sich die Teile störungsfrei."
-    },
-    {
-      "id": "w6-z10",
-      "titel": "Woher nimmt man die $c_j$? Akima, makima, PCHIP",
-      "ref": {
-        "abschnitt": "4.2",
-        "seite": 112,
-        "nummer": "nach (4.2.5), Abb. 4.2.1"
-      },
-      "text": "<p>Liegen nur die Werte $(x_j,y_j)$ vor, bleibt die Freiheit, die $c_j$ zu <b>wählen</b> — daraus entstehen verschiedene kubische Hermite-Interpolanten. In <code>scipy.interpolate</code> stehen bereit:</p><ul><li><code>Akima1DInterpolator</code> (und mit <code>method='makima'</code> eine neuere, modifizierte Variante),</li><li><code>PchipInterpolator</code> — <b>CHIP</b>, der einzige der drei, für den man beweisen kann, dass er <b>formerhaltend</b> ist: ist die ursprüngliche Funktion lokal monoton, so ist es auch der Interpolant.</li></ul><p>Abb. 4.2.1 zeigt genau das: «Die Monotonieerhaltung wird nur von der CHIP-Interpolationsmethode garantiert» — Akima und naive Ansätze für die $c_j$ überschwingen dort, wo die Daten monoton sind.</p><p>Der Preis der Mittelung, die CHIP für die Monotonie braucht: man beobachtet «eine deutlich niedrigere Konvergenzordnung» als bei exakt gegebenen Ableitungen.</p>",
-      "merke": "Die naheliegende Schätzung $c_j\\approx$ Steigung der Nachbarsehne ist bequem, aber nicht formerhaltend. Wer Monotonie braucht, nimmt PCHIP und nimmt die schlechtere Ordnung in Kauf."
-    },
-    {
-      "id": "w6-z11",
-      "titel": "Fehler der kubischen Hermite-Interpolation",
+      "id": "w6-k3",
+      "titel": "Kubische Hermite-Interpolation",
       "ref": {
         "abschnitt": "4.2",
         "seite": 113,
         "nummer": "Thm. 4.2.2"
       },
-      "text": "<p><b>Theorem 4.2.2.</b> Sei $f\\in C^4[a,b]$ und $s$ der stückweise kubische Hermite-Interpolant mit <b>exakten</b> Werten der Ableitungen, $s'(x_j)=f'(x_j)$, $s(x_j)=f(x_j)$, und sei $s_{|[x_{j-1},x_j]}$ ein Polynom vom Grad 3. Dann gilt für $k=0,1$ und $h=\\max_{j}(x_j-x_{j-1})$:</p><p>Für $k=0$ ist das $\\mathcal{O}(h^4)$ — die von (4.0.1) für $n=3$ versprochene Ordnung, nur mit der schärferen Konstante $\\frac{1}{384}$ statt $\\frac{1}{4!}=\\frac{1}{24}$. Für $k=1$ bleibt $\\mathcal{O}(h^3)$: <b>jede Ableitung kostet eine Ordnung</b>.</p>",
+      "kern": "Pro Intervall vier Bedingungen: Werte $y_{j-1},y_j$ und Steigungen $c_{j-1},c_j$. Ergebnis ist $C^1$ und lokal. Fehlen die Ableitungen, schätzt man sie (finite Differenzen, PCHIP, Akima).",
       "formeln": [
-        "\\|f^{(k)}-s^{(k)}\\|_{L^\\infty}\\le\\frac{1}{384}h^{4-k}\\|f^{(4)}\\|_{L^\\infty}\\,,\\qquad k=0,1"
+        "\\varphi(t)=3t^2-2t^3,\\qquad \\psi(t)=t^3-t^2",
+        "s(x)=y_{j-1}\\varphi\\big(\\tfrac{x_j-x}{h_j}\\big)+y_j\\varphi\\big(\\tfrac{x-x_{j-1}}{h_j}\\big)+c_jh_j\\psi\\big(\\tfrac{x-x_{j-1}}{h_j}\\big)-c_{j-1}h_j\\psi\\big(\\tfrac{x_j-x}{h_j}\\big)"
       ],
-      "merke": "Die Voraussetzung «<b>exakte</b> Ableitungswerte» ist wesentlich. Werden die $c_j$ nur geschätzt (Akima, PCHIP), sinkt die beobachtete Ordnung deutlich."
+      "fakten": [
+        {
+          "k": "Fehler",
+          "v": "$\\|f-s\\|_\\infty\\le\\frac{h^4}{384}\\|f^{(4)}\\|_\\infty$ (exakte $c_j$)"
+        },
+        {
+          "k": "geschätzte $c_j$",
+          "v": "Ordnung fällt auf die der Ableitungsschätzung"
+        }
+      ],
+      "fallen": [
+        "Faktor $h_j$ vor $\\psi$ vergessen: dann stimmt die Steigung nur für $h_j=1$.",
+        "Vorzeichen beim $c_{j-1}$-Term: $-c_{j-1}h_j\\psi(\\cdot)$, weil das Argument $x_j-x$ rückwärts läuft."
+      ],
+      "abfrage": [
+        {
+          "f": "Welche Werte haben $\\varphi(0),\\varphi(1),\\varphi'(0),\\varphi'(1)$?",
+          "a": "$0,1,0,0$."
+        },
+        {
+          "f": "Was ändert sich, wenn man die $c_j$ mit einseitigen Differenzen $\\mathcal{O}(h)$ schätzt?",
+          "a": "Der Fehler fällt nur noch wie $\\mathcal{O}(h^2)$."
+        }
+      ]
     },
     {
-      "id": "w6-z12",
-      "titel": "Splines: Definition des Raums $\\mathcal{S}_{d,\\mathcal{G}}$",
+      "id": "w6-k4",
+      "titel": "Kubische Splines: Definition",
       "ref": {
         "abschnitt": "4.3",
         "seite": 114,
-        "nummer": "Def. 4.3.1, Bem. 4.3.2"
+        "nummer": "Def. 4.3.1"
       },
-      "text": "<p><b>Definition 4.3.1.</b> Zu einem Gitter $\\mathcal{G}=\\{a=x_0 &lt; x_1 &lt; \\dots &lt; x_N=b\\}$ von Knoten und $d\\in\\mathbb{N},\\ d\\ge 1$ heisst</p><p>der <b>Raum der Splines vom Grad $d$</b> (von der <b>Ordnung</b> $d+1$).</p><p>Die Glattheit steckt im Exponenten: $s\\in C^{d-1}[a,b]$. <b>Bemerkung 4.3.2</b> buchstabiert das aus: $\\mathcal{S}_{1,\\mathcal{G}}$ ist die Menge der stückweise linearen, auf $[a,b]$ stetigen Funktionen (Abschnitt 4.1); für $d=3$ enthält $\\mathcal{S}_{3,\\mathcal{G}}$ Funktionen, die <b>zweimal</b> stetig differenzierbar sind und stückweise Polynome vom Grad 3. «Dadurch unterscheiden sich diese Funktionen von den kubischen Hermite-Interpolanten aus Abschnitt 4.2, die nur einmal stetig differenzierbar waren.»</p><p class=\"faint\">Für $d=0$ funktioniert die Definition nicht, man kann $\\mathcal{S}_{0,\\mathcal{G}}$ aber als die stückweise konstanten Funktionen ansehen.</p>",
+      "kern": "Spline vom Grad $d$: stückweise Polynom vom Grad $d$ und global $C^{d-1}$. Kubisch: an jedem inneren Knoten stimmen $s$, $s'$ und $s''$ von links und rechts überein.",
       "formeln": [
-        "\\mathcal{S}_{d,\\mathcal{G}}=\\bigl\\{s\\in C^{d-1}[a,b]\\,,\\ s_j:=s_{|[x_{j-1},x_j]}\\ \\text{ist ein Polynom vom Grad höchstens } d\\bigr\\}"
+        "\\dim\\mathcal{S}_{d}=N(d+1)-(N-1)d=N+d"
       ],
-      "merke": "<b>Grad $d$ $\\Rightarrow$ Glattheit $C^{d-1}$.</b> Kubisch ($d=3$) heisst $C^2$ — das ist der ganze Unterschied zum Hermite-Interpolanten, der nur $C^1$ ist."
+      "fakten": [
+        {
+          "k": "kubisch",
+          "v": "$N+3$ Freiheitsgrade, $N+1$ Interpolationsbedingungen, $2$ Randbedingungen fehlen"
+        }
+      ],
+      "abfrage": [
+        {
+          "f": "Welche Bedingung muss ein kubischer Spline an den inneren Knoten erfüllen?",
+          "a": "Interpolation $s(x_j)=y_j$ und Stetigkeit von $s$, $s'$ und $s''$ (also $s\\in C^2$)."
+        },
+        {
+          "f": "Wie viele Unbekannte hat der kubische Spline auf $N=10$ Intervallen?",
+          "a": "$10\\cdot4=40$ Koeffizienten, davon $N+3=13$ frei."
+        }
+      ]
     },
     {
-      "id": "w6-z13",
-      "titel": "Freiheitsgrade: warum genau zwei Bedingungen fehlen",
-      "ref": {
-        "abschnitt": "4.3",
-        "seite": 114,
-        "nummer": "Bem. 4.3.3"
-      },
-      "text": "<p><b>Bemerkung 4.3.3</b> zählt formal ab (Anzahl Polynomkoeffizienten minus Anzahl Stetigkeitsbedingungen):</p><ul><li>$N$ Subintervalle mit je einem Polynom vom Grad $d$ $\\Rightarrow$ $N(d+1)$ Koeffizienten;</li><li>an den $N-1$ <b>inneren</b> Knoten je $d$ Stetigkeitsbedingungen (für $s,s',\\dots,s^{(d-1)}$) $\\Rightarrow$ $(N-1)d$ Bedingungen;</li><li>also $\\dim\\mathcal{S}_{d,\\mathcal{G}}=N(d+1)-(N-1)d=N+d$.</li></ul><p>Im kubischen Fall: $\\dim\\mathcal{S}_{3,\\mathcal{G}}=N+3$. Vorgegeben sind aber nur die $N+1$ Funktionswerte $(y_0,y_1,\\dots,y_N)$, «so dass noch zwei Freiheitsgrade übrig bleiben, die wir je nach Anwendung wählen müssen»:</p><p>$$(N+3)-(N+1)=\\boxed{2}\\,.$$</p>",
-      "formeln": [
-        "\\dim\\mathcal{S}_{d,\\mathcal{G}}=N(d+1)-(N-1)d=N+d\\,,\\qquad \\dim\\mathcal{S}_{3,\\mathcal{G}}=N+3"
-      ],
-      "merke": "Die Zahl <b>2</b> hängt weder von $N$ noch von der Zahl der Datenpunkte ab — sie ist $d-1$ für Grad $d$, im kubischen Fall also immer genau zwei."
-    },
-    {
-      "id": "w6-z14",
-      "titel": "Das tridiagonale Gleichungssystem für die Steigungen",
-      "ref": {
-        "abschnitt": "4.3",
-        "seite": 114,
-        "nummer": "(4.3.6), Bem. 4.3.7 (S. 116)"
-      },
-      "text": "<p>Die kubische Darstellung aus 4.2 ist «per Konstruktion einmal stetig differenzierbar»; zu bestimmen bleiben die Steigungen $s'(x_j)$, $j=0,\\dots,N$. Die Spline-Forderung ist nun, dass auch $s''$ an allen <b>inneren</b> Knoten stetig ist:</p><p>$$s''_{|[x_{j-1},x_j]}(x_j)=s''_{|[x_j,x_{j+1}]}(x_j)\\,,\\quad j=1,\\dots,N-1\\,.$$</p><p>«Eine längere Rechnung, bei der die Kettenregel beim Ableiten eine wichtige Rolle spielt», ergibt ein lineares Gleichungssystem mit <b>$N+1$ Unbekannten</b> $c_j=s'(x_j)$ und <b>$N-1$ Gleichungen</b>; die $j$-te lautet:</p><p>In Matrixform (4.3.6) ist das eine $(N-1)\\times(N+1)$-Matrix mit <b>tridiagonaler</b> Struktur, mit</p><p>$$b_j:=\\frac{1}{h_{j+1}}\\,,\\qquad a_j:=\\frac{2}{h_j}+\\frac{2}{h_{j+1}}\\,,\\qquad j=0,1,\\dots,N-1\\,,$$</p><p>wobei $b_j,a_j>0$ und $a_j=2(b_j+b_{j-1})$ — die Matrix ist also strikt diagonaldominant. Zwei Gleichungen fehlen: genau die zwei Freiheitsgrade aus Bem. 4.3.3. <b>Bemerkung 4.3.7:</b> in allen Fällen lässt sich das entstehende Gleichungssystem mit $\\mathcal{O}(N)$ Operationen lösen.</p>",
-      "formeln": [
-        "\\frac{1}{h_j}c_{j-1}+\\left(\\frac{2}{h_j}+\\frac{2}{h_{j+1}}\\right)c_j+\\frac{1}{h_{j+1}}c_{j+1}=3\\left(\\frac{y_j-y_{j-1}}{h_j^2}+\\frac{y_{j+1}-y_j}{h_{j+1}^2}\\right)\\,,\\quad j=1,\\dots,N-1"
-      ],
-      "merke": "Hier wird die Interpolation <b>global</b>: jede Gleichung koppelt drei benachbarte $c_j$, und über die Kette hängt am Ende jeder Spline-Wert von <i>allen</i> Datenpunkten ab. Dank Tridiagonalität kostet das trotzdem nur $\\mathcal{O}(N)$."
-    },
-    {
-      "id": "w6-z15",
-      "titel": "Die vier Zusatzbedingungen: vollständig, natürlich, periodisch, not-a-knot",
+      "id": "w6-k5",
+      "titel": "Spline-Gleichungssystem",
       "ref": {
         "abschnitt": "4.3",
         "seite": 115,
-        "nummer": "Def. 4.3.4 (S. 115), Def. 4.3.5/4.3.6 (S. 116), Bem. 4.3.8 (S. 117), (4.3.7)–(4.3.8)"
+        "nummer": "(4.3.1)"
       },
-      "text": "<p>Alle Ansätze «beinhalten nur lineare Bedingungen in den Daten» und liefern je zwei fehlende Gleichungen:</p><ol><li><b>Vollständig / «eingespannt» (clamped), Def. 4.3.4:</b> $s'(x_0)=c_0$, $s'(x_N)=c_N$ mit <b>vorgegebenen</b> $c_0,c_N$. Da diese beiden Unbekannten nun bekannt sind, lässt man die erste und die letzte Spalte von (4.3.6) weg und schiebt die Terme auf die rechte Seite — es bleibt ein quadratisches $(N-1)\\times(N-1)$-System für $c_1,\\dots,c_{N-1}$ (4.3.7).</li><li><b>Natürlich, Def. 4.3.5:</b> $s''(x_0)=0$, $s''(x_N)=0$. Das fügt zwei Gleichungen hinzu, $\\frac{2}{h_1}c_0+\\frac{1}{h_1}c_1=3\\frac{y_1-y_0}{h_1^2}$ und $\\frac{1}{h_N}c_{N-1}+\\frac{2}{h_N}c_N=3\\frac{y_N-y_{N-1}}{h_N^2}$, und führt auf ein $(N+1)\\times(N+1)$-System mit <b>tridiagonaler, symmetrischer, positiv definiter</b> Systemmatrix (4.3.8) — erkennbar an den Randzeilen $[2\\ 1\\ 0\\ \\cdots]$ und $[\\cdots\\ 0\\ 1\\ 2]$.</li><li><b>Periodisch, Def. 4.3.6:</b> $s'(x_0)=s'(x_N)$ und $s''(x_0)=s''(x_N)$; sinnvoll nur, wenn $y_0=y_N$. Man hat dann «eine Unbekannte weniger, $c_0=c_N$, und eine Gleichung mehr»; die Systemmatrix bekommt Einträge in den Ecken.</li><li><b>not-a-knot, Bem. 4.3.8:</b> $s'''$ ist stetig in $x_1$ und $x_{N-1}$. Dafür braucht man mindestens $N=3$, d.h. 4 Knoten. Bei Polynomen vom Grad höchstens 3 erzwingt diese Bedingung, «dass nur ein Polynom in den ersten beiden und ein anderes in den letzten beiden Subintervallen erscheint»: $s_1=s_2$ und $s_{N-1}=s_N$ — die Knoten $x_1$ und $x_{N-1}$ sind also effektiv keine Knoten mehr.</li></ol><p>In <code>scipy.interpolate</code> ist <code>CubicSpline</code> implizit <b>not-a-knot</b>; die übrigen Varianten bekommt man über <code>bc_type</code>.</p>",
-      "merke": "«Natürlich» = <b>zweite</b> Ableitung am Rand null; «eingespannt/vollständig» = <b>erste</b> Ableitung am Rand vorgegeben. Diese beiden werden am häufigsten verwechselt."
+      "kern": "Hermite-Darstellung mit unbekannten Steigungen $c_j$. Die Stetigkeit von $s''$ an jedem inneren Knoten liefert eine Gleichung mit $c_{j-1},c_j,c_{j+1}$: ein tridiagonales, diagonal dominantes System, lösbar in $\\mathcal{O}(N)$.",
+      "formeln": [
+        "\\frac{c_{j-1}}{h_j}+\\Big(\\frac{2}{h_j}+\\frac{2}{h_{j+1}}\\Big)c_j+\\frac{c_{j+1}}{h_{j+1}}=3\\Big(\\frac{y_j-y_{j-1}}{h_j^2}+\\frac{y_{j+1}-y_j}{h_{j+1}^2}\\Big)"
+      ],
+      "fakten": [
+        {
+          "k": "Gleichungen",
+          "v": "$N-1$ innere Knoten, $N+1$ Unbekannte $c_0..c_N$"
+        }
+      ],
+      "abfrage": [
+        {
+          "f": "Warum ist ein Spline nicht lokal?",
+          "a": "Die $c_j$ hängen über das tridiagonale System von allen Daten ab: ändert man ein $y_k$, ändert sich $s$ überall (schwach abklingend)."
+        }
+      ]
     },
     {
-      "id": "w6-z16",
-      "titel": "Minimaleigenschaft, Fehler und der Vergleich $C^2$ gegen $C^1$",
+      "id": "w6-k6",
+      "titel": "Randbedingungen",
+      "ref": {
+        "abschnitt": "4.3",
+        "seite": 115,
+        "nummer": "Def. 4.3.4"
+      },
+      "kern": "Zwei zusätzliche Gleichungen schliessen das System. Die Wahl beeinflusst vor allem die Ränder.",
+      "fakten": [
+        {
+          "k": "vollständig (clamped)",
+          "v": "$s'(a)=f'(a)$, $s'(b)=f'(b)$"
+        },
+        {
+          "k": "natürlich",
+          "v": "$s''(a)=s''(b)=0$"
+        },
+        {
+          "k": "periodisch",
+          "v": "$s'(a)=s'(b)$, $s''(a)=s''(b)$"
+        },
+        {
+          "k": "not-a-knot",
+          "v": "$s'''$ stetig in $x_1$ und $x_{N-1}$ (Standard in SciPy)"
+        }
+      ],
+      "fallen": [
+        "Natürliche Randbedingung bei $f''(a)\\ne0$ kostet Genauigkeit am Rand: dort nur $\\mathcal{O}(h^2)$."
+      ],
+      "abfrage": [
+        {
+          "f": "Welche Randbedingung minimiert $\\int (s'')^2$ unter allen $C^2$-Interpolanten?",
+          "a": "Die natürliche: $s''(a)=s''(b)=0$."
+        }
+      ]
+    },
+    {
+      "id": "w6-k7",
+      "titel": "Fehler des Splines",
       "ref": {
         "abschnitt": "4.3",
         "seite": 117,
-        "nummer": "Bem. 4.3.9, Thm. 4.3.10"
+        "nummer": "Thm. 4.3.10"
       },
-      "text": "<p><b>Bemerkung 4.3.9 (Minimaleigenschaft).</b> Der natürliche Spline ist diejenige Interpolationsfunktion, welche die Gesamtkrümmung des Funktionsgraphen minimiert:</p><p>$$\\int_a^b|s''(x)|^2dx\\le\\int_a^b|g''(x)|^2dx$$</p><p>für <b>alle</b> zweimal stetig differenzierbaren $g$ mit $g(x_j)=y_j$, $j=0,\\dots,N$. Das ist die mathematische Fassung der «biegsamen Latte», von der der Name <i>spline</i> stammt.</p><p><b>Theorem 4.3.10 (Interpolationsfehler vollständiger kubischer Splines).</b> Ist $f\\in C^4[a,b]$ und $s$ der <b>vollständige</b> kubische Spline-Interpolant auf einem <b>äquidistanten</b> Gitter mit Gitterweite $h$, so gilt für die Ableitungen $k=0,1,2,3$:</p><p><b>Vergleich mit Theorem 4.2.2:</b> dieselbe Ordnung $h^{4-k}$, aber die Konstante ist $\\frac{5}{384}$ statt $\\frac{1}{384}$ — der Spline ist also (bei exakt bekannten Ableitungen) eine Spur ungenauer, dafür gilt die Schranke bis $k=3$ und man braucht <b>keine</b> Ableitungsdaten.</p><p><b>Die Bilanz der Woche:</b></p><ul><li>stückweise linear: $C^0$, lokal, $\\mathcal{O}(h^2)$;</li><li>stückweise kubisch Hermite: $C^1$, lokal, $\\mathcal{O}(h^4)$ — braucht aber die $c_j$;</li><li>kubischer Spline: $C^2$, <b>global</b> (tridiagonales System), $\\mathcal{O}(h^4)$ — braucht nur die $y_j$ plus zwei Randbedingungen.</li></ul>",
+      "kern": "Vollständiger kubischer Spline auf äquidistantem Gitter: Ordnung $4$ für $s$, und auch die Ableitungen konvergieren, jeweils eine Ordnung weniger.",
       "formeln": [
-        "\\|f^{(k)}-s^{(k)}\\|_{L^\\infty}\\le\\frac{5}{384}h^{4-k}\\|f^{(4)}\\|_{L^\\infty}\\,,\\qquad k=0,1,2,3"
+        "\\|f^{(k)}-s^{(k)}\\|_\\infty\\le\\frac{5}{384}h^{4-k}\\|f^{(4)}\\|_\\infty,\\quad k=0,1,2,3"
       ],
-      "merke": "Glattheit kostet Lokalität. Wer eine $C^2$-Kurve will, zahlt mit einem Gleichungssystem über alle Knoten — und damit damit, dass ein einziger geänderter Datenpunkt die ganze Kurve verändert."
+      "abfrage": [
+        {
+          "f": "Welche Ordnung hat der Fehler von $s''$?",
+          "a": "$\\mathcal{O}(h^2)$."
+        }
+      ]
+    },
+    {
+      "id": "w6-k8",
+      "titel": "B-Splines: Cox-de-Boor",
+      "ref": {
+        "abschnitt": "4.4",
+        "seite": 119,
+        "nummer": "Def. 4.4.2"
+      },
+      "kern": "B-Splines sind eine <b>lokale</b> Basis des Splineraums. Grad $0$: Indikatorfunktionen der Knotenintervalle. Höhere Grade rekursiv als gewichtete Mittel zweier B-Splines niedrigeren Grades.",
+      "formeln": [
+        "N_j^k(x)=\\frac{x-u_j}{u_{j+k}-u_j}N_j^{k-1}(x)+\\frac{u_{j+k+1}-x}{u_{j+k+1}-u_{j+1}}N_{j+1}^{k-1}(x)"
+      ],
+      "fakten": [
+        {
+          "k": "Konvention",
+          "v": "Term mit Nenner $0$ zählt als $0$"
+        }
+      ],
+      "abfrage": [
+        {
+          "f": "Welchen Grad und welche Glattheit hat $N_j^3$ bei einfachen Knoten?",
+          "a": "Grad $3$, $C^2$."
+        }
+      ]
+    },
+    {
+      "id": "w6-k9",
+      "titel": "Eigenschaften der B-Spline-Basis",
+      "ref": {
+        "abschnitt": "4.4",
+        "seite": 121,
+        "nummer": "Thm. 4.4.7"
+      },
+      "kern": "Jeder B-Spline lebt nur auf $k+1$ Intervallen, ist nichtnegativ, und zusammen ergeben sie $1$. Darum liegt die Splinekurve in der konvexen Hülle ihrer Kontrollpunkte und ändert sich bei Änderung eines Koeffizienten nur lokal.",
+      "fakten": [
+        {
+          "k": "Träger",
+          "v": "$\\operatorname{supp}N_j^k\\subseteq[u_j,u_{j+k+1}]$"
+        },
+        {
+          "k": "Überlappung",
+          "v": "in jedem Intervall höchstens $k+1$ B-Splines $\\ne0$"
+        },
+        {
+          "k": "Knoten Vielfachheit $r$",
+          "v": "Glattheit $C^{k-r}$"
+        },
+        {
+          "k": "SciPy",
+          "v": "<code>make_interp_spline</code>, <code>BSpline</code>; <code>CubicSpline</code> gibt dieselbe Funktion in anderer Darstellung"
+        }
+      ],
+      "fallen": [
+        "B-Spline-Koeffizienten sind keine Funktionswerte (im Allgemeinen interpoliert $s$ sie nicht)."
+      ],
+      "abfrage": [
+        {
+          "f": "Wie viele kubische B-Splines sind auf einem Knotenintervall ungleich null?",
+          "a": "Höchstens $4$."
+        },
+        {
+          "f": "Warum ist die B-Spline-Darstellung lokal steuerbar?",
+          "a": "Kompakter Träger: ein Koeffizient beeinflusst die Kurve nur auf $k+1$ Intervallen."
+        }
+      ]
+    },
+    {
+      "id": "w6-k10",
+      "titel": "Kosten der Interpolationsmethoden",
+      "ref": {
+        "abschnitt": "4.5",
+        "seite": 128,
+        "nummer": "Abschnitt 4.5"
+      },
+      "kern": "Analyse (Koeffizienten) gegen Synthese (Auswertung an $M$ Punkten), $n$ Stützstellen.",
+      "text": "<table>\n<tr><th>Methode</th><th>Analyse</th><th>$M$ Punkte</th></tr>\n<tr><td>Monom + Horner</td><td>$\\mathcal{O}(n^3)$</td><td>$\\mathcal{O}(Mn)$</td></tr>\n<tr><td>Newton</td><td>$\\mathcal{O}(n^2)$</td><td>$\\mathcal{O}(Mn)$</td></tr>\n<tr><td>Baryzentrisch allgemein</td><td>$\\mathcal{O}(n^2)$</td><td>$\\mathcal{O}(Mn)$</td></tr>\n<tr><td>Baryzentrisch Chebyshev</td><td>$\\mathcal{O}(n)$</td><td>$\\mathcal{O}(Mn)$</td></tr>\n<tr><td>Chebyshev DCT + Clenshaw</td><td>$\\mathcal{O}(n\\log n)$</td><td>$\\mathcal{O}(Mn)$, auf Chebyshev-Gitter $\\mathcal{O}(M\\log M)$</td></tr>\n<tr><td>Trigonometrisch FFT</td><td>$\\mathcal{O}(n\\log n)$</td><td>Zero-Padding $\\mathcal{O}(M\\log M)$</td></tr>\n<tr><td>Kubischer Spline</td><td>$\\mathcal{O}(n)$</td><td>$\\mathcal{O}(M\\log n)$; sortiert $\\mathcal{O}(n+M)$</td></tr>\n</table>",
+      "abfrage": [
+        {
+          "f": "Bringt $M=2^k$ beim kubischen Spline einen FFT-Vorteil?",
+          "a": "Nein. FFT-Beschleunigung gibt es nur bei trigonometrischer bzw. Chebyshev-Interpolation auf passenden Gittern."
+        }
+      ]
     }
   ],
   "moodleHinweis": "Die ersten sieben Fragen stammen wörtlich aus <code>moodle quizes/Quiz4/</code> (inklusive der Eigenheiten des Originals — in mehreren Screenshots ist das LaTeX nicht gerendert und steht als roher Text da). In <b>keinem</b> Screenshot ist die korrekte Antwort markiert — alle Lösungen sind von mir erarbeitet und mit Skript-Verweis begründet. Danach folgen zehn Zusatzfragen im gleichen Stil, mit Schwerpunkt auf dem Abzählen von Unbekannten, Bedingungen und Freiheitsgraden.",
@@ -1200,9 +1286,5 @@
       },
       "referenzPlot": "assets/ref/ce-w6-adaptivkurve.png"
     }
-  ],
-  "aufschrieb": {
-    "datei": "wochenplan_aufschrieb/AlleAufschriebe.pdf",
-    "seiten": "92–110"
-  }
+  ]
 }

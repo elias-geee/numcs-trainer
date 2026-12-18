@@ -7,138 +7,248 @@
     "seiten": "7–20"
   },
   "vorlage": "wochenplan/Vorlage01_rundungsfehler.pdf",
-  "aufgabenUebersicht": {
-    "moodle": 9,
-    "codeexpert": 3
+  "aufschrieb": {
+    "datei": "wochenplan_aufschrieb/AlleAufschriebe.pdf",
+    "seiten": "1–16"
   },
-  "einleitung": "<p>Die ganze Woche dreht sich um eine Frage: <b>wann zerstört die Gleitkomma-Arithmetik ein Ergebnis, und wie formuliert man den Algorithmus um, damit sie es nicht tut.</b> Der rote Faden ist die <i>Auslöschung</i> — die Subtraktion zweier fast gleich grosser Zahlen. Jedes Beispiel des Kapitels ist eine Variation davon: instabile Nullstellenformel, Differenzenquotient, Potenzreihe, und schliesslich die beiden Auswege (rein imaginärer Schritt, Richardson).</p><p class=\"faint\">Das Skript betont ausdrücklich, dass die Rundungsfehleranalyse <i>nicht</i> der Kern der Vorlesung ist (S. 6) — die Ideen zu guten Approximationen und effizienten Algorithmen sind wichtiger. Für die Prüfung zählt vor allem: die Fälle erkennen, in denen klar vermeidbar schiefgeht.</p>",
+  "kurzueberblick": "<p>Computer rechnen mit endlich vielen Gleitkommazahlen. Jede Operation hat einen relativen Fehler bis $\\mathrm{eps}\\approx 2.2\\cdot10^{-16}$. Gefährlich wird das bei der <b>Auslöschung</b>: zieht man zwei fast gleiche Zahlen ab, bleibt vom Ergebnis kaum eine richtige Stelle. Die Woche zeigt, wie man solche Subtraktionen vermeidet: Formel umstellen, imaginärer Schritt, Richardson-Extrapolation.</p>",
+  "pruefungsfokus": [
+    "Fehlerkurve des Differenzenquotienten deuten: V-Form, Minimum bei $h\\approx\\sqrt{\\mathrm{eps}}$, links Rundung, rechts Abbruchfehler.",
+    "Stabile Formel für Nullstellen von $x^2+bx+c$ hinschreiben (Vieta) und begründen, warum die Schulformel instabil ist.",
+    "Imaginärer Schritt in Python: <code>np.imag(f(x + 1j*h))/h</code>. Fehler $\\mathcal{O}(h^2)$, kein Minimum, $h=10^{-20}$ geht.",
+    "Richardson: Tableau-Formel mit $4^k$ im Nenner (CodeExpert-Lücke), Fehlerordnung pro Spalte."
+  ],
+  "vergleich": {
+    "titel": "Ableitung numerisch: drei Wege",
+    "html": "\n<table>\n<tr><th>Verfahren</th><th>Formel</th><th>Fehler</th><th>Bestes $h$</th><th>Erreichbar</th></tr>\n<tr><td>Vorwärts-DQ</td><td>$\\frac{f(x+h)-f(x)}{h}$</td><td>$\\mathcal{O}(h)+\\frac{2\\,\\mathrm{eps}}{h}$</td><td>$\\approx10^{-8}$</td><td>$\\approx10^{-8}$</td></tr>\n<tr><td>Symmetrischer DQ</td><td>$\\frac{f(x+h)-f(x-h)}{2h}$</td><td>$\\mathcal{O}(h^2)+\\frac{\\mathrm{eps}}{h}$</td><td>$\\approx10^{-5}$</td><td>$\\approx10^{-11}$</td></tr>\n<tr><td>Imaginärer Schritt</td><td>$\\frac{\\operatorname{Im} f(x+ih)}{h}$</td><td>$\\mathcal{O}(h^2)$</td><td>beliebig klein</td><td>$\\approx10^{-16}$</td></tr>\n<tr><td>Richardson auf sym. DQ</td><td>Tableau $R_{\\ell,k}$</td><td>$\\mathcal{O}(h^{2k+2})$</td><td>grobe $h$ reichen</td><td>$\\approx10^{-13}$</td></tr>\n</table>"
+  },
   "zusammenfassung": [
     {
-      "id": "w1-z1",
+      "id": "w1-k1",
       "titel": "Absoluter und relativer Fehler",
       "ref": {
         "abschnitt": "1.1",
-        "seite": 6,
-        "nummer": "Definition 1.1.1"
+        "seite": 7,
+        "nummer": "Def. 1.1.1"
       },
-      "text": "<p>Sei $\\tilde{\\mathbf{x}}\\in\\mathbb{R}^n$ eine Approximation an $\\mathbf{x}\\in\\mathbb{R}^n$. Der <b>absolute Fehler</b> ist $\\|\\tilde{\\mathbf{x}}-\\mathbf{x}\\|$ mit einer Norm auf $\\mathbb{R}^n$; für $\\tilde{\\mathbf{x}}\\neq 0$ ist der <b>relative Fehler</b> $\\|\\tilde{\\mathbf{x}}-\\mathbf{x}\\|/\\|\\mathbf{x}\\|$.</p><p>Unterscheiden zwei positive Maschinenzahlen sich erst ab der $(\\ell+1)$-ten Ziffer, so ist der relative Fehler $&lt;10^{-\\ell}$. Der relative Fehler misst also direkt, wie viele korrekte Stellen übrig sind — deshalb ist er in der Numerik die interessantere Grösse.</p>",
-      "formeln": [
-        "\\|\\tilde{\\mathbf{x}}-\\mathbf{x}\\| \\qquad\\text{und}\\qquad \\frac{\\|\\tilde{\\mathbf{x}}-\\mathbf{x}\\|}{\\|\\mathbf{x}\\|}"
+      "kern": "Absoluter Fehler $\\|\\tilde x-x\\|$, relativer Fehler $\\|\\tilde x-x\\|/\\|x\\|$. Gleitkommazahlen garantieren einen kleinen <i>relativen</i> Fehler, nicht einen kleinen absoluten.",
+      "fakten": [
+        {
+          "k": "eps (float64)",
+          "v": "$2^{-52}\\approx2.2\\cdot10^{-16}$, <code>np.finfo(float).eps</code>"
+        },
+        {
+          "k": "Rundung",
+          "v": "$\\mathrm{rd}(x)=x(1+\\delta)$, $|\\delta|\\le \\mathrm{eps}/2$"
+        },
+        {
+          "k": "Floats vergleichen",
+          "v": "nie <code>==</code>, sondern <code>abs(x) &lt; tol*s</code> mit Skala $s$"
+        }
       ],
-      "merke": "Floats nie mit <code>==</code> vergleichen. Stattdessen <code>abs(x) &lt; tol*s</code> mit einer Skala $s$, zu der $|x|$ klein sein soll (Code 1.1.5)."
-    },
-    {
-      "id": "w1-z2",
-      "titel": "Maschinenzahlen und Maschinengenauigkeit",
-      "ref": {
-        "abschnitt": "1.1",
-        "seite": 7
-      },
-      "text": "<p>Mit Basis $B\\ge 2$, Exponentenbereich $\\{e_{\\min},\\dots,e_{\\max}\\}$ und $m$ Mantissenziffern ist die Menge der Maschinenzahlen</p><p>Die Zahlen haben die Form $x=\\pm 0.a_1a_2\\dots a_m\\cdot B^e$, <b>normalisiert</b> durch $a_1\\neq 0$ für $x\\neq 0$. Entscheidend: der Abstand benachbarter Maschinenzahlen wächst mit dem Betrag — in jedem Binade $[B^{e-1},B^e)$ ist er konstant $B^{e-m}$. Die relative Auflösung ist also überall etwa gleich, die absolute nicht.</p><p>Die wichtigsten Kennzahlen liefert <code>numpy.finfo</code>:</p><ul><li><code>np.finfo(np.float64).eps</code> $\\approx 2.220446\\cdot10^{-16}$ — Abstand von $1.0$ zur nächst<b>grösseren</b> Maschinenzahl</li><li><code>.epsneg</code> $\\approx 1.110223\\cdot10^{-16}$ — Abstand zur nächst<b>kleineren</b></li><li><code>.tiny</code> $\\approx 2.225\\cdot10^{-308}$, <code>.max</code> $\\approx 1.798\\cdot10^{308}$, <code>.resolution</code> $=10^{-15}$</li></ul>",
-      "formeln": [
-        "\\mathcal{M}=\\bigl\\{d\\cdot B^{E}\\ \\big|\\ d=i\\cdot B^{-m},\\ i=B^{m-1},\\dots,B^{m}-1,\\ E\\in\\{e_{\\min},\\dots,e_{\\max}\\}\\bigr\\}"
+      "fallen": [
+        "<code>4/3-1</code> ist nicht exakt $1/3$: <code>1-3*(4/3-1)</code> gibt $2.2\\cdot10^{-16}$, nicht $0$."
       ],
-      "merke": "<code>eps</code> ist <i>kein</i> absoluter Fehlerbalken, sondern eine <i>relative</i> Schranke. Für $x\\approx 10^{6}$ beträgt der Abstand zweier Maschinenzahlen bereits $\\approx 10^{-10}$."
+      "abfrage": [
+        {
+          "f": "Wie gross ist der Abstand zweier benachbarter Maschinenzahlen bei $x\\approx10^6$?",
+          "a": "$\\approx 10^6\\cdot\\mathrm{eps}\\approx 2\\cdot10^{-10}$. Der Abstand wächst mit $|x|$, nur der relative Abstand ist konstant."
+        }
+      ]
     },
     {
-      "id": "w1-z3",
-      "titel": "Überlauf, Unterlauf, inf und NaN",
-      "ref": {
-        "abschnitt": "1.1",
-        "seite": 8,
-        "nummer": "Beispiel 1.1.4, Code 1.1.5"
-      },
-      "text": "<p><b>Überlauf</b> (Overflow): das Ergebnis liegt über <code>.max</code> — es gibt meistens eine Warnung, Resultat <code>inf</code>. <b>Unterlauf</b> (Underflow): das Ergebnis liegt zwischen $0$ und der kleinsten positiven Maschinenzahl; die Warnung ist standardmässig <i>ausgeschaltet</i>, weil Unterlauf meist harmlos ist — er kann aber Genauigkeit kosten. Mit <code>np.seterr(under=\"warn\")</code> lässt er sich sichtbar machen.</p><p>Spezialfälle: <code>np.array([1,2])/0.0</code> → <code>inf</code>, <code>np.array([0,0])/0.0</code> → <code>nan</code>. Vorsicht auch bei Ganzzahltypen: <code>np.uint8(23) - np.uint8(42)</code> ergibt <code>237</code> (Wrap-around, kein Fehler).</p>",
-      "merke": "Unterlauf ist still. Wenn ein Ergebnis unerwartet exakt $0$ ist, zuerst dort nachsehen."
-    },
-    {
-      "id": "w1-z4",
-      "titel": "Auslöschung — der zentrale Mechanismus",
-      "ref": {
-        "abschnitt": "1.1",
-        "seite": 10,
-        "nummer": "Bemerkung 1.1.9, Beispiel 1.1.10"
-      },
-      "text": "<p><b>Auslöschung</b> ist die Subtraktion zweier ungefähr gleich grosser Zahlen. Der Rundungsfehler der Subtraktion selbst ist dabei vernachlässigbar — das Problem ist, dass die <i>bereits vorhandenen</i> relativen Fehler der Operanden massiv verstärkt werden.</p><p>Im Dezimalbeispiel des Skripts sind $x=0.123467{*}$ und $y=0.123456{*}$ ab der 7. Ziffer verfälscht. Die Differenz $x-y=0.000011{*}=0.11{*}000\\cdot10^{-4}$ ist bereits ab der 3. Ziffer verfälscht: die führenden Nullen sind <i>unwesentlich</i>, beim Normalisieren rücken die verfälschten Ziffern nach vorn. Aus einem relativen Fehler $10^{-7}$ wird einer von $\\approx 10^{-3}$.</p>",
-      "merke": "Der absolute Fehler bleibt bei der Subtraktion klein — nur der <i>relative</i> explodiert, weil das Ergebnis klein ist. Darum ist Auslöschung immer dann gefährlich, wenn man anschliessend durch das Ergebnis teilt."
-    },
-    {
-      "id": "w1-z5",
-      "titel": "Instabile und stabile Nullstellen einer quadratischen Gleichung",
+      "id": "w1-k2",
+      "titel": "Über- und Unterlauf",
       "ref": {
         "abschnitt": "1.1",
         "seite": 9,
-        "nummer": "Beispiel 1.1.6 / 1.1.13, Code 1.1.7 / 1.1.14"
+        "nummer": "Bsp. 1.1.4"
       },
-      "text": "<p>Für $p(x)=x^2+ax+b$ liefert die Schulformel $x_{1,2}=\\frac{-a\\pm\\sqrt{a^2-4b}}{2}$. Getestet an $p(x)=(x-c)(x-1/c)$, also $a=-(c+1/c)$, $b=1$: der relative Fehler der <b>kleineren</b> Nullstelle wächst auf $\\approx 10^{-11}$, während die grössere auf $\\approx 10^{-16}$ genau bleibt (Abb. 1.1.8). Der Unterschied: bei der kleineren Nullstelle steht eine <b>Subtraktion</b>, bei der grösseren eine Addition.</p><p>Die stabile Variante rechnet nur die unkritische Nullstelle aus und holt die andere über den Satz von <b>Vieta</b> ($x_1x_2=b$):</p><pre class=\"code\">wD = np.sqrt(D)\nz2 = np.where(a &lt; 0, (wD - a)/2, (-wD - a)/2)   # immer eine Addition\nz1 = b / z2                                     # Vieta statt Subtraktion</pre><p>Damit liegen beide Nullstellen bei $\\approx 10^{-16}$ (Abb. 1.1.15).</p>",
-      "merke": "Das Muster ist allgemein: Vorzeichen so wählen, dass die kritische Subtraktion gar nicht erst entsteht, und die zweite Grösse über eine algebraische Identität gewinnen."
+      "kern": "Zu grosse Ergebnisse werden <code>inf</code>, zu kleine still zu $0$. Danach ist der Fehler nicht mehr klein, sondern total. $\\infty-\\infty$ und $0/0$ geben <code>nan</code>.",
+      "fakten": [
+        {
+          "k": "Bereich float64",
+          "v": "$\\approx 10^{-308}$ bis $10^{308}$"
+        },
+        {
+          "k": "Abhilfe",
+          "v": "logarithmisch rechnen, skalieren, Formel umstellen"
+        }
+      ],
+      "abfrage": [
+        {
+          "f": "Was liefert <code>np.prod(10**np.arange(30.))</code>?",
+          "a": "<code>inf</code>: das Produkt ist $10^{435}$, also Überlauf."
+        }
+      ]
     },
     {
-      "id": "w1-z6",
-      "titel": "Differenzenquotient: Approximationsfehler gegen Rundungsfehler",
+      "id": "w1-k3",
+      "titel": "Auslöschung",
       "ref": {
         "abschnitt": "1.1",
         "seite": 11,
-        "nummer": "Beispiel 1.1.11, Code 1.1.12"
+        "nummer": "Bem. 1.1.9"
       },
-      "text": "<p>Aus Taylor folgt für den einseitigen Differenzenquotienten ein Fehler der <b>Ordnung 1</b>:</p><p>Man erwartet also, dass der Fehler proportional zu $h$ fällt. Tatsächlich fällt er nur bis $h\\approx 10^{-8}$ und steigt danach wieder steil an — für $h=10^{-16}$ ist der relative Fehler $1.0$, also vollständiger Verlust. Grund: $f(x+h)-f(x)$ ist Auslöschung, der Fehler davon wird durch $h$ geteilt und damit um $1/h$ verstärkt.</p><p>Die Summe beider Effekte ist $\\approx |h| + \\frac{2\\,\\mathrm{eps}}{|h|}$ und wird minimal bei $|h|=\\sqrt{2\\,\\mathrm{eps}}$. In NumPy: <code>np.sqrt(2*np.finfo(np.float64).eps)</code> $=2.1073424255447017\\cdot10^{-8}$.</p>",
+      "kern": "Subtrahiert man zwei fast gleiche, schon gerundete Zahlen, bleibt der <i>absolute</i> Fehler klein, aber das Ergebnis ist klein. Der <i>relative</i> Fehler wird gross. Faustregel: stimmen $k$ führende Stellen überein, gehen $k$ Stellen verloren.",
       "formeln": [
-        "\\frac{f(x+h)-f(x)}{h}-f'(x)=\\tfrac{1}{2}f''(c)\\,h",
-        "\\left|\\frac{e^{x}-\\texttt{df}}{e^{x}}\\right|\\approx |h|+\\frac{2\\,\\mathrm{eps}}{|h|}\\ \\longrightarrow\\ \\min \\quad\\text{für}\\quad |h|=\\sqrt{2\\,\\mathrm{eps}}"
+        "\\frac{|(\\tilde a-\\tilde b)-(a-b)|}{|a-b|}\\;\\le\\;\\mathrm{eps}\\cdot\\frac{|a|+|b|}{|a-b|}"
       ],
-      "merke": "«Kleineres $h$ ist genauer» gilt nur bis $\\sqrt{2\\,\\mathrm{eps}}\\approx 2.1\\cdot10^{-8}$. Die Fehlerkurve über $h$ ist ein <b>V</b>: links Rundung, rechts Approximation."
+      "fallen": [
+        "Auslöschung ist nicht die Subtraktion selbst (die ist exakt gerundet), sondern das Verstärken <i>früherer</i> Fehler."
+      ],
+      "abfrage": [
+        {
+          "f": "Warum ist $\\sqrt{x+1}-\\sqrt{x}$ für grosse $x$ problematisch, und wie rechnet man es stabil?",
+          "a": "Zwei fast gleiche Wurzeln werden subtrahiert. Stabil: $\\frac{1}{\\sqrt{x+1}+\\sqrt{x}}$ (erweitern), keine Subtraktion mehr."
+        },
+        {
+          "f": "Was sagt der Faktor $\\frac{|a|+|b|}{|a-b|}$?",
+          "a": "Er ist die Kondition der Subtraktion. Bei $a\\approx b$ wird er riesig."
+        }
+      ]
     },
     {
-      "id": "w1-z7",
-      "titel": "Summe der Potenzreihe von $e^x$",
+      "id": "w1-k4",
+      "titel": "Quadratische Gleichung stabil lösen",
       "ref": {
         "abschnitt": "1.1",
         "seite": 13,
-        "nummer": "Beispiel 1.1.16, Code 1.1.17"
+        "nummer": "Bsp. 1.1.13"
       },
-      "text": "<p>Die Reihe $e^x=\\sum_k x^k/k!$ konvergiert überall, also könnte man $e^x$ durch Abbruch nach genügend Termen beliebig gut berechnen. Für $x\\ge 0$ funktioniert das (relative Fehler $\\approx 10^{-9}$), für grosse negative $x$ ist es <b>katastrophal</b>: bei $x=-20$ liefert die Partialsumme $6.15\\cdot10^{-9}$ statt $2.06\\cdot10^{-9}$ — relativer Fehler $\\approx 1.98$, also kein einziges korrektes Zeichen.</p><p>Grund: die Summanden wechseln das Vorzeichen und werden betragsmässig <i>viel</i> grösser als das Ergebnis ($20^{20}/20!\\approx 4\\cdot10^{7}$ gegenüber einem Resultat von $10^{-9}$). Das ist Auslöschung im grossen Stil.</p>",
-      "merke": "Abhilfe: $e^{x}=1/e^{-x}$ für $x&lt;0$ — dieselbe Reihe, aber nur positive Summanden."
-    },
-    {
-      "id": "w1-z8",
-      "titel": "Ausweg 1: Ableitung via rein imaginärem Schritt",
-      "ref": {
-        "abschnitt": "1.1",
-        "seite": 15,
-        "nummer": "Beispiel 1.1.18, Abb. 1.1.19"
-      },
-      "text": "<p>Ist $f$ in einer komplexen Umgebung von $x_0$ <b>analytisch</b> (als konvergente Potenzreihe darstellbar, alle $a_j\\in\\mathbb{R}$), darf man Taylor mit einem rein imaginären Schritt $ih$ schreiben:</p><p>Die Terme $f(x_0)$ und $-\\tfrac12 f''(x_0)h^2$ sind reell und verschwinden im Imaginärteil. Daraus folgt eine Approximation der <b>Ordnung 2</b> ganz <b>ohne Subtraktion</b> — und damit ohne Auslöschung. In Abb. 1.1.19 fällt der Fehler von <code>diffih</code> wie $h^2$ bis hinunter zur Maschinengenauigkeit und bleibt dort, während <code>diffd1</code> ab $h\\approx10^{-8}$ wieder hochläuft.</p><p>Der Preis: $f$ muss für komplexe Argumente auswertbar und deutlich glatter sein, als man oft weiss (bei reinen Messdaten unmöglich).</p>",
+      "kern": "Für $x^2+bx+c=0$ mit $|b|\\gg|c|$ löscht die Schulformel bei der kleinen Nullstelle aus. Stabil: die betragsgrosse Nullstelle ohne Auslöschung berechnen, die andere mit Vieta $x_1x_2=c$.",
       "formeln": [
-        "f(x_0+ih)=f(x_0)+f'(x_0)ih-\\tfrac{1}{2}f''(x_0)h^{2}-\\tfrac{i}{6}f'''(x_0)h^{3}+\\mathcal{O}(h^{4})",
-        "f'(x_0)=\\frac{\\operatorname{Im}\\bigl(f(x_0+ih)\\bigr)}{h}+\\tfrac{1}{6}f'''(x_0)h^{2}+\\mathcal{O}(h^{4})"
+        "x_1=\\frac{-b-\\operatorname{sign}(b)\\sqrt{b^2-4c}}{2},\\qquad x_2=\\frac{c}{x_1}"
       ],
-      "merke": "Keine Subtraktion ⇒ keine Auslöschung. In NumPy: <code>np.imag(f(x + h*1j)) / h</code>."
+      "code": "def stabzeros(b, c):\n    D = np.sqrt(b**2 - 4*c)\n    x1 = (-b - np.sign(b)*D) / 2   # gleiche Vorzeichen: keine Auslöschung\n    return x1, c / x1              # Vieta",
+      "abfrage": [
+        {
+          "f": "Welche der beiden Nullstellen von $x^2-10^8x+1$ wird mit der Schulformel falsch und warum?",
+          "a": "Die kleine ($\\approx10^{-8}$): $-b-\\sqrt{b^2-4c}$ subtrahiert zwei fast gleiche Zahlen $\\approx10^8$."
+        }
+      ]
     },
     {
-      "id": "w1-z9",
-      "titel": "Ausweg 2: symmetrischer Differenzenquotient und Richardson-Extrapolation",
+      "id": "w1-k5",
+      "titel": "Differenzenquotient: Abbruch- gegen Rundungsfehler",
       "ref": {
         "abschnitt": "1.1",
-        "seite": 17,
-        "nummer": "Beispiel 1.1.20, (1.1.1)–(1.1.8), Code 1.1.21"
+        "seite": 12,
+        "nummer": "Bsp. 1.1.11"
       },
-      "text": "<p>Subtrahiert man die Taylor-Entwicklungen für $+h$ und $-h$, heben sich alle <b>geraden</b> Potenzen auf. Der symmetrische Differenzenquotient $d(h)=\\frac{f(x+h)-f(x-h)}{2h}$ hat damit Ordnung 2, und — entscheidend — sein Fehler ist eine Reihe in <b>ausschliesslich geraden</b> Potenzen von $h$:</p><p>Halbiert man $h$, wird der Term $c_1h^2$ um $2^2=4$ kleiner. Die Linearkombination, die ihn eliminiert, ist $d_1(h)=\\frac{4d(h/2)-d(h)}{3}$ mit Fehler $\\mathcal{O}(h^4)$. Wiederholen: $d_2(h)=\\frac{16d_1(h/2)-d_1(h)}{15}$ mit $\\mathcal{O}(h^6)$. Allgemein mit $d_{\\ell,0}=d(h/2^{\\ell})$:</p><p>Das ergibt das <b>Richardson-Schema</b> (1.1.8): erste Spalte = symmetrische Differenzenquotienten zu immer kleinerem $h$, jede weitere Spalte erhöht die Ordnung um 2. Auf der <b>Diagonalen</b> stehen die besten Approximationen, mit Fehler $f'(x)-R_{\\ell,k}=C\\cdot(h/2^{\\ell})^{2k+2}$.</p><p class=\"faint\">Bei der Quadratur heisst dasselbe Vorgehen Romberg-Schema; der Algorithmus ist als Aitken-Neville bekannt.</p>",
+      "kern": "Der Vorwärtsquotient hat Abbruchfehler $\\frac12 f''h$. Für kleines $h$ löscht $f(x+h)-f(x)$ aus, der Rundungsfehler wächst wie $\\mathrm{eps}/h$. Die Summe ist minimal bei $h\\approx\\sqrt{\\mathrm{eps}}$.",
       "formeln": [
-        "f'(x)-d(h)=c_1h^{2}+c_2h^{4}+\\dots+c_nh^{2n}+\\mathcal{O}(h^{2n+2})",
-        "R_{\\ell,k}=\\frac{4^{k}R_{\\ell,k-1}-R_{\\ell-1,k-1}}{4^{k}-1},\\qquad f'(x)-R_{\\ell,k}=C\\cdot\\left(h/2^{\\ell}\\right)^{2k+2}"
+        "\\text{Fehler}(h)\\approx \\tfrac12|f''|\\,h+\\frac{2\\,\\mathrm{eps}\\,|f|}{h}\\quad\\Rightarrow\\quad h_{\\text{opt}}\\approx\\sqrt{\\mathrm{eps}}\\approx10^{-8}"
       ],
-      "merke": "Der Nenner ist $4^k-1$ (nicht $2^k-1$), weil die Fehlerreihe nur gerade Potenzen enthält: eine Halbierung von $h$ verkleinert $h^{2k}$ um $2^{2k}=4^{k}$."
+      "fakten": [
+        {
+          "k": "Im log-log-Plot",
+          "v": "V-Form: rechts Steigung $+1$, links Steigung $-1$"
+        },
+        {
+          "k": "Symmetrisch",
+          "v": "Abbruch $\\mathcal{O}(h^2)$, $h_\\text{opt}\\approx\\mathrm{eps}^{1/3}\\approx10^{-5}$"
+        }
+      ],
+      "abfrage": [
+        {
+          "f": "Der Fehlerplot des Vorwärts-DQ steigt links von $10^{-8}$ wieder an. Warum?",
+          "a": "Auslöschung in $f(x+h)-f(x)$; der Rundungsfehler $\\sim\\mathrm{eps}/h$ dominiert."
+        },
+        {
+          "f": "Welche Genauigkeit erreicht der Vorwärts-DQ bestenfalls?",
+          "a": "Etwa $\\sqrt{\\mathrm{eps}}\\approx10^{-8}$, also nur die Hälfte der Stellen."
+        }
+      ]
     },
     {
-      "id": "w1-z10",
-      "titel": "Konvergenzbeschleunigung heilt die Auslöschung nicht",
+      "id": "w1-k6",
+      "titel": "Potenzreihe von $e^x$ für negative $x$",
       "ref": {
         "abschnitt": "1.1",
-        "seite": 20,
-        "nummer": "Abb. 1.1.22"
+        "seite": 14,
+        "nummer": "Bsp. 1.1.16"
       },
-      "text": "<p>Das Skript betont das ausdrücklich: Richardson <i>behebt</i> das Auslöschungsproblem nicht. Es konvergiert nur so schnell, dass man mit rechtzeitigem Abbruch über eine Fehlerschätzung gar nicht erst in den Bereich kleiner $h$ kommt, in dem Auslöschung sichtbar wird. Lässt man das Schema weiterlaufen, sieht man sie im letzten Level ebenso.</p><p>Das ist der Unterschied zur Technik mit komplexen Zahlen: dort verschwindet die Auslöschung <b>strukturell</b>, hier wird sie nur umgangen.</p>",
-      "merke": "In Code 1.1.21 ist genau dafür das Abbruchkriterium <code>errest = abs(y[j]-y[j-1])</code> mit <code>if errest &lt; rtol*abs(y[j]) or errest &lt; atol: break</code> eingebaut."
+      "kern": "Für $x=-20$ sind die Summanden bis $\\approx 4\\cdot10^{7}$ gross und wechseln das Vorzeichen, das Ergebnis ist $\\approx2\\cdot10^{-9}$. Die Rundungsfehler der grossen Terme überdecken es vollständig.",
+      "fakten": [
+        {
+          "k": "Abhilfe",
+          "v": "$e^{x}=1/e^{-x}$: nur positive Summanden"
+        }
+      ],
+      "abfrage": [
+        {
+          "f": "Warum ist die Reihe für $e^{-20}$ numerisch wertlos, obwohl sie konvergiert?",
+          "a": "Absolute Fehler der Grössenordnung $\\mathrm{eps}\\cdot 4\\cdot10^{7}\\approx10^{-8}$ sind grösser als das Ergebnis $2\\cdot10^{-9}$."
+        }
+      ]
+    },
+    {
+      "id": "w1-k7",
+      "titel": "Ableitung mit imaginärem Schritt",
+      "ref": {
+        "abschnitt": "1.1",
+        "seite": 16,
+        "nummer": "Bsp. 1.1.18"
+      },
+      "kern": "Taylor in komplexer Richtung: $f(x+ih)=f(x)+ihf'(x)-\\frac{h^2}{2}f''(x)-\\dots$. Der Imaginärteil liefert $f'$ ohne jede Subtraktion. Fehler $\\mathcal{O}(h^2)$, es gibt kein Rundungsminimum.",
+      "formeln": [
+        "f'(x)=\\frac{\\operatorname{Im} f(x+ih)}{h}+\\mathcal{O}(h^2)"
+      ],
+      "fakten": [
+        {
+          "k": "Voraussetzung",
+          "v": "$f$ analytisch und reell auf $\\mathbb{R}$, im Code nur komplex-taugliche Funktionen (kein <code>abs</code>)"
+        }
+      ],
+      "code": "df = np.imag(f(x + 1j*h)) / h    # h = 1e-20 ist erlaubt",
+      "fallen": [
+        "<code>np.real</code> statt <code>np.imag</code>; durch $ih$ statt $h$ teilen."
+      ],
+      "abfrage": [
+        {
+          "f": "Warum darf $h$ beim imaginären Schritt winzig sein?",
+          "a": "Es wird nichts subtrahiert, also keine Auslöschung. Der Fehler fällt monoton wie $h^2$ bis auf eps."
+        }
+      ]
+    },
+    {
+      "id": "w1-k8",
+      "titel": "Richardson-Extrapolation",
+      "ref": {
+        "abschnitt": "1.1",
+        "seite": 18,
+        "nummer": "Bsp. 1.1.20"
+      },
+      "kern": "Der symmetrische DQ $d(h)$ hat eine Fehlerentwicklung in <i>geraden</i> Potenzen von $h$. Kombiniert man $d(h)$ und $d(h/2)$ geschickt, fällt der führende Fehlerterm weg. Wiederholt ergibt das ein Tableau.",
+      "formeln": [
+        "f'(x)-d(h)=c_1h^2+c_2h^4+\\dots",
+        "R_{\\ell,0}=d(h/2^{\\ell}),\\qquad R_{\\ell,k}=\\frac{4^{k}R_{\\ell,k-1}-R_{\\ell-1,k-1}}{4^{k}-1}"
+      ],
+      "fakten": [
+        {
+          "k": "Fehler",
+          "v": "$R_{\\ell,k}-f'(x)=\\mathcal{O}\\big((h/2^\\ell)^{2k+2}\\big)$"
+        },
+        {
+          "k": "Abbruch",
+          "v": "wenn $|R_{\\ell,\\ell}-R_{\\ell-1,\\ell-1}|$ unter Toleranz"
+        }
+      ],
+      "fallen": [
+        "$2^k$ statt $4^k$: nur richtig, wenn der Fehler alle Potenzen von $h$ enthält (z. B. Vorwärts-DQ).",
+        "Richardson beseitigt keine Auslöschung: zu kleine $h$ bleiben schlecht."
+      ],
+      "abfrage": [
+        {
+          "f": "Warum steht $4^k$ und nicht $2^k$ in der Formel?",
+          "a": "Halbiert man $h$, schrumpft $h^{2k}$ um $2^{2k}=4^k$, weil nur gerade Potenzen vorkommen."
+        },
+        {
+          "f": "Welche Ordnung hat $R_{2,2}$?",
+          "a": "$\\mathcal{O}(h^{6})$ in der kleinsten Schrittweite $h/4$."
+        }
+      ]
     }
   ],
   "moodleHinweis": "Für diese Woche gibt es <b>kein</b> Moodle-Material — im Ordner <code>moodle quizes/</code> fehlt ein Quiz 1. Alle Fragen hier sind von mir im Stil der Originalfragen ergänzt (Single Choice mit Scoring SC1/0, Zahleneingaben) und mit Skript-Verweis begründet.",
@@ -570,9 +680,5 @@
       },
       "referenzPlot": "assets/ref/ce-w1-richardson.png"
     }
-  ],
-  "aufschrieb": {
-    "datei": "wochenplan_aufschrieb/AlleAufschriebe.pdf",
-    "seiten": "1–16"
-  }
+  ]
 }

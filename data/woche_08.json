@@ -7,172 +7,243 @@
     "seiten": "166–215"
   },
   "vorlage": "wochenplan/Vorlage08_Quadratur_dD_V0.pdf",
-  "einleitung": "<p>In einer Dimension war Quadratur ein gelöstes Problem — Gauss und Clenshaw-Curtis liefern für glatte Integranden exponentielle Konvergenz. In $d$ Dimensionen bricht das zusammen: die naheliegende Tensorprodukt-Konstruktion braucht $n^{d}$ Funktionsauswertungen, und die Konvergenzrate verschlechtert sich von $\\mathcal{O}(N^{-r})$ auf $\\mathcal{O}(N^{-r/d})$. Das ist der <b>Fluch der Dimension</b>.</p><p>Die Woche zeigt zwei Auswege. <b>Dünne Gitter</b> (Smolyak) lassen gezielt die Detailterme weg, die für glatte Funktionen ohnehin vernachlässigbar sind, und kommen mit $\\mathcal{O}(2^{\\ell}\\ell^{d-1})$ statt $\\mathcal{O}(2^{d\\ell})$ Punkten aus — praktikabel für etwa $3\\le d\\le 12$. <b>Monte-Carlo</b> entkommt dem Fluch vollständig: die Rate $\\mathcal{O}(N^{-1/2})$ hängt <i>gar nicht</i> von $d$ ab. Der Preis ist, dass sie quälend langsam ist und das Ergebnis nur noch probabilistisch gilt — «Das Ergebnis kann völlig falsch sein». Weil $N$ zu erhöhen so teuer ist, bleibt als einziger echter Hebel die <b>Reduktion der Varianz</b>.</p>",
+  "aufschrieb": {
+    "datei": "wochenplan_aufschrieb/AlleAufschriebe.pdf",
+    "seiten": "142–188"
+  },
+  "kurzueberblick": "<p>In $d$ Dimensionen braucht ein Tensorprodukt-Gitter $n^d$ Punkte, die Konvergenz in der Punktzahl $N$ fällt auf $N^{-r/d}$ (<b>Fluch der Dimension</b>). Dünne Gitter mildern das. <b>Monte-Carlo</b> konvergiert immer wie $N^{-1/2}$, unabhängig von $d$, aber langsam. Schneller wird MC nur durch kleinere Varianz: <b>Control Variates</b>, <b>Importance Sampling</b>, oder durch Quasi-Monte-Carlo-Punkte.</p>",
+  "pruefungsfokus": [
+    "Probeprüfung: «Wie schnell fällt der MC-Fehler mit $N$?» ($\\mathcal{O}(N^{-1/2})$) und «Wie hängt die MC-Konvergenz von der Dimension ab?» (Rate gar nicht, nur die Konstante $\\sigma$).",
+    "Rate in $d$ Dimensionen: Tensorprodukt der Ordnung $r$ gibt $N^{-r/d}$. Ab welchem $d$ ist MC besser? ($r/d&lt;1/2$, also $d&gt;2r$.)",
+    "Konfidenzintervall aus Stichprobenmittel und -varianz angeben.",
+    "Control Variates / Importance Sampling als Formel und im Code (CodeExpert „Einfaches Monte-Carlo Vergleich“)."
+  ],
+  "vergleich": {
+    "titel": "Quadratur in $d$ Dimensionen mit $N$ Auswertungen",
+    "html": "\n<table>\n<tr><th>Methode</th><th>Fehler</th><th>Abhängig von $d$?</th><th>Bemerkung</th></tr>\n<tr><td>Tensorprodukt, 1D-Ordnung $r$</td><td>$\\mathcal{O}(N^{-r/d})$</td><td>stark</td><td>nur kleine $d$</td></tr>\n<tr><td>Dünnes Gitter (Smolyak)</td><td>$\\approx\\mathcal{O}(N^{-r}(\\log N)^{c(d)})$</td><td>schwach (log-Faktor)</td><td>braucht gemischte Glattheit</td></tr>\n<tr><td>Monte-Carlo</td><td>$\\mathcal{O}(\\sigma N^{-1/2})$</td><td>nein (nur $\\sigma$)</td><td>Fehler ist zufällig</td></tr>\n<tr><td>Quasi-MC (Halton, Sobol)</td><td>$\\approx\\mathcal{O}((\\log N)^dN^{-1})$</td><td>schwach</td><td>deterministische Punkte</td></tr>\n<tr><td>MC + Varianzreduktion</td><td>$\\mathcal{O}(\\tilde\\sigma N^{-1/2})$, $\\tilde\\sigma\\ll\\sigma$</td><td>nein</td><td>gleiche Rate, kleinere Konstante</td></tr>\n</table>"
+  },
   "zusammenfassung": [
     {
-      "id": "w8-z1",
-      "titel": "Tensorprodukt-Quadratur und der Fluch der Dimension",
+      "id": "w8-k1",
+      "titel": "Tensorprodukt-Quadratur und Fluch der Dimension",
       "ref": {
         "abschnitt": "5.7",
-        "seite": 155
+        "seite": 167,
+        "nummer": "Abschnitt 5.7"
       },
-      "text": "<p>Die naive Übertragung auf $d$ Dimensionen iteriert eindimensionale Formeln. Für $d=2$:</p><p>$$I=\\int_a^b\\!\\!\\int_c^d f(x,y)\\,\\mathrm{d}x\\,\\mathrm{d}y\\approx\\sum_{j_1=1}^{n_1}\\sum_{j_2=1}^{n_2}\\omega^1_{j_1}\\omega^2_{j_2}f(c^1_{j_1},c^2_{j_2}).$$</p><p>Allgemein liegt die <b>Tensor-Produkt-Quadratur</b> vor. Zwei Konsequenzen, beide fatal:</p><ul><li>$f$ muss an $n^{d}$ Stützstellen ausgewertet werden — exponentiell in $d$.</li><li>Die Konvergenzrate ist $K=\\mathcal{O}(N^{-r/d})$, wobei $r$ die Rate der eindimensionalen Formel ist. Sie wird also mit wachsender Dimension immer schlechter.</li></ul>",
+      "kern": "1D-Formeln in jeder Richtung kombinieren: $n$ Knoten pro Richtung ergeben $N=n^d$ Auswertungen. Eine 1D-Rate $n^{-r}$ wird zu $N^{-r/d}$.",
       "formeln": [
-        "I\\approx\\sum_{j_1=1}^{n_1}\\cdots\\sum_{j_d=1}^{n_d}w^1_{j_1}\\cdots w^d_{j_d}\\,f\\bigl(c^1_{j_1},\\dots,c^d_{j_d}\\bigr)"
+        "I\\approx\\sum_{j_1=1}^{n}\\cdots\\sum_{j_d=1}^{n}w_{j_1}\\cdots w_{j_d}\\,f(c_{j_1},\\dots,c_{j_d}),\\qquad \\text{Fehler }\\mathcal{O}(N^{-r/d})"
       ],
-      "merke": "Beide Effekte zusammen sind der <b>Fluch der Dimension</b>: mehr Punkte <i>und</i> jeder Punkt bringt weniger. Besonders bitter, wenn $f$ «eventuell nur als teure Funktionsroutine verfügbar ist»."
-    },
-    {
-      "id": "w8-z2",
-      "titel": "Hierarchischer Überschuss",
-      "ref": {
-        "abschnitt": "5.7",
-        "seite": 156,
-        "nummer": "Abb. 5.7.1"
-      },
-      "text": "<p>Der Schlüssel zu dünnen Gittern ist, das Hinzufügen eines Punktes als <b>Zuwachs</b> zu schreiben statt als Neuberechnung. Mit $T_1$ (Trapez auf $[a,b]$) und $T_2$ (Trapez auf beiden Hälften) gilt</p><p>$$T_2(f,a,b)=T_1(f,a,b)+D_1(f,a,b),$$</p><p>wobei $D_1$ gerade die Fläche des Dreiecks in Abb. 5.7.1 ist:</p><p>$$D_1(f,a,b)=\\underbrace{\\left(f\\!\\left(\\tfrac{a+b}{2}\\right)-\\tfrac{f(a)+f(b)}{2}\\right)}_{=:g_1(f,a,b)}\\cdot\\tfrac{b-a}{2}.$$</p><p>$g_1$ heisst <b>hierarchischer Überschuss</b> von $f$ auf $[a,b]$. Das Skript bemerkt ausdrücklich, dass die naive Formel für $T_2$ den bereits berechneten Wert $T_1$ verwirft — «man verwirft also bereits gesammelte Information. Das muss nicht sein.»</p>",
-      "merke": "Ist $f$ glatt, sind die hierarchischen Überschüsse auf feinen Leveln winzig. Genau diese Terme wird man gleich wegwerfen."
-    },
-    {
-      "id": "w8-z3",
-      "titel": "Teleskopsumme über die Level",
-      "ref": {
-        "abschnitt": "5.7",
-        "seite": 157
-      },
-      "text": "<p>Mit $Q^1_\\ell$ als klassischer Quadraturformel auf dem Gitter von $2^{\\ell}$ Teilintervallen schreibt man die Prozedur als <b>Teleskopsumme</b>:</p><p>$$Q^1_\\ell f=Q^1_0f+(Q^1_1f-Q^1_0f)+\\cdots+(Q^1_\\ell f-Q^1_{\\ell-1}f)=Q^1_0f+\\Delta^1_1f+\\cdots+\\Delta^1_\\ell f.$$</p><p>In einer Dimension bringt das nichts. In $d$ Dimensionen jedoch: das Tensorprodukt der Level $\\boldsymbol\\ell=(\\ell_1,\\dots,\\ell_d)$ wird zu</p><p>$$Q^d_{\\boldsymbol\\ell}=Q^1_{\\ell_1}\\otimes\\cdots\\otimes Q^1_{\\ell_d}=\\sum_{j=1}^{d}\\sum_{1\\le k_j\\le\\ell_j}\\bigl(\\Delta^1_{k_1}\\otimes\\cdots\\otimes\\Delta^1_{k_d}\\bigr)f,$$</p><p>also eine Summe über <b>Detailbeiträge</b> statt über Gitterpunkte. Jetzt kann man einzeln entscheiden, welche Details man behält.</p>",
-      "merke": "Die Umformulierung ist in 1D «keineswegs» eine Vereinfachung — ihr ganzer Wert liegt im mehrdimensionalen Fall."
-    },
-    {
-      "id": "w8-z4",
-      "titel": "Dünngitter-Quadratur nach Smolyak",
-      "ref": {
-        "abschnitt": "5.7",
-        "seite": 158
-      },
-      "text": "<p>Ist $f$ glatt, sind die Details $\\bigl(\\Delta^1_{k_1}\\otimes\\cdots\\otimes\\Delta^1_{k_d}\\bigr)f$ so klein, dass man sie vernachlässigen kann — und man lässt alle, die ungefähr gleich gross sind, auf einmal weg. Das führt auf die klassische <b>Dünngitter-Quadraturformel</b>:</p><p>$$S^d_\\ell f:=\\sum_{|\\mathbf k|_1\\le\\ell+d-1}\\bigl(\\Delta^1_{k_1}\\otimes\\cdots\\otimes\\Delta^1_{k_d}\\bigr)f.$$</p><p>In der Praxis rechnet man sie über die <b>Kombinationsformel</b>, eine vorzeichenbehaftete Summe über anisotrope volle Gitter:</p><p>$$S^d_\\ell f=\\sum_{\\ell\\le|\\mathbf k|_1\\le\\ell+d-1}(-1)^{\\ell+d-|\\mathbf k|_1-1}\\binom{d-1}{|\\mathbf k|_1-\\ell}\\bigl(Q^1_{k_1}\\otimes\\cdots\\otimes Q^1_{k_d}\\bigr)f.$$</p><p><b>Aufwand und Fehler:</b> $N=\\mathcal{O}(2^{\\ell}\\ell^{d-1})$ Punkte statt $\\mathcal{O}(2^{d\\ell})$ beim vollen Gitter; der Fehler ist $\\mathcal{O}\\!\\left(N^{-r}\\log^{(d-1)(r+1)}(N)\\right)$ für $f$ mit Glattheit $r$.</p>",
-      "merke": "Die Dimension $d$ steht nicht mehr im Exponenten von $2^{\\ell}$, sondern nur noch im (viel harmloseren) Faktor $\\ell^{d-1}$ — und im Logarithmus des Fehlers."
-    },
-    {
-      "id": "w8-z5",
-      "titel": "Verschachtelte Gitter zahlen sich doppelt aus",
-      "ref": {
-        "abschnitt": "5.7",
-        "seite": 158,
-        "nummer": "Abb. 5.7.2"
-      },
-      "text": "<p>Das dünne Gitter entsteht als <b>Vereinigung</b> der anisotropen vollen Gitter, die in der Kombinationsformel auftreten. Deshalb ist der Vorteil verschachtelter Regeln hier «offensichtlich: Man braucht deutlich weniger Funktionsauswertungen.»</p><p>Konkret für $d=2$, Level 4 (Abb. 5.7.2 und die Punktbilder): <b>Trapez</b> (äquidistant, verschachtelt) und <b>Clenshaw-Curtis</b> (verschachtelt) brauchen je 81 Punkte, die zusammengesetzte <b>Mittelpunktsregel</b> 112 und <b>Gauss-Legendre mit 2 Punkten</b> 128 — weil deren Knoten sich zwischen den Leveln nicht wiederverwenden lassen.</p><p>Das ist genau derselbe Punkt wie bei Romberg gegen Gauss in Woche 7, nur in $d$ Dimensionen und mit entsprechend grösserem Hebel.</p>",
-      "merke": "Verschachtelung schlägt hier Ordnung: Clenshaw-Curtis mit 81 Punkten gegen Gauss mit 128 für dasselbe Level."
-    },
-    {
-      "id": "w8-z6",
-      "titel": "Die Zahlen aus dem Skript",
-      "ref": {
-        "abschnitt": "5.7",
-        "seite": 163
-      },
-      "text": "<p>Clenshaw-Curtis für $f(\\mathbf x)=\\bigl(1+\\tfrac1d\\bigr)^{d}\\sqrt{x_1\\cdots x_d}$, Level $n=6$:</p><div class=\"tbl-wrap\"><table class=\"tbl\"><thead><tr><th>$d$</th><th>Gitter</th><th>Auswertungen</th><th>Zeit</th><th>Fehler</th></tr></thead><tbody><tr><td>3</td><td>voll</td><td>274'625</td><td>6.6 s</td><td>$1.5\\cdot10^{-5}$</td></tr><tr><td>3</td><td>dünn</td><td>3'120</td><td>0.1 s</td><td>$1.5\\cdot10^{-6}$</td></tr><tr><td>4</td><td>voll</td><td>17.8 Mio</td><td>426 s</td><td>$3.3\\cdot10^{-5}$</td></tr><tr><td>4</td><td>dünn</td><td>9'065</td><td>0.3 s</td><td>$8\\cdot10^{-6}$</td></tr></tbody></table></div><p>Das dünne Gitter ist also bei $d=4$ rund <b>2000-mal billiger und zugleich genauer</b>. Für $d=10$ auf Level 6 braucht paralleler Code 33 Sekunden bei einem Fehler von $3\\cdot10^{-5}$; die Kombinationsformel ist dort eine Summe mit 3003 Termen.</p><p>Effiziente Algorithmen machen dünne Gitter «sehr kompetitiv für Dimensionen $3\\le d\\le 12$».</p>",
-      "merke": "$274\\,625=65^{3}$ und $17\\,850\\,625=65^{4}$ — das volle Gitter nutzt 65 Knoten pro Dimension. Daran sieht man den Fluch der Dimension als blosse Potenzrechnung."
-    },
-    {
-      "id": "w8-z7",
-      "titel": "Monte-Carlo: Grundrezept",
-      "ref": {
-        "abschnitt": "5.8",
-        "seite": 164,
-        "nummer": "(5.8.22)"
-      },
-      "text": "<p>Man zieht $N$ Zahlen $t_i$ zufällig aus der Gleichverteilung auf $[0,1]$ und mittelt die Funktionswerte:</p><p>$$I=\\int_0^1 z(t)\\,\\mathrm{d}t\\approx\\frac1N\\sum_{i=1}^{N}z(t_i).$$</p><p>Auf einem allgemeinen Intervall mit $s_i=a+(b-a)t_i$:</p><p>Angewendet wird das Verfahren «insbesondere für hochdimensionale Probleme oder bei sehr unglatten Integranden» — und oft, «um eine erste Näherung des Wertes eines Integrals zu bekommen».</p>",
-      "formeln": [
-        "I=\\int_a^b z(s)\\,\\mathrm{d}s=|b-a|\\int_0^1 z\\bigl(a+(b-a)t\\bigr)\\mathrm{d}t\\approx|b-a|\\frac1N\\sum_{i=1}^{N}z(s_i)=:I_N"
+      "fakten": [
+        {
+          "k": "Beispiel",
+          "v": "Simpson ($r=4$) in $d=10$: $N^{-0.4}$, schlechter als MC"
+        }
       ],
-      "merke": "Der Schätzer ist nichts als ein <b>Mittelwert</b>. Die ganze Theorie dahinter dient nur der Frage, wie gut dieser Mittelwert ist."
+      "abfrage": [
+        {
+          "f": "Wie viele Punkte braucht ein Tensorgitter mit 10 Punkten pro Richtung in $d=8$?",
+          "a": "$10^8$."
+        },
+        {
+          "f": "Ab welcher Dimension ist MC asymptotisch besser als die zusammengesetzte Trapezregel ($r=2$)?",
+          "a": "$2/d&lt;1/2\\iff d&gt;4$."
+        }
+      ]
     },
     {
-      "id": "w8-z8",
-      "titel": "Eigenschaften — und die zentrale Warnung",
+      "id": "w8-k2",
+      "titel": "Dünne Gitter (Smolyak)",
       "ref": {
-        "abschnitt": "5.8",
-        "seite": 165,
-        "nummer": "Bem. 5.8.1, Bem. 5.8.2"
-      },
-      "text": "<p><b>Bemerkung 5.8.1</b> nennt zwei Eigenschaften:</p><ul><li>Die Konvergenz ist <b>sehr langsam</b>, nur $\\mathcal{O}(N^{-1/2})$ — «sie hängt aber nicht (direkt) von der Dimension oder von der Glattheit des Integranden ab!»</li><li>Die Methode ist <b>rein probabilistisch</b>: «Das Ergebnis kann völlig falsch sein.»</li></ul><p><b>Bemerkung 5.8.2</b> zieht die Konsequenz: «Die Dimension befindet sich hier nur in der Anzahl $N$ der generierten Zufallszahlen. Die Länge des Intervalls nimmt wie $1/\\sqrt N$ ab. Eine Verbesserung der Methode kann nur durch eine Verkleinerung der Varianz $\\sigma_N^{2}$ erzielt werden.»</p>",
-      "merke": "<b>Der entscheidende Satz der Woche:</b> weil $N$ zu erhöhen so teuer ist (zehnmal genauer kostet hundertmal mehr Punkte), ist die Varianzreduktion der einzige praktikable Hebel."
-    },
-    {
-      "id": "w8-z9",
-      "titel": "Erwartungswert, Varianz und warum MC funktioniert",
-      "ref": {
-        "abschnitt": "5.8",
+        "abschnitt": "5.7",
         "seite": 169,
-        "nummer": "Def. 5.8.11/5.8.14, (5.8.25)/(5.8.26), Bem. 5.8.16"
+        "nummer": "Smolyak-Formel"
       },
-      "text": "<p>Die ganze Methode ruht auf einer einzigen Beobachtung (5.8.25):</p><p>$$\\int_{[0,1]^d}z(x)\\,\\mathrm{d}x=\\mathbb{E}\\,z(X)\\quad\\text{mit }X\\sim\\mathcal{U}\\bigl([0,1]^d\\bigr).$$</p><p>Das Integral ist also ein <b>Erwartungswert</b>, und Monte-Carlo «ist die Kunst, einen Erwartungswert durch den Mittelwert der Funktionswerte simulierter Zufallsvariablen zu approximieren». Der Schätzer (5.8.26) ist $m_N(z(X)):=\\frac1N\\sum_i z(X_i)$.</p><p><b>Bemerkung 5.8.16</b> liefert die beiden tragenden Eigenschaften:</p><ul><li><b>erwartungstreu:</b> $\\mathbb{E}\\,m_N(z(X))=\\int_{[0,1]^d}z(x)\\,\\mathrm{d}x$ — der Schätzer trifft im Mittel das Richtige</li><li><b>konsistent:</b> $\\mathbb{V}\\,m_N(z(X))=\\frac{1}{N^2}N\\,\\mathbb{V}(z(X))=\\frac1N\\mathbb{V}(z(X))\\longrightarrow 0$</li></ul><p>Die zweite Rechnung nutzt, dass die Varianz kein linearer Operator ist (Bem. 5.8.15): $\\mathbb{V}(az)=a^{2}\\mathbb{V}(z)$, und $\\mathbb{V}$ ist nur für <b>unabhängige</b> Zufallsvariablen additiv.</p>",
-      "merke": "Aus $\\mathbb{V}(m_N)=\\mathbb{V}(z)/N$ folgt direkt die Standardabweichung $\\sigma/\\sqrt N$ — hier kommt die Wurzel her, und nirgends sonst."
+      "kern": "1D-Formeln geschachtelter Level $Q_\\ell$ schreiben: $Q_L=\\sum_\\ell\\Delta_\\ell$ mit Überschüssen $\\Delta_\\ell=Q_\\ell-Q_{\\ell-1}$, die schnell klein werden. In $d$ Dimensionen nur Kombinationen mit $\\ell_1+\\dots+\\ell_d\\le L$ behalten. Die Punktzahl wächst fast wie in 1D.",
+      "formeln": [
+        "Q^{(d)}_L=\\sum_{|\\boldsymbol\\ell|_1\\le L}\\Delta_{\\ell_1}\\otimes\\cdots\\otimes\\Delta_{\\ell_d}"
+      ],
+      "fakten": [
+        {
+          "k": "Voraussetzung",
+          "v": "glatte $f$ mit beschränkten gemischten Ableitungen"
+        },
+        {
+          "k": "geschachtelt",
+          "v": "Clenshaw-Curtis oder Trapez: Punkte früherer Level wiederverwenden"
+        }
+      ],
+      "abfrage": [
+        {
+          "f": "Warum braucht man geschachtelte 1D-Formeln für dünne Gitter?",
+          "a": "Damit sich die Punkte der Teilgitter überlappen und nicht für jedes Level neu ausgewertet werden muss."
+        }
+      ]
     },
     {
-      "id": "w8-z10",
-      "titel": "Zentraler Grenzwertsatz und die Rate $N^{-1/2}$",
+      "id": "w8-k3",
+      "titel": "Monte-Carlo-Quadratur",
       "ref": {
         "abschnitt": "5.8",
-        "seite": 170
+        "seite": 177,
+        "nummer": "Bem. 5.8.1"
       },
-      "text": "<p>Der zentrale Grenzwertsatz besagt, dass $\\dfrac{m_N(z(X))-\\mathbb{E}z(X)}{\\sqrt{\\tfrac1N\\mathbb{V}(z(X))}}$ sich für grosses $N$ fast wie eine $\\mathcal{N}(0,1)$-Zufallsvariable verhält. Daraus folgt mit $\\sigma(z(X))=\\sqrt{\\mathbb{V}(z(X))}$:</p><p>$$P\\left(\\bigl|m_N(z(X))-\\mathbb{E}z(X)\\bigr|\\le\\frac{\\lambda\\,\\sigma(z(X))}{\\sqrt N}\\right)=\\frac{1}{\\sqrt{2\\pi}}\\int_{-\\lambda}^{\\lambda}e^{-x^{2}/2}\\,\\mathrm{d}x+\\mathcal{O}\\!\\left(\\tfrac{1}{\\sqrt N}\\right).$$</p><p>Die Werte von $p(\\lambda)$ hängen nur von $\\lambda$ ab: $p=0.5$ braucht $\\lambda=0.6745$, $p=0.9$ braucht $\\lambda=1.645$, $p=0.95$ braucht $\\lambda=1.9605$. Die Wahl $\\lambda=1$ ergibt die «magische Zahl» $p(1)=0.683$.</p><p>Das Skript nimmt dabei $N\\ge 30$ an — «denn dann müsste man mit der Student $t$-Verteilung statt mit der normalen Verteilung arbeiten».</p>",
-      "merke": "Das $\\sqrt N$ steckt im <b>Nenner des Konfidenzintervalls</b>. Um das Intervall zu halbieren, braucht man viermal so viele Punkte."
+      "kern": "Integral über $[0,1]^d$ = Erwartungswert von $f(X)$ für gleichverteiltes $X$. Schätzer: Mittelwert über $N$ Zufallspunkte. Fehler $\\sigma/\\sqrt N$: für eine Stelle mehr braucht man $100$-mal so viele Punkte.",
+      "formeln": [
+        "\\int_{[0,1]^d}f\\approx m_N=\\frac1N\\sum_{j=1}^Nf(X_j),\\qquad \\mathbb{E}[m_N]=I,\\quad \\sqrt{\\operatorname{Var}m_N}=\\frac{\\sigma(f)}{\\sqrt N}"
+      ],
+      "fakten": [
+        {
+          "k": "Rate",
+          "v": "$\\mathcal{O}(N^{-1/2})$, unabhängig von $d$ und Glattheit"
+        },
+        {
+          "k": "Dimension",
+          "v": "steckt nur in $\\sigma$"
+        }
+      ],
+      "code": "rng = np.random.default_rng(1903)       # Seed: reproduzierbar\nx = a + (b - a) * rng.random(N)\nI = (b - a) * np.mean(f(x))",
+      "fallen": [
+        "Faktor $(b-a)$ (Volumen) vergessen.",
+        "Ohne Seed nicht reproduzierbar."
+      ],
+      "abfrage": [
+        {
+          "f": "Wie schnell nimmt der MC-Fehler mit $N$ ab?",
+          "a": "Wie $N^{-1/2}$."
+        },
+        {
+          "f": "Wie hängt die MC-Konvergenz von der Dimension ab?",
+          "a": "Die Rate $N^{-1/2}$ hängt nicht von $d$ ab; $d$ beeinflusst nur die Konstante $\\sigma(f)$."
+        }
+      ]
     },
     {
-      "id": "w8-z11",
+      "id": "w8-k4",
       "titel": "Konfidenzintervall",
       "ref": {
         "abschnitt": "5.8",
-        "seite": 171,
-        "nummer": "(5.8.23)/(5.8.24), Thm. 5.8.17, Bem. 5.8.22"
+        "seite": 183,
+        "nummer": "Thm. 5.8.17"
       },
-      "text": "<p>Da $\\sigma(z(X))$ unbekannt ist, schätzt man es aus der Stichprobe (5.8.23):</p><p>$$\\tilde\\sigma_N=\\sqrt{\\frac{\\frac1N\\sum_i z(t_i)^2-\\bigl(\\frac1N\\sum_i z(t_i)\\bigr)^2}{N-1}}=\\sigma_N/\\sqrt N.$$</p><p><b>Theorem 5.8.17:</b> Das Intervall $\\bigl[m_N-\\lambda\\tilde\\sigma_N,\\ m_N+\\lambda\\tilde\\sigma_N\\bigr]$ enthält den wahren Wert mit Wahrscheinlichkeit $p(\\lambda)$, bis auf einen $\\mathcal{O}(1/\\sqrt N)$-Fehler. Für $\\lambda=1$ ist das (5.8.24) und trifft in circa <b>68.3%</b> der Fälle.</p><p>Ganz wichtig die Lesart: «kann man in einem Experiment nichts sagen. Das Theorem sagt aber, wenn wir dieses Experiment $M$-mal (mit $M$ gross) wiederholen, dann enthält das Vertrauensintervall den wahren Wert $I$ in circa $100p(\\lambda)$ Prozent der $M$ Fälle.» In Abb. 5.8.20 wird genau das nachgemessen — die geschätzten Anteile liegen bei $0.66$, $0.6615$ und $0.69$.</p><p><b>Bemerkung 5.8.22:</b> kurzes Intervall ⟺ niedrige Wahrscheinlichkeit. Ein kleineres Intervall bei gleicher Wahrscheinlichkeit bekommt man nur über viel grösseres $N$ (und nur mit $1/\\sqrt N$) oder über kleinere Varianz.</p>",
-      "merke": "Ein Konfidenzintervall sagt nichts über den <i>einen</i> Lauf, den man gerade gemacht hat — nur über die Häufigkeit bei vielen Wiederholungen."
+      "kern": "Mit der Stichprobenvarianz $d^2$ schätzt man den Fehler mit: der wahre Wert liegt mit Wahrscheinlichkeit $\\approx95\\%$ in $m_N\\pm1.96\\,d/\\sqrt N$ (zentraler Grenzwertsatz).",
+      "formeln": [
+        "d^2=\\frac{N}{N-1}\\big(m_N(f^2)-m_N(f)^2\\big),\\qquad I\\in\\Big[m_N-\\lambda\\frac{d}{\\sqrt N},\\ m_N+\\lambda\\frac{d}{\\sqrt N}\\Big]"
+      ],
+      "fakten": [
+        {
+          "k": "$\\lambda$",
+          "v": "$1.96$ für $95\\%$, $2.58$ für $99\\%$"
+        }
+      ],
+      "abfrage": [
+        {
+          "f": "Wie ändert sich die Breite des Konfidenzintervalls, wenn man $N$ vervierfacht?",
+          "a": "Sie halbiert sich."
+        }
+      ]
     },
     {
-      "id": "w8-z12",
-      "titel": "Pseudo-Zufallszahlen müssen reproduzierbar sein",
+      "id": "w8-k5",
+      "titel": "Control Variates",
       "ref": {
-        "abschnitt": "5.8",
-        "seite": 179,
-        "nummer": "Bem. 5.8.23"
+        "abschnitt": "5.10",
+        "seite": 200,
+        "nummer": "Code 5.10.2"
       },
-      "text": "<p>Das wirkt zunächst paradox — reproduzierbare Zufallszahlen? Die Begründung des Skripts: eine numerische Simulation besteht aus physikalischen Modellen, mathematischen Vereinfachungen, Approximationen, Algorithmen und Implementierungen. Weicht das Ergebnis von Erwartungen ab, «muss man im Stande sein, die Berechnungen zu wiederholen, um eben den Fehler zu suchen. Ernsthafte wissenschaftliche Arbeit muss immer reproduzierbar sein (sonst grenzt es an Schamanismus)».</p><p>Deshalb <b>Pseudo</b>-Zufallszahlen aus deterministischen Algorithmen, mit festem Seed. Für wichtige Rechnungen soll man die Ergebnisse mit <b>verschiedenen Generatoren</b> überprüfen und stets die neuesten verwenden — «da ist <code>numpy</code> ziemlich gut». Im Code des Skripts durchgehend <code>rng = np.random.default_rng(seed_value)</code>.</p>",
-      "merke": "<code>np.random.default_rng(seed)</code> statt der veralteten globalen <code>np.random.seed</code> — so macht es jeder Code in Kapitel 5.9."
+      "kern": "Ein Teil $g$ von $f$ ist exakt integrierbar. Nur den Rest $f-g$ mit MC schätzen. Je ähnlicher $g$ und $f$, desto kleiner die Varianz.",
+      "formeln": [
+        "\\int f=\\int g+\\int(f-g)\\approx\\int g+\\frac1N\\sum_j\\big(f(X_j)-g(X_j)\\big)"
+      ],
+      "fakten": [
+        {
+          "k": "Beispiel",
+          "v": "$e^{-\\cos t}$ mit Taylor $g=1-\\cos t+\\frac12\\cos^2t$"
+        }
+      ],
+      "abfrage": [
+        {
+          "f": "Warum ist $\\operatorname{Var}(f-g)$ klein, wenn $g\\approx f$?",
+          "a": "Die Differenz ist fast konstant (fast null), schwankt also kaum."
+        }
+      ]
     },
     {
-      "id": "w8-z13",
-      "titel": "Varianzreduktion: Control Variates",
+      "id": "w8-k6",
+      "titel": "Importance Sampling",
+      "ref": {
+        "abschnitt": "5.10",
+        "seite": 202,
+        "nummer": "Thm. 5.10.3"
+      },
+      "kern": "Punkte nicht gleichverteilt, sondern nach einer Dichte $g$ ziehen, die dort gross ist, wo $|f|$ gross ist. Dann $f/g$ mitteln. Optimal wäre $g\\propto|f|$.",
+      "formeln": [
+        "\\int f=\\int\\frac{f}{g}\\,g\\approx\\frac1N\\sum_j\\frac{f(X_j)}{g(X_j)},\\quad X_j\\sim g"
+      ],
+      "fallen": [
+        "$g$ zu klein, wo $f$ nicht klein ist: $f/g$ explodiert, die Varianz steigt."
+      ],
+      "abfrage": [
+        {
+          "f": "Welche Dichte wäre ideal für Importance Sampling einer positiven $f$?",
+          "a": "$g=f/\\int f$: dann ist $f/g$ konstant und die Varianz null (praktisch unbekannt, man nimmt eine Näherung)."
+        }
+      ]
+    },
+    {
+      "id": "w8-k7",
+      "titel": "Quasi-Monte-Carlo",
+      "ref": {
+        "abschnitt": "5.10",
+        "seite": 212,
+        "nummer": "Bem. 5.10.13"
+      },
+      "kern": "Statt Zufallszahlen deterministische, gleichmässig verteilte Folgen (Halton, Sobol). Fehler fast $N^{-1}$ statt $N^{-1/2}$ für glatte $f$ in mässiger Dimension. Randomisiert erhält man wieder Fehlerschätzungen.",
+      "abfrage": [
+        {
+          "f": "Was ist der Vorteil von Halton-Punkten gegenüber Zufallspunkten?",
+          "a": "Sie füllen den Würfel gleichmässiger, Fehler etwa $N^{-1}$ (bis auf log-Faktoren)."
+        }
+      ]
+    },
+    {
+      "id": "w8-k8",
+      "titel": "Beispiel Rendering",
       "ref": {
         "abschnitt": "5.9",
-        "seite": 181
+        "seite": 191,
+        "nummer": "Abschnitt 5.9"
       },
-      "text": "<p>Das Prinzip der ganzen Varianzreduktion in einem Satz: <b>«Wenn wir den exakten Wert eines Integrals kennen, dann sollten wir ihn auch verwenden.»</b></p><p>Man spaltet $I=\\int_0^1 f$ auf in einen analytisch bekannten und einen stochastisch behandelten Teil:</p><p>$$I=\\int_0^1\\bigl(f(t)-\\varphi(t)\\bigr)\\mathrm{d}t+\\underbrace{\\int_0^1\\varphi(t)\\,\\mathrm{d}t}_{=:I_\\varphi\\text{ bekannt}}\\approx\\frac1N\\sum_{i=1}^{N}\\bigl[f(t_i)-\\varphi(t_i)\\bigr]+I_\\varphi.$$</p><p>Dabei soll $\\varphi$ zwei Bedingungen erfüllen: $\\varphi(u)\\approx f(u)$, und $I_\\varphi$ muss bekannt sein. Für $f(t)=e^{-\\cos(\\pi t)}=1-\\cos(\\pi t)+\\tfrac12\\cos^2(\\pi t)+\\dots$ nimmt das Skript die ersten drei Terme als $\\varphi$; deren exaktes Integral ist $1.25$.</p><p>Je besser $\\varphi$ die Funktion $f$ trifft, desto kleiner ist die Varianz von $f-\\varphi$ — und nur diese Restvarianz geht noch in den Fehler ein.</p>",
-      "merke": "Die Monte-Carlo-Simulation läuft nur noch auf dem <b>Rest</b> $f-\\varphi$. Nimmt man genügend Terme der Reihe, bleibt fast nichts Zufälliges übrig."
+      "kern": "Ein Lichtweg mit $d$ Streurichtungen ist ein $d$-dimensionales Integral pro Pixel. Vergleich im Skript: Vollgitter brechen ab $d\\approx6$ ein, Kombinationstechnik (dünne Gitter) und Halton bleiben brauchbar, MC konvergiert langsam aber stabil in jeder Dimension.",
+      "abfrage": [
+        {
+          "f": "Welche Methode bleibt im Rendering-Beispiel für $d=16$ noch praktikabel?",
+          "a": "Dünngitter-Kombinationstechnik, Halton (QMC) und Monte-Carlo; Vollgitter nicht."
+        }
+      ]
     },
     {
-      "id": "w8-z14",
-      "titel": "Varianzreduktion: Importance Sampling",
+      "id": "w8-k9",
+      "titel": "Quadratur auf Dreiecken",
       "ref": {
-        "abschnitt": "5.9",
-        "seite": 182,
-        "nummer": "Thm. 5.9.3, Bsp. 5.9.4"
+        "abschnitt": "5.7",
+        "seite": 166,
+        "nummer": "nur in CodeExpert, vgl. 5.7"
       },
-      "text": "<p>Hier wird nicht der Integrand zerlegt, sondern die <b>Verteilung der Stichprobe</b> geändert:</p><p>$$I=\\int_{[0,1]^d}z(x)\\,\\mathrm{d}x=\\int_{[0,1]^d}\\frac{z(x)}{g(x)}\\,g(x)\\,\\mathrm{d}x,$$</p><p>mit einer Dichte $g$; gezogen wird dann nach $g$ statt uniform. <b>Theorem 5.9.3</b> sichert die Erwartungstreue: sind $X_1,\\dots,X_N$ nach der Dichte $f$ verteilt, so hat $m_N=\\frac1N\\sum_i\\frac{z(X_i)}{f(X_i)}$ den Erwartungswert $\\int z$.</p><p>Die Faustregel: «Normalerweise nimmt man $g$ so, dass sie analytisch integrierbar ist und $g/f\\approx$ konstant ist» — man investiert also mehr Punkte dort, wo $f$ grosse Werte annimmt. Die verbleibende Varianz ist $\\sigma^2_{f/g}=\\int_0^1\\bigl(f(x)/g(x)-\\theta\\bigr)^2\\,\\mathrm{d}G(x)$.</p><p><b>Beispiel 5.9.4:</b> $\\int_0^1\\frac{\\mathrm{d}x}{\\sqrt{x(1-x)}}$ ist an beiden Rändern singulär. Der Trick ist, die Singularitäten zu isolieren: $g(x)=\\frac{1}{4\\sqrt x}+\\frac{1}{4\\sqrt{1-x}}$ macht $h=f/g=\\frac{4}{\\sqrt x+\\sqrt{1-x}}$ harmlos und beschränkt.</p><p><b>Beispiel 5.9.6</b> führt beides an $\\int_0^1 e^{x}\\mathrm{d}x$ vor: für Control Variates $\\varphi(x)=1+x$ mit $\\int_0^1(1+x)=\\tfrac32$; für Importance Sampling $g(x)=\\tfrac23(1+x)$, woraus über $y(x)=\\tfrac23(x+\\tfrac{x^2}{2})$ die Inversion $x(y)=-1+\\sqrt{1+3y}$ folgt.</p>",
-      "merke": "Die Substitution beruht auf dem Satz: ist $x$ uniform verteilt, so hat $y=G^{-1}(x)$ die Verteilung $G$. Genau das macht <code>prnd(N)</code> in Code 5.9.7."
-    },
-    {
-      "id": "w8-z15",
-      "titel": "Quasi-Monte-Carlo und die Grenzen",
-      "ref": {
-        "abschnitt": "5.9",
-        "seite": 190,
-        "nummer": "Bem. 5.9.9, Bsp. 5.9.10, Abb. 5.9.8"
-      },
-      "text": "<p><b>Bemerkung 5.9.9:</b> Der Fehler jeder Monte-Carlo-Methode nimmt wie $N^{-1/2}$ ab, «denn der Zufall (das Rauschen) bestimmt die Konvergenz». <b>Quasi-Monte-Carlo</b> ersetzt die Zufallszahlen durch <b>quasizufällige Sequenzen</b> (Sobol, Halton), die den Integrationsbereich systematisch abdecken. Das liefert einen <b>deterministischen</b> Fehler, der wie $N^{-1}\\cdot(\\log N)^{d}$ abnimmt.</p><p>Für moderate $d$ ist das etwa $N^{-1}$, für sehr grosses $d$ (etwa $d=600$) ist die Verbesserung nicht mehr sichtbar. «Trotzdem sind Sobol-Sequenzen in der Praxis oft deutlich besser als reines MC, weil viele Integranden <i>effektiv niedrigdimensional</i> sind.»</p><p><b>Beispiel 5.9.10</b> zeigt die Grenzen: für die Funktion (5.6.21) mit $d$ konzentrierten Schwingungen ist Importance Sampling nicht machbar, und «die Schwingungen der Funktion eliminieren auch jeden Ansatz mittels einer Taylor-Approximation für Control Variates». Der Ausweg ist dort ein <b>Fourier-Ansatz</b> — die komplexe Exponentialfunktion separiert, $\\int_{[0,1]^d}e^{2\\pi ik\\|\\mathbf x\\|_2^2}\\mathrm{d}\\mathbf x=\\bigl(\\int_0^1 e^{2\\pi ikx^2}\\mathrm{d}x\\bigr)^{d}$, und das eindimensionale Integral ist ein <b>Fresnel-Integral</b> (<code>scipy.special.fresnel</code>).</p>",
-      "merke": "In Abb. 5.9.8 sieht man den Gewinn als <b>Breite des Histogramms</b>: Standard-MC streut breit, Importance Sampling enger, Control Variates fast wie ein Strich."
+      "kern": "Formel auf dem Referenzdreieck $\\{(x,y):x,y\\ge0,\\,x+y\\le1\\}$ (Fläche $\\frac12$) angeben und affin auf jedes Dreieck abbilden. Die Gewichte skalieren mit $|\\det J|$. Alternative: Duffy-Transformation vom Quadrat aufs Dreieck plus Tensor-Gauss.",
+      "formeln": [
+        "\\int_Tf=|\\det J|\\int_{\\hat T}f(\\mathbf{a}+J\\hat{\\mathbf{x}})\\,d\\hat{\\mathbf{x}},\\qquad J=[\\mathbf{b}-\\mathbf{a},\\ \\mathbf{c}-\\mathbf{a}]"
+      ],
+      "fallen": [
+        "Gewichte summieren auf dem Referenzdreieck zu $\\frac12$, nicht zu $1$."
+      ],
+      "abfrage": [
+        {
+          "f": "Was ist $\\sum w_i$ einer Formel auf dem Referenzdreieck?",
+          "a": "$\\frac12$ (seine Fläche)."
+        }
+      ]
     }
   ],
   "moodleHinweis": "Die ersten <b>sechs</b> Fragen stammen wörtlich aus <code>moodle quizes/Quiz6/</code> (Monte-Carlo), inklusive der Tippfehler des Originals. In <b>keinem</b> Screenshot ist die korrekte Antwort markiert — alle Lösungen sind von mir erarbeitet und mit Skript-Verweis begründet. Danach folgen zehn Zusatzfragen im gleichen Stil.",
@@ -915,13 +986,5 @@
       },
       "referenzPlot": "assets/ref/ce-w8-referenzdreieck.png"
     }
-  ],
-  "aufgabenUebersicht": {
-    "moodle": 16,
-    "codeexpert": 3
-  },
-  "aufschrieb": {
-    "datei": "wochenplan_aufschrieb/AlleAufschriebe.pdf",
-    "seiten": "142–188"
-  }
+  ]
 }

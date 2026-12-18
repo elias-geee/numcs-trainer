@@ -7,178 +7,239 @@
     "seiten": "55–65"
   },
   "vorlage": "wochenplan/Vorlage04_ChebyInterpolation.pdf",
-  "aufgabenUebersicht": {
-    "moodle": 10,
-    "codeexpert": 4
+  "aufschrieb": {
+    "datei": "wochenplan_aufschrieb/AlleAufschriebe.pdf",
+    "seiten": "45–56"
   },
-  "einleitung": "<p>Woche 3 endete mit einer Warnung und einer offenen Frage. Die Warnung: <b>niemals äquidistante Stützstellen für eine Interpolation hohen Grades</b> — die Lebesgue-Konstante wächst dort exponentiell ($\\Lambda_{40}\\approx10^{10}$, Bsp. 2.3.9), und das Runge-Phänomen macht ein <i>höheres</i> Polynom <i>schlechter</i>. Die offene Frage kam aus Theorem 2.2.12: im Fehler $f(x)-p(x)=(x-x_0)\\cdots(x-x_n)\\frac{f^{(n+1)}(\\xi)}{(n+1)!}$ ist die Glattheit von $f$ vorgegeben, die <b>Lage der Knoten</b> aber frei. Für welche $x_0,\\dots,x_n$ wird $\\max_{x}|(x-x_0)\\cdots(x-x_n)|$ minimal?</p><p>Diese Woche gibt die Antwort: für die <b>Nullstellen des Chebyshev-Polynoms $T_{n+1}$</b> (Thm. 2.4.11). Das Skript nennt sie ausdrücklich «die ideale Verteilung der Stützstellen». Der rote Faden:</p><ol><li><b>Die Polynome</b> $T_n(x)=\\cos(n\\arccos x)$ — eine verkleidete Kosinusschwingung, mit Drei-Term-Rekursion, $|T_n|\\le 1$ und alternierenden Extrema.</li><li><b>Die Knoten</b> daraus: Nullstellen von $T_{n+1}$ (Chebyshev-Knoten) bzw. Extremalstellen von $T_n$ (Chebyshev-Abszissen), beide zum Rand hin verdichtet, beide auf $[a,b]$ transformierbar.</li><li><b>Der Gewinn</b>: Minimax-Eigenschaft, Lebesgue-Konstante nur noch $\\approx\\frac{2}{\\pi}\\log n$ statt exponentiell, und exponentielle Konvergenz für glatte Funktionen.</li><li><b>Die Praxis</b>: dank diskreter Orthogonalität sind die Koeffizienten $c_k$ eine einzige Summe (Thm. 2.4.16), mit der FFT sogar in $\\mathcal{O}(n\\log n)$ — der Übergang zu Kapitel 3 — und die Auswertung erledigt der stabile <b>Clenshaw-Algorithmus</b> (Thm. 2.4.18).</li></ol>",
+  "kurzueberblick": "<p>Die Knoten bestimmen, wie gut Interpolation funktioniert. <b>Chebyshev-Knoten</b> häufen sich an den Rändern, minimieren das Knotenpolynom und haben eine nur logarithmisch wachsende Lebesgue-Konstante. Für glatte $f$ konvergiert die Interpolation dann <b>exponentiell</b>. Rechnen: Koeffizienten in der Chebyshev-Basis per DFT/DCT in $\\mathcal{O}(n\\log n)$, auswerten mit <b>Clenshaw</b> in $\\mathcal{O}(n)$.</p>",
+  "pruefungsfokus": [
+    "$T_n$ per Rekursion ausrechnen ($T_3(x)=4x^3-3x$) und Eigenschaften nennen: Grad $n$, $|T_n|\\le1$, $n$ Nullstellen in $(-1,1)$, führender Koeffizient $2^{n-1}$.",
+    "Chebyshev-Knoten auf $[a,b]$ transformieren (häufige Code-Lücke).",
+    "Clenshaw-Rekursion von Hand (1–2 Schritte) und als Code.",
+    "Konvergenzplots deuten: Gerade im semilogy = exponentiell (glatt), Gerade im loglog = algebraisch (nur $C^k$)."
+  ],
+  "vergleich": {
+    "titel": "Äquidistant gegen Chebyshev",
+    "html": "\n<table>\n<tr><th></th><th>äquidistant</th><th>Chebyshev</th></tr>\n<tr><td>Lebesgue-Konstante</td><td>$\\sim 2^{n}$</td><td>$\\sim\\frac2\\pi\\log n$</td></tr>\n<tr><td>$\\max|\\prod(x-x_i)|$ auf $[-1,1]$</td><td>gross am Rand</td><td>$2^{-n}$ (minimal)</td></tr>\n<tr><td>Runge-Funktion</td><td>divergiert</td><td>konvergiert exponentiell</td></tr>\n<tr><td>$f$ analytisch</td><td>evtl. Divergenz</td><td>$\\mathcal{O}(q^n)$, $q&lt;1$</td></tr>\n<tr><td>$f\\in C^k$</td><td>keine Garantie</td><td>$\\mathcal{O}(n^{-k})$</td></tr>\n</table>"
+  },
   "zusammenfassung": [
     {
-      "id": "w4-z1",
-      "titel": "Chebyshev-Polynome erster Art",
-      "ref": {
-        "abschnitt": "2.4",
-        "seite": 54,
-        "nummer": "Def. 2.4.1, (2.4.19)"
-      },
-      "text": "<p>Die <b>Chebyshev-Polynome erster Art</b> sind definiert als</p><p>Auf den ersten Blick ist nicht zu sehen, dass das überhaupt Polynome sind — das Skript sagt das ausdrücklich und liefert den Beweis erst mit Theorem 2.4.3.</p><p>Der Trick, mit dem man alles über $T_n$ versteht, ist die Substitution $x=\\cos t$ mit $t=\\arccos x\\in[0,\\pi]$. Dann ist schlicht</p><p>$$T_n(\\cos t)=\\cos(nt).$$</p><p>Jede Eigenschaft von $T_n$ auf $[-1,1]$ — Betragsschranke, Nullstellen, Extremalstellen, Rekursion — ist also nur eine bekannte Eigenschaft des Kosinus, auf das Intervall umgerechnet. Die Schreibweise (Tschebyschow, Tchebychef, Chebyshev) variiert; gemeint ist immer dasselbe.</p>",
-      "formeln": [
-        "T_n(x)=\\cos\\bigl(n\\arccos(x)\\bigr),\\qquad x\\in[-1,1]"
-      ],
-      "merke": "$T_n$ ist eine umparametrisierte Kosinusschwingung: auf $[-1,1]$ schwingt $T_n$ genau $n$-mal zwischen $-1$ und $1$, nur in $x$ ungleichmässig gestreckt. Daher auch der Name der Woche: <i>polynomiale Interpolation mit (fast) optimaler Wahl der Stützstellen</i>."
-    },
-    {
-      "id": "w4-z2",
-      "titel": "Chebyshev-Polynome zweiter Art",
-      "ref": {
-        "abschnitt": "2.4",
-        "seite": 54,
-        "nummer": "Def. 2.4.2, (2.4.20)"
-      },
-      "text": "<p>Die <b>Chebyshev-Polynome zweiter Art</b> sind</p><p>Mit $x=\\cos t$ wird daraus $U_n(\\cos t)=\\frac{\\sin((n+1)t)}{\\sin t}$ — also derselbe Mechanismus wie bei $T_n$, nur mit dem Sinus. $U_n$ hat Grad $n$.</p><p>In dieser Vorlesung taucht $U_n$ an genau einer Stelle auf: Die $n-1$ <b>Chebyshev-Abszissen</b> im Innern von $[-1,1]$ sind die Extrema von $T_n$ und <i>gleichzeitig</i> die Nullstellen von $U_{n-1}$ (Def. 2.4.6). Das ist kein Zufall — bis auf einen Faktor ist $U_{n-1}$ die Ableitung von $T_n$: $T_n'(x)=n\\,U_{n-1}(x)$.</p>",
-      "formeln": [
-        "U_n(x)=\\frac{\\sin\\bigl((n+1)\\arccos(x)\\bigr)}{\\sin\\bigl(\\arccos(x)\\bigr)},\\qquad x\\in[-1,1]"
-      ],
-      "merke": "Erste Art ⇒ Kosinus ⇒ liefert die <b>Knoten</b> (eigene Nullstellen). Zweite Art ⇒ Sinus ⇒ ihre Nullstellen sind die <b>Abszissen</b>, also die Extrema von $T_n$."
-    },
-    {
-      "id": "w4-z3",
-      "titel": "Drei-Term-Rekursion und die vier Eigenschaften",
-      "ref": {
-        "abschnitt": "2.4",
-        "seite": 54,
-        "nummer": "Thm. 2.4.3 (1)–(4)"
-      },
-      "text": "<p><b>Theorem 2.4.3.</b> $T_n$ ist ein Polynom vom Grad $n$, und für $x\\in[-1,1]$ gilt:</p><ol><li>$T_0(x)=1$, $T_1(x)=x$, $\\;T_{n+1}(x)=2xT_n(x)-T_{n-1}(x)$;</li><li>$|T_n(x)|\\le 1$;</li><li>$T_n\\bigl(\\cos\\tfrac{k\\pi}{n}\\bigr)=(-1)^k$ für $k=0,1,\\dots,n$ — das sind $n+1$ <b>Extremalstellen</b> mit abwechselndem Vorzeichen, Betrag immer exakt $1$;</li><li>$T_n\\bigl(\\cos\\tfrac{(2k+1)\\pi}{2n}\\bigr)=0$ für $k=0,1,\\dots,n-1$ — das sind die $n$ <b>Nullstellen</b>, alle reell und alle in $]-1,1[$.</li></ol><p>Der Beweis ist drei Zeilen lang: aus dem Additionstheorem $\\cos((n+1)t)=2\\cos(nt)\\cos(t)-\\cos((n-1)t)$ folgt mit $\\cos(t)=x$ unmittelbar die Rekursion. Weil die Rekursion aus Polynomen nur wieder Polynome macht, ist damit auch bewiesen, dass $T_n$ überhaupt ein Polynom ist. Punkte 2–4 sind direktes Nachrechnen am Kosinus.</p><p>Die ersten Polynome: $T_2(x)=2x^2-1$, $T_3(x)=4x^3-3x$, $T_4(x)=8x^4-8x^2+1$; der führende Koeffizient von $T_n$ ist $2^{n-1}$ für $n\\ge1$.</p>",
-      "formeln": [
-        "T_{n+1}(x)=2xT_n(x)-T_{n-1}(x),\\qquad T_0=1,\\ T_1=x",
-        "\\cos((n+1)t)=2\\cos(nt)\\cos(t)-\\cos((n-1)t)"
-      ],
-      "merke": "Die Drei-Term-Rekursion ist der Motor der ganzen Woche: sie beweist die Polynomeigenschaft, sie liefert die Werte $T_n(x)$ in $\\mathcal{O}(n)$ — und sie ist die Identität, aus der der Clenshaw-Algorithmus durch Umsortieren entsteht."
-    },
-    {
-      "id": "w4-z4",
-      "titel": "Chebyshev-Knoten und ihre Transformation auf $[a,b]$",
+      "id": "w4-k1",
+      "titel": "Chebyshev-Polynome",
       "ref": {
         "abschnitt": "2.4",
         "seite": 55,
-        "nummer": "Def. 2.4.4, Bem. 2.4.5, (2.4.21)"
+        "nummer": "Def. 2.4.1"
       },
-      "text": "<p><b>Definition 2.4.4.</b> Die $n+1$ <b>Chebyshev-Knoten</b> $x_0,\\dots,x_n$ im Intervall $[-1,1]$ sind die Nullstellen von $T_{n+1}$ — also nach Thm. 2.4.3 (4)</p><p>$$x_k=\\cos\\Bigl(\\frac{2k+1}{2(n+1)}\\pi\\Bigr),\\qquad k=0,\\dots,n.$$</p><p>Für ein Interpolationspolynom vom Grad $n$ braucht man $n+1$ Knoten — und genau $n+1$ Nullstellen hat $T_{n+1}$. Deshalb steht hier der Index $n+1$ und nicht $n$.</p><p><b>Bemerkung 2.4.5.</b> Auf einem beliebigen Intervall $[a,b]$ erhält man sie durch die affine Transformation, die $[-1,1]$ auf $[a,b]$ abbildet:</p><p>Äquivalent und in der Praxis genauso geschrieben: $x_k=\\frac{a+b}{2}+\\frac{b-a}{2}\\cos\\bigl(\\frac{2k+1}{2(n+1)}\\pi\\bigr)$ — Mittelpunkt plus halbe Intervalllänge mal Knoten aus $[-1,1]$.</p>",
+      "kern": "$T_n(x)=\\cos(n\\arccos x)$ auf $[-1,1]$. Trotz Cosinus ein Polynom: die Drei-Term-Rekursion folgt aus dem Additionstheorem.",
       "formeln": [
-        "x_k=a+\\tfrac{1}{2}(b-a)\\left(\\cos\\Bigl(\\frac{2k+1}{2(n+1)}\\pi\\Bigr)+1\\right),\\qquad k=0,\\dots,n"
+        "T_0=1,\\quad T_1=x,\\quad T_{n+1}(x)=2x\\,T_n(x)-T_{n-1}(x)"
       ],
-      "merke": "$n+1$ Knoten $\\Rightarrow$ Nullstellen von $T_{n+1}$ (nicht von $T_n$). Das Pluszeichen im Index ist der häufigste Flüchtigkeitsfehler bei dieser Formel."
+      "fakten": [
+        {
+          "k": "Erste",
+          "v": "$T_2=2x^2-1$, $T_3=4x^3-3x$, $T_4=8x^4-8x^2+1$"
+        },
+        {
+          "k": "Eigenschaften",
+          "v": "$|T_n|\\le1$, führender Koeffizient $2^{n-1}$, $n+1$ Extrema $\\pm1$"
+        },
+        {
+          "k": "2. Art",
+          "v": "$U_n(x)=\\frac{\\sin((n+1)\\arccos x)}{\\sin(\\arccos x)}$"
+        }
+      ],
+      "abfrage": [
+        {
+          "f": "Berechne $T_3(0.5)$.",
+          "a": "$4\\cdot0.125-3\\cdot0.5=-1$. Kontrolle: $\\cos(3\\cdot\\frac\\pi3)=\\cos\\pi=-1$."
+        },
+        {
+          "f": "Wie lautet der führende Koeffizient von $T_6$?",
+          "a": "$2^5=32$."
+        }
+      ]
     },
     {
-      "id": "w4-z5",
-      "titel": "Chebyshev-Abszissen — und warum man sie in der Praxis bevorzugt",
+      "id": "w4-k2",
+      "titel": "Chebyshev-Knoten und -Abszissen",
       "ref": {
         "abschnitt": "2.4",
-        "seite": 55,
-        "nummer": "Def. 2.4.6, Bem. 2.4.7 (2.4.22), Bem. 2.4.8, Bem. 2.4.12 (S. 58)"
+        "seite": 56,
+        "nummer": "Def. 2.4.4"
       },
-      "text": "<p><b>Definition 2.4.6.</b> Die $n-1$ <b>Chebyshev-Abszissen</b> $x_0,\\dots,x_{n-2}$ in $[-1,1]$ sind die <b>Extrema</b> des Chebyshev-Polynoms $T_n$ (im Innern des Intervalls) und gleichzeitig die Nullstellen von $U_{n-1}$. Nimmt man je nach Kontext die Randpunkte $-1$ und $1$ hinzu, erhält man $n+1$ Chebyshev-Abszissen.</p><p><b>Bemerkung 2.4.7.</b> Auf einem beliebigen Intervall $[a,b]$:</p><p>Schliesst man die Endpunkte $a$ und $b$ aus, so ist $k=1,\\dots,n-1$.</p><p><b>Bemerkung 2.4.8.</b> In Abb. 2.6 sieht man die zentrale geometrische Eigenschaft: die Knoten werden <b>zu den Rändern des Intervalls hin dichter</b>. Anschaulich sind sie die Projektionen gleichmässig über den Halbkreis verteilter Punkte auf die $x$-Achse — genau dort, wo die äquidistante Interpolation oszilliert, liegen mehr Stützstellen.</p><p><b>Bemerkung 2.4.12</b> (S. 58) erklärt, warum in der Praxis meist die Abszissen und nicht die Knoten verwendet werden: Die Extrema von $T_{2n}$ (also die Abszissen) enthalten die Nullstellen von $T_n$, zwischen je zwei benachbarten Abszissen liegt eine Nullstelle von $T_{2n}$ — und die Abszissen haben die <b>einfachere Verbindung zur FFT</b>.</p>",
+      "kern": "<b>Knoten</b> = Nullstellen von $T_{n+1}$ (keine Randpunkte). <b>Abszissen</b> = Extrema von $T_n$ (inklusive $\\pm1$). Beide häufen sich an den Rändern. Auf $[a,b]$ affin transformieren.",
       "formeln": [
-        "x_k=a+\\tfrac{1}{2}(b-a)\\left(\\cos\\Bigl(\\frac{k}{n}\\pi\\Bigr)+1\\right),\\qquad k=0,\\dots,n"
+        "\\text{Knoten: } x_k=\\cos\\Big(\\frac{2k+1}{2(n+1)}\\pi\\Big),\\qquad \\text{Abszissen: } x_k=\\cos\\Big(\\frac{k}{n}\\pi\\Big),\\ k=0..n",
+        "x\\in[-1,1]\\ \\mapsto\\ a+\\tfrac{b-a}{2}(x+1)"
       ],
-      "merke": "<b>Knoten</b> = Nullstellen von $T_{n+1}$, liegen alle im offenen Intervall. <b>Abszissen</b> = Extremalstellen von $T_n$, schliessen die Randpunkte $\\pm1$ ein. Beide verdichten sich am Rand — das ist der eigentliche Grund, warum sie das Runge-Phänomen besiegen."
+      "code": "k = np.arange(n + 1)\nxk = np.cos((2*k + 1) / (2*(n + 1)) * np.pi)       # Knoten\nxa = np.cos(k * np.pi / n)                           # Abszissen\nx_ab = a + 0.5*(b - a)*(xk + 1)                      # auf [a, b]",
+      "fallen": [
+        "$\\frac{2k+1}{2n}$ statt $\\frac{2k+1}{2(n+1)}$: dann sind es nicht die Nullstellen von $T_{n+1}$.",
+        "Transformation $\\frac{b-a}{2}x$ ohne Verschiebung."
+      ],
+      "abfrage": [
+        {
+          "f": "Warum bevorzugt man in der Praxis oft die Abszissen?",
+          "a": "Sie enthalten die Randpunkte und sind geschachtelt: bei $n\\to2n$ werden die alten Punkte wiederverwendet. Ausserdem passen sie zur DCT."
+        }
+      ]
     },
     {
-      "id": "w4-z6",
-      "titel": "Orthogonalität — kontinuierlich und diskret",
-      "ref": {
-        "abschnitt": "2.4",
-        "seite": 55,
-        "nummer": "Thm. 2.4.9 (2.4.23), Thm. 2.4.10 (2.4.24), S. 56"
-      },
-      "text": "<p><b>Theorem 2.4.9 (Orthogonalität I).</b> Die Chebyshev-Polynome sind orthogonal bezüglich des gewichteten Skalarprodukts</p><p>Nachrechnen mit der Substitution $x=\\cos\\phi$, also $\\mathrm{d}x=-\\sqrt{1-x^2}\\,\\mathrm{d}\\phi$ — die Gewichtsfunktion $\\frac{1}{\\sqrt{1-x^2}}$ kürzt sich genau weg, und es bleibt $\\int_0^\\pi\\cos(k\\phi)\\cos(j\\phi)\\,\\mathrm{d}\\phi$. Ergebnis:</p><p>$$\\langle T_k,T_j\\rangle=\\begin{cases}0 & j\\neq k\\\\ \\pi/2 & j=k\\neq 0\\\\ \\pi & j=k=0\\end{cases}$$</p><p><b>Theorem 2.4.10 (Orthogonalität II).</b> $T_0,\\dots,T_n$ sind auch bezüglich des <b>diskreten</b> Skalarprodukts orthogonal, ausgewertet genau in den $n+1$ Nullstellen $x_0,\\dots,x_n$ von $T_{n+1}$:</p><p>Mit $\\theta_\\ell=\\frac{2\\ell+1}{2(n+1)}\\pi$ wird $(T_k,T_j)=\\sum_\\ell\\cos(k\\theta_\\ell)\\cos(j\\theta_\\ell)$; der Beweis läuft über die geometrische Reihe und liefert $(T_k,T_j)=0$ für $k\\neq j$, $(T_k,T_k)=\\frac{n+1}{2}$ für $k\\neq0$ und $(T_0,T_0)=n+1$.</p>",
-      "formeln": [
-        "\\langle f,g\\rangle=\\int_{-1}^{1}f(x)g(x)\\frac{1}{\\sqrt{1-x^2}}\\,\\mathrm{d}x",
-        "(f,g)=\\sum_{l=0}^{n}f(x_l)g(x_l),\\qquad x_l=\\text{Nullstellen von }T_{n+1}"
-      ],
-      "merke": "Die <b>diskrete</b> Orthogonalität ist die praktisch wichtige: nur weil $(T_k,T_j)=0$ gilt, ergeben sich die Koeffizienten $c_k$ als <i>eine Summe</i> statt als Lösung eines linearen Gleichungssystems (Thm. 2.4.16). Sie gilt aber <b>nur</b> in den Chebyshev-Knoten."
-    },
-    {
-      "id": "w4-z7",
-      "titel": "Minimax-Eigenschaft — die Antwort auf Theorem 2.2.12",
-      "ref": {
-        "abschnitt": "2.4.1",
-        "seite": 58,
-        "nummer": "Thm. 2.4.11, Bem. 2.4.12"
-      },
-      "text": "<p>Ausgangspunkt ist die Fehlerformel aus Woche 3 (Thm. 2.2.12):</p><p>$$f(x)-p(x)=(x-x_0)\\cdots(x-x_n)\\frac{f^{(n+1)}(\\xi)}{(n+1)!}.$$</p><p>Der zweite Faktor ist durch $f$ vorgegeben und nicht beeinflussbar. Der erste hängt <b>ausschliesslich von der Wahl der Stützstellen</b> ab — das ist die eine freie Stellschraube. <b>Theorem 2.4.11 (Fehlerabschätzung)</b> beantwortet die Frage, wie man sie optimal stellt:</p><p>Unter <i>allen</i> Tupeln $(x_0,\\dots,x_n)$ reeller Zahlen wird $\\max_{x\\in[-1,1]}|(x-x_0)\\cdots(x-x_n)|$ minimal für die Nullstellen von $T_{n+1}$. Das ist die <b>Minimax-Eigenschaft</b>, und sie ist der ganze Grund, warum dieses Kapitel existiert.</p><p><b>Bemerkung 2.4.12</b> fasst zusammen: Die Nullstellen der Chebyshev-Polynome sind «die bestmögliche Wahl für die Stützstellen».</p>",
-      "formeln": [
-        "\\max_{x\\in[-1,1]}\\bigl|(x-x_0)\\cdots(x-x_n)\\bigr|\\ \\longrightarrow\\ \\min\\quad\\text{für}\\quad x_k=\\cos\\Bigl(\\frac{2k+1}{2(n+1)}\\pi\\Bigr)"
-      ],
-      "merke": "Chebyshev löst nicht das Problem, dass $f$ unglatt sein kann — es löst <b>nur</b> das Knotenproblem. Dafür aber beweisbar optimal: besser als die Chebyshev-Knoten geht es mit <i>keiner</i> anderen Knotenwahl."
-    },
-    {
-      "id": "w4-z8",
-      "titel": "Lebesgue-Konstante: logarithmisch statt exponentiell",
+      "id": "w4-k3",
+      "titel": "Minimax-Eigenschaft",
       "ref": {
         "abschnitt": "2.4.1",
         "seite": 59,
-        "nummer": "Thm. 2.4.13 (vgl. Bsp. 2.3.9, S. 52)"
+        "nummer": "Thm. 2.4.11"
       },
-      "text": "<p><b>Theorem 2.4.13.</b> Die Lebesgue-Konstante der Chebyshev-Interpolation ist</p><p>Zum Vergleich der Wert aus Woche 3 für <b>äquidistante</b> Stützstellen auf $[-1,1]$ (Bsp. 2.3.9): $\\Lambda_n\\approx\\frac{2^{n+1}}{n\\log n}$, konkret $\\Lambda_{10}\\approx 40$, $\\Lambda_{20}\\approx 3\\cdot10^{4}$, $\\Lambda_{40}\\approx 10^{10}$.</p><p>Der Unterschied ist qualitativ, nicht quantitativ:</p><ul><li>äquidistant: <b>exponentiell</b> in $n$ — bei $n=40$ macht ein Messfehler von $10^{-10}$ das Ergebnis wertlos;</li><li>Chebyshev: <b>logarithmisch</b> in $n$ — $\\Lambda_{100}\\approx 2.9$, $\\Lambda_{10^4}\\approx 5.9$. Um $\\Lambda_n$ zu verdoppeln, muss man $n$ <i>quadrieren</i>.</li></ul><p>Da nach Thm. 2.3.8 ausserdem $\\|f-p\\|_\\infty\\le(1+\\Lambda_n)\\min_{q\\in\\mathcal{P}_n}\\|f-q\\|_\\infty$ gilt, heisst das: die Chebyshev-Interpolation ist von der <b>besten</b> Approximation nur um einen logarithmisch wachsenden Faktor entfernt. Genau in diesem Sinn ist sie «fast optimal».</p>",
+      "kern": "Unter allen Knotenwahlen auf $[-1,1]$ haben die Chebyshev-Knoten das kleinste $\\max|\\prod(x-x_k)|$, nämlich $2^{-n}$. Das ist genau der Faktor in der Fehlerformel aus Woche 3.",
       "formeln": [
-        "\\Lambda_n\\approx\\frac{2}{\\pi}\\log n\\quad\\text{für}\\quad n\\to\\infty"
+        "\\|f-p\\|_\\infty\\le\\frac{\\|f^{(n+1)}\\|_\\infty}{2^n\\,(n+1)!}\\quad\\text{auf }[-1,1]"
       ],
-      "merke": "$\\Lambda_n$ ist die Konditionszahl der Interpolation. $\\frac{2}{\\pi}\\log n$ ist für jedes praktisch vorkommende $n$ eine einstellige Zahl — deshalb darf man mit Chebyshev-Knoten bedenkenlos Polynome vom Grad $1000$ benutzen."
+      "abfrage": [
+        {
+          "f": "Welche Grösse aus Thm. 2.2.12 minimieren die Chebyshev-Knoten?",
+          "a": "Das Knotenpolynom $\\max_x|\\prod_k(x-x_k)|$."
+        }
+      ]
     },
     {
-      "id": "w4-z9",
-      "titel": "Runge-Funktion, zum zweiten Mal",
+      "id": "w4-k4",
+      "titel": "Lebesgue-Konstante und Runge",
       "ref": {
         "abschnitt": "2.4.1",
-        "seite": 59,
-        "nummer": "Bsp. 2.4.14, Abb. 2.7–2.10"
+        "seite": 60,
+        "nummer": "Thm. 2.4.13"
       },
-      "text": "<p>Das Skript nimmt dasselbe Gegenbeispiel wie in Woche 3 noch einmal vor: $f(x)=\\frac{1}{x^2+1}$ auf $[-5,5]$, einmal mit äquidistanten Stützstellen (Abb. 2.7) und einmal mit Chebyshev-Knoten (Abb. 2.8). Der Interpolationsfehler ist mit Chebyshev «eindeutig geringer» — die wilden Ausschläge an den Rändern verschwinden.</p><p>Noch deutlicher ist der Blick auf den Fehler als Funktion des <b>Grades</b> (Abb. 2.9 gegen Abb. 2.10): äquidistant steigt der Fehler mit wachsendem $n$ immer weiter an, bei Chebyshev-Knoten fällt er monoton (im halblogarithmischen Plot sichtbar als Gerade). Dass ein höherer Grad hier wieder hilft, ist der ganze Punkt.</p><p>Code 2.4.15 (S. 59–60) zeigt die praktische Umsetzung: <code>scipy.interpolate.BarycentricInterpolator</code> mit den Chebyshev-Abszissen und den <b>explizit bekannten</b> baryzentrischen Gewichten <code>w_cheb = (-1)**indofp</code> mit <code>w_cheb[[0,-1]] *= 0.5</code> — also $\\lambda_k=(-1)^k\\delta_k$, $\\delta_0=\\delta_n=\\tfrac12$. Für Chebyshev-Abszissen muss man die Gewichte gar nicht erst in $\\mathcal{O}(n^2)$ ausrechnen.</p>",
-      "merke": "Äquidistant: höherer Grad ⇒ grösserer Fehler. Chebyshev: höherer Grad ⇒ kleinerer Fehler. Dieselbe Funktion, dieselbe Anzahl Punkte — nur die Verteilung ist anders."
+      "kern": "Für Chebyshev-Knoten wächst $\\Lambda_n$ nur wie $\\frac2\\pi\\log n$. Die Runge-Funktion wird damit problemlos interpoliert, der Fehler fällt exponentiell.",
+      "fakten": [
+        {
+          "k": "$\\Lambda_n$",
+          "v": "$\\le\\frac2\\pi\\log(n+1)+1$"
+        },
+        {
+          "k": "Folge",
+          "v": "fast optimale Approximation: $\\|f-p\\|\\le(1+\\Lambda_n)\\,\\mathrm{dist}(f,\\mathcal{P}_n)$"
+        }
+      ],
+      "abfrage": [
+        {
+          "f": "Wie gross ist $\\Lambda_{100}$ für Chebyshev-Knoten ungefähr?",
+          "a": "$\\frac2\\pi\\log 101+1\\approx 3.9$."
+        }
+      ]
     },
     {
-      "id": "w4-z10",
-      "titel": "Interpolation in der Chebyshev-Basis: die Koeffizienten $c_k$ und die FFT",
+      "id": "w4-k5",
+      "titel": "Konvergenz und Konvergenzplots",
       "ref": {
         "abschnitt": "2.4.2",
-        "seite": 61,
-        "nummer": "Thm. 2.4.16, (2.4.25)/(2.4.26), Bem. 2.4.17 (S. 62)"
+        "seite": 64,
+        "nummer": "Bem. 2.4.19"
       },
-      "text": "<p>Das Interpolationspolynom $p$ zu $f$ in den Chebyshev-Knoten wird jetzt nicht mehr in der Monom-, Newton- oder Lagrange-Basis dargestellt, sondern in der <b>Chebyshev-Basis</b>:</p><p>$$p(x)=c_0T_0(x)+c_1T_1(x)+\\dots+c_nT_n(x).\\qquad(2.4.25)$$</p><p>Bildet man das diskrete Skalarprodukt mit $T_k$, fallen wegen Thm. 2.4.10 alle Terme bis auf einen weg: $(T_k,p)=c_k\\,(T_k,T_k)$. Mit $(T_k,T_k)=\\frac{n+1}{2}$ bzw. $n+1$ für $k=0$ und $p(x_\\ell)=f(x_\\ell)=y_\\ell$ folgt <b>Theorem 2.4.16</b>:</p><p><b>Kein Gleichungssystem</b> — die Koeffizienten sind eine fertige Summe.</p><p><b>Bemerkung 2.4.17 (Aufwand):</b></p><ul><li>direkte Berechnung der $c_k$: $\\mathcal{O}((n+1)^2)$ Operationen;</li><li>dividierte Differenzen (zum Vergleich): $\\mathcal{O}\\bigl(\\frac{n(n+1)}{2}\\bigr)$;</li><li><b>$c_k$ mittels FFT: $\\mathcal{O}(n\\log n)$.</b></li></ul><p>Die Summen für $c_k$ sind Kosinussummen über äquidistante Winkel $\\theta_\\ell$ — also eine <b>diskrete Kosinustransformation</b>, und die rechnet man mit der schnellen Fourier-Transformation. Das Skript verschiebt die Details auf das nächste Kapitel (Kapitel 3, Trigonometrische Interpolation und DFT, Abschnitt 3.6 Schnelle Fourier-Transformation). In der CodeExpert-Aufgabe sieht man das bereits: die Funktion <code>chebexp</code> ist als «code from future lecture» vorgegeben und besteht im Kern aus einem einzigen <code>ifft</code>-Aufruf.</p>",
-      "formeln": [
-        "c_k=\\frac{2}{n+1}\\sum_{l=0}^{n}\\underbrace{f(x_l)}_{y_l}T_k(x_l)\\ \\ (k\\ge1),\\qquad c_0=\\frac{1}{n+1}\\sum_{l=0}^{n}f(x_l)"
+      "kern": "Glattheit entscheidet: analytische $f$ geben exponentielle Konvergenz $\\mathcal{O}(q^n)$, $f\\in C^k$ nur algebraische $\\mathcal{O}(n^{-k})$. Ein Knick (z. B. $|x|$) bremst auf $\\mathcal{O}(n^{-1})$.",
+      "fakten": [
+        {
+          "k": "semilogy",
+          "v": "Gerade ⇔ exponentiell, $q$ aus der Steigung"
+        },
+        {
+          "k": "loglog",
+          "v": "Gerade ⇔ algebraisch, Steigung $=-k$"
+        },
+        {
+          "k": "Plateau bei $10^{-15}$",
+          "v": "Maschinengenauigkeit erreicht"
+        }
       ],
-      "merke": "Für $n\\ge15$ lohnt sich die FFT (Bem. 2.4.17). Merkhilfe für den Faktor: $c_0$ bekommt $\\frac{1}{n+1}$, alle anderen $\\frac{2}{n+1}$ — genau wie bei der reellen Fourier-Reihe, wo der konstante Term ebenfalls eine Sonderrolle hat."
+      "abfrage": [
+        {
+          "f": "Im semilogy-Plot fällt der Fehler als Gerade bis $10^{-15}$ und bleibt dann flach. Was für eine Funktion?",
+          "a": "Eine analytische (glatte) Funktion: exponentielle Konvergenz bis zur Maschinengenauigkeit."
+        }
+      ]
     },
     {
-      "id": "w4-z11",
-      "titel": "Clenshaw-Algorithmus",
+      "id": "w4-k6",
+      "titel": "Interpolation in der Chebyshev-Basis",
       "ref": {
         "abschnitt": "2.4.2",
         "seite": 62,
-        "nummer": "Thm. 2.4.18, (2.4.27), Bem. 2.4.19 (S. 63)"
+        "nummer": "Thm. 2.4.16"
       },
-      "text": "<p>Die Koeffizienten $c_k$ sind berechnet — wie wertet man $p(x)=c_0T_0(x)+\\dots+c_nT_n(x)$ aus, ohne erst alle $T_k(x)$ einzeln zu bestimmen? Mit einer <b>Rückwärtsrekursion</b>.</p><p><b>Theorem 2.4.18.</b> Seien $d_{n+2}=d_{n+1}=0$. Setze</p><p>Dann gilt $p(x)=d_0-x\\,d_1=\\tfrac12(d_0-d_2)$.</p><p>Der Beweis ist reines Umsortieren mit $T_{k+1}(x)=2xT_k(x)-T_{k-1}(x)$: man ersetzt den höchsten Term $c_nT_n$ durch $d_n T_n$, schiebt $2xd_n$ in den Koeffizienten von $T_{n-1}$ und $-d_n$ in den von $T_{n-2}$, und wiederholt das. Am Ende bleibt $c_0T_0(x)+xd_1-d_2$ mit $d_0=c_0+2xd_1-d_2$, also $p(x)=d_0-xd_1$.</p><p>Der Aufwand ist $\\mathcal{O}(n)$ pro Auswertungspunkt — dasselbe wie beim Horner-Schema, dessen Gegenstück in der Chebyshev-Basis Clenshaw ist.</p><p><b>Bemerkung 2.4.19:</b> Man kann beweisen, dass der Clenshaw-Algorithmus <b>sehr stabil</b> ist. Rekursionen sind das nicht automatisch: $x_{n+1}=10x_n-9$ hat die Fixpunktlösung $x_n=1$, aber aus $x_0=1+\\varepsilon$ wird $x_n=1+10^{n}\\varepsilon$ — der Fehler wird in jedem Schritt mit $10$ multipliziert (dasselbe Muster wie bei der Vorwärtsrekursion in Woche 1).</p>",
+      "kern": "$p=\\sum c_kT_k$. Wegen der diskreten Orthogonalität sind die $c_k$ gewichtete Summen der Daten. Für grosse $n$ berechnet man sie mit FFT bzw. DCT in $\\mathcal{O}(n\\log n)$.",
       "formeln": [
-        "d_k=c_k+(2x)d_{k+1}-d_{k+2}\\quad\\text{für}\\quad k=n,n-1,\\dots,0;\\qquad p(x)=d_0-x\\,d_1=\\tfrac12(d_0-d_2)"
+        "c_0=\\frac{1}{n+1}\\sum_{l=0}^n f(x_l),\\qquad c_k=\\frac{2}{n+1}\\sum_{l=0}^n f(x_l)\\,T_k(x_l)\\ \\ (k\\ge1)"
       ],
-      "merke": "<b>Rückwärts</b> von $k=n$ bis $k=0$, mit zwei gespeicherten Werten und Faktor $2x$ — der Faktor $2$ kommt direkt aus der Drei-Term-Rekursion. Die Abschlusszeile hat dagegen nur <b>ein</b> $x$: $p(x)=d_0-xd_1$."
+      "fakten": [
+        {
+          "k": "Knoten",
+          "v": "$x_l$ = Chebyshev-Knoten (Nullstellen von $T_{n+1}$)"
+        },
+        {
+          "k": "schnell",
+          "v": "DCT-I an den Abszissen, siehe CodeExpert „Schnelle Chebyshev-Interpolation“"
+        }
+      ],
+      "fallen": [
+        "$c_0$ hat den Faktor $\\frac{1}{n+1}$, nicht $\\frac{2}{n+1}$."
+      ],
+      "abfrage": [
+        {
+          "f": "Warum braucht man für die $c_k$ kein lineares Gleichungssystem?",
+          "a": "Die $T_k$ sind bezüglich der Punktsumme an den Chebyshev-Knoten orthogonal, die Koeffizienten sind Projektionen."
+        }
+      ]
     },
     {
-      "id": "w4-z12",
-      "titel": "Konvergenzverhalten: exponentiell für glatte Funktionen",
+      "id": "w4-k7",
+      "titel": "Clenshaw-Algorithmus",
       "ref": {
         "abschnitt": "2.4.2",
         "seite": 63,
-        "nummer": "Bem. 2.4.19, (2.4.28)/(2.4.29), Abb. 2.4.20 (S. 64)"
+        "nummer": "Thm. 2.4.18"
       },
-      "text": "<p>Das Skript testet die Chebyshev-Interpolation auf $[0,2]$ an fünf Funktionen unterschiedlicher Glattheit: $\\sin(\\pi x)$ ($C^\\infty$, periodisch), $|\\sin(\\pi x)|^3$ ($C^2$, periodisch, Knick bei $x=1$), $1/(1+16(x-1)^2)$ ($C^\\infty$, nicht periodisch — die Runge-Funktion), sowie zwei stückweise definierte Funktionen (2.4.28) und (2.4.29), die nur $C^1$ bzw. $C^2$ sind.</p><p>Das Ergebnis (Abb. 2.4.20), wörtlich aus dem Skript:</p><blockquote>Für glatte Funktionen liefert die Chebyshev-Interpolation eine <b>exponentielle Konvergenz</b> (Fehler $E(n)=\\mathcal{O}(q^n)$ mit $0&lt;q&lt;1$) und für weniger glatte Funktionen nur eine <b>algebraische Konvergenz</b> (Fehler $E(n)=\\mathcal{O}(\\frac{1}{n^p})$).</blockquote><p>Periodizität spielt dabei keine Rolle, Glattheit schon: die $C^\\infty$-Funktionen fallen bis auf Maschinengenauigkeit durch, die $C^1$- und $C^2$-Funktionen bleiben auf einer Geraden im doppelt-logarithmischen Plot, deren Steigung die Ordnung $p$ angibt.</p><p>Genau das reproduziert die CodeExpert-Aufgabe dieser Woche: der Fehler der Chebyshev-Interpolation der Runge-Funktion über den Grad $n$, halblogarithmisch geplottet, ergibt eine Gerade — und der Fit liefert $q\\approx 0.82$, also $E(n)\\approx 0.82^{\\,n}$, bis bei $n\\approx150$ die Maschinengenauigkeit erreicht ist.</p>",
+      "kern": "Wertet $\\sum_{k=0}^n c_kT_k(x)$ rückwärts aus, wie Horner für die Chebyshev-Basis. $\\mathcal{O}(n)$ pro Punkt und stabil.",
       "formeln": [
-        "E(n)=\\mathcal{O}(q^{n}),\\ 0&lt;q&lt;1\\quad\\text{(glatt)}\\qquad\\text{gegen}\\qquad E(n)=\\mathcal{O}\\bigl(n^{-p}\\bigr)\\quad\\text{(nur }C^p\\text{)}"
+        "d_{n+1}=d_{n+2}=0,\\qquad d_k=c_k+2x\\,d_{k+1}-d_{k+2}\\ (k=n,\\dots,0),\\qquad p(x)=\\tfrac12(d_0-d_2)\\ \\text{bzw. } d_0-x\\,d_1"
       ],
-      "merke": "Halblogarithmischer Plot (Fehler über $n$) ⇒ Gerade bedeutet <b>exponentielle</b> Konvergenz. Doppelt-logarithmischer Plot (Fehler über $h$) ⇒ Gerade bedeutet <b>algebraische</b> Konvergenz. Welchen Plot das Skript wählt, verrät also schon, welches Verhalten es zeigen will."
+      "code": "def clenshaw(c, x):\n    d1, d2 = 0.0, 0.0                  # d_{k+1}, d_{k+2}\n    for ck in c[:0:-1]:                # k = n, ..., 1\n        d1, d2 = ck + 2*x*d1 - d2, d1\n    return c[0] + x*d1 - d2            # = d_0 - x d_1",
+      "fallen": [
+        "Vorzeichen: $-d_{k+2}$, nicht $+$.",
+        "Faktor $2x$ beim letzten Schritt ($k=0$) muss zu $x$ werden."
+      ],
+      "abfrage": [
+        {
+          "f": "Werte $p=1\\cdot T_0+2T_1+3T_2$ bei $x=0.5$ mit Clenshaw aus.",
+          "a": "$d_2=3$, $d_1=2+2\\cdot0.5\\cdot3=5$, $p=1+0.5\\cdot5-3=0.5$. Kontrolle: $1+2\\cdot0.5+3(2\\cdot0.25-1)=0.5$."
+        }
+      ]
+    },
+    {
+      "id": "w4-k8",
+      "titel": "Chebyshev und baryzentrisch",
+      "ref": {
+        "abschnitt": "2.4.1",
+        "seite": 60,
+        "nummer": "Code 2.4.15"
+      },
+      "kern": "Für Chebyshev-Abszissen sind die baryzentrischen Gewichte explizit bekannt, es braucht kein $\\mathcal{O}(n^2)$-Produkt.",
+      "formeln": [
+        "\\lambda_k=(-1)^k\\cdot\\begin{cases}\\tfrac12 & k=0,n\\\\ 1&\\text{sonst}\\end{cases}\\qquad\\text{(Abszissen)}"
+      ],
+      "fakten": [
+        {
+          "k": "Knoten",
+          "v": "$\\lambda_k=(-1)^k\\sin\\big(\\frac{(2k+1)\\pi}{2(n+1)}\\big)$"
+        }
+      ],
+      "abfrage": [
+        {
+          "f": "Welche Gewichte haben die Randpunkte bei den Chebyshev-Abszissen?",
+          "a": "$\\pm\\frac12$ (halbes Gewicht)."
+        }
+      ]
     }
   ],
   "moodleHinweis": "Für diese Woche gibt es <b>kein</b> Moodle-Material — im Ordner <code>moodle quizes/</code> existiert kein Quiz zur Chebyshev-Interpolation. Alle Fragen hier sind von mir im Stil der Originalfragen ergänzt (Single Choice mit Scoring SC1/0, Zahleneingaben) und mit Skript-Verweis begründet.",
@@ -839,9 +900,5 @@
       },
       "referenzPlot": "assets/ref/ce-w4-dct1.png"
     }
-  ],
-  "aufschrieb": {
-    "datei": "wochenplan_aufschrieb/AlleAufschriebe.pdf",
-    "seiten": "45–56"
-  }
+  ]
 }

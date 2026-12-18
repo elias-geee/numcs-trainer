@@ -7,169 +7,236 @@
     "seiten": "21–41"
   },
   "vorlage": "wochenplan/Vorlage02_RechenaufwandMatrizen.pdf",
-  "aufgabenUebersicht": {
-    "moodle": 10,
-    "codeexpert": 4
+  "aufschrieb": {
+    "datei": "wochenplan_aufschrieb/AlleAufschriebe.pdf",
+    "seiten": "17–33"
   },
-  "einleitung": "<p>Diese Woche hat ein einziges Thema: <b>wie viel kostet eine Rechnung — und wie macht man sie billiger, ohne das Ergebnis zu ändern.</b> Kapitel 1.2 liefert das Vokabular: Rechenaufwand als Anzahl elementarer Operationen (Def. 1.2.1), asymptotische Komplexität als Worst-Case-Verhalten für $n\\to\\infty$ (Def. 1.2.2) und die Landau-Notation $\\mathcal{O}$ (Def. 1.2.3). Dazu gleich die Warnung: seit rund 70 Jahren ist die Operationszahl <i>kein</i> verlässlicher Laufzeitindikator mehr — Speicherbandbreite, Cache-Level und parallel arbeitende BLAS-Bibliotheken entscheiden heute mindestens so stark.</p><p>Kapitel 1.3 ist die Anwendung davon, und der rote Faden heisst <b>Bem. 1.3.8: «Denken vor Rechnen!»</b> Vier Mal dasselbe Muster: man nutzt eine bekannte Struktur — Diagonalgestalt, Rang 1, kleiner Rang $p\\ll n$, Kronecker-Struktur — und spart dadurch eine ganze Zehnerpotenz im Exponenten. $\\mathcal{O}(n^{3})\\to\\mathcal{O}(n^{2})$ bei Diagonalmatrizen, $\\mathcal{O}(n^{2})\\to\\mathcal{O}(n)$ bei Rang-1-Matrizen und beim oberen Teil, $\\mathcal{O}(n^{4})\\to\\mathcal{O}(n^{3})$ beim Kronecker-Produkt. Die Hebel dabei sind immer dieselben drei: <b>Assoziativität</b> (anders klammern), <b>Besetzungsmuster</b> (Nullen nicht anfassen) und <b>nie eine grosse Matrix aufbauen, die man gleich wieder wegwirft</b>.</p>",
-  "moodleHinweis": "Für diese Woche gibt es <b>kein</b> Moodle-Material — im Ordner <code>moodle quizes/</code> existiert kein passendes Quiz zu Rechenaufwand und Matrizenrechnung. Alle Fragen hier sind von mir im Stil der Originalfragen ergänzt (Single Choice mit Scoring SC1/0, Zahleneingaben) und mit Skript-Verweis begründet.",
+  "kurzueberblick": "<p>Rechenaufwand zählt elementare Operationen, die Komplexität gibt an, wie dieser Aufwand mit der Problemgrösse $n$ wächst. Der Kern der Woche: <b>Struktur ausnutzen</b>. Diagonal-, Rang-$p$- und Kronecker-Matrizen baut man nie voll auf. Man klammert um oder rechnet mit Vektoren, so wird aus $\\mathcal{O}(n^3)$ oder $\\mathcal{O}(n^2)$ oft $\\mathcal{O}(n)$.</p>",
+  "pruefungsfokus": [
+    "Komplexität eines Code-Schnipsels ablesen: Matrix-Vektor $\\mathcal{O}(mn)$, Matrix-Matrix $\\mathcal{O}(mnp)$, Gauss $\\mathcal{O}(n^3)$.",
+    "Laufzeitplot (log-log) deuten: Steigung = Exponent. Gerade mit Steigung 2 heisst $\\mathcal{O}(n^2)$.",
+    "Effizient umschreiben (CodeExpert-Typ): <code>D @ A</code> → <code>d[:,None]*A</code>, <code>(a b^T) x</code> → <code>a*(b@x)</code>, Kronecker per <code>reshape</code>.",
+    "<code>np.triu(A@B.T)@x</code> in $\\mathcal{O}(np)$ mit <code>cumsum</code>."
+  ],
+  "vergleich": {
+    "titel": "Kosten typischer Operationen",
+    "html": "\n<table>\n<tr><th>Operation</th><th>naiv</th><th>mit Struktur</th><th>Trick</th></tr>\n<tr><td>$\\mathbf{A}\\mathbf{x}$, $\\mathbf{A}\\in\\mathbb{R}^{m\\times n}$</td><td>$\\mathcal{O}(mn)$</td><td></td><td></td></tr>\n<tr><td>$\\mathbf{A}\\mathbf{B}$, $n\\times n$</td><td>$\\mathcal{O}(n^3)$</td><td>Strassen $\\mathcal{O}(n^{2.81})$</td><td>Blöcke</td></tr>\n<tr><td>$\\mathbf{D}\\mathbf{A}$, $\\mathbf{D}$ diagonal</td><td>$\\mathcal{O}(n^3)$</td><td>$\\mathcal{O}(n^2)$</td><td><code>d[:,None]*A</code></td></tr>\n<tr><td>$(\\mathbf{a}\\mathbf{b}^T)\\mathbf{x}$</td><td>$\\mathcal{O}(n^2)$</td><td>$\\mathcal{O}(n)$</td><td><code>a*(b@x)</code></td></tr>\n<tr><td>$\\operatorname{triu}(\\mathbf{A}\\mathbf{B}^T)\\mathbf{x}$, Rang $p$</td><td>$\\mathcal{O}(n^2p)$</td><td>$\\mathcal{O}(np)$</td><td><code>cumsum</code></td></tr>\n<tr><td>$(\\mathbf{A}\\otimes\\mathbf{B})\\mathbf{x}$, $n\\times n$ je</td><td>$\\mathcal{O}(n^4)$</td><td>$\\mathcal{O}(n^3)$</td><td><code>A@X@B.T</code></td></tr>\n<tr><td>LGS mit Dreiecksmatrix</td><td>$\\mathcal{O}(n^3)$</td><td>$\\mathcal{O}(n^2)$</td><td>Rückwärtseinsetzen</td></tr>\n</table>"
+  },
   "zusammenfassung": [
     {
-      "id": "w2-z1",
-      "titel": "Rechenaufwand — was genau gezählt wird",
+      "id": "w2-k1",
+      "titel": "Rechenaufwand und Komplexität",
       "ref": {
         "abschnitt": "1.2",
         "seite": 21,
-        "nummer": "Definition 1.2.1"
+        "nummer": "Def. 1.2.1"
       },
-      "text": "<p>Der <b>Rechenaufwand</b> (computational effort / cost) eines numerischen Algorithmus ist die <b>Anzahl elementarer Operationen</b>: Additionen, Subtraktionen, Multiplikationen, Divisionen. Manchmal zählt man auch Aufrufe elementarer Funktionen wie $\\sin,\\cos,\\sqrt{\\ \\,},\\exp,\\ln$ dazu.</p><p>Gezählt wird also <i>theoretisch</i> und <i>asymptotisch</i> — nicht gemessen. Speicherzugriffe, Kopien und Schleifenverwaltung tauchen in dieser Zählung gar nicht auf; genau deshalb ist sie nur ein Modell für die Laufzeit und nicht die Laufzeit selbst.</p>",
-      "merke": "Rechenaufwand = Anzahl elementarer Operationen. Eine reine Zählgrösse — ohne Sekunden, ohne Hardware."
+      "kern": "Rechenaufwand = Anzahl elementarer Operationen (+, −, ·, /). Asymptotische Komplexität = wie der Aufwand im schlimmsten Fall für $n\\to\\infty$ wächst. Auf moderner Hardware ist die Laufzeit nur grob proportional dazu (Speicherzugriffe, Vektorisierung).",
+      "fakten": [
+        {
+          "k": "Gauss-Elimination",
+          "v": "$\\mathcal{O}(n^3)$"
+        },
+        {
+          "k": "Dreiecks-LGS",
+          "v": "$\\mathcal{O}(n^2)$"
+        },
+        {
+          "k": "Diagonal-LGS",
+          "v": "$\\mathcal{O}(n)$"
+        }
+      ],
+      "abfrage": [
+        {
+          "f": "Warum sagt die Operationszahl allein wenig über die Laufzeit?",
+          "a": "Speicherzugriffe, Caches und vektorisierte BLAS-Routinen dominieren. Zwei Algorithmen gleicher Komplexität können sich um Faktoren 100 unterscheiden."
+        }
+      ]
     },
     {
-      "id": "w2-z2",
-      "titel": "Warum die Operationszahl heute nur noch grob mit der Laufzeit korreliert",
-      "ref": {
-        "abschnitt": "1.2",
-        "seite": 21,
-        "nummer": "Text nach Def. 1.2.1"
-      },
-      "text": "<p>Das Skript ist hier ungewöhnlich deutlich: <i>«70 Jahre zuvor war die Anzahl elementarer Operationen ein guter Indikator für die zu erwartende Laufzeit eines Programms; heute jedoch nicht mehr, ausser auf eine eher ungenaue, asymptotische Weise.»</i> Drei Gründe:</p><ul><li><b>Bandbreite des Arbeitsspeichers</b> — entscheidend ist, wie die Daten gelesen und geschrieben werden, nicht wie oft gerechnet wird.</li><li><b>Cache-Level</b> — Daten in niedrigeren Leveln werden deutlich schneller und womöglich parallel bearbeitet als Daten in oberen Leveln.</li><li><b>Mehrere Kerne und BLAS</b> — grundlegende lineare Algebra (BLAS, ATLAS, OpenBLAS, Intel MKL) ist so weit optimiert, dass alle Cores die Daten im Cache parallel bearbeiten. Das ist viel schneller — und nicht mehr deterministisch.</li></ul><p>Praktische Folge: Eine vektorisierte NumPy-Zeile, die <i>mehr</i> Operationen ausführt, kann deutlich schneller sein als eine Python-Schleife mit weniger Operationen.</p>",
-      "merke": "Laufzeit messen statt schätzen: Bem. 1.3.11 zeigt dazu <code>time.process_time()</code> in einer Schleife (Code 1.3.12, S. 34) bzw. als Dekorator <code>@mytimeit(rep=nrEXP)</code> (Code 1.3.13, S. 35). Angegeben wird immer das <b>Minimum</b> über mindestens drei Messungen."
-    },
-    {
-      "id": "w2-z3",
-      "titel": "Asymptotische Komplexität — Worst Case, Problemgrösse gegen unendlich",
-      "ref": {
-        "abschnitt": "1.2",
-        "seite": 21,
-        "nummer": "Definition 1.2.2"
-      },
-      "text": "<p>Die <b>asymptotische (Rechen-)Komplexität</b> eines Algorithmus charakterisiert die <b>ungünstigste</b> (Worst-Case-)Abhängigkeit seines Rechenaufwands von einem oder mehreren <b>Problemgrössenparametern</b>, wenn diese gegen $\\infty$ wachsen.</p><p>«Ungünstigst» heisst: der maximale Aufwand über einen ganzen Satz zulässiger Daten. Ein typischer Problemgrössenparameter ist die Länge $n\\to\\infty$ der Ein-/Ausgabevektoren.</p><p>Die praktische Bedeutung ist eine (unpräzise) Vorhersage: ein Algorithmus der Komplexität $\\mathcal{O}(n^2)$ braucht bei <b>verdoppelter</b> Problemgrösse die <b>vierfache</b> Zeit — vorausgesetzt, $n$ ist so gross, dass Cache-Level und sonstige Hardware-Einflüsse vernachlässigbar sind.</p>",
-      "merke": "Komplexität ist eine Aussage über $n\\to\\infty$ und über den schlimmsten Fall — keine Aussage über ein konkretes, kleines $n$."
-    },
-    {
-      "id": "w2-z4",
-      "titel": "Landau-Notation $\\mathcal{O}$ — und wann sie «scharf» gemeint ist",
+      "id": "w2-k2",
+      "titel": "Landau-Notation",
       "ref": {
         "abschnitt": "1.2",
         "seite": 22,
-        "nummer": "Definition 1.2.3"
+        "nummer": "Def. 1.2.3"
       },
-      "text": "<p>Für $F,G:\\mathbb{N}\\to\\mathbb{R}$ schreibt man $F(n)=\\mathcal{O}(G(n))$, falls es eine Konstante $C>0$ und ein $n_*\\in\\mathbb{N}$ gibt mit $F(n)\\le C\\,G(n)$ für alle $n\\ge n_*$.</p><p>Anschaulich: $F$ wächst höchstens genauso schnell wie $G$. Im Kontext der asymptotischen Komplexität wird die Notation aber meist <b>scharf</b> gelesen: es gibt keine langsamer wachsende Funktion, die man statt $G$ einsetzen könnte — also «$F$ wächst <i>genauso</i> schnell wie $G$».</p><p>Zweite Unschärfe: Dieselbe Notation wird auch für $h\\to 0$ «missbraucht». In Kapitel 1.1 verhielt sich der Fehler wie $C\\cdot h$ bzw. $C\\cdot h^{2}$ — korrekterweise müsste man dort $o(h)$ und $o(h^{2})$ schreiben, um zu betonen, dass $h\\to 0$ und nicht $h\\to\\infty$ betrachtet wird.</p>",
+      "kern": "$F(n)=\\mathcal{O}(G(n))$, wenn $F(n)\\le C\\,G(n)$ für alle grossen $n$. Formal eine obere Schranke, in Komplexitätsangaben aber scharf gemeint. Bei Fehlern schreibt man $\\mathcal{O}(h^p)$ für $h\\to0$: dort ist <i>grosses</i> $p$ gut.",
       "formeln": [
-        "F(n)=\\mathcal{O}(G(n))\\quad:\\Longleftrightarrow\\quad \\exists\\,C>0,\\ \\exists\\,n_*\\in\\mathbb{N}:\\ F(n)\\le C\\,G(n)\\ \\ \\text{für alle } n\\ge n_*"
+        "F(n)=\\mathcal{O}(G(n))\\iff \\exists C,n_*:\\ F(n)\\le C\\,G(n)\\ \\ \\forall n\\ge n_*"
       ],
-      "merke": "$\\mathcal{O}$ ist formal nur eine <i>obere</i> Schranke, wird in der Komplexitätsangabe aber scharf gemeint. $n\\to\\infty$ versus $h\\to 0$ nicht verwechseln."
+      "fakten": [
+        {
+          "k": "Aus log-log-Plot",
+          "v": "Steigung $=$ Exponent: $\\log T\\approx \\log C+q\\log n$"
+        }
+      ],
+      "abfrage": [
+        {
+          "f": "Ein Laufzeitplot zeigt eine Gerade mit Steigung 3 im log-log-Massstab. Was folgt?",
+          "a": "Aufwand $\\mathcal{O}(n^3)$: verdoppeltes $n$ kostet etwa 8-fache Zeit."
+        }
+      ]
     },
     {
-      "id": "w2-z5",
-      "titel": "Die drei Referenzwerte: Gauss, Dreiecks-, Diagonalmatrix",
-      "ref": {
-        "abschnitt": "1.2",
-        "seite": 22,
-        "nummer": "Beispiele zu Def. 1.2.3"
-      },
-      "text": "<p>Die Standardbeispiele des Skripts, die man an der Prüfung im Schlaf können sollte — jeweils für ein lineares Gleichungssystem mit $\\mathbf{A}\\in\\mathbb{R}^{n,n}$:</p><ul><li><b>Gauss-Elimination</b>, allgemeine $n\\times n$-Matrix: $\\mathcal{O}(n^{3})$</li><li><b>obere Dreiecksmatrix</b> (Rückwärtssubstitution): $\\mathcal{O}(n^{2})$</li><li><b>Diagonalmatrix</b>: $\\mathcal{O}(n)$</li></ul><p>Die angegebenen Komplexitäten beziehen sich jeweils auf das Worst-Case-Szenario <b>in der Klasse der betrachteten Matrizen</b> und können nicht durch langsamer wachsende Funktionen in $n$ ersetzt werden — sie sind also scharf.</p>",
-      "merke": "Je mehr Struktur man kennt und ausnutzt, desto kleiner der Exponent: $3\\to 2\\to 1$. Das ist das Leitmotiv des ganzen Kapitels 1.3."
-    },
-    {
-      "id": "w2-z6",
-      "titel": "Skalarprodukt und Tensorprodukt (dyadisches Produkt)",
+      "id": "w2-k3",
+      "titel": "Matrixprodukt lesen",
       "ref": {
         "abschnitt": "1.3",
-        "seite": 26,
-        "nummer": "Code 1.3.1, Code 1.3.2"
+        "seite": 31,
+        "nummer": "Bem. 1.3.3"
       },
-      "text": "<p>Vektoren sind aus mathematischer Sicht immer <b>Spalten</b>; $\\mathbf{x}\\in\\mathbb{C}^{m}$ ist also eine $m\\times 1$-Matrix. Als Zeile geschrieben ist es $\\mathbf{x}^{T}$, komplex konjugiert $\\mathbf{x}^{H}$.</p><ul><li><b>Skalarprodukt</b> von $\\mathbf{b},\\mathbf{a}\\in\\mathbb{C}^{m}$: $\\langle\\mathbf{b},\\mathbf{a}\\rangle=\\overline{\\mathbf{b}}\\cdot\\mathbf{a}=\\mathbf{b}^{H}\\mathbf{a}=\\sum_{k=1}^{m}\\overline{b_k}a_k\\in\\mathbb{C}$ — Ergebnis ein <b>Skalar</b>.</li><li><b>Tensorprodukt</b> (dyadisches, manchmal irreführend «äusseres» Produkt) von $\\mathbf{b}\\in\\mathbb{C}^{m}$, $\\mathbf{a}\\in\\mathbb{C}^{n}$: $\\mathbf{b}\\mathbf{a}^{H}=[b_i\\overline{a_j}]\\in\\mathbb{C}^{m,n}$ — Ergebnis eine Matrix vom <b>Rang 1</b>.</li></ul><p>Beides sind Spezialfälle des Matrixprodukts $\\mathbf{A}\\mathbf{B}=\\bigl[\\sum_{j=1}^{n}a_{ij}b_{jk}\\bigr]\\in\\mathbb{C}^{m,p}$ für $\\mathbf{A}\\in\\mathbb{C}^{m,n}$, $\\mathbf{B}\\in\\mathbb{C}^{n,p}$: $p=1$ und $m=1$ gibt das Skalarprodukt, $n=1$ das Tensorprodukt.</p><p>In NumPy ist ein 1D-<code>array</code> <b>weder</b> Zeile noch Spalte — darauf muss man aufpassen. Die wichtigsten Varianten (Code 1.3.1/1.3.2): <code>np.dot(b, a)</code> ohne Konjugation, <code>np.vdot(b, a)</code> <i>mit</i> Konjugation des ersten Arguments, <code>np.outer(b, a)</code>, <code>np.kron</code>, <code>np.tensordot(b, a, axes=1)</code> wie <code>dot</code> und <code>axes=-1</code> fürs Tensorprodukt, sowie das universelle <code>np.einsum('i,i', b, a)</code> bzw. <code>np.einsum('i,j', b, a)</code>.</p>",
+      "kern": "$\\mathbf{A}\\mathbf{x}$ ist eine Linearkombination der Spalten von $\\mathbf{A}$. Multiplikation von links wirkt auf Zeilen, von rechts auf Spalten. Ein Produkt erhöht den Rang nie.",
       "formeln": [
-        "\\langle\\mathbf{b},\\mathbf{a}\\rangle=\\mathbf{b}^{H}\\mathbf{a}=\\sum_{k=1}^{m}\\overline{b_k}\\,a_k\\in\\mathbb{C}",
-        "\\mathbf{b}\\mathbf{a}^{H}=\\bigl[b_i\\overline{a_j}\\bigr]\\in\\mathbb{C}^{m,n}"
+        "\\mathbf{A}\\mathbf{x}=\\sum_j x_j\\,\\mathbf{A}_{:,j},\\qquad \\operatorname{rank}(\\mathbf{A}\\mathbf{B})\\le\\min(\\operatorname{rank}\\mathbf{A},\\operatorname{rank}\\mathbf{B})"
       ],
-      "merke": "<code>np.vdot</code> konjugiert das <b>erste</b> Argument, <code>np.dot</code> nicht. <code>einsum</code> ist flexibler und RAM-sparsamer, aber langsamer als <code>dot</code>/<code>inner</code>/<code>tensordot</code> — die rufen BLAS auf."
+      "fakten": [
+        {
+          "k": "Operationen $\\mathbf{A}\\mathbf{B}$",
+          "v": "$m\\times n$ mal $n\\times p$: $mp(2n-1)$ Flops"
+        },
+        {
+          "k": "NumPy",
+          "v": "<code>np.dot</code>, <code>@</code>; <code>np.vdot</code> konjugiert das erste Argument"
+        }
+      ],
+      "abfrage": [
+        {
+          "f": "Wie viele Multiplikationen und Additionen braucht ein Skalarprodukt der Länge $n$?",
+          "a": "$n$ Multiplikationen und $n-1$ Additionen."
+        }
+      ]
     },
     {
-      "id": "w2-z7",
-      "titel": "Matrixprodukt spalten- und zeilenweise lesen — und der Rang",
+      "id": "w2-k4",
+      "titel": "Diagonalmatrizen: nie voll aufbauen",
       "ref": {
         "abschnitt": "1.3",
-        "seite": 30,
-        "nummer": "Bem. 1.3.3–1.3.5, (1.3.9), (1.3.10)"
+        "seite": 34,
+        "nummer": "Bsp. 1.3.9"
       },
-      "text": "<p>$\\mathbf{A}\\mathbf{x}$ ist eine <b>Linearkombination der Spalten</b> von $\\mathbf{A}$ mit den Einträgen von $\\mathbf{x}$ als Koeffizienten (Bem. 1.3.3). Daraus folgt unmittelbar Bem. 1.3.4:</p><p>Denn in $\\mathbf{A}\\mathbf{X}=\\mathbf{B}$ ist jede Spalte $\\mathbf{B}_{:,1}=\\sum_{j=1}^{n}\\mathbf{X}_{j,1}\\mathbf{A}_{:,j}$ eine Linearkombination der Spalten von $\\mathbf{A}$ — also $\\operatorname{Rank}\\mathbf{B}\\le\\operatorname{Rank}\\mathbf{A}$ (1.3.9). Umgekehrt ist jede <b>Zeile</b> von $\\mathbf{B}$ eine Linearkombination der Zeilen von $\\mathbf{X}$, $\\mathbf{B}_{1,:}=\\sum_{k=1}^{n}\\mathbf{A}_{1,k}\\mathbf{X}_{k,:}$ — also $\\operatorname{Rank}\\mathbf{B}\\le\\operatorname{Rank}\\mathbf{X}$ (1.3.10).</p><p>Bem. 1.3.5 zieht daraus den praktischen Schluss: je nach Struktur von $\\mathbf{A}$ und $\\mathbf{X}$ ist die Spalten- oder die Zeilensicht vorteilhaft. Genau diese Wahl entscheidet in den folgenden Beispielen über den Exponenten.</p>",
-      "formeln": [
-        "\\mathbf{A}\\mathbf{x}=\\sum_{j=1}^{n}x_j\\,\\mathbf{A}_{:,j}",
-        "\\operatorname{Rank}(\\mathbf{A}\\mathbf{X})\\le\\min\\bigl(\\operatorname{Rank}\\mathbf{A},\\ \\operatorname{Rank}\\mathbf{X}\\bigr)"
+      "kern": "$\\mathbf{D}\\mathbf{A}$ skaliert die <i>Zeilen</i> von $\\mathbf{A}$, $\\mathbf{A}\\mathbf{D}$ die <i>Spalten</i>. Mit Broadcasting kostet das $\\mathcal{O}(n^2)$ statt $\\mathcal{O}(n^3)$ und braucht keine $n\\times n$-Matrix $\\mathbf{D}$.",
+      "code": "DA = d[:, None] * A      # Zeilen skalieren  = np.diag(d) @ A\nAD = A * d[None, :]      # Spalten skalieren = A @ np.diag(d)",
+      "fallen": [
+        "<code>d*A</code> (ohne <code>[:,None]</code>) skaliert die Spalten, nicht die Zeilen.",
+        "<code>np.diag(d) @ A</code> ist richtig, aber $\\mathcal{O}(n^3)$ und $\\mathcal{O}(n^2)$ Speicher für Nullen."
       ],
-      "merke": "Ein Produkt kann den Rang nie erhöhen. Umgekehrt: eine Matrix vom Rang $p$ lässt sich als $\\mathbf{A}\\mathbf{B}^{T}$ mit nur $p$ Spalten schreiben — die Grundlage aller Tricks weiter unten."
+      "abfrage": [
+        {
+          "f": "Was berechnet <code>A * d</code> für einen Vektor <code>d</code> der Länge $n$?",
+          "a": "$\\mathbf{A}\\mathbf{D}$: Broadcasting entlang der letzten Achse, also Spalte $j$ mal $d_j$."
+        }
+      ]
     },
     {
-      "id": "w2-z8",
-      "titel": "Besetzungsmuster und Diagonalmatrizen — «Denken vor Rechnen!»",
+      "id": "w2-k5",
+      "titel": "Rang-1 und kleiner Rang: richtig klammern",
       "ref": {
         "abschnitt": "1.3",
-        "seite": 32,
-        "nummer": "Bem. 1.3.6–1.3.8, Bsp. 1.3.9, Abb. 1.3.10"
+        "seite": 38,
+        "nummer": "Bsp. 1.3.17"
       },
-      "text": "<p>Blöcke aus Nullen tragen zum Ergebnis nichts bei — Speicher und Arbeit kann man sich dafür sparen. Das <b>Besetzungsmuster</b> ist deshalb bei dünnbesetzten (sparse) Matrizen die entscheidende Information.</p><p><b>Bem. 1.3.6:</b> Die Menge der Diagonalmatrizen, die der unteren und die der oberen Dreiecksmatrizen sind jeweils <b>abgeschlossen</b> bezüglich der Matrixmultiplikation; dasselbe gilt für die Inversen der nichtsingulären Vertreter (Vorwärts-/Rückwärtssubstitution). Für <b>Pfeilmatrizen</b> gilt das <i>nicht</i> — ihr Produkt ist im Allgemeinen voll besetzt.</p><p><b>Bem. 1.3.7:</b> Entscheidend ist die Seite, von der eine Diagonalmatrix multipliziert wird: <b>von links</b> skaliert $\\mathbf{D}\\mathbf{A}$ die <b>Zeilen</b>, $(\\mathbf{D}\\mathbf{A})_{i,:}=d_i\\mathbf{A}_{i,:}$; <b>von rechts</b> skaliert $\\mathbf{A}\\mathbf{D}$ die <b>Spalten</b>, $(\\mathbf{A}\\mathbf{D})_{:,j}=d_j\\mathbf{A}_{:,j}$.</p><p><b>Bem. 1.3.8:</b> <i>«Die blinde Verwendung von Prozeduren aus <code>numpy</code> garantiert nicht die bestmögliche Rechenzeit. Denken vor Rechnen!»</i> Bsp. 1.3.9 macht das konkret: für eine voll besetzte $n\\times n$-Matrix kostet das offensichtliche <code>D @ A</code> volle $\\mathcal{O}(n^{3})$ Operationen, weil NumPy $\\mathbf{D}$ als gewöhnliche Matrix sieht. Nutzt man die Struktur aus, sind es $\\mathcal{O}(n^{2})$:</p><pre class=\"code\">D.diagonal()[:, np.newaxis] * A</pre><p>Zwei Details machen den Unterschied: <code>D.diagonal()</code> ist ein <b>View</b> (keine Kopie), und <code>np.newaxis</code> erzwingt das Broadcasting über die Zeilen. In Abb. 1.3.10 liegen die beiden Messreihen über zwei Zehnerpotenzen auseinander.</p>",
-      "merke": "Links = Zeilen, rechts = Spalten. Wenn eine der beiden Matrizen Struktur hat, ist <code>@</code> fast immer die falsche Antwort — erst überlegen, was die Operation <i>bedeutet</i>."
+      "kern": "$(\\mathbf{a}\\mathbf{b}^T)\\mathbf{x}$ baut eine $n\\times n$-Matrix, $\\mathbf{a}(\\mathbf{b}^T\\mathbf{x})$ nur ein Skalarprodukt. Gleiches Ergebnis, $\\mathcal{O}(n)$ statt $\\mathcal{O}(n^2)$. Für Rang $p$: $\\mathbf{A}(\\mathbf{B}^T\\mathbf{x})$ kostet $\\mathcal{O}(np)$.",
+      "code": "y = a * (b @ x)          # statt np.outer(a, b) @ x\ny = A @ (B.T @ x)        # Rang p, statt (A @ B.T) @ x",
+      "abfrage": [
+        {
+          "f": "Welche Klammerung von $\\mathbf{A}\\mathbf{B}^T\\mathbf{x}$ ist günstiger für $\\mathbf{A},\\mathbf{B}\\in\\mathbb{R}^{n\\times p}$, $p\\ll n$?",
+          "a": "$\\mathbf{A}(\\mathbf{B}^T\\mathbf{x})$: zwei Matrix-Vektor-Produkte, $\\mathcal{O}(np)$. Die andere kostet $\\mathcal{O}(n^2p)$."
+        }
+      ]
     },
     {
-      "id": "w2-z9",
-      "titel": "Operationszählung und Blockmultiplikation",
+      "id": "w2-k6",
+      "titel": "Oberer Teil einer Rang-$p$-Matrix",
+      "ref": {
+        "abschnitt": "1.3",
+        "seite": 38,
+        "nummer": "Bsp. 1.3.19"
+      },
+      "kern": "$\\operatorname{triu}(\\mathbf{A}\\mathbf{B}^T)\\mathbf{x}$ zerfällt in $p$ Rang-1-Summanden. Für jeden gilt: $\\operatorname{triu}(\\mathbf{a}\\mathbf{b}^T)\\mathbf{x}=\\mathbf{a}\\odot\\big(\\text{Teilsummen von hinten von } \\mathbf{b}\\odot\\mathbf{x}\\big)$.",
+      "formeln": [
+        "\\big[\\operatorname{triu}(\\mathbf{a}\\mathbf{b}^T)\\mathbf{x}\\big]_i=a_i\\sum_{j\\ge i}b_jx_j"
+      ],
+      "code": "y = np.sum(A * np.cumsum((B * x[:, None])[::-1], axis=0)[::-1], axis=1)",
+      "fallen": [
+        "<code>cumsum</code> ohne doppeltes Umdrehen summiert $j\\le i$ (unterer Teil).",
+        "Falsche Achse: <code>axis=0</code> summiert über die Zeilen, gebraucht ist die Summe über $\\ell=1..p$."
+      ],
+      "abfrage": [
+        {
+          "f": "Was macht eine obere Dreiecksmatrix aus Einsen mit einem Vektor?",
+          "a": "Sie bildet Teilsummen von hinten: $y_i=\\sum_{j\\ge i}z_j$, also <code>np.cumsum(z[::-1])[::-1]</code>."
+        }
+      ]
+    },
+    {
+      "id": "w2-k7",
+      "titel": "Kronecker-Produkt",
+      "ref": {
+        "abschnitt": "1.3",
+        "seite": 40,
+        "nummer": "Def. 1.3.21"
+      },
+      "kern": "$\\mathbf{A}\\otimes\\mathbf{B}$ ersetzt jeden Eintrag $a_{ij}$ durch den Block $a_{ij}\\mathbf{B}$. Nie aufbauen: $\\mathbf{x}$ als Matrix $\\mathbf{X}$ umformen, dann $\\mathbf{A}\\mathbf{X}\\mathbf{B}^T$ rechnen und wieder flachklopfen.",
+      "formeln": [
+        "(\\mathbf{A}\\otimes\\mathbf{B})\\,\\operatorname{vec}(\\mathbf{X})=\\operatorname{vec}(\\mathbf{A}\\mathbf{X}\\mathbf{B}^T)\\quad(\\text{zeilenweises vec})"
+      ],
+      "fakten": [
+        {
+          "k": "Grösse",
+          "v": "$m\\times n$ und $l\\times k$ ergibt $ml\\times nk$"
+        }
+      ],
+      "code": "X = x.reshape(n, k)          # n = Spalten von A, k = Spalten von B\ny = (A @ X @ B.T).ravel()    # O(n^3) statt O(n^4) für n x n",
+      "fallen": [
+        "<code>B @ X @ A.T</code> oder <code>reshape(k, n)</code>: falsche Reihenfolge, gleiche Form, falsches Ergebnis."
+      ],
+      "abfrage": [
+        {
+          "f": "Wie viele Einträge hat $\\mathbf{A}\\otimes\\mathbf{B}$ für $\\mathbf{A},\\mathbf{B}\\in\\mathbb{R}^{100\\times100}$?",
+          "a": "$10^8$ (also 800 MB als float64). Darum nie aufbauen."
+        }
+      ]
+    },
+    {
+      "id": "w2-k8",
+      "titel": "Laufzeit messen",
       "ref": {
         "abschnitt": "1.3",
         "seite": 36,
-        "nummer": "Bem. 1.3.15, (1.3.11), Bem. 1.3.16"
+        "nummer": "Code 1.3.13"
       },
-      "text": "<p>Die Tabelle des Skripts, die man auswendig können sollte:</p><table><tr><th>Operation</th><th>$\\#\\{*,/\\}$</th><th>$\\#\\{+,-\\}$</th><th>Komplexität</th></tr><tr><td>Skalarprodukt, $\\mathbf{x},\\mathbf{y}\\in\\mathbb{R}^{n}$</td><td>$n$</td><td>$n-1$</td><td>$\\mathcal{O}(n)$</td></tr><tr><td>Tensorprodukt, $\\mathbf{x}\\in\\mathbb{R}^{m},\\mathbf{y}\\in\\mathbb{R}^{n}$</td><td>$nm$</td><td>$0$</td><td>$\\mathcal{O}(mn)$</td></tr><tr><td>Matrix $\\times$ Vektor, $\\mathbf{A}\\in\\mathbb{R}^{m,n}$</td><td>$mn$</td><td>$(n-1)m$</td><td>$\\mathcal{O}(mn)$</td></tr><tr><td>Matrixprodukt, $\\mathbf{A}\\in\\mathbb{R}^{m,n},\\mathbf{B}\\in\\mathbb{R}^{n,p}$</td><td>$mnp$</td><td>$(n-1)mp$</td><td>$\\mathcal{O}(mnp)$</td></tr></table><p><b>Bem. 1.3.15:</b> Das Produkt zweier Matrizen lässt sich auch <b>blockweise</b> berechnen — mit derselben Formel wie für $2\\times 2$-Matrizen, nur ist die Multiplikation von Blöcken <b>nicht kommutativ</b>, die Reihenfolge der Faktoren muss also erhalten bleiben.</p><p><b>Bem. 1.3.16:</b> Für $m=n=p$ drückt der Divide-and-Conquer-Algorithmus von <b>Strassen</b> die Komplexität auf $\\mathcal{O}(n^{\\log_2 7})$, theoretisch sogar auf $\\mathcal{O}(n^{2.36})$ — für Anwendungen jedoch bedeutungslos.</p>",
-      "formeln": [
-        "\\begin{bmatrix}\\mathbf{A}_{11}&\\mathbf{A}_{12}\\\\ \\mathbf{A}_{21}&\\mathbf{A}_{22}\\end{bmatrix}\\begin{bmatrix}\\mathbf{B}_{11}&\\mathbf{B}_{12}\\\\ \\mathbf{B}_{21}&\\mathbf{B}_{22}\\end{bmatrix}=\\begin{bmatrix}\\mathbf{A}_{11}\\mathbf{B}_{11}+\\mathbf{A}_{12}\\mathbf{B}_{21}&\\mathbf{A}_{11}\\mathbf{B}_{12}+\\mathbf{A}_{12}\\mathbf{B}_{22}\\\\ \\mathbf{A}_{21}\\mathbf{B}_{11}+\\mathbf{A}_{22}\\mathbf{B}_{21}&\\mathbf{A}_{21}\\mathbf{B}_{12}+\\mathbf{A}_{22}\\mathbf{B}_{22}\\end{bmatrix}"
-      ],
-      "merke": "Eine Addition weniger als Multiplikationen pro Skalarprodukt: $n$ Produkte, aber nur $n-1$ Summen. Das $-1$ wird in Prüfungsaufgaben gern gefragt."
+      "kern": "Laufzeit misst man mehrfach und nimmt das <b>Minimum</b>: Ausreisser entstehen durch andere Prozesse, nie durch einen zu schnellen Lauf. Darstellung im log-log-Plot gegen $n$.",
+      "code": "import timeit\nt = min(timeit.repeat(lambda: f(x), number=1, repeat=7))",
+      "abfrage": [
+        {
+          "f": "Warum das Minimum und nicht den Mittelwert mehrerer Läufe?",
+          "a": "Störungen verlängern Läufe nur. Das Minimum ist am nächsten an der reinen Rechenzeit."
+        }
+      ]
     },
     {
-      "id": "w2-z10",
-      "titel": "Rang-1-Matrizen: Assoziativität als Effizienzhebel",
+      "id": "w2-k9",
+      "titel": "Vandermonde effizient aufbauen",
       "ref": {
         "abschnitt": "1.3",
-        "seite": 37,
-        "nummer": "Beispiel 1.3.17, Abb. 1.3.18"
+        "seite": 34,
+        "nummer": "Bem. 1.3.8"
       },
-      "text": "<p>Eine Matrix vom Rang 1 lässt sich immer als Tensorprodukt zweier Vektoren schreiben — und dann lohnt sich das Umklammern:</p><ul><li>$\\mathbf{y}=\\bigl(\\mathbf{a}\\mathbf{b}^{T}\\bigr)\\mathbf{x}$ kostet $\\mathcal{O}(mn)$: erst wird die voll besetzte $m\\times n$-Matrix $\\mathbf{a}\\mathbf{b}^{T}$ aufgebaut, dann mit $\\mathbf{x}$ multipliziert.</li><li>$\\mathbf{y}=\\mathbf{a}\\bigl(\\mathbf{b}^{T}\\mathbf{x}\\bigr)$ kostet $\\mathcal{O}(m+n)$: $\\mathbf{b}^{T}\\mathbf{x}$ ist ein Skalarprodukt ($n$ Multiplikationen), das Ergebnis ist eine Zahl, mit der $\\mathbf{a}$ skaliert wird ($m$ Multiplikationen).</li></ul><p>Mathematisch ist beides exakt dasselbe — Matrixmultiplikation ist assoziativ. Numerisch ist es der Unterschied zwischen $\\mathcal{O}(n^{2})$ und $\\mathcal{O}(n)$, in Abb. 1.3.18 über vier Zehnerpotenzen sichtbar.</p>",
-      "formeln": [
-        "\\mathbf{y}=\\bigl(\\mathbf{a}\\mathbf{b}^{T}\\bigr)\\mathbf{x}\\ \\ \\mathcal{O}(mn)\\qquad\\text{gegen}\\qquad \\mathbf{y}=\\mathbf{a}\\bigl(\\mathbf{b}^{T}\\mathbf{x}\\bigr)\\ \\ \\mathcal{O}(m+n)"
+      "kern": "Spalten der Vandermonde-Matrix sind Potenzen $x_i^j$. Statt Doppelschleife: Broadcasting <code>x[:,None]**np.arange(n)</code> oder kumulatives Produkt. Allgemeine Regel: Python-Schleifen durch Array-Operationen ersetzen.",
+      "code": "V = x[:, None] ** np.arange(n)          # V[i, j] = x_i^j\nV = np.vander(x, n, increasing=True)    # dasselbe",
+      "fallen": [
+        "<code>np.vander</code> ohne <code>increasing=True</code> liefert absteigende Potenzen (wie <code>polyfit</code>)."
       ],
-      "merke": "Klammern kosten nichts und sparen alles. Immer so klammern, dass <b>keine</b> grosse Matrix entsteht — in NumPy: <code>a * (b @ x)</code> statt <code>np.outer(a, b) @ x</code>."
-    },
-    {
-      "id": "w2-z11",
-      "titel": "Oberer Teil einer Matrix kleinen Rangs — Teilsummen mit <code>cumsum</code>",
-      "ref": {
-        "abschnitt": "1.3",
-        "seite": 37,
-        "nummer": "Beispiel 1.3.19, Abb. 1.3.20"
-      },
-      "text": "<p>Seien $\\mathbf{A},\\mathbf{B}\\in\\mathbb{R}^{n,p}$ mit $p\\ll n$ und $\\mathbf{R}$ der obere Teil von $\\mathbf{A}\\mathbf{B}^{T}$. Die direkte Implementierung <code>np.triu(A @ B.T) @ x</code> kostet $\\mathcal{O}(pn^{2})$.</p><p>Was ist diese Operation für $p=1$ eigentlich? Man kann $\\operatorname{triu}(\\mathbf{a}\\mathbf{b}^{T})$ als Produkt $\\operatorname{diag}(\\mathbf{a})\\,\\mathbf{T}\\,\\operatorname{diag}(\\mathbf{b})$ schreiben, wobei $\\mathbf{T}$ die obere Dreiecksmatrix <b>nur mit Einsen</b> ist. Der teuerste Teil ist die Multiplikation mit $\\mathbf{T}$ — und die ist erstaunlich einfach: $\\mathbf{T}\\mathbf{v}$ enthält genau die <b>Teilsummen</b> von $\\mathbf{v}$, von hinten aufsummiert, $s_j=\\sum_{k=n-j+1}^{n}v_k$. Solche Teilsummen rechnet <code>v.cumsum()</code> bzw. <code>np.cumsum(v)</code> in $\\mathcal{O}(n)$.</p><p>Für allgemeines $p$ zerlegt man $\\mathbf{A}\\mathbf{B}^{T}=\\sum_{\\ell=1}^{p}\\mathbf{A}_{:,\\ell}\\bigl(\\mathbf{B}_{:,\\ell}\\bigr)^{T}$ und wendet dasselbe $p$-mal an: $\\mathcal{O}(n\\cdot p)$ statt $\\mathcal{O}(pn^{2})$ — relevant genau für $p\\ll n$.</p>",
-      "formeln": [
-        "\\mathbf{A}\\mathbf{B}^{T}=\\sum_{\\ell=1}^{p}\\mathbf{A}_{:,\\ell}\\bigl(\\mathbf{B}_{:,\\ell}\\bigr)^{\\top}\\qquad\\Longrightarrow\\qquad \\mathcal{O}(n\\cdot p)\\ \\ \\text{statt}\\ \\ \\mathcal{O}(pn^{2})"
-      ],
-      "merke": "Eine obere Dreiecksmatrix aus lauter Einsen mal Vektor = Teilsummen von hinten. In NumPy: <code>np.cumsum(z[::-1])[::-1]</code> — zweimal umdrehen, damit die Richtung stimmt."
-    },
-    {
-      "id": "w2-z12",
-      "titel": "Kronecker-Produkt — nie aufbauen, immer umformen",
-      "ref": {
-        "abschnitt": "1.3",
-        "seite": 39,
-        "nummer": "Definition 1.3.21, Beispiel 1.3.22, Abb. 1.3.23"
-      },
-      "text": "<p><b>Def. 1.3.21:</b> Das Kronecker-Produkt $\\mathbf{A}\\otimes\\mathbf{B}$ von $\\mathbf{A}\\in\\mathbb{R}^{m,n}$ und $\\mathbf{B}\\in\\mathbb{R}^{l,k}$ ist die $(ml)\\times(nk)$-Matrix, deren Block $(i,j)$ gerade $(\\mathbf{A})_{i,j}\\mathbf{B}$ ist.</p><p><b>Bsp. 1.3.22:</b> Würde man $\\mathbf{A}\\otimes\\mathbf{B}$ erst bauen und dann mit dem $nk$-langen Vektor $\\mathbf{x}$ multiplizieren, hätte man Komplexität $\\mathcal{O}(m\\cdot n\\cdot l\\cdot k)$ — für quadratische $n\\times n$-Blöcke also $\\mathcal{O}(n^{4})$, plus denselben Speicherbedarf. Teilt man $\\mathbf{x}$ dagegen in $n$ gleich grosse Blöcke $\\mathbf{x}^{j}\\in\\mathbb{R}^{k}$ auf, steht in Blockzeile $i$ des Ergebnisses</p><p>Die Idee ist, die kleineren Produkte $\\mathbf{B}\\mathbf{x}^{j}$ für $j=1,\\dots,n$ <b>auf einmal</b> zu berechnen und sie dann mit den Koeffizienten aus den Spalten von $\\mathbf{A}$ linear zu kombinieren. Schreibt man die Blöcke als Zeilen einer Matrix $\\mathbf{X}\\in\\mathbb{R}^{n,k}$, ist das genau $\\mathbf{A}\\mathbf{X}\\mathbf{B}^{T}$ — Komplexität $\\mathcal{O}(n^{3})$. In Abb. 1.3.23 liegen die Messreihen rund drei Zehnerpotenzen auseinander.</p>",
-      "formeln": [
-        "(\\mathbf{A}\\otimes\\mathbf{B})\\mathbf{x}=\\begin{bmatrix}\\mathbf{A}_{1,1}\\mathbf{B}\\mathbf{x}^{1}+\\cdots+\\mathbf{A}_{1,n}\\mathbf{B}\\mathbf{x}^{n}\\\\ \\vdots\\\\ \\mathbf{A}_{m,1}\\mathbf{B}\\mathbf{x}^{1}+\\cdots+\\mathbf{A}_{m,n}\\mathbf{B}\\mathbf{x}^{n}\\end{bmatrix}"
-      ],
-      "merke": "In NumPy: <code>x.reshape(n, k)</code>, dann <code>A @ (X @ B.T)</code>, dann <code>.ravel()</code> — <code>np.kron</code> kommt gar nicht vor."
+      "abfrage": [
+        {
+          "f": "Welche Spaltenreihenfolge erwartet <code>np.polyval</code>?",
+          "a": "Absteigende Potenzen: höchster Koeffizient zuerst."
+        }
+      ]
     }
   ],
+  "moodleHinweis": "Für diese Woche gibt es <b>kein</b> Moodle-Material — im Ordner <code>moodle quizes/</code> existiert kein passendes Quiz zu Rechenaufwand und Matrizenrechnung. Alle Fragen hier sind von mir im Stil der Originalfragen ergänzt (Single Choice mit Scoring SC1/0, Zahleneingaben) und mit Skript-Verweis begründet.",
   "moodle": [
     {
       "id": "m-w2-01",
@@ -711,9 +778,5 @@
         "pruefcode": "import numpy as np\n\n# --- (a) rechteckig und aequidistant, wie im Original ---\nmq, nq = 7, 5\nt = np.linspace(0.0, 1.0, mq)          # die Funktionen lesen t als globale Groesse\nref = np.vander(t, nq, increasing=True)   # unabhaengig nachgerechnet\n\nZd = np.asarray(dirZ(np.ones((mq, nq))))\nZi = np.asarray(indirZ(np.ones((mq, nq))))\n\nassert Zd.shape == (mq, nq), f'dirZ liefert die Form {Zd.shape} statt {(mq, nq)}'\nassert Zi.shape == (mq, nq), f'indirZ liefert die Form {Zi.shape} statt {(mq, nq)}'\nassert np.allclose(Zd, ref), 'dirZ muss die Vandermonde-Matrix Z[i,j] = t_i**j liefern'\nassert np.allclose(Zi, ref), 'indirZ muss dieselbe Vandermonde-Matrix liefern'\nassert np.allclose(Zd, Zi), 'beide Konstruktionen muessen uebereinstimmen'\nassert np.allclose(Zd[:, 0], 1.0), 'die erste Spalte ist t**0, also lauter Einsen'\nassert not np.allclose(Zd[:, 1], 1.0), 'die zweite Spalte ist t selbst, nicht konstant 1'\n\n# --- (b) andere, nicht aequidistante Stuetzstellen und mehr Spalten als Zeilen ---\nt = np.array([0.3, 1.2, 2.0, 0.7, 1.5, 0.4])\nmq, nq = 6, 9\nref2 = np.vander(t, nq, increasing=True)\nassert np.allclose(np.asarray(dirZ(np.ones((mq, nq)))), ref2), 'dirZ: zweite Stuetzstellenmenge'\nassert np.allclose(np.asarray(indirZ(np.ones((mq, nq)))), ref2), 'indirZ: zweite Stuetzstellenmenge'\n\n# --- (c) die Rekursion muss wirklich spaltenweise fortschreiten ---\nZc = np.asarray(indirZ(np.ones((mq, nq))))\nfor j in range(1, nq):\n    assert np.allclose(Zc[:, j], Zc[:, j - 1] * t), f'Spalte {j} entsteht nicht aus Spalte {j - 1}'\n"
       }
     }
-  ],
-  "aufschrieb": {
-    "datei": "wochenplan_aufschrieb/AlleAufschriebe.pdf",
-    "seiten": "17–33"
-  }
+  ]
 }
