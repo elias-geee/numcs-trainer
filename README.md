@@ -36,6 +36,7 @@ numcs/
   js/art.js                  Kapitel und die gerechnete Grafik pro Woche
   js/stepper.js              eine Aufgabe pro Bildschirm, Tastatur 1–9 und Enter
   js/util.js                 esc / el / KaTeX / Zahlen-Parser
+  js/claude-kontext.js       Text markieren und mit Ort und Skriptstelle für Claude bereitlegen
   js/progress.js             localStorage, Export/Import
   js/pyodide-runner.js       Python im Browser, Plot-Capture, Ersatzmodule
   js/quiz.js                 Fragetypen (Training und Prüfung)
@@ -63,6 +64,18 @@ numcs/
 
 **Der Code kennt keine Inhalte.** Eine neue Woche besteht nur aus einer neuen
 JSON-Datei plus einem Eintrag in `data/index.json`.
+
+## Fragen an Claude
+
+Text markieren (Zusammenfassung, Fragen, Aufgaben), dann **Für Claude markieren**.
+Die Stelle bleibt gelb hinterlegt und erscheint unten im Kasten *Markiert für Claude*,
+mit Woche, Thema, Teil und Skriptstelle, Formeln als LaTeX. **Dazunehmen** fügt
+eine weitere Stelle hinzu. Bei *Selbst schreiben* legt **Code für Claude
+bereitstellen** den eigenen Code und den letzten Lauf in den Kasten.
+
+Mit der Erweiterung Claude in Chrome dann rechts in der Seitenleiste fragen, etwa
+«Erklär mir die Markierung für Claude». Ohne die Erweiterung: **Kopieren** und in
+claude.ai einfügen. Es braucht keinen Server und keinen API-Key.
 
 ## Stand
 

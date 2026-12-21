@@ -301,8 +301,10 @@ const CodeTask = (() => {
     const outHost = el('div');
     const hintHost = el('div');
 
+    let letzterLauf = null;
     const row = runButtonRow('Ausführen und prüfen', async () => {
       const res = await execute(task, ta.value);
+      letzterLauf = res;
       renderRun(res, task, outHost);
       if (!res.bestanden) hintHost.replaceChildren(hints(task));
       else hintHost.replaceChildren();
@@ -315,10 +317,29 @@ const CodeTask = (() => {
       hintHost.replaceChildren();
     });
     row.appendChild(resetBtn);
+    row.appendChild(claudeKnopf(host, () => ta.value, () => letzterLauf));
     host.appendChild(row);
 
     host.append(outHost, hintHost);
     host.appendChild(solutionDisclosure(task, 'voll'));
+  }
+
+  /** Eigenen Code und den letzten Lauf in den Kasten «Markiert für Claude» legen. */
+  function claudeKnopf(host, code, lauf) {
+    return el('button', { type: 'button', class: 'btn', onclick: () => {
+      const wo = ClaudeKontext.ortVon(host);
+      let text = 'Mein Code:\n```python\n' + code().trim() + '\n```';
+      const res = lauf();
+      if (res) {
+        text += '\n\nLetzter Lauf: ' + (res.bestanden ? 'bestanden' : !res.ok ? 'Python hat einen Fehler geworfen' : 'läuft, Test nicht bestanden');
+        if (res.error) text += '\nFehler:\n' + res.error.trim();
+        const aus = (res.stdout || '').trim();
+        if (aus) text += '\nAusgabe (stdout):\n' + (aus.length > 2000 ? aus.slice(0, 2000) + '\n…' : aus);
+      } else {
+        text += '\n\n(Noch nicht ausgeführt.)';
+      }
+      ClaudeKontext.zeige({ ...wo, ort: wo.ort + ' › Selbst schreiben', text, art: 'code' });
+    } }, 'Code für Claude bereitstellen');
   }
 
   /* ---------------- Hinweise & Lösung ---------------- */
