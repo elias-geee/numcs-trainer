@@ -31,17 +31,14 @@
         "seite": 297,
         "nummer": "Thm. 7.4.31"
       },
+      "problem": "<p>Eine Matrix als Tabelle von Zahlen verrät nicht, was sie tut: welche Richtungen sie streckt, welche sie zerdrückt, wie empfindlich $Ax=b$ ist.</p>",
       "idee": "<p>Egal wie kompliziert eine Matrix aussieht: sie macht aus einem Kreis immer eine <b>Ellipse</b>. Es gibt also immer zwei senkrechte Richtungen $v_1,v_2$, die wieder auf zwei senkrechte Richtungen $u_1,u_2$ gehen, nur gestreckt um $\\sigma_1$ und $\\sigma_2$. Das ist die ganze SVD: drehen, strecken, drehen.</p>",
       "grafik": {
         "id": "svd",
         "frage": "<p>Verändere die Einträge. Bleiben die beiden Pfeile rechts immer senkrecht zueinander? Drück dann auf «Rang 1»: was wird aus der Ellipse?</p>",
         "schau": "<p>Sie bleiben immer senkrecht. Bei Rang 1 fällt die Ellipse zu einer Strecke zusammen, $\\sigma_2=0$. Bei «Drehung» bleibt der Kreis ein Kreis, beide $\\sigma$ sind $1$.</p>"
       },
-      "schritte": [
-        {
-          "t": "Einfachster Fall",
-          "h": "$A=\\begin{bmatrix}3&0\\\\0&1\\end{bmatrix}$ streckt $x$ um $3$ und lässt $y$. $\\sigma=(3,1)$, $U=V=I$."
-        },
+      "konzept": [
         {
           "t": "$Ax$ in drei Schritten",
           "h": "$V^Tx$: wie viel von $x$ zeigt in Richtung $v_1$, wie viel in Richtung $v_2$? Mit $\\Sigma$ strecken. Mit $U$ in die neuen Richtungen legen."
@@ -55,6 +52,16 @@
           "h": "$A=\\sigma_1u_1v_1^T+\\sigma_2u_2v_2^T+\\dots$: lauter Rang-1-Stücke, nach Wichtigkeit sortiert."
         }
       ],
+      "beispiel": [
+        {
+          "t": "Einfachster Fall",
+          "h": "$A=\\begin{bmatrix}3&0\\\\0&1\\end{bmatrix}$ streckt $x$ um $3$ und lässt $y$. $\\sigma=(3,1)$, $U=V=I$."
+        }
+      ],
+      "experiment": {
+        "h": "<p>Die SVD zerlegt $A$ in Drehen, Strecken, Drehen. Zusammengesetzt ergibt sich wieder $A$.</p>",
+        "code": "import numpy as np\nA = np.array([[3., 0], [4, 5]])\nU, s, Vh = np.linalg.svd(A)\nprint(s)                                     # [6.708 2.236]\nprint(np.allclose(U @ np.diag(s) @ Vh, A))\nprint(np.allclose(s[0]*np.outer(U[:, 0], Vh[0]) + s[1]*np.outer(U[:, 1], Vh[1]), A))"
+      },
       "kern": "Für jede Matrix existieren orthogonale $U,V$ und eine Diagonalmatrix $\\Sigma$ mit nichtnegativen, absteigenden Einträgen. Die Singulärwerte sind eindeutig, $U$ und $V$ nicht (Vorzeichen, gleiche $\\sigma$).",
       "formeln": [
         "A=U\\Sigma V^T=\\sum_{i=1}^r\\sigma_i\\,u_iv_i^T,\\qquad Av_i=\\sigma_iu_i"
@@ -88,8 +95,20 @@
         "seite": 298,
         "nummer": "Bem. 7.4.35"
       },
+      "problem": "<p>In der Prüfung soll man die Singulärwerte einer kleinen Matrix von Hand bestimmen.</p>",
       "idee": "<p>Von Hand findet man die Singulärwerte über Eigenwerte: $A^TA$ ist symmetrisch, und ihre Eigenwerte sind die Quadrate der $\\sigma$. Für kleine Aufgaben ist das der Weg. Der Computer macht es anders, weil Quadrieren kleine Zahlen verschluckt.</p>",
-      "schritte": [
+      "konzept": [
+        {
+          "t": "Warum der Computer das nicht macht",
+          "h": "Ist $\\sigma_2=10^{-9}$, wird daraus $10^{-18}$. Neben $\\sigma_1^2\\approx1$ ist das unter eps und damit weg."
+        }
+      ],
+      "algorithmus": [
+        "$A^TA$ berechnen.",
+        "Eigenwerte $\\lambda_i$ von $A^TA$ (charakteristisches Polynom).",
+        "$\\sigma_i=\\sqrt{\\lambda_i}$, absteigend sortiert. Probe: $\\prod\\sigma_i=|\\det A|$ bei quadratischem $A$."
+      ],
+      "beispiel": [
         {
           "t": "Beispiel",
           "h": "$A=\\begin{bmatrix}3&0\\\\4&5\\end{bmatrix}$, $A^TA=\\begin{bmatrix}25&20\\\\20&25\\end{bmatrix}$."
@@ -101,12 +120,12 @@
         {
           "t": "Wurzel ziehen",
           "h": "$\\sigma_1=\\sqrt{45}\\approx6.71$, $\\sigma_2=\\sqrt5\\approx2.24$. Probe: $\\sigma_1\\sigma_2=15=|\\det A|$."
-        },
-        {
-          "t": "Warum der Computer das nicht macht",
-          "h": "Ist $\\sigma_2=10^{-9}$, wird daraus $10^{-18}$. Neben $\\sigma_1^2\\approx1$ ist das unter eps und damit weg."
         }
       ],
+      "experiment": {
+        "h": "<p>Über $A^TA$ geht ein kleiner Singulärwert verloren, <code>svd</code> findet ihn.</p>",
+        "code": "import numpy as np\nB = np.array([[1, 1], [1, 1 + 1e-9]])\nprint(np.sqrt(np.abs(np.linalg.eigvalsh(B.T @ B))))   # kleiner Wert falsch\nprint(np.linalg.svd(B, compute_uv=False))              # 2.0 und 5e-10"
+      },
       "kern": "$\\sigma_i^2$ sind die Eigenwerte von $A^TA$ (und $AA^T$), $V$ und $U$ deren Eigenvektoren. Zum Rechnen trotzdem nie $A^TA$ bilden: die Kondition wird quadriert, kleine $\\sigma$ gehen verloren.",
       "formeln": [
         "A^TA=V\\Sigma^2V^T,\\qquad \\operatorname{cond}(A^TA)=\\operatorname{cond}(A)^2"
@@ -144,8 +163,9 @@
         "seite": 304,
         "nummer": "Thm. 7.4.44"
       },
+      "problem": "<p>$\\|A\\|_2$ und $\\operatorname{cond}(A)$ sind als Maximum über alle $x$ definiert. Wie rechnet man sie aus?</p>",
       "idee": "<p>In der Ellipse steckt alles drin: die längste Halbachse ist die Norm (stärkste Streckung). Das Verhältnis der längsten zur kürzesten ist die Kondition. Eine runde Ellipse ist gutmütig, eine nadeldünne ist gefährlich.</p>",
-      "schritte": [
+      "konzept": [
         {
           "t": "Warum $\\sigma_1/\\sigma_n$?",
           "h": "Rückwärts (beim Lösen von $Ax=b$) wird aus der kleinsten Streckung $\\sigma_n$ die grösste Vergrösserung $\\frac1{\\sigma_n}$. Ein Fehler in genau diese Richtung wird am stärksten aufgeblasen."
@@ -155,6 +175,12 @@
           "h": "$\\|A\\|_2$ ist nur die längste Achse, $\\|A\\|_F$ die Wurzel aus der Summe aller quadrierten Achsen."
         }
       ],
+      "algorithmus": [
+        "$\\sigma$ = <code>np.linalg.svd(A, compute_uv=False)</code>.",
+        "$\\|A\\|_2=\\sigma_1$, $\\|A\\|_F=\\sqrt{\\sum\\sigma_i^2}$.",
+        "$\\operatorname{cond}_2(A)=\\sigma_1/\\sigma_n$."
+      ],
+      "bibliothek": "import numpy as np\nnp.linalg.norm(A, 2)                   # sigma_1\nnp.linalg.norm(A)                      # Frobenius, nicht die 2-Norm!\nnp.linalg.cond(A)                      # sigma_1 / sigma_n",
       "kern": "Die grösste Streckung ist $\\sigma_1$, die kleinste $\\sigma_n$. Darum sind Spektralnorm und Kondition direkt ablesbar.",
       "formeln": [
         "\\|A\\|_2=\\sigma_1,\\qquad \\|A^{-1}\\|_2=\\frac1{\\sigma_n},\\qquad \\operatorname{cond}_2(A)=\\frac{\\sigma_1}{\\sigma_n}",
@@ -166,7 +192,6 @@
           "v": "$\\max_{\\|x\\|=1}\\|Ax\\|=\\sigma_1$ bei $x=v_1$; $\\min$ ist $\\sigma_n$ bei $x=v_n$"
         }
       ],
-      "bibliothek": "import numpy as np\nnp.linalg.norm(A, 2)                   # sigma_1\nnp.linalg.norm(A)                      # Frobenius, nicht die 2-Norm!\nnp.linalg.cond(A)                      # sigma_1 / sigma_n",
       "abfrage": [
         {
           "f": "Singulärwerte $10,2,0.01$. Was sind $\\|A\\|_2$, $\\|A\\|_F$, $\\operatorname{cond}_2$?",
@@ -186,8 +211,9 @@
         "seite": 301,
         "nummer": "Thm. 7.4.37"
       },
+      "problem": "<p>Mit Rundungsfehlern ist fast jede Matrix theoretisch voll Rang. Wie viele Spalten sind wirklich unabhängig?</p>",
       "idee": "<p>Theoretisch hat $\\begin{bmatrix}1&1\\\\1&1+10^{-17}\\end{bmatrix}$ Rang $2$. Praktisch ist das Rang $1$ mit Rundungsfehler. Die Singulärwerte zeigen es ehrlich: man zählt nur jene, die deutlich über dem Rauschen liegen.</p>",
-      "schritte": [
+      "konzept": [
         {
           "t": "Vorgehen",
           "h": "Singulärwerte sortiert aufschreiben und nach einer grossen Lücke suchen. $5,\\ 3,\\ 10^{-14}$: die Lücke ist nach der zweiten Zahl."
@@ -197,9 +223,14 @@
           "h": "Grösster Singulärwert mal eps mal Matrixgrösse. Bei Messdaten nimmt man statt eps die Messgenauigkeit."
         }
       ],
-      "kern": "Mit Rundungs- oder Messfehlern ist kein $\\sigma_i$ exakt null. Man zählt die $\\sigma_i$ über einer Toleranz, typischerweise $\\text{tol}=\\max(m,n)\\,\\varepsilon\\,\\sigma_1$. Eine deutliche Lücke im Spektrum zeigt den effektiven Rang.",
+      "algorithmus": [
+        "Singulärwerte berechnen.",
+        "Schwelle $\\tau=\\sigma_1\\cdot\\max(m,n)\\cdot\\mathrm{eps}$ (bei Messdaten: Messgenauigkeit).",
+        "Rang = Anzahl $\\sigma_i&gt;\\tau$."
+      ],
       "code": "import numpy as np\nimport scipy.linalg\ns = scipy.linalg.svdvals(A)\nr = np.sum(s > max(A.shape) * np.finfo(float).eps * s[0])",
       "bibliothek": "import numpy as np\nr = np.linalg.matrix_rank(A)           # gleiche Toleranz; eigene mit tol=",
+      "kern": "Mit Rundungs- oder Messfehlern ist kein $\\sigma_i$ exakt null. Man zählt die $\\sigma_i$ über einer Toleranz, typischerweise $\\text{tol}=\\max(m,n)\\,\\varepsilon\\,\\sigma_1$. Eine deutliche Lücke im Spektrum zeigt den effektiven Rang.",
       "abfrage": [
         {
           "f": "Singulärwerte $5,3,10^{-14},10^{-15}$. Numerischer Rang?",
@@ -215,13 +246,19 @@
         "seite": 305,
         "nummer": "Thm. 7.4.47"
       },
+      "problem": "<p>Ein Bild mit $1000\\times1000$ Pixeln sind eine Million Zahlen. Gesucht ist eine Matrix mit viel weniger Information, die möglichst nahe am Original ist.</p>",
       "idee": "<p>Eine Matrix ist eine Summe von Rang-1-Stücken, nach Wichtigkeit sortiert. Behält man nur die ersten paar, fehlt erstaunlich wenig. Bei einem Bild heisst das: zehnmal weniger Speicher, und man erkennt es noch.</p>",
       "grafik": {
         "id": "bild",
         "frage": "<p>Wie viele Stücke braucht es, bis du das Gesicht erkennst? Und wann siehst du keinen Unterschied mehr?</p>",
         "schau": "<p>Mit $k=1$ sieht man nur Streifen, bei $k=3$ schaut einen das Gesicht schon an. Ab etwa $k=20$ sieht man kaum noch etwas fehlen. Die Singulärwerte rechts fallen schnell, darum ist der Rest unwichtig.</p>"
       },
-      "schritte": [
+      "algorithmus": [
+        "$U,\\sigma,V^T$ = <code>svd(A, full_matrices=False)</code>.",
+        "Die ersten $k$ behalten: $A_k=U_{:,:k}\\operatorname{diag}(\\sigma_{:k})V^T_{:k,:}$.",
+        "Speicher $k(m+n+1)$ statt $mn$. Fehler $\\|A-A_k\\|_2=\\sigma_{k+1}$."
+      ],
+      "beispiel": [
         {
           "t": "Was der Fehler ist",
           "h": "In der $2$-Norm einfach der erste weggelassene Singulärwert. $\\sigma=(12,4,3,0)$, $k=1$: Fehler $4$."
@@ -231,6 +268,7 @@
           "h": "Alle weggelassenen zusammen: $\\sqrt{4^2+3^2+0}=5$."
         }
       ],
+      "code": "import numpy as np\nU, s, Vh = np.linalg.svd(A, full_matrices=False)\nAk = U[:, :k] @ np.diag(s[:k]) @ Vh[:k, :]",
       "kern": "Nach $k$ Termen abschneiden liefert unter allen Matrizen vom Rang $\\le k$ die beste Näherung, in der 2-Norm wie in der Frobenius-Norm (Eckart-Young). Der Fehler steht direkt in den weggelassenen Singulärwerten.",
       "formeln": [
         "A_k=\\sum_{i=1}^k\\sigma_iu_iv_i^T,\\qquad \\|A-A_k\\|_2=\\sigma_{k+1},\\quad \\|A-A_k\\|_F=\\Big(\\sum_{i&gt;k}\\sigma_i^2\\Big)^{1/2}"
@@ -241,7 +279,6 @@
           "v": "$k(m+n+1)$ statt $mn$"
         }
       ],
-      "code": "import numpy as np\nU, s, Vh = np.linalg.svd(A, full_matrices=False)\nAk = U[:, :k] @ np.diag(s[:k]) @ Vh[:k, :]",
       "abfrage": [
         {
           "f": "Lohnt sich Rang-$20$ für ein $1000\\times800$ Bild?",
@@ -261,13 +298,14 @@
         "seite": 297,
         "nummer": "Bsp. 7.4.29"
       },
+      "problem": "<p>Daten mit hundert Merkmalen pro Messung lassen sich weder zeichnen noch gut vergleichen. Steckt die Information vielleicht in wenigen Richtungen?</p>",
       "idee": "<p>Eine Punktwolke ist oft länglich, wie ein schräg liegender Rugbyball. Die Hauptkomponente ist seine Längsachse: die Richtung, in der die Punkte am stärksten streuen. Kennt man die, kann man jeden Punkt mit <i>einer</i> Zahl statt zwei fast vollständig beschreiben.</p>",
       "grafik": {
         "id": "pca",
         "frage": "<p>Dreh die orange Richtung, bis die Schatten der Punkte möglichst weit verteilt sind. Schalte danach «Mittelwert abziehen» aus.</p>",
         "schau": "<p>Das Maximum liegt bei rund $30°$, entlang der Wolke. Ohne Zentrieren zeigt das Maximum stattdessen vom Nullpunkt zur Wolke. Das sagt nichts über ihre Form. Darum kommt Zentrieren immer zuerst.</p>"
       },
-      "schritte": [
+      "konzept": [
         {
           "t": "Drei Zeilen",
           "h": "Mittelwert abziehen, SVD, fertig. $u_1$ ist die Richtung, $\\sigma_1$ sagt, wie stark die Daten dort streuen."
@@ -281,8 +319,14 @@
           "h": "Jeder Punkt wird auf die ersten $k$ Achsen projiziert: $U_k^TX$. Aus hundert Spalten werden so vielleicht drei."
         }
       ],
-      "kern": "Datenpunkte als Spalten (oder Zeilen) einer Matrix, Mittelwert abziehen, SVD. Die linken Singulärvektoren sind die Richtungen grösster Varianz, $\\sigma_i^2/(N-1)$ die Varianz entlang $u_i$. Wenige grosse $\\sigma_i$ heissen: die Daten liegen nahe einem niedrigdimensionalen Unterraum.",
+      "algorithmus": [
+        "Messungen als Spalten von $X$, Mittelwert jeder Zeile abziehen.",
+        "<code>U, s, Vh = svd(X, full_matrices=False)</code>.",
+        "Hauptrichtungen: $u_1,\\dots,u_k$. Anteil der Streuung: $\\sigma_i^2/\\sum\\sigma_j^2$.",
+        "Neue Koordinaten: $U_k^TX$ ($k$ Zahlen pro Messung)."
+      ],
       "code": "import numpy as np\nX = daten - daten.mean(axis=1, keepdims=True)   # Punkte als Spalten\nU, s, Vh = np.linalg.svd(X, full_matrices=False)\nhauptachsen = U[:, :k]\nkoordinaten = np.diag(s[:k]) @ Vh[:k]           # = U[:, :k].T @ X",
+      "kern": "Datenpunkte als Spalten (oder Zeilen) einer Matrix, Mittelwert abziehen, SVD. Die linken Singulärvektoren sind die Richtungen grösster Varianz, $\\sigma_i^2/(N-1)$ die Varianz entlang $u_i$. Wenige grosse $\\sigma_i$ heissen: die Daten liegen nahe einem niedrigdimensionalen Unterraum.",
       "fallen": [
         "Nicht zentriert: die erste Hauptachse zeigt dann zum Mittelwert statt in die Streurichtung.",
         "Punkte als Zeilen: dann sind die Hauptachsen die Zeilen von <code>Vh</code>, nicht die Spalten von <code>U</code>."
@@ -302,8 +346,9 @@
         "seite": 304,
         "nummer": "Bem. 7.4.43"
       },
-      "idee": "<p>Hat ein Gleichungssystem viele Lösungen, welche nimmt man? Die kürzeste ist eine vernünftige Wahl. Die SVD liefert sie, indem sie in alle Richtungen, über die die Daten nichts aussagen, einfach null einsetzt.</p>",
-      "schritte": [
+      "problem": "<p>$Ax=b$ hat keine exakte Lösung, oder unendlich viele, weil Spalten abhängig sind. Welches $x$ nimmt man?</p>",
+      "idee": "<p>Unter allen besten Lösungen die kürzeste nehmen. Die SVD liefert sie, indem sie in alle Richtungen, über die die Daten nichts aussagen, einfach null einsetzt.</p>",
+      "konzept": [
         {
           "t": "Rezept",
           "h": "$b$ in die Richtungen $u_i$ zerlegen, durch $\\sigma_i$ teilen, mit $v_i$ wieder zusammensetzen."
@@ -313,6 +358,12 @@
           "h": "Durch null teilen geht nicht, also lässt man den Term weg. Dasselbe macht man bei winzigen $\\sigma_i$, die nur Rauschen sind."
         }
       ],
+      "algorithmus": [
+        "<code>U, s, Vh = svd(A, full_matrices=False)</code>.",
+        "Rang $r$ bestimmen (Schwelle wie beim numerischen Rang).",
+        "$x=\\sum_{i\\le r}\\frac{u_i^Tb}{\\sigma_i}v_i$."
+      ],
+      "code": "import numpy as np\ndef pinv_loesung(A, b, tol=1e-12):\n    U, s, Vh = np.linalg.svd(A, full_matrices=False)\n    r = np.sum(s > tol * s[0])\n    return Vh[:r].T @ ((U[:, :r].T @ b) / s[:r])\n\nA = np.array([[1., 1]]); print(pinv_loesung(A, np.array([2.])), np.linalg.pinv(A) @ [2.])",
       "kern": "Bei Rangdefekt ist die Kleinste-Quadrate-Lösung nicht eindeutig; die SVD liefert die mit minimaler Norm. Ausserdem löst $v_n$ das Problem $\\min\\|Ax\\|$ mit $\\|x\\|=1$ (z. B. Ebene durch Punkte fitten).",
       "formeln": [
         "x^\\dagger=A^\\dagger b=\\sum_{i=1}^r\\frac{u_i^Tb}{\\sigma_i}v_i"

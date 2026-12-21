@@ -32,8 +32,9 @@
         "seite": 44,
         "nummer": "Thm. 2.1.10"
       },
+      "problem": "<p>Bevor man ein Interpolationspolynom sucht: gibt es überhaupt eines, und gibt es nur eines? Sonst könnten Newton, Lagrange und Vandermonde verschiedene Antworten liefern.</p>",
       "idee": "<p>Durch zwei Punkte geht genau eine Gerade, durch drei genau eine Parabel. Allgemein: durch $n+1$ Punkte geht genau ein Polynom vom Grad höchstens $n$. Wie man es ausrechnet, ist egal. Newton, Lagrange und Vandermonde liefern <b>dasselbe</b> Polynom in verschiedener Schreibweise.</p>",
-      "schritte": [
+      "konzept": [
         {
           "t": "Warum es nur eines gibt",
           "h": "Angenommen, $p$ und $q$ gehen beide durch alle Punkte. Dann ist $p-q$ an allen $n+1$ Knoten null. Ein Polynom vom Grad $\\le n$ kann aber höchstens $n$ Nullstellen haben. Also ist $p-q$ überall null."
@@ -43,6 +44,10 @@
           "h": "Man kann es hinschreiben, siehe Lagrange-Polynome weiter unten."
         }
       ],
+      "experiment": {
+        "h": "<p>Drei Methoden, dasselbe Polynom.</p>",
+        "code": "import numpy as np\nfrom scipy.interpolate import BarycentricInterpolator\nx = np.array([0., 1, 2, 3]); y = np.array([1., 3, 2, 5])\nc = np.linalg.solve(np.vander(x, increasing=True), y)\nt = np.linspace(0, 3, 7)\nprint(np.polyval(c[::-1], t))                       # Vandermonde\nprint(np.polyval(np.polyfit(x, y, 3), t))           # polyfit mit Grad n\nprint(BarycentricInterpolator(x, y)(t))             # baryzentrisch"
+      },
       "kern": "Zu $n+1$ paarweise verschiedenen Knoten gibt es genau ein $p\\in\\mathcal{P}_n$ mit $p(x_i)=y_i$. Grund: zwei solche Polynome unterscheiden sich um ein Polynom vom Grad $\\le n$ mit $n+1$ Nullstellen, also um $0$.",
       "fakten": [
         {
@@ -72,27 +77,31 @@
         "seite": 45,
         "nummer": "Def. 2.1.13"
       },
-      "idee": "<p>Wer $2x^3+3x^2+4x+5$ naiv ausrechnet, berechnet $x\\cdot x\\cdot x$ und danach nochmals $x\\cdot x$. Horner klammert $x$ immer wieder aus und rechnet nichts doppelt.</p>",
-      "schritte": [
+      "problem": "<p>Ein Polynom wie $2x^3+3x^2+4x+5$ an vielen Stellen auswerten. Jede Potenz einzeln zu berechnen kostet unnötig viele Multiplikationen.</p>",
+      "idee": "<p>Horner klammert $x$ immer wieder aus und rechnet nichts doppelt.</p>",
+      "konzept": [
         {
           "t": "Umschreiben",
           "h": "$2x^3+3x^2+4x+5=((2x+3)x+4)x+5$"
-        },
+        }
+      ],
+      "algorithmus": [
+        "$y=a_n$.",
+        "Für $k=n-1,\\dots,0$: $y=y\\cdot x+a_k$.",
+        "Ergebnis $y$. Kosten: $n$ Multiplikationen, $n$ Additionen."
+      ],
+      "beispiel": [
         {
           "t": "Bei $x=2$ ausrechnen",
           "h": "Start $2$. Mal $2$ plus $3$: $7$. Mal $2$ plus $4$: $18$. Mal $2$ plus $5$: $41$. Das sind drei Multiplikationen."
-        },
-        {
-          "t": "Als Schleife",
-          "h": "«Bisheriges mal $x$, plus nächster Koeffizient.» Genau diese Zeile steht im Code."
         }
       ],
+      "code": "import numpy as np\n\ndef horner(p, x):        # p absteigend wie bei np.polyval\n    y = p[0]\n    for c in p[1:]:\n        y = y * x + c\n    return y",
+      "bibliothek": "import numpy as np\ny = np.polyval(p, x)           # p absteigend, rechnet mit Horner\np = np.polyfit(xk, yk, n)      # Interpolation, wenn len(xk) == n + 1",
       "kern": "Auswertung in der Monombasis durch Ausklammern: $n$ Multiplikationen und $n$ Additionen statt Potenzen einzeln zu berechnen.",
       "formeln": [
         "p(x)=\\big(\\dots((\\alpha_nx+\\alpha_{n-1})x+\\alpha_{n-2})x+\\dots\\big)x+\\alpha_0"
       ],
-      "code": "import numpy as np\n\ndef horner(p, x):        # p absteigend wie bei np.polyval\n    y = p[0]\n    for c in p[1:]:\n        y = y * x + c\n    return y",
-      "bibliothek": "import numpy as np\ny = np.polyval(p, x)           # p absteigend, rechnet mit Horner\np = np.polyfit(xk, yk, n)      # Interpolation, wenn len(xk) == n + 1",
       "abfrage": [
         {
           "f": "Wie viele Multiplikationen braucht Horner für Grad $n$?",
@@ -108,13 +117,25 @@
         "seite": 46,
         "nummer": "Thm. 2.2.3"
       },
+      "problem": "<p>Mit der Vandermonde-Matrix muss man bei jedem neuen Messpunkt alle Koeffizienten neu berechnen, und das Gleichungssystem ist schlecht konditioniert.</p>",
       "idee": "<p>Man baut das Polynom <b>Punkt für Punkt</b> auf. Für den ersten Punkt reicht eine Konstante. Für jeden weiteren addiert man einen Korrekturterm, der so gemacht ist, dass er an allen bisherigen Punkten null ist. So macht man nie etwas kaputt, das schon stimmt.</p>",
       "grafik": {
         "id": "newtonaufbau",
         "frage": "<p>Die Punkte sind $(0,1),(1,3),(2,2),(3,5)$. Schieb den Regler Schritt für Schritt. An welchen Stellen ist der blaue neue Summand null?</p>",
         "schau": "<p>An allen bereits benutzten Knoten. Darum bleiben die alten Koeffizienten gültig, wenn ein neuer Messpunkt dazukommt. Bei der Vandermonde-Matrix müsste man alles neu rechnen.</p>"
       },
-      "schritte": [
+      "konzept": [
+        {
+          "t": "Muster",
+          "h": "Jede neue Unbekannte kommt allein in einer Gleichung vor. Deshalb ist die Matrix dreieckig, und man braucht keine Elimination. Die Koeffizienten $1,2,-\\frac32$ liefert das Schema im nächsten Thema ohne Gleichungen."
+        }
+      ],
+      "algorithmus": [
+        "Basis: $N_0=1$, $N_k(x)=(x-x_0)(x-x_1)\\cdots(x-x_{k-1})$.",
+        "Koeffizienten $a_k$: die dividierten Differenzen (nächstes Thema).",
+        "Auswerten wie Horner: $p=a_n$; für $k=n-1,\\dots,0$: $p=p\\,(x-x_k)+a_k$."
+      ],
+      "beispiel": [
         {
           "t": "Erster Punkt $(0,1)$",
           "h": "$p(x)=1$."
@@ -126,12 +147,9 @@
         {
           "t": "Dritter Punkt $(2,2)$",
           "h": "Ansatz $p(x)=1+2x+c\\,x(x-1)$. Bei $0$ und $1$ ist der neue Term null. Bei $2$: $1+4+2c=2$, also $c=-\\frac32$."
-        },
-        {
-          "t": "Muster",
-          "h": "Jede neue Unbekannte kommt allein in einer Gleichung vor. Deshalb ist die Matrix dreieckig, und man braucht keine Elimination. Die Koeffizienten $1,2,-\\frac32$ liefert das Schema im nächsten Thema ohne Gleichungen."
         }
       ],
+      "code": "import numpy as np\n\ndef auswerten_newton(a, x, t):         # a: Newton-Koeffizienten, x: Knoten\n    p = a[-1]\n    for k in range(len(a) - 2, -1, -1):\n        p = p * (t - x[k]) + a[k]      # Horner mit (t - x_k) statt t\n    return p",
       "kern": "$N_0=1$, $N_j(x)=\\prod_{i&lt;j}(x-x_i)$. Das LGS für die Koeffizienten ist untere Dreiecksgestalt, die Koeffizienten sind die dividierten Differenzen. Neuer Knoten: ein Summand mehr, die alten Koeffizienten bleiben.",
       "formeln": [
         "p(x)=\\sum_{j=0}^n y[x_0,\\dots,x_j]\\,N_j(x)"
@@ -142,7 +160,6 @@
           "v": "$y[x_0,\\dots,x_n]$ = Koeffizient von $x^n$ in Monombasis"
         }
       ],
-      "code": "import numpy as np\n\ndef auswerten_newton(a, x, t):         # a: Newton-Koeffizienten, x: Knoten\n    p = a[-1]\n    for k in range(len(a) - 2, -1, -1):\n        p = p * (t - x[k]) + a[k]      # Horner mit (t - x_k) statt t\n    return p",
       "abfrage": [
         {
           "f": "Warum ist das Gleichungssystem in der Newton-Basis leicht lösbar?",
@@ -158,8 +175,24 @@
         "seite": 47,
         "nummer": "Def. 2.2.5"
       },
+      "problem": "<p>Die Newton-Koeffizienten bekommen, ohne ein Gleichungssystem zu lösen.</p>",
       "idee": "<p>Die erste Differenz $\\frac{y_1-y_0}{x_1-x_0}$ kennst du: es ist die Steigung zwischen zwei Punkten. Die zweite ist die Steigung der Steigungen, also ein Mass für die Krümmung. So geht es weiter. Diese Zahlen sind genau die Koeffizienten in der Newton-Basis.</p>",
-      "schritte": [
+      "konzept": [
+        {
+          "t": "Woher die Differenzen kommen",
+          "h": "Für zwei Punkte ist $p=y_0+a_1(x-x_0)$. Einsetzen von $x_1$ gibt $a_1=\\frac{y_1-y_0}{x_1-x_0}$: die erste Differenz. Mit jedem weiteren Punkt wiederholt sich das eine Stufe höher: $a_k$ ist die Steigung der Steigungen über die Punkte $x_0,\\dots,x_k$."
+        }
+      ],
+      "algorithmus": [
+        "$a=y$ (Kopie).",
+        "Für $k=1,\\dots,n$ und $i=n,n-1,\\dots,k$ (von hinten!): $a_i=\\dfrac{a_i-a_{i-1}}{x_i-x_{i-k}}$.",
+        "Danach sind $a_0,\\dots,a_n$ die Newton-Koeffizienten.",
+        {
+          "t": "Im Computer reicht ein Vektor",
+          "h": "Die Werte werden überschrieben. Man geht dabei von hinten nach vorn, damit <code>y[i-1]</code> noch der alte Wert ist, wenn man ihn braucht."
+        }
+      ],
+      "beispiel": [
         {
           "t": "Schema für $(0,1),(1,3),(2,2)$ anlegen",
           "h": "Erste Spalte: die $y$-Werte $1,3,2$."
@@ -175,12 +208,9 @@
         {
           "t": "Ablesen",
           "h": "Die oberste Zeile ist das Ergebnis: $1,\\ 2,\\ -\\frac32$. Also $p(x)=1+2x-\\frac32x(x-1)$. Probe bei $x=2$: $1+4-3=2$. Stimmt."
-        },
-        {
-          "t": "Im Computer reicht ein Vektor",
-          "h": "Die Werte werden überschrieben. Man geht dabei von hinten nach vorn, damit <code>y[i-1]</code> noch der alte Wert ist, wenn man ihn braucht."
         }
       ],
+      "code": "import numpy as np\n\ndef dividierte_differenzen(x, y):\n    a = np.array(y, dtype=float)\n    n = len(a)\n    for k in range(1, n):                              # k-te Differenzen\n        a[k:] = (a[k:] - a[k-1:-1]) / (x[k:] - x[:n-k])\n    return a                                           # Newton-Koeffizienten\n\ndef dividierte_differenzen_schleife(x, y):             # dasselbe, Eintrag fuer Eintrag\n    a = np.array(y, dtype=float)\n    for k in range(1, len(a)):\n        for i in range(len(a) - 1, k - 1, -1):         # von hinten!\n            a[i] = (a[i] - a[i-1]) / (x[i] - x[i-k])\n    return a",
       "kern": "Rekursiv aus den Daten, Schema wie ein Dreieck. Jede Spalte teilt die Differenz zweier Nachbarn durch den Abstand der <i>äussersten</i> Knoten.",
       "formeln": [
         "y[x_i]=y_i,\\qquad y[x_i,\\dots,x_{i+k}]=\\frac{y[x_{i+1},\\dots,x_{i+k}]-y[x_i,\\dots,x_{i+k-1}]}{x_{i+k}-x_i}",
@@ -200,7 +230,7 @@
           "v": "nur Differenzen bilden, erst am Schluss durch $k!\\,h^k$ teilen (Bem. 2.2.6); $\\Delta^k$ ist ein Index, keine Potenz"
         }
       ],
-      "code": "import numpy as np\n\ndef dividierte_differenzen(x, y):\n    a = np.array(y, dtype=float)\n    n = len(a)\n    for k in range(1, n):                              # k-te Differenzen\n        a[k:] = (a[k:] - a[k-1:-1]) / (x[k:] - x[:n-k])\n    return a                                           # Newton-Koeffizienten\n\ndef dividierte_differenzen_schleife(x, y):             # dasselbe, Eintrag fuer Eintrag\n    a = np.array(y, dtype=float)\n    for k in range(1, len(a)):\n        for i in range(len(a) - 1, k - 1, -1):         # von hinten!\n            a[i] = (a[i] - a[i-1]) / (x[i] - x[i-k])\n    return a",
+      "text": "<p><b>Beispiel</b> ($p=1+2x-3x^2+4x^3$, Knoten $0,\\frac13,\\frac23,1$):</p>\n<table><tr><th>$x_i$</th><th>$y_i$</th><th>1.</th><th>2.</th><th>3.</th></tr>\n<tr><td>$0$</td><td>$1$</td><td>$\\frac{13}{9}$</td><td>$1$</td><td>$4$</td></tr>\n<tr><td>$\\frac13$</td><td>$\\frac{40}{27}$</td><td>$\\frac{19}{9}$</td><td>$5$</td><td></td></tr>\n<tr><td>$\\frac23$</td><td>$\\frac{59}{27}$</td><td>$\\frac{49}{9}$</td><td></td><td></td></tr>\n<tr><td>$1$</td><td>$4$</td><td></td><td></td><td></td></tr></table>\n<p>Newton-Koeffizienten = oberste Zeile: $1,\\ \\frac{13}{9},\\ 1,\\ 4$.</p>",
       "fallen": [
         "Durch $x_{i+1}-x_i$ statt $x_{i+k}-x_i$ teilen.",
         "Funktionswerte statt der obersten Zeile als Koeffizienten nehmen."
@@ -210,8 +240,7 @@
           "f": "Wie lauten die Newton-Koeffizienten für $y=(1,3,2)$ an $x=(0,1,2)$?",
           "a": "$1$; $\\frac{3-1}{1}=2$; $\\frac{(2-3)-2}{2}=-\\frac32$. Also $1,\\,2,\\,-\\frac32$."
         }
-      ],
-      "text": "<p><b>Beispiel</b> ($p=1+2x-3x^2+4x^3$, Knoten $0,\\frac13,\\frac23,1$):</p>\n<table><tr><th>$x_i$</th><th>$y_i$</th><th>1.</th><th>2.</th><th>3.</th></tr>\n<tr><td>$0$</td><td>$1$</td><td>$\\frac{13}{9}$</td><td>$1$</td><td>$4$</td></tr>\n<tr><td>$\\frac13$</td><td>$\\frac{40}{27}$</td><td>$\\frac{19}{9}$</td><td>$5$</td><td></td></tr>\n<tr><td>$\\frac23$</td><td>$\\frac{59}{27}$</td><td>$\\frac{49}{9}$</td><td></td><td></td></tr>\n<tr><td>$1$</td><td>$4$</td><td></td><td></td><td></td></tr></table>\n<p>Newton-Koeffizienten = oberste Zeile: $1,\\ \\frac{13}{9},\\ 1,\\ 4$.</p>"
+      ]
     },
     {
       "id": "w3-k5",
@@ -221,8 +250,9 @@
         "seite": 49,
         "nummer": "Thm. 2.2.12"
       },
-      "idee": "<p>Wie weit liegt das Polynom <i>zwischen</i> den Punkten daneben? Die Formel trennt zwei Ursachen. Wie wild ist die Funktion selbst? Das steckt in der Ableitung. Und wie gut liegen die Punkte? Das steckt im Produkt $\\prod(x-x_i)$, dem <b>Knotenpolynom</b>.</p>",
-      "schritte": [
+      "problem": "<p>Zwischen den Knoten kennt man $f$ nicht. Wie weit kann das Polynom dort danebenliegen?</p>",
+      "idee": "<p>Die Formel trennt zwei Ursachen. Wie wild ist die Funktion selbst? Das steckt in der Ableitung. Und wie gut liegen die Punkte? Das steckt im Produkt $\\prod(x-x_i)$, dem <b>Knotenpolynom</b>.</p>",
+      "konzept": [
         {
           "t": "Am Fall $n=1$",
           "h": "Zwei Punkte, eine Gerade: $f(x)-p(x)=\\frac{f''(\\xi)}2(x-x_0)(x-x_1)$. Ist $f$ selbst gerade, ist $f''=0$ und der Fehler null. Logisch."
@@ -236,6 +266,10 @@
           "h": "Die Funktion ist gegeben, die Ableitung also auch. Wählen kann man nur die Knoten. Das führt direkt zu Woche 4."
         }
       ],
+      "experiment": {
+        "h": "<p>Wahrer Fehler und Schranke für die Gerade durch $\\sin$ bei $0$ und $0.1$.</p>",
+        "code": "import numpy as np\nx = np.array([0, 0.1]); t = np.linspace(0, 0.1, 1001)\np = np.interp(t, x, np.sin(x))\nfehler = np.max(np.abs(np.sin(t) - p))\nschranke = 0.1/2 * np.max(np.abs((t - x[0]) * (t - x[1])))   # max|f''|/2 * max|w(t)|\nprint(fehler, schranke)"
+      },
       "kern": "Der Fehler ist das Knotenpolynom mal eine Ableitung. Er hängt also von der Glattheit von $f$ <i>und</i> von der Lage der Knoten ab.",
       "formeln": [
         "f(x)-p(x)=\\frac{f^{(n+1)}(\\xi)}{(n+1)!}\\prod_{i=0}^n(x-x_i)",
@@ -256,6 +290,7 @@
         "seite": 50,
         "nummer": "Def. 2.3.1"
       },
+      "problem": "<p>Ein Polynom durch gegebene Punkte direkt hinschreiben, ohne ein Gleichungssystem zu lösen.</p>",
       "idee": "<p>Für jeden Punkt baut man einen eigenen <b>Schalter</b>: ein Polynom, das an diesem Punkt $1$ ist und an allen anderen $0$. Dann multipliziert man jeden Schalter mit dem gewünschten $y$-Wert und addiert alles. Fertig, ohne Gleichungssystem.</p>",
       "grafik": {
         "id": "interpolation",
@@ -265,7 +300,18 @@
           "b": 2
         }
       },
-      "schritte": [
+      "konzept": [
+        {
+          "t": "Warum $p$ durch alle Punkte geht",
+          "h": "An der Stelle $x_j$ sind alle $\\ell_i$ null ausser $\\ell_j=1$. Also ist $p(x_j)=y_j\\cdot1=y_j$."
+        }
+      ],
+      "algorithmus": [
+        "Für jeden Knoten $i$: $\\ell_i(x)=\\prod_{j\\ne i}\\dfrac{x-x_j}{x_i-x_j}$.",
+        "$p(x)=\\sum_iy_i\\,\\ell_i(x)$.",
+        "Kosten $\\mathcal{O}(n^2)$ pro Stelle. Zum Rechnen nimmt man die baryzentrische Form."
+      ],
+      "beispiel": [
         {
           "t": "Einen Schalter bauen",
           "h": "Knoten $0,1,2$. $\\ell_0$ soll bei $1$ und $2$ null sein, also $(x-1)(x-2)$."
@@ -279,6 +325,8 @@
           "h": "$p(x)=y_0\\ell_0(x)+y_1\\ell_1(x)+y_2\\ell_2(x)$. Bei $x=1$ überlebt nur der mittlere Term, und es kommt genau $y_1$ heraus."
         }
       ],
+      "code": "import numpy as np\ndef lagrange_auswerten(x, y, t):\n    p = np.zeros_like(t, dtype=float)\n    for i in range(len(x)):\n        l = np.ones_like(t, dtype=float)\n        for j in range(len(x)):\n            if j != i:\n                l *= (t - x[j]) / (x[i] - x[j])\n        p += y[i] * l\n    return p",
+      "bibliothek": "import sympy\nx = sympy.symbols('x')\np = sympy.interpolate([(0, 1), (1, 3), (2, 2)], x)   # exakt: -3*x**2/2 + 7*x/2 + 1\nkoeff = sympy.Poly(p, x).all_coeffs()                # absteigend",
       "kern": "$\\ell_i$ ist $1$ in $x_i$ und $0$ in allen anderen Knoten. Dann ist $p=\\sum y_i\\ell_i$, die Koeffizienten sind direkt die Daten.",
       "formeln": [
         "\\ell_i(x)=\\prod_{j\\ne i}\\frac{x-x_j}{x_i-x_j},\\qquad \\sum_{i=0}^n\\ell_i(x)=1"
@@ -289,7 +337,6 @@
           "v": "$\\sum_i\\ell_i\\equiv1$ (interpoliert die Konstante 1)"
         }
       ],
-      "bibliothek": "import sympy\nx = sympy.symbols('x')\np = sympy.interpolate([(0, 1), (1, 3), (2, 2)], x)   # exakt: -3*x**2/2 + 7*x/2 + 1\nkoeff = sympy.Poly(p, x).all_coeffs()                # absteigend",
       "abfrage": [
         {
           "f": "Berechne $\\ell_0(3)$ für die Knoten $1,2,4,7$.",
@@ -305,8 +352,21 @@
         "seite": 52,
         "nummer": "(2.3.3)"
       },
-      "idee": "<p>Lagrange ist schön zum Denken, aber teuer zum Rechnen: für jede neue Stelle $x$ alle Produkte von vorn. Die baryzentrische Form schiebt alles, was nicht von $x$ abhängt, in feste Gewichte $\\lambda_k$. Übrig bleibt ein <b>gewichteter Mittelwert der Daten</b>: wer nahe bei $x$ liegt, zählt durch $\\frac1{x-x_k}$ viel mehr.</p>",
-      "schritte": [
+      "problem": "<p>Lagrange kostet für jede neue Stelle $\\mathcal{O}(n^2)$. Bei tausend Auswertungsstellen und hundert Knoten wird das teuer.</p>",
+      "idee": "<p>Die baryzentrische Form schiebt alles, was nicht von $x$ abhängt, in feste Gewichte $\\lambda_k$. Übrig bleibt ein <b>gewichteter Mittelwert der Daten</b>: wer nahe bei $x$ liegt, zählt durch $\\frac1{x-x_k}$ viel mehr.</p>",
+      "konzept": [
+        {
+          "t": "Warum der Nenner da ist",
+          "h": "Für lauter Einsen als Daten muss das Polynom $1$ herauskommen. Der Nenner ist genau das, was der Zähler bei $y_k=1$ liefert. Darum kürzen sich auch gemeinsame Faktoren aller $\\lambda_k$."
+        }
+      ],
+      "algorithmus": [
+        "Einmal: $\\lambda_k=1/\\prod_{j\\ne k}(x_k-x_j)$, Kosten $\\mathcal{O}(n^2)$.",
+        "Pro Stelle $t$: $w_k=\\lambda_k/(t-x_k)$.",
+        "$p(t)=\\dfrac{\\sum w_ky_k}{\\sum w_k}$, Kosten $\\mathcal{O}(n)$.",
+        "Fällt $t$ genau auf einen Knoten: $p(t)=y_k$ direkt."
+      ],
+      "beispiel": [
         {
           "t": "Gewichte für die Knoten $0,1,2$",
           "h": "$\\lambda_0=\\frac1{(0-1)(0-2)}=\\frac12$, $\\lambda_1=\\frac1{(1-0)(1-2)}=-1$, $\\lambda_2=\\frac1{(2-0)(2-1)}=\\frac12$."
@@ -318,12 +378,10 @@
         {
           "t": "Probe",
           "h": "Mit Newton: $1+2\\cdot3-\\frac32\\cdot3\\cdot2=-2$. Stimmt."
-        },
-        {
-          "t": "Warum der Nenner da ist",
-          "h": "Für lauter Einsen als Daten muss das Polynom $1$ herauskommen. Der Nenner ist genau das, was der Zähler bei $y_k=1$ liefert. Darum kürzen sich auch gemeinsame Faktoren aller $\\lambda_k$."
         }
       ],
+      "code": "import numpy as np\n\ndef barycentric_weights(x):\n    n = len(x)\n    lam = np.ones(n)\n    for k in range(n):\n        lam[k] = 1 / np.prod(x[k] - np.delete(x, k))\n    return lam\n\ndef interp_barycentric(x, y, lam, xx):\n    diff = xx[:, None] - x[None, :]          # (N, n+1)\n    with np.errstate(divide='ignore', invalid='ignore'):\n        w = lam / diff\n        p = (w @ y) / w.sum(axis=1)\n    hit = np.isclose(diff, 0)                # Auswertung genau im Knoten\n    p[hit.any(axis=1)] = y[hit.argmax(axis=1)][hit.any(axis=1)]\n    return p",
+      "bibliothek": "from scipy.interpolate import BarycentricInterpolator\np = BarycentricInterpolator(x, y)\nyy = p(xx)                     # behandelt die Knoten selber richtig\np.add_xi(x_neu, y_neu)         # Punkte dazu, ohne von vorne zu rechnen",
       "kern": "Lagrange umgeschrieben: Gewichte $\\lambda_k$ einmal in $\\mathcal{O}(n^2)$ vorberechnen, danach jede Auswertung in $\\mathcal{O}(n)$. Numerisch stabil. Gemeinsame Faktoren in $\\lambda_k$ kürzen sich weg.",
       "formeln": [
         "\\lambda_k=\\frac{1}{\\prod_{j\\ne k}(x_k-x_j)},\\qquad p(x)=\\frac{\\sum_k\\frac{\\lambda_k}{x-x_k}y_k}{\\sum_k\\frac{\\lambda_k}{x-x_k}}",
@@ -339,8 +397,6 @@
           "v": "Differentialgleichung nur in den Knoten verlangen: wird zu einem Gleichungssystem für $y_i=u(x_i)$ (Spektralmethode)"
         }
       ],
-      "code": "import numpy as np\n\ndef barycentric_weights(x):\n    n = len(x)\n    lam = np.ones(n)\n    for k in range(n):\n        lam[k] = 1 / np.prod(x[k] - np.delete(x, k))\n    return lam\n\ndef interp_barycentric(x, y, lam, xx):\n    diff = xx[:, None] - x[None, :]          # (N, n+1)\n    with np.errstate(divide='ignore', invalid='ignore'):\n        w = lam / diff\n        p = (w @ y) / w.sum(axis=1)\n    hit = np.isclose(diff, 0)                # Auswertung genau im Knoten\n    p[hit.any(axis=1)] = y[hit.argmax(axis=1)][hit.any(axis=1)]\n    return p",
-      "bibliothek": "from scipy.interpolate import BarycentricInterpolator\np = BarycentricInterpolator(x, y)\nyy = p(xx)                     # behandelt die Knoten selber richtig\np.add_xi(x_neu, y_neu)         # Punkte dazu, ohne von vorne zu rechnen",
       "fallen": [
         "Im Knoten selbst teilt man durch $0$: diesen Fall separat behandeln.",
         "$\\prod_j(x_k-x_j)$ inklusive $j=k$ ergibt $0$."
@@ -364,8 +420,9 @@
         "seite": 53,
         "nummer": "Def. 2.3.5"
       },
-      "idee": "<p>Deine Daten sind nie exakt. Die Lebesgue-Konstante $\\Lambda$ ist der <b>Verstärkungsfaktor</b>: wackeln die Daten um $0.01$, kann die Kurve irgendwo um bis zu $\\Lambda\\cdot0.01$ wackeln. Sie hängt nur davon ab, wo die Knoten liegen, nicht von den Daten.</p>",
-      "schritte": [
+      "problem": "<p>Messdaten haben Fehler. Wie stark kann ein kleiner Fehler in den $y_i$ das ganze Polynom verändern?</p>",
+      "idee": "<p>Die Lebesgue-Konstante $\\Lambda$ ist der <b>Verstärkungsfaktor</b>: wackeln die Daten um $0.01$, kann die Kurve irgendwo um bis zu $\\Lambda\\cdot0.01$ wackeln. Sie hängt nur davon ab, wo die Knoten liegen, nicht von den Daten.</p>",
+      "konzept": [
         {
           "t": "Woher die Formel kommt",
           "h": "Ändert sich $y_i$ um $\\delta_i$, ändert sich $p(x)$ um $\\sum_i\\delta_i\\ell_i(x)$. Im schlimmsten Fall ziehen alle in dieselbe Richtung: höchstens $\\max|\\delta_i|\\cdot\\sum_i|\\ell_i(x)|$."
@@ -375,6 +432,10 @@
           "h": "Gleichmässige Knoten, $n=20$: $\\Lambda\\approx10^4$. Chebyshev-Knoten, $n=20$: $\\Lambda\\approx3$. Der Unterschied liegt nur an der Lage der Punkte."
         }
       ],
+      "experiment": {
+        "h": "<p>$\\Lambda$ für $n=20$, gleichmässig gegen Chebyshev.</p>",
+        "code": "import numpy as np\nfrom scipy.interpolate import BarycentricInterpolator\nt = np.linspace(-1, 1, 2001); n = 20\nfor x in (np.linspace(-1, 1, n + 1), np.cos((2*np.arange(n + 1) + 1)*np.pi/(2*n + 2))):\n    L = sum(np.abs(BarycentricInterpolator(x, np.eye(n + 1)[i])(t)) for i in range(n + 1))\n    print(L.max())"
+      },
       "kern": "$\\Lambda_n=\\max_x\\sum_i|\\ell_i(x)|$ misst, wie stark Datenfehler verstärkt werden. Sie hängt nur von den Knoten ab.",
       "formeln": [
         "\\|p-\\tilde p\\|_\\infty\\le\\Lambda_n\\max_i|y_i-\\tilde y_i|,\\qquad \\|f-p\\|_\\infty\\le(1+\\Lambda_n)\\min_{q\\in\\mathcal{P}_n}\\|f-q\\|_\\infty"
@@ -404,11 +465,22 @@
         "seite": 54,
         "nummer": "Bsp. 2.3.11"
       },
-      "idee": "<p>Mehr Punkte, besseres Ergebnis? Bei gleichmässigen Abständen gilt das <b>nicht</b>. Das Polynom geht zwar durch immer mehr Punkte, schlägt aber zwischen den äussersten immer wilder aus.</p>",
+      "problem": "<p>Mehr Punkte sollten das Polynom genauer machen. Für $\\frac1{1+25x^2}$ mit gleichmässigen Knoten wird es aber mit jedem Grad schlechter, am Rand schlägt es immer wilder aus.</p>",
+      "idee": "<p>Das Problem sind nicht die vielen Punkte, sondern wo sie liegen. Bei gleichmässigen Knoten ist das Knotenpolynom $\\prod(x-x_i)$ am Rand riesig. Legt man die Punkte am Rand dichter (Chebyshev, Woche 4), verschwindet der Effekt.</p>",
       "grafik": {
         "id": "runge",
         "frage": "<p>Erhöh den Grad von $8$ auf $20$ mit gleichmässigen Knoten. Wo wird es schlimm? Schalte dann auf Chebyshev um.</p>",
         "schau": "<p>Schlimm wird es nur am Rand. Das rechte Bild zeigt warum: das Knotenpolynom ist dort bei gleichmässigen Knoten viel grösser als in der Mitte. Chebyshev-Knoten liegen am Rand dichter und machen alle Ausschläge gleich hoch. Bei $\\sin(5x)$ und $e^x$ geht es auch mit gleichmässigen Knoten gut, weil ihre Ableitungen harmlos sind.</p>"
+      },
+      "konzept": [
+        {
+          "t": "Woher der Fehler kommt",
+          "h": "Fehlerformel: $f(x)-p(x)=\\frac{f^{(n+1)}(\\xi)}{(n+1)!}\\prod(x-x_i)$. Für Runges Funktion wachsen die Ableitungen etwa wie $(n+1)!\\cdot5^{n+1}$, und das Produkt ist am Rand viel grösser als in der Mitte. Zusammen wächst der Fehler am Rand mit $n$."
+        }
+      ],
+      "experiment": {
+        "h": "<p>Maximaler Fehler für wachsendes $n$.</p>",
+        "code": "import numpy as np\nfrom scipy.interpolate import BarycentricInterpolator\nf = lambda x: 1/(1 + 25*x**2); t = np.linspace(-1, 1, 2001)\nfor n in (5, 10, 20):\n    x = np.linspace(-1, 1, n + 1)\n    print(n, np.max(np.abs(f(t) - BarycentricInterpolator(x, f(x))(t))))"
       },
       "kern": "$f(x)=\\frac{1}{1+25x^2}$ auf $[-1,1]$ mit äquidistanten Knoten: für wachsendes $n$ oszilliert $p$ an den Rändern immer stärker, der Fehler divergiert, obwohl $f$ glatt ist. Abhilfe: Chebyshev-Knoten oder stückweise Interpolation.",
       "abfrage": [

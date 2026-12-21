@@ -33,9 +33,21 @@
         "seite": 384,
         "nummer": "Def. 9.2.2"
       },
+      "problem": "<p>Physikalische Gesetze sagen nur, wie schnell sich etwas ändert ($\\dot y=f(t,y)$), nicht, wo es zu einer bestimmten Zeit ist. Gesucht ist der ganze Verlauf ab einem bekannten Startzustand.</p>",
       "idee": "<p>Du sitzt in einem Boot auf einem Fluss. An jedem Ort weisst du, in welche Richtung und wie schnell die Strömung dich treibt. Wo bist du in einer Stunde? Die Strömung ist die Differentialgleichung, dein Startplatz der Anfangswert.</p><p>Physikalische Gesetze enthalten oft die <b>zweite</b> Ableitung (Beschleunigung). Verfahren verstehen aber nur die erste. Der Ausweg: Ort und Geschwindigkeit als zwei getrennte Grössen führen.</p>",
-      "schritteTitel": "Aus zweiter Ordnung wird erste",
-      "schritte": [
+      "konzept": [
+        {
+          "t": "Regel",
+          "h": "Ordnung $m$ gibt $m$ Komponenten: $y,\\dot y,\\ddot y,\\dots$ bis zur $(m-1)$-ten Ableitung. Alle ausser der letzten Gleichung sind «die Ableitung hiervon ist die nächste Komponente»."
+        }
+      ],
+      "algorithmus": [
+        "Für jede Ableitung bis zur $(m-1)$-ten eine Komponente: $z=(y,\\dot y,\\dots)$.",
+        "$\\dot z_i=z_{i+1}$ für alle ausser der letzten.",
+        "Letzte Komponente: die Gleichung nach der höchsten Ableitung aufgelöst.",
+        "Im Code: <code>def f(t, z): return np.array([...])</code>, Startwert mit allen Komponenten."
+      ],
+      "beispiel": [
         {
           "t": "Gleichung",
           "h": "$\\ddot y=-y-0.1\\dot y$ (Feder mit Reibung)."
@@ -51,12 +63,9 @@
         {
           "t": "Als Vektor",
           "h": "$z=(y,v)$, $\\dot z=(v,\\ -y-0.1v)$. Im Code: eine Funktion, die aus zwei Zahlen zwei Zahlen macht. Auch der Startwert hat jetzt zwei Zahlen."
-        },
-        {
-          "t": "Regel",
-          "h": "Ordnung $m$ gibt $m$ Komponenten: $y,\\dot y,\\ddot y,\\dots$ bis zur $(m-1)$-ten Ableitung. Alle ausser der letzten Gleichung sind «die Ableitung hiervon ist die nächste Komponente»."
         }
       ],
+      "code": "import numpy as np\n\ndef f(t, z):                     # Pendel als System 1. Ordnung\n    alpha, p = z\n    return np.array([p, -g/l*np.sin(alpha)])",
       "kern": "Gesucht ist $y:[t_0,T]\\to\\mathbb{R}^d$ mit $\\dot y=f(t,y)$ und $y(t_0)=y_0$. Autonom heisst $f$ hängt nicht von $t$ ab. Jede ODE höherer Ordnung wird durch neue Variablen ein System erster Ordnung.",
       "formeln": [
         "\\ddot y=g(y,\\dot y)\\quad\\Longrightarrow\\quad \\begin{bmatrix}y\\\\v\\end{bmatrix}^{\\cdot}=\\begin{bmatrix}v\\\\g(y,v)\\end{bmatrix}"
@@ -71,7 +80,6 @@
           "v": "$t$ als zusätzliche Komponente mit $\\dot t=1$"
         }
       ],
-      "code": "import numpy as np\n\ndef f(t, z):                     # Pendel als System 1. Ordnung\n    alpha, p = z\n    return np.array([p, -g/l*np.sin(alpha)])",
       "abfrage": [
         {
           "f": "Wie viele Komponenten hat das System erster Ordnung zu $y'''=y\\,y'$?",
@@ -91,7 +99,12 @@
         "seite": 386,
         "nummer": "Def. 9.2.9"
       },
+      "problem": "<p>Was ist ein Lösungsverfahren für eine Differentialgleichung, abstrakt gesehen, und warum darf man es Schritt für Schritt anwenden?</p>",
       "idee": "<p>Der Evolutionsoperator ist eine Zeitmaschine: Zustand jetzt hinein, Zustand später heraus. Eine Stunde vor und dann nochmals eine Stunde ist dasselbe wie zwei Stunden. Numerische Verfahren bauen eine ungenaue Zeitmaschine für kurze Sprünge und benutzen sie oft hintereinander.</p>",
+      "experiment": {
+        "h": "<p>Zweimal $0.5$ vorwärts ist dasselbe wie einmal $1$: die exakte Lösung erfüllt das, ein Verfahren nur ungefähr.</p>",
+        "code": "import numpy as np\nfrom scipy.integrate import solve_ivp\nf = lambda t, y: -y + np.sin(t)\nPhi = lambda t0, t1, y: solve_ivp(f, (t0, t1), [y], rtol=1e-12, atol=1e-12).y[0, -1]\nprint(Phi(0.5, 1, Phi(0, 0.5, 1.0)), Phi(0, 1, 1.0))"
+      },
       "kern": "$\\Phi^{s,t}$ bildet den Zustand zur Zeit $s$ auf den Zustand zur Zeit $t$ ab. Ein numerisches Verfahren ist eine Näherung $\\Psi^{t,t+h}$ davon (diskreter Evolutionsoperator). Für autonome ODEs hängt $\\Phi$ nur von $t-s$ ab.",
       "formeln": [
         "\\Phi^{t,t}=\\mathrm{Id},\\qquad \\Phi^{s,r}=\\Phi^{t,r}\\circ\\Phi^{s,t},\\qquad y_{k+1}=\\Psi^{t_k,t_{k+1}}y_k"
@@ -111,6 +124,7 @@
         "seite": 388,
         "nummer": "Bsp. 9.2.15"
       },
+      "problem": "<p>Bevor man rechnet: wie sieht die Lösung grundsätzlich aus? Ohne das merkt man nicht, wenn der Computer Unsinn liefert, etwa hinter einer Explosion weiterrechnet.</p>",
       "idee": "<p>Zwei Arten von Wachstum. <b>Logistisch:</b> Hefe im Teig vermehrt sich, bis der Zucker knapp wird, dann pendelt es sich ein. <b>Explosion:</b> je mehr da ist, desto überproportional schneller wächst es, und nach endlicher Zeit ist alles unendlich. Danach gibt es keine Lösung mehr, auch wenn der Computer brav weiterrechnet.</p>",
       "grafik": {
         "id": "ode",
@@ -121,7 +135,7 @@
           "N": 10
         }
       },
-      "schritte": [
+      "konzept": [
         {
           "t": "Fixpunkte finden",
           "h": "$\\dot y=(\\alpha-\\beta y)y=0$ bei $y=0$ und $y=\\frac\\alpha\\beta$. Wer dort startet, bleibt dort."
@@ -131,6 +145,16 @@
           "h": "Vorzeichen von $\\dot y$ daneben prüfen. Knapp über $0$ ist $\\dot y&gt;0$: man läuft weg, abstossend. Knapp unter $\\frac\\alpha\\beta$ ist $\\dot y&gt;0$, knapp darüber $\\dot y&lt;0$: man läuft hin, anziehend."
         }
       ],
+      "algorithmus": [
+        "Fixpunkte: $f(y)=0$ lösen.",
+        "Für jeden Fixpunkt das Vorzeichen von $f$ links und rechts prüfen (oder $f'$): anziehend oder abstossend.",
+        "Wachstum schneller als linear (etwa $y^2$): kann in endlicher Zeit explodieren, $t^*$ aus der exakten Lösung."
+      ],
+      "bibliothek": "import sympy\nt = sympy.symbols('t')\ny = sympy.Function('y')\nsol = sympy.dsolve(y(t).diff(t) - 5*(1 - y(t))*y(t), y(t), ics={y(0): sympy.Rational(1, 10)})\nexakt = sympy.lambdify(t, sol.rhs)     # zum Vergleich mit der Numerik",
+      "experiment": {
+        "h": "<p>$\\dot y=y^2$ mit $y_0=1$ explodiert bei $t^*=1$. Der Löser merkt es und bricht ab.</p>",
+        "code": "import numpy as np\nfrom scipy.integrate import solve_ivp\nsol = solve_ivp(lambda t, y: y**2, (0, 2), [1.0], rtol=1e-8)\nprint(sol.status, sol.t[-1])        # bricht kurz vor t* = 1/y0 = 1 ab"
+      },
       "kern": "Lösungen existieren nicht immer für alle Zeiten: $\\dot y=y^2$ explodiert bei $t=1/y_0$. Die logistische Gleichung hat einen abstossenden Fixpunkt $0$ und einen anziehenden $\\alpha/\\beta$.",
       "formeln": [
         "\\dot y=y^2:\\quad y(t)=\\frac{y_0}{1-y_0t}",
@@ -142,7 +166,6 @@
           "v": "$y^*$ mit $f(t,y^*)=0$ für alle $t$"
         }
       ],
-      "bibliothek": "import sympy\nt = sympy.symbols('t')\ny = sympy.Function('y')\nsol = sympy.dsolve(y(t).diff(t) - 5*(1 - y(t))*y(t), y(t), ics={y(0): sympy.Rational(1, 10)})\nexakt = sympy.lambdify(t, sol.rhs)     # zum Vergleich mit der Numerik",
       "fallen": [
         "Mit fester Schrittweite über die Explosionszeit hinaus rechnen: das Verfahren liefert endliche, sinnlose Werte."
       ],
@@ -165,6 +188,7 @@
         "seite": 390,
         "nummer": "Abschnitt 9.3.1"
       },
+      "problem": "<p>Für die meisten Differentialgleichungen gibt es keine Formel für die Lösung. Man kennt nur den Startwert und an jeder Stelle die Steigung.</p>",
       "idee": "<p>Die einfachste Idee überhaupt: schau, wie schnell es sich <i>jetzt</i> ändert, und tu so, als bliebe das für die Zeit $h$ so. Neuer Wert = alter Wert + Zeit mal Geschwindigkeit. Das ist das explizite Euler-Verfahren.</p><p>Das implizite nimmt stattdessen die Steigung am <i>Ende</i> des Schritts. Die kennt man noch nicht, also muss man eine Gleichung lösen. Dafür ist es viel gutmütiger.</p>",
       "grafik": {
         "id": "ode",
@@ -175,15 +199,7 @@
           "N": 6
         }
       },
-      "schritte": [
-        {
-          "t": "Drei Schritte explizit, $\\dot y=-2y$, $y_0=1$, $h=0.1$",
-          "h": "$1\\to1-0.2=0.8\\to0.8-0.16=0.64\\to0.512$. Exakt wäre $e^{-0.6}=0.549$."
-        },
-        {
-          "t": "Ein Schritt implizit",
-          "h": "$y_1=1+0.1\\cdot(-2y_1)$. Nach $y_1$ auflösen: $1.2\\,y_1=1$, also $0.833$. Exakt: $0.819$."
-        },
+      "konzept": [
         {
           "t": "Warum der Fehler $\\sim h$ ist",
           "h": "Pro Schritt vergisst man den Taylor-Term $\\frac{h^2}2\\ddot y$. Bis zur Zeit $T$ braucht man $\\frac Th$ Schritte. Zusammen $\\sim h$."
@@ -193,6 +209,23 @@
           "h": "Explizit wird pro Schritt mit $1+h\\lambda$ multipliziert. Bei $\\lambda=-1000$ muss $h&lt;0.002$ sein, nur damit nichts explodiert, auch wenn die Lösung längst ruhig ist. Implizit ist der Faktor $\\frac1{1-h\\lambda}$, immer zwischen $0$ und $1$. Dann lohnt sich der Mehraufwand."
         }
       ],
+      "algorithmus": [
+        "$t_k=t_0+kh$.",
+        "Explizit: $y_{k+1}=y_k+hf(t_k,y_k)$.",
+        "Implizit: $y_{k+1}=y_k+hf(t_{k+1},y_{k+1})$ nach $y_{k+1}$ auflösen (linear: Gleichungssystem, sonst Newton)."
+      ],
+      "beispiel": [
+        {
+          "t": "Drei Schritte explizit, $\\dot y=-2y$, $y_0=1$, $h=0.1$",
+          "h": "$1\\to1-0.2=0.8\\to0.8-0.16=0.64\\to0.512$. Exakt wäre $e^{-0.6}=0.549$."
+        },
+        {
+          "t": "Ein Schritt implizit",
+          "h": "$y_1=1+0.1\\cdot(-2y_1)$. Nach $y_1$ auflösen: $1.2\\,y_1=1$, also $0.833$. Exakt: $0.819$."
+        }
+      ],
+      "code": "import numpy as np\n\ndef euler(f, y0, T, N):\n    h = T / N; y = np.zeros((N + 1, len(y0))); y[0] = y0\n    for k in range(N):\n        y[k+1] = y[k] + h * f(k*h, y[k])\n    return y",
+      "bibliothek": "from scipy.optimize import root\n# ein Schritt implizites Euler\ny_neu = root(lambda z: z - y - h*f(t + h, z), y).x",
       "kern": "Explizit: Tangente am Anfang des Schritts. Implizit: Steigung am Ende, dafür ist pro Schritt eine (nicht)lineare Gleichung zu lösen. Beide: lokaler Fehler $\\mathcal{O}(h^2)$, global $\\mathcal{O}(h)$.",
       "formeln": [
         "\\text{eE: }y_{k+1}=y_k+hf(t_k,y_k)\\qquad \\text{iE: }y_{k+1}=y_k+hf(t_{k+1},y_{k+1})"
@@ -207,8 +240,6 @@
           "v": "eE wächst, iE fällt"
         }
       ],
-      "code": "import numpy as np\n\ndef euler(f, y0, T, N):\n    h = T / N; y = np.zeros((N + 1, len(y0))); y[0] = y0\n    for k in range(N):\n        y[k+1] = y[k] + h * f(k*h, y[k])\n    return y",
-      "bibliothek": "from scipy.optimize import root\n# ein Schritt implizites Euler\ny_neu = root(lambda z: z - y - h*f(t + h, z), y).x",
       "fallen": [
         "Zeit vergessen: $f(t_k,y_k)$, nicht $f(y_k)$ bei nicht autonomen ODEs."
       ],
@@ -231,8 +262,20 @@
         "seite": 391,
         "nummer": "Abschnitt 9.3.1"
       },
+      "problem": "<p>Euler hat nur Ordnung $1$: für zehnmal kleineren Fehler braucht man zehnmal mehr Schritte.</p>",
       "idee": "<p>Euler nimmt an, dass sich die Geschwindigkeit während des Schritts nicht ändert. Besser ist die Geschwindigkeit in der <b>Mitte</b> oder der Durchschnitt aus Anfang und Ende. Dafür muss man kurz vorausschauen: ein Probeschritt mit Euler, dort die Steigung messen, zurück und richtig gehen.</p>",
-      "schritte": [
+      "konzept": [
+        {
+          "t": "Dieselben Bilder wie bei der Quadratur",
+          "h": "Euler ist das Rechteck mit der linken Höhe, dann Mittelpunkt, dann Trapez. Die Ordnungen $1,2,2$ kennst du aus Woche 7."
+        }
+      ],
+      "algorithmus": [
+        "$k_1=f(t,y)$.",
+        "Mittelpunkt: Probeschritt zur Mitte, $k_2=f(t+\\frac h2,\\ y+\\frac h2k_1)$, dann $y_{\\text{neu}}=y+hk_2$.",
+        "Trapez (Heun): $k_2=f(t+h,\\ y+hk_1)$, dann $y_{\\text{neu}}=y+\\frac h2(k_1+k_2)$."
+      ],
+      "beispiel": [
         {
           "t": "Explizite Mittelpunktsregel für $\\dot y=-2y$, $y_0=1$, $h=0.1$",
           "h": "$k_1=-2$."
@@ -244,18 +287,14 @@
         {
           "t": "Richtiger Schritt",
           "h": "$y_1=1+0.1\\cdot(-1.8)=0.82$. Exakt $0.8187$. Euler lag bei $0.8$: fünfzehnmal weiter daneben."
-        },
-        {
-          "t": "Dieselben Bilder wie bei der Quadratur",
-          "h": "Euler ist das Rechteck mit der linken Höhe, dann Mittelpunkt, dann Trapez. Die Ordnungen $1,2,2$ kennst du aus Woche 7."
         }
       ],
+      "code": "def emp_schritt(f, t, y, h):              # explizite Mittelpunktsregel\n    k1 = f(t, y)\n    return y + h*f(t + h/2, y + h/2*k1)\n\ndef etr_schritt(f, t, y, h):              # explizite Trapezregel (Heun)\n    k1 = f(t, y)\n    k2 = f(t + h, y + h*k1)\n    return y + h/2*(k1 + k2)",
       "kern": "Steigung in der Intervallmitte (iM) oder Mittel der Endsteigungen (iT): implizit, lokal $\\mathcal{O}(h^3)$, global Ordnung $2$. Ersetzt man den unbekannten Endwert durch einen Euler-Schritt, erhält man die expliziten Varianten (auch Ordnung $2$).",
       "formeln": [
         "\\text{eMP: }k_1=f(t_0,y_0),\\ k_2=f\\big(t_0+\\tfrac h2,y_0+\\tfrac h2k_1\\big),\\ y_1=y_0+hk_2",
         "\\text{eTR: }k_1=f(t_0,y_0),\\ k_2=f(t_0+h,y_0+hk_1),\\ y_1=y_0+\\tfrac h2(k_1+k_2)"
       ],
-      "code": "def emp_schritt(f, t, y, h):              # explizite Mittelpunktsregel\n    k1 = f(t, y)\n    return y + h*f(t + h/2, y + h/2*k1)\n\ndef etr_schritt(f, t, y, h):              # explizite Trapezregel (Heun)\n    k1 = f(t, y)\n    k2 = f(t + h, y + h*k1)\n    return y + h/2*(k1 + k2)",
       "abfrage": [
         {
           "f": "Welche Ordnung hat die explizite Mittelpunktsregel?",
@@ -275,17 +314,26 @@
         "seite": 383,
         "nummer": "Aufschrieb S. 317–319, im Skript nur erwähnt"
       },
-      "idee": "<p>Ein Planet soll nach einer Million Umläufen immer noch auf seiner Bahn sein. Euler schiebt bei jedem Schritt ein bisschen Energie dazu oder nimmt etwas weg, und das summiert sich. Verlet macht auch Fehler, aber sie gleichen sich über einen Umlauf aus. Es ist nicht genauer, sondern <b>fairer</b>.</p>",
+      "problem": "<p>Für Planetenbahnen oder Moleküle muss man Millionen Schritte rechnen. Euler und selbst RK4 lassen die Energie langsam wegdriften: der Planet fällt in die Sonne oder fliegt davon.</p>",
+      "idee": "<p>Verlet macht auch Fehler, aber sie gleichen sich über einen Umlauf aus. Es ist nicht genauer, sondern <b>fairer</b>.</p>",
       "grafik": {
         "id": "verlet",
         "frage": "<p>Ein Pendel ohne Reibung muss in diesem Bild im Kreis laufen. Probier alle drei Verfahren mit derselben Schrittweite. Was macht die Energie rechts?</p>",
         "schau": "<p>Explizit nach aussen, implizit nach innen, Verlet bleibt auf der Bahn, selbst bei grossem $h$. Der Grund: Verlet ist zeitumkehrbar. Rückwärts gerechnet kommt man genau zum Start zurück, also kann keine Richtung bevorzugt werden.</p>"
       },
-      "schritte": [
+      "konzept": [
         {
           "t": "Woher die Formel kommt",
           "h": "Zweite Ableitung als Differenz: $\\frac{y_{k+1}-2y_k+y_{k-1}}{h^2}\\approx\\ddot y=f(y_k)$. Nach $y_{k+1}$ auflösen, fertig."
-        },
+        }
+      ],
+      "algorithmus": [
+        "$v=v+\\frac h2f(y)$ (halber Schritt Geschwindigkeit).",
+        "$y=y+hv$ (ganzer Schritt Ort).",
+        "$v=v+\\frac h2f(y)$ mit dem neuen Ort.",
+        "Die Kraft am neuen Ort für den nächsten Schritt wiederverwenden: eine Auswertung pro Schritt."
+      ],
+      "beispiel": [
         {
           "t": "Ein Schritt mit $\\ddot y=-y$, $y=1$, $v=0$, $h=0.1$",
           "h": "Halber Schritt $v$: $0-0.05=-0.05$. Ganzer Schritt $y$: $1-0.005=0.995$. Halber Schritt $v$ mit der <i>neuen</i> Kraft: $-0.05-0.05\\cdot0.995=-0.09975$."
@@ -295,6 +343,7 @@
           "h": "Exakt: $\\cos0.1=0.995004$, $-\\sin0.1=-0.099833$."
         }
       ],
+      "code": "for k in range(N):\n    v_half = v + 0.5*h*F(x)\n    x = x + h*v_half\n    v = v_half + 0.5*h*F(x)",
       "kern": "Für $\\ddot y=f(y)$: Parabel durch drei Punkte, also zentrale zweite Differenz. Explizit, eine $f$-Auswertung pro Schritt, Ordnung $2$. Strukturerhaltend: die Energie schwankt, driftet aber auch über sehr lange Zeiten nicht weg (anders als Euler).",
       "formeln": [
         "y_{k+1}=2y_k-y_{k-1}+h^2f(y_k)",
@@ -314,7 +363,6 @@
           "v": "$\\dot y=v$ und $\\dot v=f(y)$ sind einzeln exakt lösbar. Halber Schritt $v$, ganzer Schritt $y$, halber Schritt $v$ ergibt velocity-Verlet (Strang-Splitting). Im Plot am Schluss des Aufschriebs (S. 336) erreichen Splitting-Verfahren über lange Zeiten denselben Fehler viel schneller als RK45."
         }
       ],
-      "code": "for k in range(N):\n    v_half = v + 0.5*h*F(x)\n    x = x + h*v_half\n    v = v_half + 0.5*h*F(x)",
       "fallen": [
         "Im velocity-Verlet $F$ zweimal am selben $x$ auswerten statt einmal am alten und einmal am neuen."
       ],
@@ -337,14 +385,14 @@
         "seite": 393,
         "nummer": "Def. 9.4.2"
       },
+      "problem": "<p>Euler, Mittelpunkt, Trapez, RK4: jedes Verfahren hat eine eigene Formel. Ein Programm, das sie alle kann, braucht eine gemeinsame Beschreibung.</p>",
       "idee": "<p>Alle Verfahren bisher folgen demselben Muster: ein paarmal die Steigung messen, jedes Mal an einer etwas besseren Stelle, und dann einen gewichteten Mittelwert nehmen. Das <b>Butcher-Tableau</b> ist nur das Rezept dazu als Tabelle: wann wird gemessen, womit kommt man dorthin, und wie wird gemittelt.</p>",
       "grafik": {
         "id": "rkstufen",
         "frage": "<p>Verfolge die vier Messungen eines RK4-Schritts. Welche der vier Steigungen passt am besten?</p>",
         "schau": "<p>Die mittleren beiden sind die besten, darum zählen sie doppelt. Am Schluss liegt RK4 mit einem einzigen grossen Schritt fast auf der exakten Kurve, während Euler weit daneben wäre.</p>"
       },
-      "schritteTitel": "Ein Tableau lesen und ausführen",
-      "schritte": [
+      "konzept": [
         {
           "t": "Das Tableau",
           "h": "$\\begin{array}{c|cc}0&&\\\\1&1&\\\\\\hline&\\frac12&\\frac12\\end{array}$"
@@ -362,14 +410,21 @@
           "h": "$y_1=y+h(\\frac12k_1+\\frac12k_2)$."
         },
         {
-          "t": "Mit Zahlen: $\\dot y=y$, $y_0=1$, $h=1$",
-          "h": "$k_1=1$. $k_2=1+1=2$. $y_1=1+\\frac12(1+2)=2.5$. Exakt $e=2.718$, Euler gäbe $2$."
-        },
-        {
           "t": "Explizit oder implizit?",
           "h": "Kommt in der Formel für $k_i$ nur vor, was man schon kennt ($k_1,\\dots,k_{i-1}$), ist es explizit. Steht etwas auf oder über der Diagonalen von $A$, muss man ein Gleichungssystem lösen."
         }
       ],
+      "algorithmus": [
+        "Für $i=1,\\dots,s$: $k_i=f\\big(t+c_ih,\\ y+h\\sum_{j&lt;i}a_{ij}k_j\\big)$.",
+        "$y_{\\text{neu}}=y+h\\sum_ib_ik_i$."
+      ],
+      "beispiel": [
+        {
+          "t": "Mit Zahlen: $\\dot y=y$, $y_0=1$, $h=1$",
+          "h": "$k_1=1$. $k_2=1+1=2$. $y_1=1+\\frac12(1+2)=2.5$. Exakt $e=2.718$, Euler gäbe $2$."
+        }
+      ],
+      "code": "def rk_step(f, t, y, h, A, b, c):        # explizit\n    s = len(b); k = []\n    for i in range(s):\n        k.append(f(t + c[i]*h, y + h*sum(A[i][j]*k[j] for j in range(i))))\n    return y + h*sum(b[i]*k[i] for i in range(s))",
       "kern": "Quadratur auf $\\int_{t_0}^{t_1}f(\\tau,y(\\tau))d\\tau$, die unbekannten Zwischenwerte selbst wieder durch Quadratur nähern. $s$ Stufen $k_i$. $A$ strikt untere Dreiecksmatrix ⇒ explizit, sonst implizit.",
       "formeln": [
         "k_i=f\\Big(t_0+c_ih,\\ y_0+h\\sum_{j=1}^sa_{ij}k_j\\Big),\\qquad y_1=y_0+h\\sum_{i=1}^sb_ik_i",
@@ -385,7 +440,6 @@
           "v": "$c=(0,\\frac13,\\frac23,1)$, $b=(\\frac18,\\frac38,\\frac38,\\frac18)$, $a_{21}=\\frac13$, $a_{31}=-\\frac13$, $a_{32}=1$, $a_{41}=1$, $a_{42}=-1$, $a_{43}=1$; auch $4$ Stufen und Ordnung $4$"
         }
       ],
-      "code": "def rk_step(f, t, y, h, A, b, c):        # explizit\n    s = len(b); k = []\n    for i in range(s):\n        k.append(f(t + c[i]*h, y + h*sum(A[i][j]*k[j] for j in range(i))))\n    return y + h*sum(b[i]*k[i] for i in range(s))",
       "fallen": [
         "Im expliziten Fall nur über $j&lt;i$ summieren.",
         "$c_i$ (Zeit) und $b_i$ (Gewichte) verwechselt."
@@ -413,9 +467,15 @@
         "seite": 401,
         "nummer": "Def. 9.4.13"
       },
+      "problem": "<p>Ob ein neues Tableau Ordnung $2$, $3$ oder $4$ hat, will man nicht durch Messen herausfinden müssen.</p>",
       "idee": "<p>Die Ordnung sagt, was Halbieren bringt: bei Ordnung $4$ wird der Fehler $16$-mal kleiner. Ob ein Tableau eine bestimmte Ordnung hat, muss man nicht messen, man kann es mit ein paar Summen nachrechnen. Es sind dieselben Tests wie in Woche 7: wird $1$ richtig integriert, wird $x$ richtig integriert, und so weiter.</p>",
-      "schritteTitel": "Ordnung eines Tableaus prüfen",
-      "schritte": [
+      "algorithmus": [
+        "Ordnung 1: $\\sum b_i=1$.",
+        "Ordnung 2: zusätzlich $\\sum b_ic_i=\\frac12$.",
+        "Ordnung 3: zusätzlich $\\sum b_ic_i^2=\\frac13$ und $\\sum b_ia_{ij}c_j=\\frac16$.",
+        "Ordnung 4: vier weitere Bedingungen (Tabelle im Skript)."
+      ],
+      "beispiel": [
         {
           "t": "Beispiel",
           "h": "$c=(0,1)$, $b=(\\frac12,\\frac12)$, $a_{21}=1$."
@@ -437,6 +497,7 @@
           "h": "Fehler $1.6\\cdot10^{-3}$, zweimal halbieren, Ordnung $2$: durch $4$ und nochmals durch $4$, also $10^{-4}$."
         }
       ],
+      "code": "import numpy as np\nA = np.array([[0, 0], [1, 0]]); b = np.array([.5, .5]); c = A.sum(axis=1)\nprint(b.sum(), b @ c, b @ c**2, b @ A @ c)      # 1, 1/2 ok; 1/2 statt 1/3: Ordnung 2",
       "kern": "Ordnung $q$: lokaler Fehler $\\mathcal{O}(h^{q+1})$, globaler $\\mathcal{O}(h^q)$. Die Gewichte $b,c$ müssen eine Quadraturformel der Ordnung $\\ge q$ bilden; ab $q=3$ kommen Bedingungen an $A$ dazu.",
       "formeln": [
         "q\\ge1:\\ \\sum_ib_i=1\\qquad q\\ge2:\\ \\sum_ib_ic_i=\\tfrac12",
@@ -475,8 +536,9 @@
         "seite": 402,
         "nummer": "Abschnitt 9.4.2"
       },
+      "problem": "<p>Für steife Probleme braucht man implizite Verfahren hoher Ordnung. Wie konstruiert man solche Tableaus?</p>",
       "idee": "<p>Man nimmt ein Polynom und verlangt, dass es die Differentialgleichung an ein paar ausgewählten Stellen genau erfüllt. Dazwischen hofft man das Beste. Wählt man die Stellen geschickt (die Gauss-Knoten aus Woche 7), bekommt man wieder die doppelte Ordnung.</p>",
-      "schritte": [
+      "konzept": [
         {
           "t": "Einfachster Fall: Gerade",
           "h": "$u(t)=y_0+t\\cdot k$. Verlange die Gleichung an einer Stelle $c$: $k=f(c\\,h,\\ y_0+c\\,h\\,k)$."
@@ -486,6 +548,12 @@
           "h": "$c=0$: expliziter Euler. $c=1$: impliziter Euler. $c=\\frac12$: implizite Mittelpunktsregel, und das ist der Gauss-Knoten, darum Ordnung $2$ statt $1$."
         }
       ],
+      "algorithmus": [
+        "Kollokationspunkte $c_1,\\dots,c_s$ in $[0,1]$ wählen (Gauss: Ordnung $2s$).",
+        "$a_{ij}=\\int_0^{c_i}\\ell_j(\\tau)d\\tau$, $b_j=\\int_0^1\\ell_j(\\tau)d\\tau$ (Lagrange-Polynome zu den $c$).",
+        "Als implizites RK-Verfahren anwenden."
+      ],
+      "code": "import numpy as np\ndef kollokation(c):\n    s = len(c); A = np.zeros((s, s)); b = np.zeros(s)\n    for j in range(s):\n        l = np.poly1d(np.poly(np.delete(c, j)))\n        L = (l / l(c[j])).integ()                    # Stammfunktion von l_j\n        A[:, j] = L(c) - L(0); b[j] = L(1) - L(0)\n    return A, b\n\nprint(kollokation(np.array([0.5])))                  # implizite Mittelpunktsregel",
       "kern": "Polynom $u$ vom Grad $s$ mit $u(t_0)=y_0$, das die ODE in $s$ Knoten $t_0+c_ih$ exakt erfüllt. Das ist ein implizites RK mit $a_{ij}=\\int_0^{c_i}\\ell_j$, $b_i=\\int_0^1\\ell_i$. Ordnung = Ordnung der Quadraturformel.",
       "fakten": [
         {
@@ -524,13 +592,20 @@
         "seite": 416,
         "nummer": "Code 9.5.12"
       },
+      "problem": "<p>Eine feste Schrittweite ist entweder zu klein, wo wenig passiert, oder zu gross, wo viel passiert. Den Fehler kennt man nicht, also auch nicht die richtige Schrittweite.</p>",
       "idee": "<p>Auf der Autobahn fährst du schnell, in der Kurve langsam. Ein guter Löser macht das auch: grosse Schritte, wo wenig passiert, kleine, wo viel passiert. Um zu wissen, wie schwierig es gerade ist, rechnet er jeden Schritt auf <b>zwei Arten</b> und vergleicht.</p>",
       "grafik": {
         "id": "schrittweite",
         "frage": "<p>Die Lösung macht bei $t=1.5$ plötzlich einen steilen Anstieg. Wie reagiert die Schrittweite? Verschärfe die Toleranz.</p>",
         "schau": "<p>$h$ bricht am Anstieg ein und erholt sich danach. Beim ersten Kontakt mit dem Anstieg werden Schritte verworfen und kleiner wiederholt.</p>"
       },
-      "schritte": [
+      "algorithmus": [
+        "Schritt mit zwei Verfahren: $\\Psi^h$ (Ordnung $p$) und $\\tilde\\Psi^h$ (höher).",
+        "EST $=\\|\\tilde\\Psi^hy-\\Psi^hy\\|$.",
+        "TOL $=\\max(\\text{atol},\\ \\text{rtol}\\,\\|y\\|)$. EST $\\le$ TOL: annehmen, $t=t+h$, mit dem genaueren Ergebnis weiter. Sonst verwerfen.",
+        "In beiden Fällen $h=h\\cdot\\min(2,\\max(\\frac12,\\ 0.9\\,(\\text{TOL}/\\text{EST})^{1/(p+1)}))$; $0.9$ ist eine Sicherheitsreserve."
+      ],
+      "beispiel": [
         {
           "t": "Zwei Ergebnisse vergleichen",
           "h": "Euler: $0.80$, Trapez: $0.82$. Trapez ist genauer, also ist Euler um etwa $0.02$ falsch. Das ist die Schätzung EST."
@@ -548,6 +623,7 @@
           "h": "geht man weiter und darf den nächsten Schritt grösser machen, höchstens verdoppeln."
         }
       ],
+      "code": "import numpy as np\n\ndef adaptiv_euler_trapez(f, t, T, y, h=0.1, rtol=1e-4, atol=1e-6):\n    ts, ys = [t], [np.atleast_1d(y).astype(float)]\n    while t < T:\n        h = min(h, T - t)\n        y = ys[-1]; k1 = f(t, y); k2 = f(t + h, y + h*k1)\n        tief = y + h*k1                          # Ordnung 1\n        hoch = y + h/2*(k1 + k2)                 # Ordnung 2\n        est = np.linalg.norm(hoch - tief)\n        tol = max(atol, rtol*np.linalg.norm(y))\n        if est <= tol:                           # annehmen, mit dem besseren weiter\n            t = t + h; ts.append(t); ys.append(hoch)\n        fak = np.sqrt(tol/est) if est > 0 else 2 # Exponent 1/(p+1) mit p = 1\n        h *= min(2, max(0.5, 0.9*fak))\n        if h < 1e-14*max(1, abs(T)): raise RuntimeError('h zu klein')\n    return np.array(ts), np.array(ys)",
       "kern": "Zwei Verfahren der Ordnung $p$ und $p+1$ auf denselben Schritt anwenden, Differenz als Fehlerschätzer. Schritt akzeptieren, wenn $\\text{EST}\\le\\text{TOL}$, und die nächste Schrittweite aus dem Fehlermodell $\\text{EST}\\approx Ch^{p+1}$ bestimmen.",
       "formeln": [
         "\\text{EST}=\\|\\tilde\\Psi^hy_k-\\Psi^hy_k\\|,\\qquad h_{\\text{neu}}=h\\cdot\\min\\Big(2,\\max\\Big(\\tfrac12,\\big(\\tfrac{\\text{TOL}}{\\text{EST}}\\big)^{1/(p+1)}\\Big)\\Big)"
@@ -566,7 +642,6 @@
           "v": "eE + eTR, oder RK4 mit halber Schrittweite"
         }
       ],
-      "code": "import numpy as np\n\ndef adaptiv_euler_trapez(f, t, T, y, h=0.1, rtol=1e-4, atol=1e-6):\n    ts, ys = [t], [np.atleast_1d(y).astype(float)]\n    while t < T:\n        h = min(h, T - t)\n        y = ys[-1]; k1 = f(t, y); k2 = f(t + h, y + h*k1)\n        tief = y + h*k1                          # Ordnung 1\n        hoch = y + h/2*(k1 + k2)                 # Ordnung 2\n        est = np.linalg.norm(hoch - tief)\n        tol = max(atol, rtol*np.linalg.norm(y))\n        if est <= tol:                           # annehmen, mit dem besseren weiter\n            t = t + h; ts.append(t); ys.append(hoch)\n        fak = np.sqrt(tol/est) if est > 0 else 2 # Exponent 1/(p+1) mit p = 1\n        h *= min(2, max(0.5, 0.9*fak))\n        if h < 1e-14*max(1, abs(T)): raise RuntimeError('h zu klein')\n    return np.array(ts), np.array(ys)",
       "fallen": [
         "Exponent $1/p$ statt $1/(p+1)$: der Schätzer misst den <i>lokalen</i> Fehler."
       ],
@@ -589,8 +664,9 @@
         "seite": 418,
         "nummer": "Bem. 9.5.14"
       },
-      "idee": "<p>In der Praxis schreibt man selten ein eigenes Verfahren. <code>solve_ivp</code> macht alles, was du in dieser Woche gelernt hast: Runge-Kutta, Fehlerschätzung, Schrittweite. Du musst nur die rechte Seite $f(t,y)$ liefern und wissen, welche Methode passt.</p>",
-      "schritte": [
+      "problem": "<p>In der Praxis (und in CodeExpert) schreibt man selten einen eigenen Löser. Man muss aber wissen, wie man <code>solve_ivp</code> richtig aufruft und das Ergebnis liest.</p>",
+      "idee": "<p><code>solve_ivp</code> macht alles, was du in dieser Woche gelernt hast: Runge-Kutta, Fehlerschätzung, Schrittweite. Du musst nur die rechte Seite $f(t,y)$ liefern und wissen, welche Methode passt.</p>",
+      "algorithmus": [
         {
           "t": "Rechte Seite",
           "h": "Reihenfolge der Argumente: zuerst $t$, dann $y$. Rückgabe: so viele Zahlen, wie $y$ Komponenten hat."
@@ -608,6 +684,7 @@
           "h": "<code>sol.success</code>, und einmal mit $100$-mal kleinerer Toleranz rechnen. Ändert sich das Bild, war die erste Rechnung zu ungenau."
         }
       ],
+      "code": "import numpy as np\nfrom scipy.integrate import solve_ivp\nsol = solve_ivp(f, (0, T), y0, method='RK45', t_eval=np.linspace(0, T, 200),\n                rtol=1e-8, atol=1e-10)\nt, Y = sol.t, sol.y          # Y.shape == (d, len(t))",
       "kern": "Standardlöser mit automatischer Schrittweite. <code>RK45</code> für nicht steife Probleme; bei steifen (sehr verschiedene Zeitskalen, explizite Löser brauchen winzige Schritte) <code>Radau</code> oder <code>BDF</code>.",
       "fakten": [
         {
@@ -615,7 +692,6 @@
           "v": "<code>RK23</code>, <code>RK45</code>, <code>DOP853</code> (explizit), <code>Radau</code>, <code>BDF</code>, <code>LSODA</code>"
         }
       ],
-      "code": "import numpy as np\nfrom scipy.integrate import solve_ivp\nsol = solve_ivp(f, (0, T), y0, method='RK45', t_eval=np.linspace(0, T, 200),\n                rtol=1e-8, atol=1e-10)\nt, Y = sol.t, sol.y          # Y.shape == (d, len(t))",
       "fallen": [
         "Signatur <code>f(y, t)</code> (odeint-Stil) statt <code>f(t, y)</code>.",
         "<code>sol.y</code> ist <code>(d, N)</code>, nicht <code>(N, d)</code>.",

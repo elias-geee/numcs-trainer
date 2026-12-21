@@ -31,8 +31,9 @@
         "seite": 55,
         "nummer": "Def. 2.4.1"
       },
+      "problem": "<p>Die Potenzen $x^k$ sind auf $[-1,1]$ eine schlechte Basis: in der Mitte fast null, am Rand gross, und für grosse $k$ kaum voneinander zu unterscheiden. Man braucht Polynome, die gleichmässig zwischen $-1$ und $1$ pendeln.</p>",
       "idee": "<p>Auf dem Kreis sind Schwingungen $\\cos(n\\theta)$ das Natürlichste. Schaut man den Kreis von der Seite an, also $x=\\cos\\theta$, wird aus $\\cos(n\\theta)$ erstaunlicherweise ein ganz gewöhnliches Polynom in $x$. Das ist $T_n$. Es pendelt gleichmässig zwischen $-1$ und $1$ und schlägt nirgends stärker aus als anderswo.</p>",
-      "schritte": [
+      "konzept": [
         {
           "t": "Für $n=2$ nachrechnen",
           "h": "Aus der Schule: $\\cos(2\\theta)=2\\cos^2\\theta-1$. Mit $x=\\cos\\theta$ steht da $T_2(x)=2x^2-1$."
@@ -46,6 +47,12 @@
           "h": "$T_3=2x(2x^2-1)-x=4x^3-3x$. Jeder Schritt verdoppelt den führenden Koeffizienten: $1,2,4,8,\\dots=2^{n-1}$."
         }
       ],
+      "algorithmus": [
+        "$T_0=1$, $T_1=x$.",
+        "$T_{k+1}=2x\\,T_k-T_{k-1}$.",
+        "Für $|x|\\le1$ auch direkt: $T_k(x)=\\cos(k\\arccos x)$."
+      ],
+      "code": "import numpy as np\ndef cheb_T(n, x):\n    T = [np.ones_like(x), x]\n    for k in range(1, n):\n        T.append(2*x*T[k] - T[k-1])\n    return np.array(T[:n + 1])                 # Zeile k = T_k(x)\n\nx = np.linspace(-1, 1, 5)\nprint(np.allclose(cheb_T(4, x)[4], np.cos(4*np.arccos(x))))",
       "kern": "$T_n(x)=\\cos(n\\arccos x)$ auf $[-1,1]$. Trotz Cosinus ein Polynom: die Drei-Term-Rekursion folgt aus dem Additionstheorem.",
       "formeln": [
         "T_0=1,\\quad T_1=x,\\quad T_{n+1}(x)=2x\\,T_n(x)-T_{n-1}(x)"
@@ -83,32 +90,40 @@
         "seite": 56,
         "nummer": "Def. 2.4.4"
       },
+      "problem": "<p>Gleichmässige Knoten führen zu Runge. Wo genau soll man die Knoten hinlegen, und wie rechnet man sie für ein beliebiges Intervall aus?</p>",
       "idee": "<p>Verteile Punkte <b>gleichmässig auf einem Halbkreis</b> und lass sie senkrecht auf den Durchmesser fallen. In der Mitte liegen sie weit auseinander, am Rand dicht. Genau dort, wo Runge Probleme macht, sitzen jetzt die meisten Punkte.</p>",
       "grafik": {
         "id": "chebkreis",
         "frage": "<p>Schalte zwischen Knoten und Abszissen um. Bei welcher Variante gehören die Randpunkte $\\pm1$ dazu?</p>",
         "schau": "<p>Bei den Abszissen: das sind die Stellen, an denen das Polynom seine Spitzen $\\pm1$ hat. Die Knoten sind die Nullstellen und liegen alle im Inneren.</p>"
       },
-      "schritte": [
+      "konzept": [
         {
           "t": "Formel herleiten",
           "h": "Nullstellen von $\\cos(m\\theta)$: $m\\theta=\\frac\\pi2,\\frac{3\\pi}2,\\dots$, also $\\theta=\\frac{2k+1}{2m}\\pi$. Mit $n+1$ Knoten ist $m=n+1$. Daher das $2(n+1)$ im Nenner."
-        },
-        {
-          "t": "Beispiel $n=2$",
-          "h": "Drei Knoten bei $\\cos\\frac\\pi6,\\cos\\frac\\pi2,\\cos\\frac{5\\pi}6$, also $0.866,\\ 0,\\ -0.866$."
         },
         {
           "t": "Auf $[a,b]$ verschieben",
           "h": "Erst $+1$ (dann $[0,2]$), dann mal $\\frac{b-a}2$ (dann $[0,b-a]$), dann $+a$. Probe: $x=-1$ muss $a$ ergeben, $x=1$ muss $b$ ergeben."
         }
       ],
+      "algorithmus": [
+        "Knoten (Nullstellen von $T_{n+1}$): $x_k=\\cos\\dfrac{(2k+1)\\pi}{2(n+1)}$, $k=0,\\dots,n$.",
+        "Abszissen (Extrema, mit Rand): $x_k=\\cos\\dfrac{k\\pi}{n}$.",
+        "Auf $[a,b]$: $a+\\frac{b-a}2(x_k+1)$."
+      ],
+      "beispiel": [
+        {
+          "t": "Beispiel $n=2$",
+          "h": "Drei Knoten bei $\\cos\\frac\\pi6,\\cos\\frac\\pi2,\\cos\\frac{5\\pi}6$, also $0.866,\\ 0,\\ -0.866$."
+        }
+      ],
+      "code": "import numpy as np\nk = np.arange(n + 1)\nxk = np.cos((2*k + 1) / (2*(n + 1)) * np.pi)       # Knoten\nxa = np.cos(k * np.pi / n)                           # Abszissen\nx_ab = a + 0.5*(b - a)*(xk + 1)                      # auf [a, b]",
       "kern": "<b>Knoten</b> = Nullstellen von $T_{n+1}$ (keine Randpunkte). <b>Abszissen</b> = Extrema von $T_n$ (inklusive $\\pm1$). Beide häufen sich an den Rändern. Auf $[a,b]$ affin transformieren.",
       "formeln": [
         "\\text{Knoten: } x_k=\\cos\\Big(\\frac{2k+1}{2(n+1)}\\pi\\Big),\\qquad \\text{Abszissen: } x_k=\\cos\\Big(\\frac{k}{n}\\pi\\Big),\\ k=0..n",
         "x\\in[-1,1]\\ \\mapsto\\ a+\\tfrac{b-a}{2}(x+1)"
       ],
-      "code": "import numpy as np\nk = np.arange(n + 1)\nxk = np.cos((2*k + 1) / (2*(n + 1)) * np.pi)       # Knoten\nxa = np.cos(k * np.pi / n)                           # Abszissen\nx_ab = a + 0.5*(b - a)*(xk + 1)                      # auf [a, b]",
       "fallen": [
         "$\\frac{2k+1}{2n}$ statt $\\frac{2k+1}{2(n+1)}$: dann sind es nicht die Nullstellen von $T_{n+1}$.",
         "Transformation $\\frac{b-a}{2}x$ ohne Verschiebung."
@@ -128,8 +143,9 @@
         "seite": 59,
         "nummer": "Thm. 2.4.11"
       },
-      "idee": "<p>Im Fehler steckt das Knotenpolynom $\\prod(x-x_k)$. Man will, dass seine höchste Spitze möglichst niedrig ist. Stell es dir wie ein Seil vor, das an den Knoten festgemacht ist: drückt man eine Beule herunter, kommt anderswo eine hoch. Optimal ist es, wenn <b>alle Beulen gleich hoch</b> sind. Genau diese Eigenschaft hat $T_{n+1}$.</p>",
-      "schritte": [
+      "problem": "<p>Im Interpolationsfehler steckt das Knotenpolynom $\\prod(x-x_k)$. Welche Knoten machen seinen grössten Ausschlag so klein wie möglich?</p>",
+      "idee": "<p>Stell dir das Knotenpolynom wie ein Seil vor, das an den Knoten festgemacht ist: drückt man eine Beule herunter, kommt anderswo eine hoch. Optimal ist es, wenn <b>alle Beulen gleich hoch</b> sind. Genau diese Eigenschaft hat $T_{n+1}$.</p>",
+      "konzept": [
         {
           "t": "Warum $2^{-n}$",
           "h": "$T_{n+1}$ hat Spitzen der Höhe $1$ und führenden Koeffizienten $2^n$. Das Knotenpolynom hat führenden Koeffizienten $1$, ist also $T_{n+1}/2^n$. Spitzenhöhe: $2^{-n}$."
@@ -139,6 +155,10 @@
           "h": "Gleichmässige Knoten $-1,0,1$: grösster Ausschlag von $x^3-x$ ist $0.385$. Chebyshev: $2^{-2}=0.25$."
         }
       ],
+      "experiment": {
+        "h": "<p>Grösster Ausschlag für $n=10$: gleichmässig, Chebyshev und die Schranke $2^{-n}$.</p>",
+        "code": "import numpy as np\nt = np.linspace(-1, 1, 20001); n = 10\nfor x in (np.linspace(-1, 1, n + 1), np.cos((2*np.arange(n + 1) + 1)*np.pi/(2*n + 2))):\n    print(np.max(np.abs(np.prod(t[:, None] - x, axis=1))))\nprint(2.0**-n)"
+      },
       "kern": "Unter allen Knotenwahlen auf $[-1,1]$ haben die Chebyshev-Knoten das kleinste $\\max|\\prod(x-x_k)|$, nämlich $2^{-n}$. Das ist genau der Faktor in der Fehlerformel aus Woche 3.",
       "formeln": [
         "\\|f-p\\|_\\infty\\le\\frac{\\|f^{(n+1)}\\|_\\infty}{2^n\\,(n+1)!}\\quad\\text{auf }[-1,1]"
@@ -158,7 +178,18 @@
         "seite": 60,
         "nummer": "Thm. 2.4.13"
       },
+      "problem": "<p>Lösen Chebyshev-Knoten wirklich beide Probleme aus Woche 3, das Runge-Phänomen und die Empfindlichkeit gegen Messfehler?</p>",
       "idee": "<p>Chebyshev-Knoten lösen beide Probleme aus Woche 3 gleichzeitig. Der Verstärkungsfaktor $\\Lambda$ bleibt klein, und man ist fast so gut wie das bestmögliche Polynom. In der Grafik zum Runge-Phänomen (Woche 3) kannst du beides direkt vergleichen.</p>",
+      "konzept": [
+        {
+          "t": "Zwei Zahlen",
+          "h": "Die Lebesgue-Konstante wächst bei Chebyshev-Knoten nur wie $\\frac2\\pi\\log n$, bei gleichmässigen Knoten exponentiell. Und der Interpolationsfehler ist höchstens $(1+\\Lambda_n)$-mal so gross wie der Fehler des bestmöglichen Polynoms vom gleichen Grad."
+        }
+      ],
+      "experiment": {
+        "h": "<p>Runges Funktion mit Chebyshev-Knoten: der Fehler fällt.</p>",
+        "code": "import numpy as np\nfrom scipy.interpolate import BarycentricInterpolator\nf = lambda x: 1/(1 + 25*x**2); t = np.linspace(-1, 1, 2001)\nfor n in (10, 20, 40, 80):\n    x = np.cos((2*np.arange(n + 1) + 1)*np.pi/(2*n + 2))\n    print(n, np.max(np.abs(f(t) - BarycentricInterpolator(x, f(x))(t))))"
+      },
       "kern": "Für Chebyshev-Knoten wächst $\\Lambda_n$ nur wie $\\frac2\\pi\\log n$. Die Runge-Funktion wird damit problemlos interpoliert, der Fehler fällt exponentiell.",
       "fakten": [
         {
@@ -185,14 +216,20 @@
         "seite": 64,
         "nummer": "Bem. 2.4.19"
       },
-      "idee": "<p>In der Prüfung bekommst du oft Plots ohne Beschriftung und sollst sagen, welche Funktion dahintersteckt. Dahinter steht immer dieselbe Regel: <b>je glatter die Funktion, desto schneller fällt der Fehler</b>. Der Plot verrät dir die Geschwindigkeit, wenn du auf die Achsen achtest.</p>",
+      "problem": "<p>In der Prüfung: vier Fehlerkurven ohne Beschriftung, vier Funktionen. Welche gehört zu welcher, und welche Konvergenzrate liest man ab?</p>",
+      "idee": "<p>Hinter jedem Konvergenzplot steht dieselbe Regel: <b>je glatter die Funktion, desto schneller fällt der Fehler</b>. Der Plot verrät dir die Geschwindigkeit, wenn du auf die Achsen achtest.</p>",
       "grafik": {
         "id": "konvergenz",
         "frage": "<p>Drei Funktionen: $e^x$ ist perfekt glatt. $\\frac1{1+25x^2}$ ist auch glatt, aber mit schmaler Spitze. $|x|^3$ hat bei $0$ einen versteckten Knick in der dritten Ableitung. Welche der drei Kurven ist im semilogy-Plot eine Gerade und welche im loglog-Plot?</p>",
         "schau": "<p>Semilogy macht exponentielle Konvergenz zur Geraden ($\\frac1{1+25x^2}$). Loglog macht algebraische Konvergenz zur Geraden ($|x|^3$, Steigung $-3$). $e^x$ ist noch schneller als exponentiell und biegt auch im semilogy nach unten.</p>"
       },
-      "schritteTitel": "Einen Konvergenzplot lesen",
-      "schritte": [
+      "konzept": [
+        {
+          "t": "Warum Geraden",
+          "h": "Algebraisch: $E=C\\,n^{-p}$, also $\\log E=\\log C-p\\log n$. Im loglog-Plot eine Gerade mit Steigung $-p$. Exponentiell: $E=C\\,q^n$, also $\\log E=\\log C+n\\log q$. Im semilogy-Plot eine Gerade."
+        }
+      ],
+      "algorithmus": [
         {
           "t": "Zuerst die Achsen",
           "h": "Ist die $x$-Achse logarithmisch (Abstände $10,100,1000$ gleich gross) oder linear ($10,20,30$)?"
@@ -214,6 +251,7 @@
           "h": "Glatt überall: exponentiell. Knick wie $|x|$: Steigung $-1$. Ein Sprung: der maximale Fehler geht gar nicht gegen null."
         }
       ],
+      "code": "import numpy as np\nn = np.array([10, 20, 40, 80]); E = np.array([3e-3, 4e-4, 5e-5, 6e-6])\np = -np.polyfit(np.log(n), np.log(E), 1)[0]        # algebraisch: Steigung im loglog\nq = np.exp(np.polyfit(n, np.log(E), 1)[0])          # exponentiell: E ~ q**n",
       "kern": "Glattheit entscheidet: analytische $f$ geben exponentielle Konvergenz $\\mathcal{O}(q^n)$, $f\\in C^k$ nur algebraische $\\mathcal{O}(n^{-k})$. Ein Knick (z. B. $|x|$) bremst auf $\\mathcal{O}(n^{-1})$.",
       "fakten": [
         {
@@ -244,21 +282,31 @@
         "seite": 62,
         "nummer": "Thm. 2.4.16"
       },
+      "problem": "<p>Für die Chebyshev-Basis braucht man die Koeffizienten $c_k$ mit $p=\\sum c_kT_k$. Ein Gleichungssystem kostet $\\mathcal{O}(n^3)$.</p>",
       "idee": "<p>Wie viel von der Schwingung $T_k$ steckt in den Daten? Man «fragt» die Daten: jeder Wert wird mit dem passenden Wert von $T_k$ multipliziert, dann wird addiert. Passt das Muster, wird die Summe gross, sonst heben sich die Terme weg. Das ist dieselbe Idee wie eine Projektion auf eine Achse.</p>",
-      "schritte": [
+      "konzept": [
         {
           "t": "Warum das ohne Gleichungssystem geht",
           "h": "Die Vektoren $\\big(T_k(x_0),\\dots,T_k(x_n)\\big)$ stehen für verschiedene $k$ senkrecht aufeinander. Bei senkrechten Achsen bekommt man jede Koordinate einzeln, wie $x$ und $y$ auf kariertem Papier."
-        },
-        {
-          "t": "Beispiel $n=1$",
-          "h": "Knoten $\\pm\\frac1{\\sqrt2}$, Daten $f=x$: Werte $\\pm\\frac1{\\sqrt2}$. $c_0=\\frac12(\\frac1{\\sqrt2}-\\frac1{\\sqrt2})=0$. $c_1=\\frac22(\\frac12+\\frac12)=1$. Also $p=T_1=x$. Stimmt."
         },
         {
           "t": "Schnell",
           "h": "Die Summen sind Cosinus-Summen. Dafür gibt es die DCT, eine Verwandte der FFT aus Woche 5."
         }
       ],
+      "algorithmus": [
+        "Knoten $x_l=\\cos\\theta_l$ mit $\\theta_l=\\frac{(2l+1)\\pi}{2(n+1)}$, Daten $y_l=f(x_l)$.",
+        "$c_k=\\dfrac2{n+1}\\sum_ly_l\\cos(k\\theta_l)$.",
+        "$c_0$ halbieren."
+      ],
+      "beispiel": [
+        {
+          "t": "Beispiel $n=1$",
+          "h": "Knoten $\\pm\\frac1{\\sqrt2}$, Daten $f=x$: Werte $\\pm\\frac1{\\sqrt2}$. $c_0=\\frac12(\\frac1{\\sqrt2}-\\frac1{\\sqrt2})=0$. $c_1=\\frac22(\\frac12+\\frac12)=1$. Also $p=T_1=x$. Stimmt."
+        }
+      ],
+      "code": "import numpy as np\n\ndef cheb_koeffizienten(f, n):\n    theta = (2*np.arange(n + 1) + 1) * np.pi / (2*(n + 1))\n    y = f(np.cos(theta))                          # Daten in den Knoten\n    T = np.cos(np.outer(np.arange(n + 1), theta)) # T[k, l] = T_k(x_l)\n    c = 2 / (n + 1) * T @ y\n    c[0] /= 2                                     # nur c_0 hat den Faktor 1/(n+1)\n    return c",
+      "bibliothek": "from numpy.polynomial import chebyshev as C\nc = C.chebinterpolate(f, n)    # Koeffizienten c_0..c_n, f auf [-1, 1]\nc = C.chebfit(xk, yk, n)       # dasselbe aus gegebenen Daten",
       "kern": "$p=\\sum c_kT_k$. Wegen der diskreten Orthogonalität sind die $c_k$ gewichtete Summen der Daten. Für grosse $n$ berechnet man sie mit FFT bzw. DCT in $\\mathcal{O}(n\\log n)$.",
       "formeln": [
         "c_0=\\frac{1}{n+1}\\sum_{l=0}^n f(x_l),\\qquad c_k=\\frac{2}{n+1}\\sum_{l=0}^n f(x_l)\\,T_k(x_l)\\ \\ (k\\ge1)"
@@ -273,8 +321,6 @@
           "v": "DCT-I an den Abszissen, siehe CodeExpert „Schnelle Chebyshev-Interpolation“"
         }
       ],
-      "code": "import numpy as np\n\ndef cheb_koeffizienten(f, n):\n    theta = (2*np.arange(n + 1) + 1) * np.pi / (2*(n + 1))\n    y = f(np.cos(theta))                          # Daten in den Knoten\n    T = np.cos(np.outer(np.arange(n + 1), theta)) # T[k, l] = T_k(x_l)\n    c = 2 / (n + 1) * T @ y\n    c[0] /= 2                                     # nur c_0 hat den Faktor 1/(n+1)\n    return c",
-      "bibliothek": "from numpy.polynomial import chebyshev as C\nc = C.chebinterpolate(f, n)    # Koeffizienten c_0..c_n, f auf [-1, 1]\nc = C.chebfit(xk, yk, n)       # dasselbe aus gegebenen Daten",
       "fallen": [
         "$c_0$ hat den Faktor $\\frac{1}{n+1}$, nicht $\\frac{2}{n+1}$."
       ],
@@ -293,8 +339,20 @@
         "seite": 63,
         "nummer": "Thm. 2.4.18"
       },
+      "problem": "<p>$p=\\sum c_kT_k(x)$ an vielen Stellen auswerten, ohne erst alle $T_k(x)$ als eigene Arrays zu berechnen.</p>",
       "idee": "<p>Horner wertet $\\sum c_kx^k$ geschickt aus, indem er $x$ ausklammert. Clenshaw ist dasselbe für $\\sum c_kT_k(x)$. Statt Potenzen benutzt er die Rekursion $T_{k+1}=2xT_k-T_{k-1}$, aber rückwärts: vom höchsten Term her wird jeder auf die beiden darunter verteilt.</p>",
-      "schritte": [
+      "konzept": [
+        {
+          "t": "Warum zwei Hilfsvariablen genügen",
+          "h": "Jeder Schritt braucht nur die letzten beiden $d$. Das Array $x$ darf dabei ein ganzer NumPy-Vektor sein."
+        }
+      ],
+      "algorithmus": [
+        "$d_{n+1}=d_{n+2}=0$.",
+        "Für $k=n,\\dots,1$: $d_k=c_k+2x\\,d_{k+1}-d_{k+2}$.",
+        "$p(x)=c_0+x\\,d_1-d_2$."
+      ],
+      "beispiel": [
         {
           "t": "Den höchsten Term verteilen",
           "h": "$3T_2+2T_1+1$. Ersetze $T_2=2xT_1-T_0$: aus $3T_2$ wird $6x\\,T_1-3T_0$."
@@ -306,18 +364,14 @@
         {
           "t": "Einsetzen",
           "h": "Bei $x=\\frac12$: $5\\cdot\\frac12-2=0.5$. Genau das macht der Algorithmus. $d_1=2+6x=5$ ist der neue Koeffizient vor $T_1$, und das $-d_{k+2}$ ist das $-3$."
-        },
-        {
-          "t": "Warum zwei Hilfsvariablen genügen",
-          "h": "Jeder Schritt braucht nur die letzten beiden $d$. Das Array $x$ darf dabei ein ganzer NumPy-Vektor sein."
         }
       ],
+      "code": "def clenshaw(c, x):\n    d1, d2 = 0.0, 0.0                  # d_{k+1}, d_{k+2}\n    for ck in c[:0:-1]:                # k = n, ..., 1\n        d1, d2 = ck + 2*x*d1 - d2, d1\n    return c[0] + x*d1 - d2            # = d_0 - x d_1",
+      "bibliothek": "from numpy.polynomial import chebyshev as C\ny = C.chebval(x, c)            # Clenshaw, c aufsteigend c_0..c_n",
       "kern": "Wertet $\\sum_{k=0}^n c_kT_k(x)$ rückwärts aus, wie Horner für die Chebyshev-Basis. $\\mathcal{O}(n)$ pro Punkt und stabil.",
       "formeln": [
         "d_{n+1}=d_{n+2}=0,\\qquad d_k=c_k+2x\\,d_{k+1}-d_{k+2}\\ (k=n,\\dots,0),\\qquad p(x)=\\tfrac12(d_0-d_2)\\ \\text{bzw. } d_0-x\\,d_1"
       ],
-      "code": "def clenshaw(c, x):\n    d1, d2 = 0.0, 0.0                  # d_{k+1}, d_{k+2}\n    for ck in c[:0:-1]:                # k = n, ..., 1\n        d1, d2 = ck + 2*x*d1 - d2, d1\n    return c[0] + x*d1 - d2            # = d_0 - x d_1",
-      "bibliothek": "from numpy.polynomial import chebyshev as C\ny = C.chebval(x, c)            # Clenshaw, c aufsteigend c_0..c_n",
       "fallen": [
         "Vorzeichen: $-d_{k+2}$, nicht $+$.",
         "Faktor $2x$ beim letzten Schritt ($k=0$) muss zu $x$ werden."
@@ -337,7 +391,20 @@
         "seite": 60,
         "nummer": "Code 2.4.15"
       },
-      "idee": "<p>Die Gewichte der baryzentrischen Formel kosten sonst $\\mathcal{O}(n^2)$. Für Chebyshev-Punkte hat jemand das Produkt ein für alle Mal ausgerechnet: es sind einfach abwechselnd $+1$ und $-1$, mit halben Werten am Rand. Das ist in der Praxis die bequemste Art, mit Polynomen zu interpolieren.</p>",
+      "problem": "<p>Die baryzentrische Formel braucht Gewichte $\\lambda_k$. Allgemein kosten sie $\\mathcal{O}(n^2)$ und können für grosse $n$ über- oder unterlaufen.</p>",
+      "idee": "<p>Für Chebyshev-Punkte hat jemand das Produkt ein für alle Mal ausgerechnet: es sind einfach abwechselnd $+1$ und $-1$, mit halben Werten am Rand. Das ist in der Praxis die bequemste Art, mit Polynomen zu interpolieren.</p>",
+      "konzept": [
+        {
+          "t": "Warum die Gewichte so einfach sind",
+          "h": "Für die Abszissen $\\cos\\frac{k\\pi}n$ kann man $\\prod_{j\\ne k}(x_k-x_j)$ geschlossen ausrechnen. Bis auf einen gemeinsamen Faktor ist es $(-1)^k$, an den beiden Rändern halb so viel. Gemeinsame Faktoren kürzen sich in der Formel weg."
+        }
+      ],
+      "algorithmus": [
+        "$x_k=\\cos\\frac{k\\pi}n$, $\\lambda_k=(-1)^k$, $\\lambda_0$ und $\\lambda_n$ halbieren.",
+        "$p(t)=\\dfrac{\\sum\\lambda_ky_k/(t-x_k)}{\\sum\\lambda_k/(t-x_k)}$.",
+        "Stellen, die genau auf einen Knoten fallen, separat setzen."
+      ],
+      "code": "import numpy as np\n\ndef cheb_interpolation(f, n, xx):\n    x = np.cos(np.arange(n + 1) * np.pi / n)      # Abszissen\n    lam = (-1.0)**np.arange(n + 1)\n    lam[[0, -1]] *= 0.5\n    with np.errstate(divide='ignore', invalid='ignore'):\n        w = lam / (xx[:, None] - x)\n        p = (w @ f(x)) / w.sum(axis=1)\n    i, j = np.nonzero(xx[:, None] == x)           # Auswertung genau im Knoten\n    p[i] = f(x)[j]\n    return p",
       "kern": "Für Chebyshev-Abszissen sind die baryzentrischen Gewichte explizit bekannt, es braucht kein $\\mathcal{O}(n^2)$-Produkt.",
       "formeln": [
         "\\lambda_k=(-1)^k\\cdot\\begin{cases}\\tfrac12 & k=0,n\\\\ 1&\\text{sonst}\\end{cases}\\qquad\\text{(Abszissen)}"
@@ -348,7 +415,6 @@
           "v": "$\\lambda_k=(-1)^k\\sin\\big(\\frac{(2k+1)\\pi}{2(n+1)}\\big)$"
         }
       ],
-      "code": "import numpy as np\n\ndef cheb_interpolation(f, n, xx):\n    x = np.cos(np.arange(n + 1) * np.pi / n)      # Abszissen\n    lam = (-1.0)**np.arange(n + 1)\n    lam[[0, -1]] *= 0.5\n    with np.errstate(divide='ignore', invalid='ignore'):\n        w = lam / (xx[:, None] - x)\n        p = (w @ f(x)) / w.sum(axis=1)\n    i, j = np.nonzero(xx[:, None] == x)           # Auswertung genau im Knoten\n    p[i] = f(x)[j]\n    return p",
       "abfrage": [
         {
           "f": "Welche Gewichte haben die Randpunkte bei den Chebyshev-Abszissen?",

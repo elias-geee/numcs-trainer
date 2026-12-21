@@ -85,7 +85,8 @@ JSON-Datei plus einem Eintrag in `data/index.json`.
 | 15 | Gewöhnliche Differentialgleichungen | 9 | 11 / 21 | 13 eigene | 4 (19 Lücken) |
 
 **Alle 15 Wochen sind vollständig:** 144 Karten mit 201 Abfragen und
-42 interaktiven Grafiken, 229 Moodle-Fragen
+42 interaktiven Grafiken, jede prüfungsrelevante Karte gegliedert in Problem, Idee,
+Konzept, Algorithmus und Code (bzw. ein Python-Experiment zum Selbst-Nachprüfen), 229 Moodle-Fragen
 (67 davon Original aus den Quiz-Screenshots) und 46 CodeExpert-Aufgaben mit 215 Lücken.
 Dazu drei **Probeprüfungen**: die Originalprobe HS26 und zwei eigene im selben Stil.
 
@@ -133,18 +134,22 @@ Checker meckert, wenn beide auseinanderlaufen.
   "id": "w4-k1",
   "titel": "Chebyshev-Polynome",
   "ref": { "abschnitt": "2.4", "seite": 55, "nummer": "Def. 2.4.1" },
-  // Erklärung, vom Konkreten zum Abstrakten (blendet «Nur Kurzfassung» aus):
-  "idee": "<p>Worum geht es, ohne Formeln.</p>",
-  "grafik": { "id": "chebkreis", "frage": "<p>Erst vorhersagen …</p>",
-              "schau": "<p>Was man sieht.</p>", "opt": { "n": 4 } },
-  "schritteTitel": "Von Hand",                 // optional, sonst «Schritt für Schritt»
-  "schritte": [{ "t": "Kurzer Titel", "h": "Ein kleiner Schritt mit Zahlen." }],
+  // Fünf Teile, jeder optional und in dieser Reihenfolge nummeriert angezeigt.
+  // «Nur Kurzfassung» blendet alle ausser dem Code aus.
+  "problem": "<p>1 Problem: was naiv schiefgeht oder was man will.</p>",
+  "idee":    "<p>2 Idee: der Kerngedanke, ohne Formeln.</p>",
+  "grafik":  { "id": "chebkreis", "frage": "<p>Erst vorhersagen …</p>",   // 3 Konzept
+               "schau": "<p>Was man sieht.</p>", "opt": { "n": 4 } },
+  "konzept": [{ "t": "Kurzer Titel", "h": "Warum es funktioniert, Schritt für Schritt." }],
+  "algorithmus": ["Rezept, 1:1 in Code übersetzbar.", { "t": "…", "h": "…" }],   // 4
+  "beispiel": [{ "t": "Mit Zahlen", "h": "Von Hand durchgerechnet." }],          // 4
+  "code":    "import numpy as np\n…",           // 5 Code, mit Importen
+  "bibliothek": "from scipy.…",                // 5 fertiger Aufruf, erscheint als «Mit Library»
+  "experiment": { "h": "<p>…</p>", "code": "…" }, // statt 4/5 bei Begriffskarten: «Selbst nachprüfen», im Browser ausführbar
   // Spickzettel:
   "kern": "Zwei, drei kurze Sätze. Mathe als $…$.",
   "formeln": ["T_n(x)=\\cos(n\\arccos x)"],   // wird als $$…$$ gerendert
   "fakten":  [{ "k": "Nullstellen", "v": "$\\cos\\frac{(2k+1)\\pi}{2n}$" }],
-  "code":    "import numpy as np\nx = np.cos(…)", // optional, mit Importen
-  "bibliothek": "from scipy.…",                // optional: fertiger Aufruf, erscheint als «Mit Library»
   "fallen":  ["Typische Fehler"],              // optional
   "abfrage": [{ "f": "Frage?", "a": "Antwort" }]
 }
@@ -319,7 +324,7 @@ Die beiden prüfen Verschiedenes und ergänzen sich:
 | | prüft |
 |---|---|
 | `check_solutions.py` | führt Python aus: Musterlösung besteht den Test, Lückencode besteht ihn auch, Template besteht ihn **nicht**, und **jede** falsche MC-Option fällt durch |
-| `check_content.py` | statisch: LaTeX, das KaTeX nicht kennt, rohes `<` in HTML-Feldern, ungerade `$`-Zahl, fehlende Referenzgrafik oder Screenshot, `«Lk»` ohne Eintrag in `luecken`, `loesungsStatus`, unbekannte Schlüssel, unbekannte Grafik-ids, Aufgaben ohne Ansatz |
+| `check_content.py` | statisch: LaTeX, das KaTeX nicht kennt, rohes `<` in HTML-Feldern, ungerade `$`-Zahl, fehlende Referenzgrafik oder Screenshot, `«Lk»` ohne Eintrag in `luecken`, `loesungsStatus`, unbekannte Schlüssel, unbekannte Grafik-ids, Karten ohne `problem`, Aufgaben ohne Ansatz |
 
 Die Liste der KaTeX-fremden Konstrukte in `check_content.py` ist im Browser
 nachgemessen, nicht geraten: `\begin{psmallmatrix}` etwa wirft keinen Fehler,

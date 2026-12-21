@@ -2,9 +2,9 @@
    summary.js — Zusammenfassung und Abfragen einer Woche
    Zusammenfassung: Kurzüberblick, Vorwissen, die Themen als ein
    durchgehender Text mit Sprungmarken, dann Vergleich und Prüfungsfokus.
-   Ein Thema geht immer vom Konkreten zum Abstrakten: idee, grafik,
-   schritte, dann erst kern, formeln, fakten, code, fallen, abfrage.
-   «Nur Kurzfassung» blendet die ersten drei aus (zum Repetieren).
+   Ein Thema: Problem, Idee, Warum es funktioniert, Algorithmus, Code,
+   dann der Spickzettel (siehe item). «Nur Kurzfassung» lässt nur
+   Spickzettel und Code stehen (zum Repetieren).
    Abfragen: dieselben Fragen als Kartenstapel. Was nicht sass,
    wandert ans Ende und kommt nochmal.
    ============================================================ */
@@ -19,45 +19,95 @@ const Summary = (() => {
       ])));
   }
 
+  /** Nummerierte Schrittliste (Warum es funktioniert, Von Hand durchgerechnet). */
+  function schrittListe(liste) {
+    return el('ol', {}, liste.map(s => el('li', {}, [el('b', { html: s.t }), el('div', { html: s.h })])));
+  }
+
+  /** Ein Teil der Karte mit Nummer und Überschrift; lang = blendet «Nur Kurzfassung» aus. */
+  function teil(nr, titel, klasse, inhalt, lang = true) {
+    return el('section', { class: `teil ${klasse}${lang ? ' lang' : ''}` }, [
+      el('h3', { class: 'teil-kopf' }, [el('span', { class: 'teil-nr' }, String(nr)), titel]),
+      ...inhalt
+    ]);
+  }
+
+  /** Kurzes Python-Experiment mit Knopf zum Ausführen im Browser. */
+  function experiment(x) {
+    const aus = el('div', { class: 'exp-aus' });
+    const knopf = el('button', { type: 'button', class: 'btn', onclick: async () => {
+      knopf.disabled = true;
+      aus.replaceChildren(el('div', { class: 'out' }, Py.isReady() ? 'Läuft …' : 'Python wird geladen (beim ersten Mal einige Sekunden) …'));
+      try {
+        const res = await Py.run({ code: x.code, packages: /scipy/.test(x.code) ? ['numpy', 'scipy'] : ['numpy'] });
+        aus.replaceChildren(el('div', { class: 'out' + (res.error ? ' err' : '') }, (res.stdout + (res.error || '')).trim() || '(keine Ausgabe)'));
+      } catch (e) {
+        aus.replaceChildren(el('div', { class: 'out err' }, String(e.message || e)));
+      }
+      knopf.disabled = false;
+    } }, 'Ausführen');
+    return [el('div', { html: x.h }), el('pre', { class: 'code' }, pyCode(x.code)), el('div', { class: 'exp-knopf' }, [knopf]), aus];
+  }
+
+  /* Aufbau einer Karte, vom Konkreten zum Abstrakten:
+     Problem → Idee → Warum es funktioniert (Grafik, Begründung) → Algorithmus
+     (Rezept und von Hand durchgerechnet) → Code bzw. Selbst nachprüfen →
+     Kurz und genau (Spickzettel). Jeder Teil erscheint nur, wenn es ihn gibt. */
   function item(z) {
     const box = el('section', { class: 'thema', id: z.id });
     box.appendChild(el('div', { class: 'thema-head' }, [el('h2', { html: z.titel }), egalMarke(z), refChip(z.ref)]));
-    const erklaert = z.idee || z.grafik || z.schritte;
-    if (z.idee) box.appendChild(el('div', { class: 'idee lang', html: z.idee }));
-    if (z.grafik) { const g = Grafik.karte(z.grafik); g.classList.add('lang'); box.appendChild(g); }
-    if (z.schritte) {
-      box.appendChild(el('div', { class: 'schritte lang' }, [
-        el('h3', {}, z.schritteTitel || 'Schritt für Schritt'),
-        el('ol', {}, z.schritte.map(s => el('li', {}, [el('b', { html: s.t }), el('div', { html: s.h })])))
+    let nr = 0;
+    if (z.problem) box.appendChild(teil(++nr, 'Problem', 'teil-problem', [el('div', { html: z.problem })]));
+    if (z.idee) box.appendChild(teil(++nr, 'Idee', 'teil-idee', [el('div', { class: 'idee', html: z.idee })]));
+    if (z.grafik || z.konzept) {
+      box.appendChild(teil(++nr, 'Konzept', 'teil-warum', [
+        z.grafik ? Grafik.karte(z.grafik) : null,
+        z.konzept ? el('div', { class: 'schritte' }, [schrittListe(z.konzept)]) : null
       ]));
     }
-    if (erklaert && z.kern) box.appendChild(el('h3', { class: 'kurz-titel lang' }, 'Kurz und genau'));
-    if (z.kern) box.appendChild(el('div', { class: 'kern', html: z.kern }));
+    if (z.algorithmus || z.beispiel) {
+      box.appendChild(teil(++nr, 'Algorithmus', 'teil-algo', [
+        z.algorithmus ? el('ol', { class: 'rezept' }, z.algorithmus.map(a => typeof a === 'string'
+          ? el('li', { html: a })
+          : el('li', {}, [el('b', { html: /[?:.]$/.test(a.t) ? a.t : a.t + ':' }), ' ', el('span', { html: a.h })]))) : null,
+        z.beispiel ? el('div', { class: 'schritte' }, [el('h4', {}, 'Von Hand durchgerechnet'), schrittListe(z.beispiel)]) : null
+      ]));
+    }
+    if (z.code || z.bibliothek) {
+      const teile = [];
+      if (z.code) {
+        if (z.bibliothek) teile.push(el('h4', { class: 'code-titel' }, 'Von Hand'));
+        teile.push(el('pre', { class: 'code' }, pyCode(z.code)));
+      }
+      if (z.bibliothek) {
+        teile.push(el('h4', { class: 'code-titel' }, 'Mit Library'));
+        teile.push(el('pre', { class: 'code' }, pyCode(z.bibliothek)));
+      }
+      box.appendChild(teil(++nr, 'Code', 'teil-code', teile, false));
+    }
+    if (z.experiment) box.appendChild(teil(++nr, 'Selbst nachprüfen', 'teil-exp', experiment(z.experiment)));
 
+    // Spickzettel: oben Kern, Formeln, Fakten; unten Fehler und Abfragen.
+    const oben = el('div', { class: 'kurz-oben' }), unten = el('div', { class: 'kurz-unten' });
+    if (nr && (z.kern || z.formeln)) oben.appendChild(el('h3', { class: 'kurz-titel lang' }, 'Kurz und genau'));
+    if (z.kern) oben.appendChild(el('div', { class: 'kern', html: z.kern }));
     if (z.formeln && z.formeln.length) {
-      box.appendChild(el('div', { class: 'formel' }, z.formeln.map(f => el('div', { html: '$$' + f + '$$' }))));
+      oben.appendChild(el('div', { class: 'formel' }, z.formeln.map(f => el('div', { html: '$$' + f + '$$' }))));
     }
     if (z.fakten && z.fakten.length) {
-      box.appendChild(el('dl', { class: 'fakten' }, z.fakten.map(x =>
+      oben.appendChild(el('dl', { class: 'fakten' }, z.fakten.map(x =>
         el('div', {}, [el('dt', { html: x.k }), el('dd', { html: x.v })]))));
     }
-    if (z.text) box.appendChild(el('div', { class: 'sum-text', html: z.text }));
-    if (z.code) {
-      if (z.bibliothek) box.appendChild(el('h3', { class: 'code-titel' }, 'Von Hand'));
-      box.appendChild(el('pre', { class: 'code' }, pyCode(z.code)));
-    }
-    if (z.bibliothek) {
-      box.appendChild(el('h3', { class: 'code-titel' }, 'Mit Library'));
-      box.appendChild(el('pre', { class: 'code' }, pyCode(z.bibliothek)));
-    }
+    if (z.text) oben.appendChild(el('div', { class: 'sum-text', html: z.text }));
     if (z.fallen && z.fallen.length) {
-      box.appendChild(el('div', { class: 'fallen' }, [
+      unten.appendChild(el('div', { class: 'fallen' }, [
         el('h3', {}, z.fallen.length > 1 ? 'Typische Fehler' : 'Typischer Fehler'),
         el('ul', {}, z.fallen.map(f => el('li', { html: f })))
       ]));
     }
-    if (z.merke) box.appendChild(el('div', { class: 'kern', html: z.merke }));
-    if (z.abfrage && z.abfrage.length) box.appendChild(abfrageBlock(z.abfrage));
+    if (z.merke) unten.appendChild(el('div', { class: 'kern', html: z.merke }));
+    if (z.abfrage && z.abfrage.length) unten.appendChild(abfrageBlock(z.abfrage));
+    box.append(oben, unten);
     return box;
   }
 
@@ -113,7 +163,7 @@ const Summary = (() => {
   function render(week, host) {
     const wrap = el('div', { class: 'summary' });
     const themen = week.zusammenfassung || [];
-    if (themen.some(z => z.idee || z.grafik || z.schritte)) wrap.appendChild(modusWahl(wrap));
+    if (themen.some(z => z.problem || z.idee || z.grafik || z.konzept)) wrap.appendChild(modusWahl(wrap));
 
     if (week.kurzueberblick || week.einleitung) {
       wrap.appendChild(el('div', { class: 'ueberblick', html: week.kurzueberblick || week.einleitung }));

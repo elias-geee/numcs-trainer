@@ -59,9 +59,10 @@ HTML_FIELDS = {
     "kern", "kurzueberblick", "musterloesung", "f", "a", "k", "v", "html",
     "untertitel", "fokus",
     # Erklärungen der Karten, Vorwissen, Brücke zu den Aufgaben
-    "idee", "t", "h", "frage", "schau", "schritteTitel",
+    "problem", "idee", "t", "h", "frage", "schau",
 }
-HTML_LISTS = {"optionen", "formeln", "fallen", "pruefungsfokus", "kriterien", "auswahl"}
+HTML_LISTS = {"optionen", "formeln", "fallen", "pruefungsfokus", "kriterien", "auswahl",
+              "algorithmus"}
 
 ALLOWED = {
     "week": {"woche", "titel", "status", "skript", "vorlage", "einleitung",
@@ -71,7 +72,7 @@ ALLOWED = {
              "pruefungsrelevant", "auffrischung", "aufgabenhilfe"},
     "zus": {"id", "titel", "ref", "text", "formeln", "merke",
             "kern", "fakten", "code", "bibliothek", "fallen", "abfrage", "pruefungsrelevant",
-            "idee", "grafik", "schritte", "schritteTitel"},
+            "problem", "idee", "grafik", "konzept", "algorithmus", "beispiel", "experiment"},
     "moodle": {"id", "quelle", "typ", "thema", "frageHtml", "hinweisOriginal",
                "optionen", "loesung", "felder", "loesungsStatus",
                "damaligeAuswahl", "erklaerung", "skriptRef",
@@ -149,6 +150,8 @@ def walk_html(obj, path: str) -> None:
                 for i, s in enumerate(v):
                     if isinstance(s, str):
                         check_html(f"{path}.{k}[{i}]", s)
+                    else:
+                        walk_html(s, f"{path}.{k}[{i}]")
             else:
                 walk_html(v, f"{path}.{k}")
     elif isinstance(obj, list):
@@ -255,7 +258,7 @@ KARTEN = {z["id"]: z["titel"] for f in DATA.glob("woche_*.json")
 
 
 def check_erklaerung(name: str, week: dict) -> None:
-    """Grafiken, Schritte, Vorwissen und die Brücke zu den Aufgaben."""
+    """Teile der Karten, Grafiken, Vorwissen und die Brücke zu den Aufgaben."""
     for z in week.get("zusammenfassung", []):
         w, g = f"{name}/{z['id']}", z.get("grafik")
         if g is not None:
@@ -263,9 +266,21 @@ def check_erklaerung(name: str, week: dict) -> None:
                 fail(w, "grafik braucht id, frage und schau (opt ist freiwillig)")
             if g.get("id") not in GRAFIKEN:
                 fail(w, f"unbekannte Grafik {g.get('id')!r}")
-        for s in z.get("schritte") or []:
-            if set(s) != {"t", "h"}:
-                fail(w, "jeder Schritt braucht genau die Schlüssel t und h")
+        for feld in ("konzept", "beispiel"):
+            for s in z.get(feld) or []:
+                if not isinstance(s, dict) or set(s) != {"t", "h"}:
+                    fail(w, f"{feld}: jeder Schritt braucht genau die Schlüssel t und h")
+        for s in z.get("algorithmus") or []:
+            if not isinstance(s, str) and (not isinstance(s, dict) or set(s) != {"t", "h"}):
+                fail(w, "algorithmus: Eintrag ist Text oder {t, h}")
+        x = z.get("experiment")
+        if x is not None:
+            if not isinstance(x, dict) or set(x) != {"h", "code"}:
+                fail(w, "experiment braucht genau h und code")
+            else:
+                check_code(f"{w}.experiment", x["code"])
+        if week.get("pruefungsrelevant") is not False and not z.get("problem"):
+            fail(w, "Karte ohne problem")
     for s in week.get("auffrischung") or []:
         if set(s) != {"t", "h"}:
             fail(name, "auffrischung: jeder Eintrag braucht genau t und h")

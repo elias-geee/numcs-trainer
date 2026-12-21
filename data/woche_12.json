@@ -31,14 +31,19 @@
         "seite": 337,
         "nummer": "Bsp. 8.1.3"
       },
-      "idee": "<p>Du hast zehn Messpunkte, die ungefähr auf einer Geraden liegen. Keine Gerade trifft alle. Welche ist die beste? Man misst für jeden Punkt, wie weit er über oder unter der Geraden liegt, quadriert das und sucht die Gerade mit der <b>kleinsten Summe</b>.</p>",
+      "problem": "<p>Mehr Messungen als Parameter: $Ax=b$ hat mehr Gleichungen als Unbekannte und keine exakte Lösung, weil Messungen Fehler haben.</p>",
+      "idee": "<p>Man misst für jeden Punkt, wie weit er über oder unter der Geraden liegt, quadriert das und sucht die Gerade mit der <b>kleinsten Summe</b>.</p>",
       "grafik": {
         "id": "ausgleich",
         "frage": "<p>Stell mit den zwei Reglern die Gerade so ein, dass die blauen Quadrate zusammen möglichst wenig Fläche haben. Vergleich dann mit «Beste Gerade». Zieh danach einen Punkt weit weg.</p>",
         "schau": "<p>Ein einziger Ausreisser zieht die Gerade stark zu sich, weil sein Abstand quadriert zählt. Doppelt so weit weg heisst viermal so wichtig.</p>"
       },
-      "schritteTitel": "Ausgleichsgerade von Hand",
-      "schritte": [
+      "algorithmus": [
+        "Modell linear in den Parametern schreiben.",
+        "$A$ aufstellen: eine Zeile pro Messung, eine Spalte pro Parameter.",
+        "$\\min\\|Ax-b\\|_2$ lösen: <code>np.linalg.lstsq(A, b)</code> (oder QR)."
+      ],
+      "beispiel": [
         {
           "t": "Daten",
           "h": "$(0,1),(1,2),(2,2),(3,4)$, Modell $y=\\alpha+\\beta x$."
@@ -60,6 +65,7 @@
           "h": "Abweichungen $0.1,\\ 0.2,\\ -0.7,\\ 0.4$, Quadratsumme $0.70$. Kontrolle: die Abweichungen summieren sich zu $0$, weil eine Spalte aus Einsen besteht."
         }
       ],
+      "code": "import numpy as np\nA = np.column_stack([np.ones_like(t), t, np.exp(t)])\nx, res, rank, s = np.linalg.lstsq(A, y, rcond=None)",
       "kern": "Modell $y\\approx\\sum_jx_j\\varphi_j(t)$ mit bekannten Basisfunktionen. Jede Messung ist eine Zeile, jede Basisfunktion eine Spalte. Gesucht: $x$ mit kleinster Summe der Fehlerquadrate.",
       "formeln": [
         "A_{ij}=\\varphi_j(t_i),\\qquad x^*=\\arg\\min_x\\|Ax-b\\|_2^2=\\arg\\min_x\\sum_i\\Big(b_i-\\sum_jx_j\\varphi_j(t_i)\\Big)^2"
@@ -74,7 +80,6 @@
           "v": "Residuumsnorm $\\|b-Ax^*\\|_2$"
         }
       ],
-      "code": "import numpy as np\nA = np.column_stack([np.ones_like(t), t, np.exp(t)])\nx, res, rank, s = np.linalg.lstsq(A, y, rcond=None)",
       "abfrage": [
         {
           "f": "Ist $y=a\\sin t+b\\,t^2$ ein lineares Ausgleichsproblem?",
@@ -94,13 +99,14 @@
         "seite": 338,
         "nummer": "Def. 8.1.9"
       },
+      "problem": "<p>Für kleine Aufgaben von Hand will man das Ausgleichsproblem auf ein normales quadratisches Gleichungssystem zurückführen.</p>",
       "idee": "<p>Alle Punkte, die man mit $Ax$ erreichen kann, liegen auf einer Geraden oder Ebene. $b$ liegt daneben. Der nächste erreichbare Punkt ist der Fusspunkt des Lots. <b>Der Rest steht also senkrecht auf allen Spalten von $A$</b>, und das schreibt man als $A^Tr=0$. Mehr ist die Normalengleichung nicht.</p>",
       "grafik": {
         "id": "projektion",
         "frage": "<p>Verschieb $x$. Wie gross ist der Winkel zwischen dem orangen Rest und der Geraden, wenn der Rest am kürzesten ist?</p>",
         "schau": "<p>Genau $90°$. Gleichzeitig ist rechts der tiefste Punkt der Parabel erreicht und $A^Tr=0$.</p>"
       },
-      "schritte": [
+      "konzept": [
         {
           "t": "Umformen",
           "h": "$A^T(b-Ax)=0$ heisst $A^TAx=A^Tb$. Aus $m$ Gleichungen werden $n$, so viele wie Unbekannte."
@@ -110,6 +116,11 @@
           "h": "$A^TA$ quadriert alle Streckungen. Aus Kondition $10^5$ wird $10^{10}$, also $10$ statt $5$ verlorene Stellen. Für kleine Aufgaben von Hand ist es trotzdem der schnellste Weg."
         }
       ],
+      "algorithmus": [
+        "$M=A^TA$ und $c=A^Tb$ berechnen.",
+        "$Mx=c$ lösen (symmetrisch, für vollen Rang s.p.d., also Cholesky)."
+      ],
+      "code": "import numpy as np\nfrom scipy.linalg import cho_factor, cho_solve\nA = np.array([[1., 0], [1, 1], [1, 2], [1, 3]]); b = np.array([1., 2, 2, 4])\nx = cho_solve(cho_factor(A.T @ A), A.T @ b)       # [0.9, 0.9]",
       "kern": "Im Optimum steht das Residuum senkrecht auf dem Bild von $A$. Das gibt ein $n\\times n$ System. Bei vollem Spaltenrang ist $A^TA$ s.p.d., also Cholesky. Problem: die Kondition wird quadriert.",
       "formeln": [
         "A^T(b-Ax)=0\\iff A^TAx=A^Tb"
@@ -146,8 +157,9 @@
         "seite": 338,
         "nummer": "Bem. 8.1.11"
       },
+      "problem": "<p>Die Normalengleichung quadriert die Kondition, und bei dünnbesetztem $A$ ist $A^TA$ oft voll.</p>",
       "idee": "<p>Statt den Rest $r=Ax-b$ auszurechnen und einzusetzen, behält man ihn als zusätzliche Unbekannte. Man schreibt einfach die beiden Bedingungen untereinander, die man schon kennt: was $r$ bedeutet, und dass $A^Tr=0$ ist. Das System ist grösser, enthält aber nirgends das schlechte $A^TA$.</p>",
-      "schritte": [
+      "konzept": [
         {
           "t": "Blockweise lesen",
           "h": "Erste Zeile: $-r+Ax=b$, das ist $r=Ax-b$. Zweite Zeile: $A^Tr=0$, der Rest steht senkrecht auf den Spalten."
@@ -157,6 +169,12 @@
           "h": "Bei riesigem, dünnbesetztem $A$. Eine einzige volle Zeile in $A$ macht $A^TA$ komplett voll, das erweiterte System bleibt dünn."
         }
       ],
+      "algorithmus": [
+        "Blockmatrix $\\begin{bmatrix}-I&A\\\\A^T&0\\end{bmatrix}$ dünnbesetzt aufbauen (<code>scipy.sparse.bmat</code>).",
+        "Rechte Seite $(b,0)$.",
+        "Mit <code>spsolve</code> lösen, $x$ = die letzten $n$ Einträge."
+      ],
+      "code": "import numpy as np\nimport scipy.sparse as sp\nfrom scipy.sparse.linalg import spsolve\nA = sp.csr_matrix([[1., 0], [1, 1], [1, 2], [1, 3]]); b = np.array([1., 2, 2, 4])\nm, n = A.shape\nK = sp.bmat([[-sp.eye(m), A], [A.T, None]], format='csc')\nz = spsolve(K, np.r_[b, np.zeros(n)])\nr, x = z[:m], z[m:]                            # x = [0.9, 0.9], r = Ax - b",
       "kern": "Residuum $r=Ax-b$ als zusätzliche Unbekannte. Das grössere System enthält $A^TA$ nicht, behält die Dünnbesetztheit und ist besser konditioniert.",
       "formeln": [
         "\\begin{bmatrix}-I&A\\\\A^T&0\\end{bmatrix}\\begin{bmatrix}r\\\\x\\end{bmatrix}=\\begin{bmatrix}b\\\\0\\end{bmatrix}"
@@ -182,21 +200,25 @@
         "seite": 340,
         "nummer": "(8.1.6)"
       },
+      "problem": "<p>Die Normalengleichung verliert doppelt so viele Stellen wie nötig. Gesucht ist ein Verfahren, das nur mit der Kondition von $A$ arbeitet.</p>",
       "idee": "<p>Drehen ändert keine Längen. Also dreht man das ganze Problem so, dass $A$ dreieckig wird. Dann sieht man direkt, was man erreichen kann: die oberen Gleichungen löst man exakt, die unteren haben links nur Nullen, da ist nichts zu machen. Das ist der Rest.</p>",
-      "schritte": [
+      "konzept": [
         {
           "t": "Gedreht sieht es so aus",
           "h": "$\\begin{bmatrix}R\\\\0\\end{bmatrix}x\\approx\\begin{bmatrix}c_1\\\\c_2\\end{bmatrix}$. Oben: $Rx=c_1$ exakt lösbar. Unten: Fehler $\\|c_2\\|$, egal was $x$ ist."
-        },
-        {
-          "t": "In der Praxis",
-          "h": "$c_1=Q^Tb$ mit dem ökonomischen $Q$. Rückwärtseinsetzen, fertig."
         },
         {
           "t": "Warum besser als die Normalengleichung",
           "h": "Die Kondition von $R$ ist dieselbe wie von $A$, nicht das Quadrat."
         }
       ],
+      "algorithmus": [
+        "<code>Q, R = np.linalg.qr(A)</code> (ökonomisch).",
+        "$c=Q^Tb$.",
+        "$Rx=c$ rückwärts lösen (<code>solve_triangular</code>).",
+        "Rest: $\\|b\\|^2-\\|c\\|^2=\\|Ax-b\\|^2$."
+      ],
+      "code": "import numpy as np\nimport scipy.linalg\nQ, R = np.linalg.qr(A)                 # ökonomisch\nx = scipy.linalg.solve_triangular(R, Q.T @ b)",
       "kern": "Orthogonale Matrizen ändern die 2-Norm nicht. Mit $A=QR$ (ökonomisch) zerfällt das Residuum in einen Teil, den man null machen kann, und einen Rest. Also nur ein Dreieckssystem lösen.",
       "formeln": [
         "\\|Ax-b\\|_2^2=\\|Rx-Q^Tb\\|_2^2+\\|(I-QQ^T)b\\|_2^2\\ \\Rightarrow\\ Rx=Q^Tb"
@@ -207,7 +229,6 @@
           "v": "$\\|b-Ax^*\\|=\\|(I-QQ^T)b\\|$"
         }
       ],
-      "code": "import numpy as np\nimport scipy.linalg\nQ, R = np.linalg.qr(A)                 # ökonomisch\nx = scipy.linalg.solve_triangular(R, Q.T @ b)",
       "abfrage": [
         {
           "f": "Welches System löst man nach <code>Q, R = qr(A)</code>?",
@@ -223,17 +244,27 @@
         "seite": 342,
         "nummer": "Def. 8.1.15"
       },
-      "idee": "<p>Sagen zwei Spalten von $A$ dasselbe, gibt es unendlich viele beste Lösungen. Man könnte beliebig viel von der einen zur anderen schieben. Die SVD nimmt die mit den kleinsten Zahlen, und das ist fast immer die vernünftigste.</p>",
-      "schritte": [
-        {
-          "t": "Beispiel",
-          "h": "$x_1+x_2=2$. Möglich sind $(2,0)$, $(0,2)$, $(100,-98)$. Die kürzeste ist $(1,1)$. Genau das gibt <code>np.linalg.pinv([[1, 1]]) @ [2]</code>."
-        },
+      "problem": "<p>Sind Spalten von $A$ (fast) abhängig, ist $R$ singulär und QR versagt. Es gibt dann unendlich viele beste Lösungen.</p>",
+      "idee": "<p>Sagen zwei Spalten dasselbe, könnte man beliebig viel von der einen zur anderen schieben. Die SVD nimmt die mit den kleinsten Zahlen, und das ist fast immer die vernünftigste.</p>",
+      "konzept": [
         {
           "t": "Welche Methode wann?",
           "h": "Klein und gutmütig: Normalengleichung. Normalfall: QR oder <code>lstsq</code>. Spalten (fast) abhängig: SVD."
         }
       ],
+      "algorithmus": [
+        "<code>U, s, Vh = svd(A, full_matrices=False)</code>.",
+        "Rang $r$: Anzahl $\\sigma_i$ über der Schwelle.",
+        "$x=V_r\\,\\big((U_r^Tb)/\\sigma_r\\big)$."
+      ],
+      "beispiel": [
+        {
+          "t": "Beispiel",
+          "h": "$x_1+x_2=2$. Möglich sind $(2,0)$, $(0,2)$, $(100,-98)$. Die kürzeste ist $(1,1)$. Genau das gibt <code>np.linalg.pinv([[1, 1]]) @ [2]</code>."
+        }
+      ],
+      "code": "import numpy as np\nU, s, Vh = np.linalg.svd(A, full_matrices=False)\nr = np.sum(s > tol * s[0])\nx = Vh[:r].T @ ((U[:, :r].T @ b) / s[:r])",
+      "bibliothek": "import numpy as np\nx = np.linalg.pinv(A) @ b\nx = np.linalg.lstsq(A, b, rcond=None)[0]   # dieselbe Loesung, ohne A^+ zu bilden",
       "kern": "Bei Rangdefekt gibt es unendlich viele Minimierer. Die SVD liefert den mit kleinster Norm $\\|x\\|_2$. Singulärwerte unter einer Toleranz werden als null behandelt, sonst explodiert das Ergebnis.",
       "formeln": [
         "x^\\dagger=V_1\\Sigma_r^{-1}U_1^Tb=A^\\dagger b,\\qquad A^\\dagger=V_1\\Sigma_r^{-1}U_1^T"
@@ -244,8 +275,6 @@
           "v": "<code>np.linalg.pinv</code>, <code>np.linalg.lstsq(A, b, rcond=None)</code>"
         }
       ],
-      "code": "import numpy as np\nU, s, Vh = np.linalg.svd(A, full_matrices=False)\nr = np.sum(s > tol * s[0])\nx = Vh[:r].T @ ((U[:, :r].T @ b) / s[:r])",
-      "bibliothek": "import numpy as np\nx = np.linalg.pinv(A) @ b\nx = np.linalg.lstsq(A, b, rcond=None)[0]   # dieselbe Loesung, ohne A^+ zu bilden",
       "abfrage": [
         {
           "f": "Was ist $A^\\dagger$ bei vollem Spaltenrang?",
@@ -261,8 +290,16 @@
         "seite": 341,
         "nummer": "nur in CodeExpert 11-1, vgl. (8.1.9)"
       },
-      "idee": "<p>Manche Bedingungen müssen <b>exakt</b> gelten, zum Beispiel «die Anteile ergeben zusammen $1$». Trick: zuerst irgendeinen Punkt suchen, der die Bedingung erfüllt. Dann bewegt man sich nur noch in Richtungen, die sie nicht verletzen, und sucht dort den besten.</p>",
-      "schritte": [
+      "problem": "<p>Ein Ausgleichsproblem mit Bedingungen, die exakt gelten müssen, etwa «die Gewichte summieren sich zu $1$» ($Cx=d$).</p>",
+      "idee": "<p>Zuerst irgendeinen Punkt suchen, der die Bedingung erfüllt. Dann bewegt man sich nur noch in Richtungen, die sie nicht verletzen, und sucht dort den besten.</p>",
+      "algorithmus": [
+        "SVD von $C$: $C=U\\Sigma V^T$, Rang $r$, $V=[V_1\\ V_2]$.",
+        "Zulässiger Punkt: $x_0=V_1\\Sigma_r^{-1}U_1^Td$.",
+        "Freie Richtungen: $V_2$ (Kern von $C$).",
+        "Kleines Ausgleichsproblem $\\min_y\\|AV_2y-(b-Ax_0)\\|$ lösen.",
+        "$x=x_0+V_2y$."
+      ],
+      "beispiel": [
         {
           "t": "Beispiel",
           "h": "Minimiere $(x-3)^2+(y-2)^2$ unter $x+y=1$. Gesucht ist der Punkt der Geraden, der am nächsten bei $(3,2)$ liegt."
@@ -280,12 +317,12 @@
           "h": "$(\\frac12+t-3)^2+(\\frac12-t-2)^2$ ist minimal bei $t=\\frac12$. Ergebnis $(1,0)$."
         }
       ],
+      "code": "import numpy as np\nfrom scipy.linalg import null_space\n\ndef ausgleich_mit_nebenbedingung(A, b, C, d):\n    x0 = np.linalg.pinv(C) @ d                   # erfuellt C x0 = d\n    V2 = null_space(C)                           # C V2 = 0\n    y = np.linalg.lstsq(A @ V2, b - A @ x0, rcond=None)[0]\n    return x0 + V2 @ y",
       "kern": "$\\min\\|Ax-b\\|$ unter $Cx=d$. Nullraum-Methode (SVD von $C$): alle zulässigen $x$ sind $x_0+V_2y$, $V_2$ spannt den Kern von $C$ auf. Bleibt ein gewöhnliches Ausgleichsproblem für $y$. Alternative: Lagrange-Multiplikatoren, also ein symmetrisches Blocksystem.",
       "formeln": [
         "x=x_0+V_2y,\\qquad \\min_y\\|(AV_2)\\,y-(b-Ax_0)\\|_2,\\qquad x_0=V_1\\Sigma_r^{-1}U_1^Td",
         "\\begin{bmatrix}A^TA&C^T\\\\C&0\\end{bmatrix}\\begin{bmatrix}x\\\\\\lambda\\end{bmatrix}=\\begin{bmatrix}A^Tb\\\\d\\end{bmatrix}"
       ],
-      "code": "import numpy as np\nfrom scipy.linalg import null_space\n\ndef ausgleich_mit_nebenbedingung(A, b, C, d):\n    x0 = np.linalg.pinv(C) @ d                   # erfuellt C x0 = d\n    V2 = null_space(C)                           # C V2 = 0\n    y = np.linalg.lstsq(A @ V2, b - A @ x0, rcond=None)[0]\n    return x0 + V2 @ y",
       "fallen": [
         "Die Nebenbedingung als zusätzliche Zeile von $A$ anhängen erfüllt sie nur näherungsweise."
       ],
@@ -304,8 +341,9 @@
         "seite": 342,
         "nummer": "Bsp. 8.1.17"
       },
+      "problem": "<p>Viele Modelle sehen nicht linear aus, etwa $V=V_0(1+\\alpha T)$ oder $y=ae^{bt}$. Kann man sie trotzdem mit linearem Ausgleich anpassen?</p>",
       "idee": "<p>Ein Gas wird beim Abkühlen kleiner, und zwar gleichmässig. Verlängert man die gemessene Gerade nach links bis zum Volumen null, landet man beim absoluten Nullpunkt, ohne je dort gewesen zu sein. Wichtig ist der Trick davor: durch <b>Umbenennen</b> der Parameter wird das Modell linear.</p>",
-      "schritte": [
+      "konzept": [
         {
           "t": "Umbenennen",
           "h": "$V=V_0+V_0\\alpha T$. Das Produkt $V_0\\alpha$ stört. Nenn es $c_2$, und $V_0$ nenn $c_1$. Jetzt ist es eine Gerade."
@@ -315,6 +353,13 @@
           "h": "Produkte von Parametern umbenennen, Exponentialfunktionen logarithmieren: $y=ae^{bt}$ wird zu $\\log y=\\log a+bt$."
         }
       ],
+      "algorithmus": [
+        "Prüfen: steht jeder Parameter (oder eine Kombination) nur als Faktor vor einer bekannten Funktion?",
+        "Kombinationen umbenennen ($c_1=V_0$, $c_2=V_0\\alpha$) oder logarithmieren.",
+        "Lineares Ausgleichsproblem lösen.",
+        "Zurückrechnen: $\\alpha=c_2/c_1$, Nullpunkt bei $T=-c_1/c_2$."
+      ],
+      "code": "import numpy as np\nT = np.array([0., 20, 40, 60, 80, 100])                  # Temperatur in °C\nV = np.array([1.000, 1.073, 1.147, 1.219, 1.293, 1.366]) # Volumen\nA = np.c_[np.ones_like(T), T]\nc1, c2 = np.linalg.lstsq(A, V, rcond=None)[0]\nprint(-c1 / c2)                                          # Nullpunkt, etwa -273",
       "kern": "Gay-Lussac: $V=V_0(1+\\alpha T)$ ist nichtlinear in $(V_0,\\alpha)$, aber mit $c_1=V_0$, $c_2=V_0\\alpha$ linear: $V=c_1+c_2T$. Den Nullpunkt liefert $T_0=-c_1/c_2$.",
       "abfrage": [
         {
@@ -331,8 +376,9 @@
         "seite": 343,
         "nummer": "Abschnitt 8.1.3"
       },
-      "idee": "<p>Normalerweise tut man so, als wären die $x$-Werte exakt und nur die $y$-Werte gemessen. Sind beide ungenau, ist der Abstand nach oben oder unten willkürlich. Dann nimmt man den <b>kürzesten</b> Weg zur Geraden. Schalte in der Grafik ganz oben auf «kürzester Weg», um den Unterschied zu sehen.</p>",
-      "schritte": [
+      "problem": "<p>Gewöhnlicher Ausgleich misst nur senkrechte Abstände, als wären die $x$-Werte exakt. Sind beide Koordinaten gemessen, verfälscht das die Gerade.</p>",
+      "idee": "<p>Sind beide Koordinaten ungenau, ist der Abstand nach oben oder unten willkürlich. Dann nimmt man den <b>kürzesten</b> Weg zur Geraden. Schalte in der Grafik ganz oben auf «kürzester Weg», um den Unterschied zu sehen.</p>",
+      "konzept": [
         {
           "t": "Geometrisch",
           "h": "Gesucht ist die Gerade, entlang der die Punktwolke am längsten ist. Das ist die Hauptkomponente aus Woche 11."
@@ -342,11 +388,16 @@
           "h": "$[A\\ b]\\begin{bmatrix}x\\\\-1\\end{bmatrix}=0$ soll fast gelten. Der Vektor, den eine Matrix am stärksten zusammendrückt, ist ihr letzter rechter Singulärvektor. So skalieren, dass hinten $-1$ steht."
         }
       ],
+      "algorithmus": [
+        "$C=[A\\ b]$ bilden.",
+        "Letzter rechter Singulärvektor $v$ von $C$ (letzte Zeile von <code>Vh</code>).",
+        "$x=-v_{1:n}/v_{n+1}$."
+      ],
+      "code": "import numpy as np\n\ndef total(A, b):\n    Vh = np.linalg.svd(np.column_stack([A, b]))[2]\n    v = Vh[-1]                                   # kleinster Singulaerwert\n    return -v[:-1] / v[-1]",
       "kern": "Sind auch die Einträge von $A$ fehlerbehaftet, sucht man die kleinste Störung von $[A\\ b]$, die das System lösbar macht. Lösung über die SVD von $[A\\ b]$: der rechte Singulärvektor zum kleinsten Singulärwert.",
       "formeln": [
         "[A\\ b]=U\\Sigma V^T,\\quad v=V_{:,n+1}\\ \\Rightarrow\\ x=-\\frac{v_{1:n}}{v_{n+1}}"
       ],
-      "code": "import numpy as np\n\ndef total(A, b):\n    Vh = np.linalg.svd(np.column_stack([A, b]))[2]\n    v = Vh[-1]                                   # kleinster Singulaerwert\n    return -v[:-1] / v[-1]",
       "abfrage": [
         {
           "f": "Unterschied normaler und totaler Ausgleich?",

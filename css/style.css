@@ -291,11 +291,30 @@ details.herkunft { margin-top: 44px; font-size: 15px; color: var(--text-2); }
 .modus button:hover, .g-wahl button:hover { color: var(--text); }
 .modus button[aria-pressed="true"], .g-wahl button[aria-pressed="true"] { background: var(--bg); color: var(--text); box-shadow: 0 0 0 2px var(--k); }
 .nur-kurz .lang { display: none !important; }
-.idee { font-size: 19px; line-height: 1.6; margin-bottom: 22px; }
-.idee > :last-child, .schritte li > div > :last-child { margin-bottom: 0; }
-.schritte { margin: 26px 0; }
-.schritte h3, .kurz-titel { font-size: 20px; margin-bottom: 14px; }
-.kurz-titel { margin-top: 30px; }
+.idee { font-size: 19px; line-height: 1.6; }
+.idee > :last-child, .schritte li > div > :last-child, .teil > div > :last-child { margin-bottom: 0; }
+/* Teile einer Karte: Problem, Idee, Warum, Algorithmus, Code, Selbst nachprüfen */
+.teil { margin: 0 0 30px; }
+.teil-kopf { display: flex; align-items: center; gap: 10px; font: 700 13px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); margin: 0 0 12px; }
+.teil-nr { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 7px; background: var(--flaeche-2); color: var(--text); font-size: 12px; letter-spacing: 0; }
+.teil-problem > div { font-size: 18px; line-height: 1.6; padding-left: 16px; border-left: 3px solid var(--k); }
+.teil-warum .grafik { margin-top: 0; }
+.teil-warum .schritte, .teil-algo .schritte { margin: 22px 0 0; }
+.teil-warum .grafik + .schritte { margin-top: 26px; }
+.schritte h4 { font-size: 18px; margin: 0 0 14px; }
+.rezept { margin: 0; padding: 16px 20px 16px 44px; background: var(--flaeche); border-radius: 14px; line-height: 1.6; }
+.rezept li { padding-left: 4px; margin: 4px 0; }
+.rezept li::marker { font: 700 15px var(--display); color: var(--text-2); }
+.exp-knopf { margin-top: 10px; }
+.teil-code .code-titel { font-size: 15px; margin: 14px 0 8px; }
+.kurz-titel { font-size: 20px; margin: 6px 0 14px; }
+/* Kurzfassung: Spickzettel oben, dann Code, dann Fehler und Abfragen */
+.nur-kurz .thema { display: flex; flex-direction: column; }
+.nur-kurz .thema > .thema-head { order: 0; }
+.nur-kurz .thema > .kurz-oben { order: 1; }
+.nur-kurz .thema > .teil-code { order: 2; margin-top: 8px; }
+.nur-kurz .thema > .kurz-unten { order: 3; }
+.nur-kurz .teil-code .teil-kopf { display: none; }
 .schritte ol { list-style: none; counter-reset: s; margin: 0; padding: 0; }
 .schritte li { counter-increment: s; position: relative; padding: 0 0 20px 46px; }
 .schritte li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 99px; background: var(--k); color: var(--tinte); font: 700 16px/1 var(--display); }

@@ -31,15 +31,24 @@
         "seite": 344,
         "nummer": "Bem. 8.2.1"
       },
-      "idee": "<p>Gleiches Ziel wie letzte Woche: ein Modell an Messdaten anpassen. Aber jetzt stecken die Parameter irgendwo im Innern, etwa im Exponenten von $ae^{bt}$. Dann ist die Fehlerlandschaft keine saubere Schüssel mehr, sondern kann Täler, Hügel und mehrere Tiefpunkte haben. Man braucht einen Startwert und tastet sich vor.</p>",
-      "schritte": [
-        {
-          "t": "Aufstellen",
-          "h": "Daten $(0,2),(1,1)$, Modell $ae^{bt}$. $F(a,b)=\\begin{bmatrix}a-2\\\\ae^b-1\\end{bmatrix}$."
-        },
+      "problem": "<p>Das Modell $y=ae^{bt}$ ist nicht linear in $b$. $\\|F(x)\\|^2$ ist keine Schüssel mehr, und es gibt keine Formel für das Minimum.</p>",
+      "idee": "<p>Stecken die Parameter im Innern des Modells, ist die Fehlerlandschaft keine saubere Schüssel mehr, sondern kann Täler, Hügel und mehrere Tiefpunkte haben. Man braucht einen Startwert und tastet sich vor.</p>",
+      "konzept": [
         {
           "t": "Gradient der Quadratsumme",
           "h": "$\\Phi=\\frac12(F_1^2+F_2^2+\\dots)$. Ableiten mit der Kettenregel: $\\nabla\\Phi=DF^TF$. Der Faktor $\\frac12$ ist nur da, damit sich die $2$ wegkürzt."
+        }
+      ],
+      "algorithmus": [
+        "Residuen $F_i(x)=\\text{Modell}(t_i;x)-y_i$ als Funktion schreiben.",
+        "Jacobi-Matrix $DF$: Spalte $j$ = Ableitung nach Parameter $j$.",
+        "Startwert wählen (aus Physik, Plot oder linearisiertem Modell).",
+        "Iterativ minimieren: Gauss-Newton oder Levenberg-Marquardt."
+      ],
+      "beispiel": [
+        {
+          "t": "Aufstellen",
+          "h": "Daten $(0,2),(1,1)$, Modell $ae^{bt}$. $F(a,b)=\\begin{bmatrix}a-2\\\\ae^b-1\\end{bmatrix}$."
         }
       ],
       "kern": "Residuenvektor $F:\\mathbb{R}^n\\to\\mathbb{R}^m$, $m&gt;n$. Minimum von $\\Phi=\\frac12\\|F\\|^2$. Lösung muss weder existieren noch eindeutig sein; das Ergebnis hängt vom Startwert ab.",
@@ -61,8 +70,9 @@
         "seite": 345,
         "nummer": "(8.2.5)"
       },
+      "problem": "<p>Gesucht ist das Minimum von $\\Phi(x)=\\frac12\\|F(x)\\|^2$. Wie bei Nullstellen will man quadratische Konvergenz.</p>",
       "idee": "<p>Am tiefsten Punkt ist der Gradient null. «Gradient gleich null» ist ein Gleichungssystem, und Gleichungssysteme löst Newton (Woche 9). Seine Jacobi-Matrix ist die Hesse-Matrix von $\\Phi$. Bildlich: man legt in jedem Schritt eine passende Schüssel an die Landschaft und springt in deren Tiefpunkt.</p>",
-      "schritte": [
+      "konzept": [
         {
           "t": "In 1D",
           "h": "$\\Phi'(x)=0$ lösen: $x_{\\text{neu}}=x-\\frac{\\Phi'(x)}{\\Phi''(x)}$."
@@ -72,11 +82,16 @@
           "h": "$\\Phi'=F'F$. Nochmals ableiten (Produktregel): $\\Phi''=F'F'+F''F$. Der erste Term ist billig, der zweite braucht zweite Ableitungen. Gauss-Newton wirft den zweiten weg."
         }
       ],
+      "algorithmus": [
+        "Gradient $\\nabla\\Phi=DF^TF$ und Hesse-Matrix $H_\\Phi$ (Formel unten) aufstellen.",
+        "$H_\\Phi(x)\\,s=\\nabla\\Phi(x)$ lösen.",
+        "$x=x-s$, wiederholen bis $\\|s\\|$ klein."
+      ],
+      "bibliothek": "import sympy\nfrom scipy.optimize import minimize\nx, y = sympy.symbols('x y')\nphi = (x - 1)**4 + (x - y)**2\ngrad = sympy.lambdify((x, y), [phi.diff(x), phi.diff(y)])\nH = sympy.lambdify((x, y), sympy.hessian(phi, (x, y)))\nPhi = sympy.lambdify((x, y), phi)\nres = minimize(lambda v: Phi(*v), [3.0, 0.0], jac=lambda v: grad(*v),\n               hess=lambda v: H(*v), method='Newton-CG')",
       "kern": "Newton auf $\\nabla\\Phi=0$ anwenden. Die Hesse-Matrix enthält einen Term mit zweiten Ableitungen von $F$, gewichtet mit den Residuen. Teuer und braucht $F\\in C^2$.",
       "formeln": [
         "H_\\Phi(x)=DF^TDF+\\sum_{j=1}^mF_j(x)\\,D^2F_j(x),\\qquad H_\\Phi(x^{(k)})\\,s=\\nabla\\Phi(x^{(k)})"
       ],
-      "bibliothek": "import sympy\nfrom scipy.optimize import minimize\nx, y = sympy.symbols('x y')\nphi = (x - 1)**4 + (x - y)**2\ngrad = sympy.lambdify((x, y), [phi.diff(x), phi.diff(y)])\nH = sympy.lambdify((x, y), sympy.hessian(phi, (x, y)))\nPhi = sympy.lambdify((x, y), phi)\nres = minimize(lambda v: Phi(*v), [3.0, 0.0], jac=lambda v: grad(*v),\n               hess=lambda v: H(*v), method='Newton-CG')",
       "abfrage": [
         {
           "f": "Warum ist Newton für Ausgleichsprobleme teuer?",
@@ -92,14 +107,20 @@
         "seite": 346,
         "nummer": "Code 8.2.2"
       },
+      "problem": "<p>Newton für Minimierung braucht zweite Ableitungen jeder Residuumsfunktion. Die sind mühsam herzuleiten und teuer.</p>",
       "idee": "<p>Das schwierige Modell in der Nähe des aktuellen Punkts durch ein <b>lineares</b> ersetzen. Dann hat man ein lineares Ausgleichsproblem, und das können wir seit letzter Woche. Lösen, hingehen, wieder ersetzen. Newton für Gleichungen, Gauss-Newton für Ausgleich: dieselbe Idee.</p>",
       "grafik": {
         "id": "gaussnewton",
         "frage": "<p>Geh Schritt für Schritt mit dem guten Startwert. Wechsle dann auf «$a=1,b=2$». Und vergleich rechts: werden die Schritte mit exakten Daten anders klein als mit Messfehlern?</p>",
         "schau": "<p>Mit dem guten Start liegt die Kurve nach drei bis vier Schritten auf den Punkten. Der schlechte Start läuft davon: die Tangente passt dort nicht zum Modell, und die Schritte werden nicht kleiner. Mit exakten Daten biegt die rechte Kurve nach unten (quadratisch), mit Messfehlern ist sie eine Gerade (linear).</p>"
       },
-      "schritteTitel": "Ein Schritt von Hand",
-      "schritte": [
+      "algorithmus": [
+        "Residuen $F(x)$ und Jacobi-Matrix $DF(x)$ berechnen.",
+        "Lineares Ausgleichsproblem $\\min_s\\|DF(x)s-F(x)\\|$ lösen (<code>lstsq</code>, nicht Normalengleichung).",
+        "$x=x-s$.",
+        "Abbruch, wenn $\\|s\\|\\le$ tol $\\cdot\\|x\\|$."
+      ],
+      "beispiel": [
         {
           "t": "Daten und Start",
           "h": "$(0,2),(1,1),(2,0.6)$, Modell $ae^{bt}$, Start $a=2$, $b=0$. Residuen: $F=(0,\\ 1,\\ 1.4)$."
@@ -117,6 +138,8 @@
           "h": "$a=1.9$, $b=-0.35$. Schon fast richtig: die Quadratsumme fiel von $2.96$ auf $0.24$."
         }
       ],
+      "code": "import numpy as np\n\ndef gauss_newton(x, F, DF, tol=1e-12, maxit=50):\n    for _ in range(maxit):\n        s = np.linalg.lstsq(DF(x), F(x), rcond=None)[0]\n        x = x - s\n        if np.linalg.norm(s) < tol * np.linalg.norm(x): break\n    return x",
+      "bibliothek": "import numpy as np\nfrom scipy.optimize import curve_fit, least_squares\nmodell = lambda t, a, b: a * np.exp(b*t)\n(a, b), cov = curve_fit(modell, t, y, p0=[1.0, -1.0])\nres = least_squares(lambda p: modell(t, *p) - y, [1.0, -1.0])   # res.x\n\n# Jacobi-Matrix mit SymPy statt von Hand\nimport sympy\nT, A, B = sympy.symbols('T A B')\nf = A * sympy.exp(B*T)\nspalten = [sympy.lambdify((T, A, B), f.diff(p)) for p in (A, B)]\nDF = lambda p: np.column_stack([s(t, *p) for s in spalten])",
       "kern": "$F$ um $x^{(k)}$ linearisieren und das lineare Ausgleichsproblem für die Korrektur lösen (mit QR/<code>lstsq</code>, nicht mit Normalengleichung). Entspricht Newton ohne den Term mit $D^2F_j$. Bei kleinen Residuen fast so schnell wie Newton.",
       "formeln": [
         "s=\\arg\\min_s\\|DF(x^{(k)})\\,s-F(x^{(k)})\\|_2,\\qquad x^{(k+1)}=x^{(k)}-s"
@@ -131,8 +154,6 @@
           "v": "Zeile $i$: $[e^{bt_i},\\ a\\,t_ie^{bt_i}]$"
         }
       ],
-      "code": "import numpy as np\n\ndef gauss_newton(x, F, DF, tol=1e-12, maxit=50):\n    for _ in range(maxit):\n        s = np.linalg.lstsq(DF(x), F(x), rcond=None)[0]\n        x = x - s\n        if np.linalg.norm(s) < tol * np.linalg.norm(x): break\n    return x",
-      "bibliothek": "import numpy as np\nfrom scipy.optimize import curve_fit, least_squares\nmodell = lambda t, a, b: a * np.exp(b*t)\n(a, b), cov = curve_fit(modell, t, y, p0=[1.0, -1.0])\nres = least_squares(lambda p: modell(t, *p) - y, [1.0, -1.0])   # res.x\n\n# Jacobi-Matrix mit SymPy statt von Hand\nimport sympy\nT, A, B = sympy.symbols('T A B')\nf = A * sympy.exp(B*T)\nspalten = [sympy.lambdify((T, A, B), f.diff(p)) for p in (A, B)]\nDF = lambda p: np.column_stack([s(t, *p) for s in spalten])",
       "fallen": [
         "Vorzeichen: entweder $DF\\,s=F$ und $x-s$, oder $DF\\,s=-F$ und $x+s$.",
         "Schlechter Startwert: Divergenz oder lokales Minimum (dann dämpfen oder LM).",
@@ -157,7 +178,12 @@
         "seite": 348,
         "nummer": "Bsp. 8.2.6"
       },
+      "problem": "<p>Newton oder Gauss-Newton: welches Verfahren nimmt man für ein konkretes Ausgleichsproblem?</p>",
       "idee": "<p>Newton kennt die volle Krümmung und ist am Ende schneller. Gauss-Newton spart sich die zweiten Ableitungen und ist fast genauso gut, solange das Modell gut zu den Daten passt. In der Praxis gewinnt deshalb meist Gauss-Newton.</p>",
+      "experiment": {
+        "h": "<p>Schrittlängen beider Verfahren für $ae^{bt}$ und die Daten $(0,2),(1,1),(2,0.6)$. Vom Start $(2,0)$ läuft Newton davon, Gauss-Newton kommt an. Vom näheren Start $(1.9,-0.35)$ ist Newton am Ende quadratisch, Gauss-Newton nur linear, aber nach wenigen Schritten genau genug.</p>",
+        "code": "import numpy as np\nt = np.array([0., 1, 2]); y = np.array([2., 1, 0.6])\nF = lambda x: x[0]*np.exp(x[1]*t) - y\nJ = lambda x: np.c_[np.exp(x[1]*t), x[0]*t*np.exp(x[1]*t)]\ndef H(x):                        # volle Hesse-Matrix\n    e = np.exp(x[1]*t); r = F(x)\n    zweite = np.array([[0, np.sum(r*t*e)], [np.sum(r*t*e), np.sum(r*x[0]*t**2*e)]])\n    return J(x).T @ J(x) + zweite\nfor start in ([2., 0], [1.9, -0.35]):\n    for name, M in (('Newton', H), ('Gauss-Newton', lambda x: J(x).T @ J(x))):\n        x, schritte = np.array(start), []\n        for k in range(7):\n            s = np.linalg.solve(M(x), J(x).T @ F(x)); x = x - s\n            schritte.append(f'{np.linalg.norm(s):.0e}')\n        print(start, name, ' '.join(schritte))"
+      },
       "kern": "Im Skript (Wärmeleitfähigkeit Nickel, Modell mit 2 Parametern): Newton braucht weniger Schritte, aber einen grösseren Einzugsbereich hat das gedämpfte Newton; Gauss-Newton konvergiert für gute Startwerte robust und ohne Hesse-Matrix.",
       "abfrage": [
         {
@@ -174,8 +200,9 @@
         "seite": 352,
         "nummer": "Bsp. 8.2.9"
       },
-      "idee": "<p>Jeder Satellit sagt: «Du bist so und so weit von mir entfernt.» Das ergibt eine Kugel um jeden Satelliten, und du bist dort, wo sich alle schneiden. Weil die Uhr im Handy ungenau ist, kennt man den Abstand nur bis auf einen gemeinsamen Fehler. Das ist die vierte Unbekannte. Mit mehr Satelliten als nötig mittelt man die Messfehler weg.</p>",
-      "schritte": [
+      "problem": "<p>Aus den gemessenen Laufzeiten mehrerer Satelliten die eigene Position bestimmen, obwohl die Uhr im Empfänger ungenau ist.</p>",
+      "idee": "<p>Jeder Satellit sagt: «Du bist so und so weit von mir entfernt.» Das ergibt eine Kugel um jeden Satelliten, und du bist dort, wo sich alle schneiden. Weil die Uhr ungenau ist, kennt man alle Abstände nur bis auf einen gemeinsamen Fehler. Das ist die vierte Unbekannte. Mit mehr Satelliten als nötig wird es ein nichtlineares Ausgleichsproblem.</p>",
+      "konzept": [
         {
           "t": "Gleichung pro Satellit",
           "h": "$\\|p-s_i\\|+c\\,\\delta=d_i$ mit Position $p$, Satellit $s_i$, Uhrenfehler $\\delta$ und gemessener Distanz $d_i$."
@@ -185,6 +212,12 @@
           "h": "Ableitung des Abstands nach $p$ ist der Einheitsvektor vom Satelliten zu dir. Die vierte Spalte ist die Konstante $c$."
         }
       ],
+      "algorithmus": [
+        "Unbekannte $x=(p,\\delta)$, Residuen $F_i=\\|p-s_i\\|+c\\delta-d_i$.",
+        "Jacobi-Zeile $i$: $\\big(\\frac{(p-s_i)^T}{\\|p-s_i\\|},\\ c\\big)$.",
+        "Gauss-Newton ab einem groben Startwert (etwa Erdmittelpunkt, $\\delta=0$)."
+      ],
+      "code": "import numpy as np\nrng = np.random.default_rng(1)\nS = rng.normal(size=(6, 3)) * 2e7                       # Satelliten (m)\np_wahr, cd_wahr = np.array([1e6, 2e6, 3e6]), 3e4        # Position, c*delta\nd = np.linalg.norm(S - p_wahr, axis=1) + cd_wahr + rng.normal(0, 3, 6)\nx = np.zeros(4)                                         # (p, c*delta)\nfor _ in range(10):\n    r = np.linalg.norm(S - x[:3], axis=1)\n    F = r + x[3] - d\n    J = np.c_[(x[:3] - S) / r[:, None], np.ones(6)]\n    x = x - np.linalg.lstsq(J, F, rcond=None)[0]\nprint(x[:3] - p_wahr)                                   # Fehler in Metern",
       "kern": "Unbekannt: Position $(x,y,z)$ und Uhrenfehler des Empfängers, also mindestens 4 Satelliten. Mit mehr Satelliten wird es ein nichtlineares Ausgleichsproblem, gelöst mit Gauss-Newton. Mehr Satelliten und genauere Zeitmessung verkleinern den Positionsfehler.",
       "abfrage": [
         {
@@ -201,13 +234,14 @@
         "seite": 355,
         "nummer": "Abschnitt 8.2.3"
       },
-      "idee": "<p>Im Nebel einen Berg hinunter: man spürt nur, wo es gerade am steilsten hinuntergeht. In einem engen Tal zeigt das fast nur auf die andere Talseite. Man hüpft hin und her und kommt kaum talabwärts voran.</p>",
+      "problem": "<p>Newton und Gauss-Newton brauchen ein Gleichungssystem pro Schritt. Bei Millionen Parametern (wie in Woche 14) ist das unbezahlbar.</p>",
+      "idee": "<p>Nur dem Gradienten folgen: $x\\leftarrow x-\\lambda\\nabla\\Phi(x)$. Das ist billig, aber im Nebel spürt man nur, wo es gerade am steilsten hinuntergeht. In einem engen Tal zeigt das fast nur auf die andere Talseite. Man hüpft hin und her und kommt kaum talabwärts voran.</p>",
       "grafik": {
         "id": "tal",
         "frage": "<p>Finde die Lernrate, mit der du in $25$ Schritten am weitesten kommst. Was passiert über $0.1$?</p>",
         "schau": "<p>Etwa bei $\\lambda=0.09$, kurz vor der Grenze: dort springt es sichtbar im Zickzack. Über $0.1$ wird jeder Sprung grösser, es divergiert. Momentum gleicht das Zickzack aus. Newton berücksichtigt die Krümmung und ist sofort da.</p>"
       },
-      "schritte": [
+      "konzept": [
         {
           "t": "Warum es eine Obergrenze gibt",
           "h": "In Richtung $y$ ist die Krümmung $20$. Ein Schritt macht aus $y$ den Wert $(1-20\\lambda)y$. Das ist nur stabil, wenn $|1-20\\lambda|&lt;1$, also $\\lambda&lt;0.1$."
@@ -217,6 +251,12 @@
           "h": "In Richtung $x$ ist die Krümmung $1$: $x$ wird zu $(1-\\lambda)x$. Mit $\\lambda&lt;0.1$ bleiben pro Schritt über $90\\,\\%$ des Fehlers übrig."
         }
       ],
+      "algorithmus": [
+        "Schrittweite $\\lambda$ wählen (kleiner als $2/$grösste Krümmung).",
+        "$x=x-\\lambda\\nabla\\Phi(x)$.",
+        "Wiederholen, bis $\\|\\nabla\\Phi\\|$ klein."
+      ],
+      "code": "import numpy as np\ngrad = lambda x: np.array([x[0], 20*x[1]])     # Phi = (x^2 + 20 y^2) / 2\nx, lam = np.array([10., 1.]), 0.09\nfor k in range(30):\n    x = x - lam * grad(x)\nprint(x)                                        # y fast null, x erst bei 0.6",
       "kern": "Schritt in Richtung des negativen Gradienten. Billig, aber bei schlecht skalierten Problemen langsam: in einem engen Tal springt man im Zickzack. Für $\\Phi=\\frac12(x_1^2+bx_2^2)$ mit exakter Liniensuche gilt $\\Phi^{(k)}=r^{2k}\\Phi^{(0)}$.",
       "formeln": [
         "s=\\lambda_k\\nabla\\Phi(x^{(k)}),\\qquad r=\\frac{1-b}{1+b}"
@@ -246,8 +286,9 @@
         "seite": 355,
         "nummer": "(8.2.14)"
       },
-      "idee": "<p>Gauss-Newton ist mutig und schnell, Gradient Descent vorsichtig und langsam. Levenberg-Marquardt hat einen Regler $\\lambda$ dazwischen. Hat der Schritt geholfen, wird es mutiger. War er schlecht, wird er verworfen und es wird vorsichtiger.</p>",
-      "schritte": [
+      "problem": "<p>Gauss-Newton ist schnell, kann aber weit weg vom Ziel divergieren. Gradient Descent kommt fast immer an, aber langsam.</p>",
+      "idee": "<p>Levenberg-Marquardt hat einen Regler $\\lambda$ dazwischen. Hat der Schritt geholfen, wird es mutiger. War er schlecht, wird er verworfen und es wird vorsichtiger.</p>",
+      "konzept": [
         {
           "t": "$\\lambda$ klein",
           "h": "$(DF^TDF)s=DF^TF$: normaler Gauss-Newton-Schritt."
@@ -261,6 +302,13 @@
           "h": "$DF^TDF+\\lambda I$ ist immer invertierbar, auch wenn $DF$ abhängige Spalten hat."
         }
       ],
+      "algorithmus": [
+        "Start mit kleinem $\\lambda$ (im Code $10^{-2}$).",
+        "$(DF^TDF+\\lambda I)s=DF^TF$ lösen, Versuch $x-s$.",
+        "Wird $\\|F\\|$ kleiner: annehmen, $\\lambda=\\lambda/10$. Sonst verwerfen, $\\lambda=10\\lambda$.",
+        "Abbruch, wenn $\\|s\\|$ klein."
+      ],
+      "code": "import numpy as np\n\ndef levenberg_marquardt(F, DF, x, lam=1e-2, tol=1e-12, maxit=200):\n    f = F(x)\n    for _ in range(maxit):\n        J = DF(x)\n        s = np.linalg.solve(J.T @ J + lam*np.eye(len(x)), J.T @ f)\n        neu = F(x - s)\n        if neu @ neu < f @ f:                    # besser: annehmen, mutiger werden\n            x, f, lam = x - s, neu, lam/10\n        else:                                    # schlechter: verwerfen, vorsichtiger\n            lam *= 10\n        if np.linalg.norm(s) < tol*np.linalg.norm(x): break\n    return x",
       "kern": "Gauss-Newton mit Dämpfung: zu $DF^TDF$ ein Vielfaches der Identität addieren. Grosses $\\lambda$: kurzer Gradientenschritt (robust). Kleines $\\lambda$: Gauss-Newton (schnell). $\\lambda$ wird je nach Erfolg angepasst.",
       "formeln": [
         "\\big(DF^TDF+\\lambda I\\big)s=DF^TF"
@@ -271,7 +319,6 @@
           "v": "<code>scipy.optimize.least_squares(..., method='lm')</code>"
         }
       ],
-      "code": "import numpy as np\n\ndef levenberg_marquardt(F, DF, x, lam=1e-2, tol=1e-12, maxit=200):\n    f = F(x)\n    for _ in range(maxit):\n        J = DF(x)\n        s = np.linalg.solve(J.T @ J + lam*np.eye(len(x)), J.T @ f)\n        neu = F(x - s)\n        if neu @ neu < f @ f:                    # besser: annehmen, mutiger werden\n            x, f, lam = x - s, neu, lam/10\n        else:                                    # schlechter: verwerfen, vorsichtiger\n            lam *= 10\n        if np.linalg.norm(s) < tol*np.linalg.norm(x): break\n    return x",
       "abfrage": [
         {
           "f": "Was passiert bei Levenberg-Marquardt für $\\lambda\\to\\infty$?",
@@ -287,7 +334,15 @@
         "seite": 354,
         "nummer": "Abschnitt 8.2.3"
       },
+      "problem": "<p>Gradient Descent kommt im engen Tal kaum voran, Newton ist bei vielen Parametern zu teuer. Gibt es etwas dazwischen?</p>",
       "idee": "<p>Alle drei versuchen, aus der Vergangenheit zu lernen. <b>BFGS</b> merkt sich, wie sich der Gradient verändert hat, und schätzt daraus die Krümmung. <b>Momentum</b> rollt wie eine Kugel: das Hin und Her hebt sich auf, die Talrichtung addiert sich. <b>ADAM</b> gibt zusätzlich jeder Koordinate ihre eigene Schrittlänge.</p>",
+      "algorithmus": [
+        "Momentum: $v=\\beta v-\\lambda\\nabla\\Phi$, $x=x+v$ ($\\beta$ etwa $0.5$ bis $0.9$).",
+        "ADAM: Mittelwerte $m$ von $\\nabla\\Phi$ und $v$ von $(\\nabla\\Phi)^2$ nachführen, Schritt $\\lambda\\,m/(\\sqrt v+\\varepsilon)$ pro Koordinate.",
+        "BFGS: <code>scipy.optimize.minimize(fun, x0, jac=grad, method='BFGS')</code>."
+      ],
+      "code": "import numpy as np\ngrad = lambda x: np.array([x[0], 20*x[1]])\nx, v, lam, beta = np.array([10., 1.]), np.zeros(2), 0.09, 0.5\nfor k in range(30):\n    v = beta*v - lam*grad(x)                     # Kugel mit Schwung\n    x = x + v\nprint(x)                                         # ohne Momentum (vorige Karte): x noch bei 0.6",
+      "bibliothek": "from scipy.optimize import minimize\nres = minimize(Phi, x0, jac=dPhi, method='BFGS')\nres.x, res.nit                         # ohne jac= wird der Gradient genaehert",
       "kern": "BFGS baut eine Näherung der Hesse-Matrix aus Gradientendifferenzen auf (wie Broyden). Momentum mittelt vergangene Gradienten und dämpft das Zickzack. ADAM skaliert zusätzlich jede Komponente mit dem gleitenden Mittel der quadrierten Gradienten. SGD nutzt nur Gradienten von Teilmengen der Daten.",
       "fakten": [
         {
@@ -299,7 +354,6 @@
           "v": "$v^{(k+1)}=\\beta v^{(k)}+\\nabla\\Phi$, $x^{(k+1)}=x^{(k)}-\\lambda v^{(k+1)}$"
         }
       ],
-      "bibliothek": "from scipy.optimize import minimize\nres = minimize(Phi, x0, jac=dPhi, method='BFGS')\nres.x, res.nit                         # ohne jac= wird der Gradient genaehert",
       "abfrage": [
         {
           "f": "Wozu dient der Momentum-Term?",

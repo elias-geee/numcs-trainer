@@ -31,8 +31,9 @@
         "seite": 110,
         "nummer": "(4.0.1)"
       },
-      "idee": "<p>Ein einziges Polynom durch viele Punkte wird unruhig (Runge). Die Alternative: viele kleine, einfache Stücke aneinandersetzen. Auf einem kurzen Stück sieht jede glatte Funktion fast wie eine Gerade oder Parabel aus. Statt den Grad zu erhöhen, macht man die Stücke kürzer.</p>",
-      "schritte": [
+      "problem": "<p>Für mehr Genauigkeit liegt es nahe, mehr Punkte zu nehmen und den Polynomgrad zu erhöhen. Mit gleichmässigen Punkten endet das im Runge-Phänomen (Woche 3).</p>",
+      "idee": "<p>Viele kurze, einfache Stücke aneinandersetzen. Auf einem kurzen Stück sieht jede glatte Funktion fast wie eine Gerade oder Parabel aus. Statt den Grad zu erhöhen, macht man die Stücke kürzer.</p>",
+      "konzept": [
         {
           "t": "Was Verfeinern bringt",
           "h": "Grad $1$, Fehler $\\sim h^2$. Halbiert man $h$, ist der Fehler viermal kleiner. Mit Grad $3$ ist es $2^4=16$-mal."
@@ -42,6 +43,10 @@
           "h": "Jedes Stück benutzt nur ein paar benachbarte Werte. Es gibt keinen hohen Grad, der sich aufschaukeln könnte. Ein falscher Messwert stört nur seine Umgebung."
         }
       ],
+      "experiment": {
+        "h": "<p>Stückweise linear: bei doppelt so vielen Stücken wird der Fehler etwa viermal kleiner.</p>",
+        "code": "import numpy as np\nt = np.linspace(0, 3, 3001)\nfor n in (10, 20, 40, 80):\n    x = np.linspace(0, 3, n + 1)\n    print(n, np.max(np.abs(np.sin(t) - np.interp(t, x, np.sin(x)))))"
+      },
       "kern": "Fehlerformel aus Woche 3 auf jedes Teilintervall der Länge $\\le h$ anwenden: Fehler $\\mathcal{O}(h^{n+1})$ bei festem kleinem Grad $n$. Man braucht nur $f\\in C^{n+1}$, keine hohen Ableitungen.",
       "formeln": [
         "\\|f-s\\|_\\infty\\le\\frac{h^{n+1}}{(n+1)!}\\|f^{(n+1)}\\|_\\infty"
@@ -67,17 +72,20 @@
         "seite": 110,
         "nummer": "(4.1.1)"
       },
+      "problem": "<p>Zwischen Messpunkten braucht man Werte, und zwar schnell und ohne dass die Kurve irgendwo überschwingt.</p>",
       "idee": "<p>Die Punkte mit dem Lineal verbinden. Zwischen zwei Punkten ist der Wert ein gewichtetes Mittel: ein Drittel des Wegs gegangen heisst zwei Drittel linker Wert und ein Drittel rechter Wert.</p>",
-      "schritte": [
+      "algorithmus": [
+        "Für jedes $x$ das Intervall $j$ mit $t_j\\le x&lt;t_{j+1}$ finden: <code>np.searchsorted</code> (binäre Suche).",
+        "Steigung $m_j=\\dfrac{y_{j+1}-y_j}{t_{j+1}-t_j}$.",
+        "$p(x)=y_j+m_j\\,(x-t_j)$."
+      ],
+      "beispiel": [
         {
           "t": "Beispiel",
           "h": "Punkte $(2,10)$ und $(5,16)$, gesucht bei $x=3$. Das ist $t=\\frac{3-2}{5-2}=\\frac13$ des Wegs: $\\frac23\\cdot10+\\frac13\\cdot16=12$."
-        },
-        {
-          "t": "Im Computer",
-          "h": "Zuerst das richtige Intervall finden (binäre Suche), dann die Formel anwenden. Beides geht in NumPy für alle $x$ gleichzeitig."
         }
       ],
+      "code": "import numpy as np\n\ndef linear(t, y, x):                                # t sortiert\n    i = np.searchsorted(t, x, side='right') - 1     # t[i] <= x < t[i+1]\n    i = np.clip(i, 0, len(t) - 2)                   # rechter Rand gehoert zum letzten Stueck\n    m = np.diff(y) / np.diff(t)                     # Steigungen\n    return y[i] + m[i] * (x - t[i])",
       "kern": "Auf jedem Intervall die Gerade durch die beiden Randpunkte. Konvexkombination der Nachbarwerte, also keine Überschwinger. Stetig, aber Knicke an den Knoten.",
       "formeln": [
         "s(x)=y_{j-1}\\frac{x_j-x}{h_j}+y_j\\frac{x-x_{j-1}}{h_j},\\quad x\\in[x_{j-1},x_j]"
@@ -92,7 +100,6 @@
           "v": "<code>np.interp(xx, x, y)</code>"
         }
       ],
-      "code": "import numpy as np\n\ndef linear(t, y, x):                                # t sortiert\n    i = np.searchsorted(t, x, side='right') - 1     # t[i] <= x < t[i+1]\n    i = np.clip(i, 0, len(t) - 2)                   # rechter Rand gehoert zum letzten Stueck\n    m = np.diff(y) / np.diff(t)                     # Steigungen\n    return y[i] + m[i] * (x - t[i])",
       "abfrage": [
         {
           "f": "Welche Konvergenzordnung zeigt die stückweise lineare Interpolation im loglog-Plot?",
@@ -108,13 +115,14 @@
         "seite": 113,
         "nummer": "Thm. 4.2.2"
       },
+      "problem": "<p>Stückweise linear hat an jedem Knoten einen Knick. Eine Bahn, die ein Roboter abfährt, oder eine Animation braucht aber auch eine durchgehende Steigung.</p>",
       "idee": "<p>Will man keine Knicke, muss man an jedem Punkt nicht nur den <b>Wert</b>, sondern auch die <b>Steigung</b> vorgeben. Das sind pro Stück vier Vorgaben, und ein kubisches Polynom hat genau vier freie Zahlen. Passt.</p>",
       "grafik": {
         "id": "hermite",
         "frage": "<p>Verändere nur die linke Steigung $c_0$. Ändern sich dabei die Werte am Rand oder die Steigung rechts?</p>",
         "schau": "<p>Nein. Jede der vier Vorgaben hat ihre eigene Grundfunktion, und die ist bei den drei anderen Vorgaben null. Darum darf man sie einfach addieren.</p>"
       },
-      "schritte": [
+      "konzept": [
         {
           "t": "Die Werte treffen: $\\varphi$",
           "h": "$\\varphi(t)=3t^2-2t^3$ steigt weich von $0$ auf $1$ und ist an beiden Enden waagrecht. $y_0\\varphi(1-t)+y_1\\varphi(t)$ trifft beide Werte und hat am Rand Steigung $0$."
@@ -132,6 +140,12 @@
           "h": "Dann muss man sie wählen. PCHIP wählt sie so, dass nichts überschwingt. Der Spline im nächsten Thema wählt sie so, dass auch die Krümmung nicht springt."
         }
       ],
+      "algorithmus": [
+        "Steigungen $c_j$ festlegen: bekannt, geschätzt (Differenzen) oder durch PCHIP bzw. den Spline.",
+        "Für $x$ das Intervall $[x_{j-1},x_j]$ suchen, $h_j=x_j-x_{j-1}$.",
+        "$s(x)$ mit der Formel aus $\\varphi$ und $\\psi$ (unten) auswerten."
+      ],
+      "bibliothek": "from scipy.interpolate import CubicHermiteSpline, PchipInterpolator, Akima1DInterpolator\ns = CubicHermiteSpline(x, y, dy)   # Steigungen dy gegeben\ns = PchipInterpolator(x, y)        # Steigungen geschaetzt, erhaelt Monotonie\ns = Akima1DInterpolator(x, y)      # Steigungen geschaetzt, glatter\nyy, dyy = s(xx), s(xx, 1)          # Wert und 1. Ableitung",
       "kern": "Pro Intervall vier Bedingungen: Werte $y_{j-1},y_j$ und Steigungen $c_{j-1},c_j$. Ergebnis ist $C^1$ und lokal. Fehlen die Ableitungen, schätzt man sie (finite Differenzen, PCHIP, Akima).",
       "formeln": [
         "\\varphi(t)=3t^2-2t^3,\\qquad \\psi(t)=t^3-t^2",
@@ -147,7 +161,6 @@
           "v": "Ordnung fällt auf die der Ableitungsschätzung"
         }
       ],
-      "bibliothek": "from scipy.interpolate import CubicHermiteSpline, PchipInterpolator, Akima1DInterpolator\ns = CubicHermiteSpline(x, y, dy)   # Steigungen dy gegeben\ns = PchipInterpolator(x, y)        # Steigungen geschaetzt, erhaelt Monotonie\ns = Akima1DInterpolator(x, y)      # Steigungen geschaetzt, glatter\nyy, dyy = s(xx), s(xx, 1)          # Wert und 1. Ableitung",
       "fallen": [
         "Faktor $h_j$ vor $\\psi$ vergessen: dann stimmt die Steigung nur für $h_j=1$.",
         "Vorzeichen beim $c_{j-1}$-Term: $-c_{j-1}h_j\\psi(\\cdot)$, weil das Argument $x_j-x$ rückwärts läuft."
@@ -171,14 +184,14 @@
         "seite": 114,
         "nummer": "Def. 4.3.1"
       },
+      "problem": "<p>Hermite braucht die Steigungen an jedem Knoten. Meist kennt man sie nicht, und schlecht geschätzte Steigungen machen die Kurve wellig. Gesucht ist eine Kurve durch die Punkte, die so glatt wie möglich ist.</p>",
       "idee": "<p>Früher zeichnete man Schiffsrümpfe mit einer biegsamen Holzlatte, die man an den gewünschten Punkten festhielt. Die Latte legt sich von selbst so, dass sie möglichst wenig gebogen ist. Genau diese Kurve ist der kubische Spline. Er hat keine Sprünge, keine Knicke und auch keine plötzlichen Wechsel in der Krümmung.</p>",
       "grafik": {
         "id": "stueckweise",
         "frage": "<p>Die Daten haben eine Stufe. Vergleich PCHIP und Spline: welcher schwingt über, und bei welchem springt die zweite Ableitung im rechten Bild?</p>",
         "schau": "<p>Der Spline schwingt über, dafür ist seine zweite Ableitung eine durchgehende Linie. PCHIP bleibt brav im Bereich der Daten, dafür springt die zweite Ableitung. Man bekommt nie beides.</p>"
       },
-      "schritteTitel": "Freiheitsgrade zählen",
-      "schritte": [
+      "konzept": [
         {
           "t": "Unbekannte",
           "h": "$N$ Stücke mit je $4$ Koeffizienten: $4N$."
@@ -192,6 +205,10 @@
           "h": "$N+1$ vorgegebene Werte. Es bleiben genau $2$ frei. Daher die zwei Randbedingungen."
         }
       ],
+      "experiment": {
+        "h": "<p>Ein Spline durch fünf Punkte: $s$, $s'$ und $s''$ springen an den Knoten nicht, $s'''$ schon.</p>",
+        "code": "import numpy as np\nfrom scipy.interpolate import CubicSpline\nx = np.arange(5.); s = CubicSpline(x, [0, 1, 0, 2, 1])\ne = 1e-9\nfor k in range(4):\n    print(k, s(2 - e, k), s(2 + e, k))    # links und rechts von Knoten 2"
+      },
       "kern": "Spline vom Grad $d$: stückweise Polynom vom Grad $d$ und global $C^{d-1}$. Kubisch: an jedem inneren Knoten stimmen $s$, $s'$ und $s''$ von links und rechts überein.",
       "formeln": [
         "\\dim\\mathcal{S}_{d}=N(d+1)-(N-1)d=N+d"
@@ -221,21 +238,32 @@
         "seite": 115,
         "nummer": "(4.3.1)"
       },
+      "problem": "<p>Für den Spline braucht man die Steigungen $c_j$ an allen Knoten. Sie hängen alle voneinander ab, also braucht man ein Gleichungssystem. Für $N=10^6$ Knoten wäre ein volles System unlösbar.</p>",
       "idee": "<p>Nimm Hermite-Stücke, aber behandle die Steigungen $c_j$ als Unbekannte. Nun verlangst du an jedem inneren Knoten: Krümmung von links = Krümmung von rechts. Das ergibt pro Knoten eine Gleichung, in der nur drei benachbarte Steigungen vorkommen.</p>",
-      "schritte": [
+      "konzept": [
         {
           "t": "Für gleiche Abstände $h=1$",
           "h": "Die Gleichung wird zu $c_{j-1}+4c_j+c_{j+1}=3(y_{j+1}-y_{j-1})$. Das ist übersichtlich."
-        },
-        {
-          "t": "Beispiel",
-          "h": "$y=(0,1,0)$, natürliche Ränder ($s''=0$ heisst $2c_0+c_1=3(y_1-y_0)$ und $c_1+2c_2=3(y_2-y_1)$). Also $2c_0+c_1=3$, $c_0+4c_1+c_2=0$, $c_1+2c_2=-3$. Lösung: $c_0=\\frac32$, $c_1=0$, $c_2=-\\frac32$. Am Gipfel ist die Steigung null, wie erwartet."
         },
         {
           "t": "Warum es schnell geht",
           "h": "Die Matrix hat nur drei Diagonalen. Gauss braucht dafür $\\mathcal{O}(N)$ statt $\\mathcal{O}(N^3)$."
         }
       ],
+      "algorithmus": [
+        "$h_j=x_j-x_{j-1}$.",
+        "Für jeden inneren Knoten eine Gleichung (Formel unten): nur $c_{j-1},c_j,c_{j+1}$ kommen vor.",
+        "Erste und letzte Zeile aus den Randbedingungen.",
+        "Tridiagonales System lösen (<code>solve_banded</code>), Kosten $\\mathcal{O}(N)$.",
+        "Mit den $c_j$ jedes Stück als Hermite-Polynom auswerten."
+      ],
+      "beispiel": [
+        {
+          "t": "Beispiel",
+          "h": "$y=(0,1,0)$, natürliche Ränder ($s''=0$ heisst $2c_0+c_1=3(y_1-y_0)$ und $c_1+2c_2=3(y_2-y_1)$). Also $2c_0+c_1=3$, $c_0+4c_1+c_2=0$, $c_1+2c_2=-3$. Lösung: $c_0=\\frac32$, $c_1=0$, $c_2=-\\frac32$. Am Gipfel ist die Steigung null, wie erwartet."
+        }
+      ],
+      "code": "import numpy as np\nfrom scipy.linalg import solve_banded\n\ndef spline_steigungen(x, y):                 # natuerliche Raender\n    h = np.diff(x); N = len(h); m = np.diff(y) / h\n    ab = np.zeros((3, N + 1)); r = np.zeros(N + 1)\n    ab[1, 1:-1] = 2/h[:-1] + 2/h[1:]         # Hauptdiagonale\n    ab[0, 1:] = 1/h                          # obere Nebendiagonale\n    ab[2, :-1] = 1/h                         # untere Nebendiagonale\n    r[1:-1] = 3*(m[:-1]/h[:-1] + m[1:]/h[1:])\n    ab[1, 0], ab[1, -1] = 2/h[0], 2/h[-1]    # s'' = 0 links und rechts\n    r[0], r[-1] = 3*m[0]/h[0], 3*m[-1]/h[-1]\n    return solve_banded((1, 1), ab, r)",
       "kern": "Hermite-Darstellung mit unbekannten Steigungen $c_j$. Die Stetigkeit von $s''$ an jedem inneren Knoten liefert eine Gleichung mit $c_{j-1},c_j,c_{j+1}$: ein tridiagonales, diagonal dominantes System, lösbar in $\\mathcal{O}(N)$.",
       "formeln": [
         "\\frac{c_{j-1}}{h_j}+\\Big(\\frac{2}{h_j}+\\frac{2}{h_{j+1}}\\Big)c_j+\\frac{c_{j+1}}{h_{j+1}}=3\\Big(\\frac{y_j-y_{j-1}}{h_j^2}+\\frac{y_{j+1}-y_j}{h_{j+1}^2}\\Big)"
@@ -246,7 +274,6 @@
           "v": "$N-1$ innere Knoten, $N+1$ Unbekannte $c_0..c_N$"
         }
       ],
-      "code": "import numpy as np\nfrom scipy.linalg import solve_banded\n\ndef spline_steigungen(x, y):                 # natuerliche Raender\n    h = np.diff(x); N = len(h); m = np.diff(y) / h\n    ab = np.zeros((3, N + 1)); r = np.zeros(N + 1)\n    ab[1, 1:-1] = 2/h[:-1] + 2/h[1:]         # Hauptdiagonale\n    ab[0, 1:] = 1/h                          # obere Nebendiagonale\n    ab[2, :-1] = 1/h                         # untere Nebendiagonale\n    r[1:-1] = 3*(m[:-1]/h[:-1] + m[1:]/h[1:])\n    ab[1, 0], ab[1, -1] = 2/h[0], 2/h[-1]    # s'' = 0 links und rechts\n    r[0], r[-1] = 3*m[0]/h[0], 3*m[-1]/h[-1]\n    return solve_banded((1, 1), ab, r)",
       "abfrage": [
         {
           "f": "Warum ist ein Spline nicht lokal?",
@@ -262,8 +289,9 @@
         "seite": 115,
         "nummer": "Def. 4.3.4"
       },
+      "problem": "<p>Das Spline-System hat zwei Gleichungen zu wenig. Je nachdem, wie man sie ergänzt, sieht die Kurve am Rand anders aus.</p>",
       "idee": "<p>Zwei Zahlen sind noch frei. Man verbraucht sie am Rand, denn dort fehlt der Nachbar, der sonst eine Gleichung liefert. Die Frage ist nur, was man über die Ränder weiss. Kennst du die Steigung, gib sie an. Ist die Funktion periodisch, sag das. Weisst du nichts, nimm «not-a-knot».</p>",
-      "schritte": [
+      "konzept": [
         {
           "t": "Warum «natürlich» selten gut ist",
           "h": "Die Holzlatte ist ausserhalb der letzten Punkte gerade, also dort ungekrümmt: $s''=0$. Deine Funktion hat am Rand aber meist eine Krümmung. Man behauptet also etwas Falsches und bezahlt mit Genauigkeit."
@@ -273,6 +301,13 @@
           "h": "Am zweiten und vorletzten Knoten darf auch die dritte Ableitung nicht springen. Die ersten zwei Stücke sind dann dasselbe Polynom, der Knoten ist «kein echter Knoten» mehr."
         }
       ],
+      "algorithmus": [
+        "Steigung am Rand bekannt: <code>bc_type='clamped'</code> oder <code>((1, a), (1, b))</code>.",
+        "Daten periodisch (erster Wert = letzter): <code>'periodic'</code>.",
+        "Sonst: <code>'not-a-knot'</code> (Standard).",
+        "<code>'natural'</code> nur, wenn $f''=0$ am Rand wirklich stimmt."
+      ],
+      "bibliothek": "from scipy.interpolate import CubicSpline\ns = CubicSpline(x, y)                                  # not-a-knot\ns = CubicSpline(x, y, bc_type='natural')\ns = CubicSpline(x, y, bc_type=((1, dya), (1, dyb)))    # s'(a) = dya, s'(b) = dyb\ns = CubicSpline(x, y, bc_type='periodic')              # braucht y[0] == y[-1]\nI = s.integrate(x[0], x[-1])",
       "kern": "Zwei zusätzliche Gleichungen schliessen das System. Die Wahl beeinflusst vor allem die Ränder.",
       "formeln": [
         "s\\text{ natürlich}:\\qquad\\int_a^b|s''(x)|^2dx\\le\\int_a^b|g''(x)|^2dx\\quad\\text{für alle }g\\in C^2\\text{ mit }g(x_j)=y_j"
@@ -299,7 +334,6 @@
           "v": "kleinste Gesamtkrümmung aller $C^2$-Interpolanten: Form eines elastischen Stabs durch die Punkte (Bem. 4.3.9)"
         }
       ],
-      "bibliothek": "from scipy.interpolate import CubicSpline\ns = CubicSpline(x, y)                                  # not-a-knot\ns = CubicSpline(x, y, bc_type='natural')\ns = CubicSpline(x, y, bc_type=((1, dya), (1, dyb)))    # s'(a) = dya, s'(b) = dyb\ns = CubicSpline(x, y, bc_type='periodic')              # braucht y[0] == y[-1]\nI = s.integrate(x[0], x[-1])",
       "fallen": [
         "Natürliche Randbedingung bei $f''(a)\\ne0$ kostet Genauigkeit am Rand: dort nur $\\mathcal{O}(h^2)$."
       ],
@@ -318,7 +352,12 @@
         "seite": 117,
         "nummer": "Thm. 4.3.10"
       },
+      "problem": "<p>Wie viel genauer wird der Spline, wenn man den Knotenabstand $h$ halbiert, und wie genau sind seine Ableitungen?</p>",
       "idee": "<p>Halber Abstand, sechzehnmal kleinerer Fehler: das ist Ordnung $4$. Jede Ableitung kostet eine Ordnung, weil man dabei durch $h$ teilt. Für $s'$ ist es also $8$-mal, für $s''$ noch $4$-mal.</p>",
+      "experiment": {
+        "h": "<p>Fehler von $s$, $s'$, $s''$ bei halbiertem $h$: Faktor etwa $16$, $8$, $4$.</p>",
+        "code": "import numpy as np\nfrom scipy.interpolate import CubicSpline\nt = np.linspace(0, 2, 4001); alt = None\nfor n in (10, 20, 40):\n    x = np.linspace(0, 2, n + 1); s = CubicSpline(x, np.sin(x), bc_type=((1, 1.0), (1, np.cos(2))))\n    e = [np.max(np.abs(s(t, k) - d(t))) for k, d in ((0, np.sin), (1, np.cos), (2, lambda t: -np.sin(t)))]\n    if alt: print(n, np.round(np.array(alt) / np.array(e), 1))\n    alt = e"
+      },
       "kern": "Vollständiger kubischer Spline auf äquidistantem Gitter: Ordnung $4$ für $s$, und auch die Ableitungen konvergieren, jeweils eine Ordnung weniger.",
       "formeln": [
         "\\|f^{(k)}-s^{(k)}\\|_\\infty\\le\\frac{5}{384}h^{4-k}\\|f^{(4)}\\|_\\infty,\\quad k=0,1,2,3"
@@ -338,14 +377,25 @@
         "seite": 119,
         "nummer": "Def. 4.4.2"
       },
+      "problem": "<p>Ein Spline als Liste von Stücken ist mühsam zu verändern. Man möchte ihn als Summe fester Bausteine mit Koeffizienten schreiben, wobei jeder Koeffizient nur ein kleines Stück der Kurve bewegt.</p>",
       "idee": "<p>Man kann einen Spline auch als Summe von <b>Bausteinen</b> schreiben, wie ein Polynom aus Lagrange-Polynomen. Jeder Baustein ist ein kleiner Buckel, der nur ein paar Intervalle breit ist. Dreht man an einem Koeffizienten, bewegt sich nur dieses Stück der Kurve.</p>",
       "grafik": {
         "id": "bspline",
         "frage": "<p>Schieb den Grad von $0$ auf $3$. Wie breit wird ein Baustein jedes Mal? Auf wie viel der Kurve wirkt ein Koeffizient?</p>",
         "schau": "<p>Grad $0$: ein Kästchen, ein Intervall breit. Mit jedem Grad wird der Buckel ein Intervall breiter und eine Stufe glatter. Grad $3$ lebt auf vier Intervallen.</p>"
       },
-      "schritteTitel": "Cox-de-Boor von Hand",
-      "schritte": [
+      "konzept": [
+        {
+          "t": "Was die Formel sagt",
+          "h": "Ein linearer Anstieg mal dem linken Nachbarn plus ein linearer Abstieg mal dem rechten. So wird aus zwei schmalen Buckeln ein breiterer, glatterer."
+        }
+      ],
+      "algorithmus": [
+        "Grad $0$: $N_j^0(x)=1$ auf $[u_j,u_{j+1})$, sonst $0$.",
+        "Für $k=1,2,\\dots$: $N_j^k$ aus $N_j^{k-1}$ und $N_{j+1}^{k-1}$ mit der Formel unten.",
+        "Spline: $s(x)=\\sum_jc_jN_j^k(x)$. Bei einer Stelle $x$ sind nur $k+1$ Bausteine nicht null."
+      ],
+      "beispiel": [
         {
           "t": "Grad $0$",
           "h": "$N_0^0$ ist $1$ auf $[0,1)$, sonst $0$. $N_1^0$ ist $1$ auf $[1,2)$."
@@ -353,12 +403,10 @@
         {
           "t": "Grad $1$",
           "h": "$N_0^1(x)=\\frac{x-0}1N_0^0(x)+\\frac{2-x}1N_1^0(x)$. Auf $[0,1)$ steigt das wie $x$, auf $[1,2)$ fällt es wie $2-x$: ein Dach."
-        },
-        {
-          "t": "Was die Formel sagt",
-          "h": "Ein linearer Anstieg mal dem linken Nachbarn plus ein linearer Abstieg mal dem rechten. So wird aus zwei schmalen Buckeln ein breiterer, glatterer."
         }
       ],
+      "code": "import numpy as np\n\ndef N(j, k, u, x):                           # j-ter B-Spline vom Grad k, Knoten u\n    if k == 0:\n        return np.where((u[j] <= x) & (x < u[j+1]), 1.0, 0.0)\n    y = np.zeros_like(x, dtype=float)\n    if u[j+k] > u[j]:                        # Nenner 0: Term weglassen\n        y += (x - u[j]) / (u[j+k] - u[j]) * N(j, k-1, u, x)\n    if u[j+k+1] > u[j+1]:\n        y += (u[j+k+1] - x) / (u[j+k+1] - u[j+1]) * N(j+1, k-1, u, x)\n    return y",
+      "bibliothek": "from scipy.interpolate import make_interp_spline, BSpline\ns = make_interp_spline(x, y, k=3)      # loest das LGS fuer die Koeffizienten\ns.t, s.c                               # Knotenvektor und Koeffizienten\nN = BSpline.basis_element([0, 1, 2, 3, 4])   # ein einzelner kubischer B-Spline",
       "kern": "B-Splines sind eine <b>lokale</b> Basis des Splineraums. Grad $0$: Indikatorfunktionen der Knotenintervalle. Höhere Grade rekursiv als gewichtete Mittel zweier B-Splines niedrigeren Grades.",
       "formeln": [
         "N_j^k(x)=\\frac{x-u_j}{u_{j+k}-u_j}N_j^{k-1}(x)+\\frac{u_{j+k+1}-x}{u_{j+k+1}-u_{j+1}}N_{j+1}^{k-1}(x)"
@@ -369,8 +417,6 @@
           "v": "Term mit Nenner $0$ zählt als $0$"
         }
       ],
-      "code": "import numpy as np\n\ndef N(j, k, u, x):                           # j-ter B-Spline vom Grad k, Knoten u\n    if k == 0:\n        return np.where((u[j] <= x) & (x < u[j+1]), 1.0, 0.0)\n    y = np.zeros_like(x, dtype=float)\n    if u[j+k] > u[j]:                        # Nenner 0: Term weglassen\n        y += (x - u[j]) / (u[j+k] - u[j]) * N(j, k-1, u, x)\n    if u[j+k+1] > u[j+1]:\n        y += (u[j+k+1] - x) / (u[j+k+1] - u[j+1]) * N(j+1, k-1, u, x)\n    return y",
-      "bibliothek": "from scipy.interpolate import make_interp_spline, BSpline\ns = make_interp_spline(x, y, k=3)      # loest das LGS fuer die Koeffizienten\ns.t, s.c                               # Knotenvektor und Koeffizienten\nN = BSpline.basis_element([0, 1, 2, 3, 4])   # ein einzelner kubischer B-Spline",
       "abfrage": [
         {
           "f": "Welchen Grad und welche Glattheit hat $N_j^3$ bei einfachen Knoten?",
@@ -386,13 +432,18 @@
         "seite": 121,
         "nummer": "Thm. 4.4.7"
       },
+      "problem": "<p>Warum verwendet man ausgerechnet B-Splines in Zeichenprogrammen und Schriften, und warum geht die Kurve nicht durch die Kontrollpunkte?</p>",
       "idee": "<p>Alle Bausteine zusammen ergeben an jeder Stelle genau $1$, und keiner ist negativ. Die Kurve ist also überall ein <b>Mittelwert</b> ihrer nächsten Kontrollpunkte und kann nicht daran vorbeischiessen. Darum benutzt man B-Splines in Zeichenprogrammen und für Schriften: man zieht an einem Punkt, und nur die Umgebung folgt.</p>",
-      "schritte": [
+      "konzept": [
         {
           "t": "Koeffizient ist nicht gleich Funktionswert",
           "h": "Die Kurve wird von den Kontrollpunkten angezogen, geht aber meist nicht hindurch. Soll sie durch gegebene Daten gehen, muss man ein (schmales) Gleichungssystem für die Koeffizienten lösen. Das macht <code>make_interp_spline</code>."
         }
       ],
+      "experiment": {
+        "h": "<p>Alle Bausteine zusammen ergeben überall $1$, und keiner ist negativ.</p>",
+        "code": "import numpy as np\nfrom scipy.interpolate import BSpline\nk = 3; u = np.r_[[0]*k, np.linspace(0, 1, 6), [1]*k]; n = len(u) - k - 1\nx = np.linspace(0, 0.999, 7)\nN = np.array([BSpline(u, np.eye(n)[j], k)(x) for j in range(n)])\nprint(N.sum(axis=0), N.min() >= 0)"
+      },
       "kern": "Jeder B-Spline lebt nur auf $k+1$ Intervallen, ist nichtnegativ, und zusammen ergeben sie $1$. Darum liegt die Splinekurve in der konvexen Hülle ihrer Kontrollpunkte und ändert sich bei Änderung eines Koeffizienten nur lokal.",
       "fakten": [
         {
@@ -434,15 +485,16 @@
         "seite": 128,
         "nummer": "Abschnitt 4.5"
       },
+      "problem": "<p>Polynom, Spline, trigonometrisch: welches Verfahren ist schneller? Die Antwort hängt davon ab, ob man einmal aufbaut und oft auswertet oder umgekehrt.</p>",
       "idee": "<p>Frag immer zwei Dinge getrennt: Was kostet es, die Koeffizienten zu finden (einmal)? Und was kostet jede Auswertung (oft)? Ein Verfahren kann beim einen gut und beim anderen schlecht sein.</p>",
       "kern": "Analyse (Koeffizienten) gegen Synthese (Auswertung an $M$ Punkten), $n$ Stützstellen.",
+      "text": "<table>\n<tr><th>Methode</th><th>Analyse</th><th>$M$ Punkte</th></tr>\n<tr><td>Monom + Horner</td><td>$\\mathcal{O}(n^3)$</td><td>$\\mathcal{O}(Mn)$</td></tr>\n<tr><td>Newton</td><td>$\\mathcal{O}(n^2)$</td><td>$\\mathcal{O}(Mn)$</td></tr>\n<tr><td>Baryzentrisch allgemein</td><td>$\\mathcal{O}(n^2)$</td><td>$\\mathcal{O}(Mn)$</td></tr>\n<tr><td>Baryzentrisch Chebyshev</td><td>$\\mathcal{O}(n)$</td><td>$\\mathcal{O}(Mn)$</td></tr>\n<tr><td>Chebyshev DCT + Clenshaw</td><td>$\\mathcal{O}(n\\log n)$</td><td>$\\mathcal{O}(Mn)$, auf Chebyshev-Gitter $\\mathcal{O}(M\\log M)$</td></tr>\n<tr><td>Trigonometrisch FFT</td><td>$\\mathcal{O}(n\\log n)$</td><td>Zero-Padding $\\mathcal{O}(M\\log M)$</td></tr>\n<tr><td>Kubischer Spline</td><td>$\\mathcal{O}(n)$</td><td>$\\mathcal{O}(M\\log n)$; sortiert $\\mathcal{O}(n+M)$</td></tr>\n</table>",
       "abfrage": [
         {
           "f": "Bringt $M=2^k$ beim kubischen Spline einen FFT-Vorteil?",
           "a": "Nein. FFT-Beschleunigung gibt es nur bei trigonometrischer bzw. Chebyshev-Interpolation auf passenden Gittern."
         }
-      ],
-      "text": "<table>\n<tr><th>Methode</th><th>Analyse</th><th>$M$ Punkte</th></tr>\n<tr><td>Monom + Horner</td><td>$\\mathcal{O}(n^3)$</td><td>$\\mathcal{O}(Mn)$</td></tr>\n<tr><td>Newton</td><td>$\\mathcal{O}(n^2)$</td><td>$\\mathcal{O}(Mn)$</td></tr>\n<tr><td>Baryzentrisch allgemein</td><td>$\\mathcal{O}(n^2)$</td><td>$\\mathcal{O}(Mn)$</td></tr>\n<tr><td>Baryzentrisch Chebyshev</td><td>$\\mathcal{O}(n)$</td><td>$\\mathcal{O}(Mn)$</td></tr>\n<tr><td>Chebyshev DCT + Clenshaw</td><td>$\\mathcal{O}(n\\log n)$</td><td>$\\mathcal{O}(Mn)$, auf Chebyshev-Gitter $\\mathcal{O}(M\\log M)$</td></tr>\n<tr><td>Trigonometrisch FFT</td><td>$\\mathcal{O}(n\\log n)$</td><td>Zero-Padding $\\mathcal{O}(M\\log M)$</td></tr>\n<tr><td>Kubischer Spline</td><td>$\\mathcal{O}(n)$</td><td>$\\mathcal{O}(M\\log n)$; sortiert $\\mathcal{O}(n+M)$</td></tr>\n</table>"
+      ]
     }
   ],
   "moodleHinweis": "Die ersten sieben Fragen stammen wörtlich aus <code>moodle quizes/Quiz4/</code> (inklusive der Eigenheiten des Originals — in mehreren Screenshots ist das LaTeX nicht gerendert und steht als roher Text da). In <b>keinem</b> Screenshot ist die korrekte Antwort markiert — alle Lösungen sind von mir erarbeitet und mit Skript-Verweis begründet. Danach folgen Zusatzfragen im gleichen Stil, mit Schwerpunkt auf dem Abzählen von Unbekannten, Bedingungen und Freiheitsgraden.",

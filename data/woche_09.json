@@ -32,8 +32,20 @@
         "seite": 219,
         "nummer": "Def. 6.1.14"
       },
-      "idee": "<p>Zwei Verfahren kommen beide ans Ziel, aber wie schnell? <b>Linear</b> heisst: jeder Schritt bringt gleich viele neue richtige Stellen, etwa jedes Mal eine. <b>Quadratisch</b> heisst: die Zahl der richtigen Stellen verdoppelt sich, $1,2,4,8,16$. Nach fünf Schritten ist man fertig.</p>",
-      "schritte": [
+      "problem": "<p>Zwei Verfahren nähern sich beide der Lösung. Wie vergleicht man, wie schnell sie es tun, nur anhand der Fehler?</p>",
+      "idee": "<p><b>Linear</b> heisst: jeder Schritt bringt gleich viele neue richtige Stellen, etwa jedes Mal eine. <b>Quadratisch</b> heisst: die Zahl der richtigen Stellen verdoppelt sich, $1,2,4,8,16$. Nach fünf Schritten ist man fertig.</p>",
+      "konzept": [
+        {
+          "t": "Im Plot",
+          "h": "Auf semilogy ist linear eine Gerade. Quadratisch knickt immer steiler nach unten weg."
+        }
+      ],
+      "algorithmus": [
+        "Fehler $e_k=|x_k-x^*|$ (oder Schritte $|x_{k+1}-x_k|$, falls $x^*$ unbekannt).",
+        "$p\\approx\\dfrac{\\log(e_{k+1}/e_k)}{\\log(e_k/e_{k-1})}$.",
+        "Linear ($p=1$): $e_{k+1}/e_k$ ist die Rate."
+      ],
+      "beispiel": [
         {
           "t": "Zwei Fehlerfolgen vergleichen",
           "h": "Linear: $10^{-1},10^{-2},10^{-3},10^{-4}$. Quadratisch: $10^{-1},10^{-2},10^{-4},10^{-8}$."
@@ -41,12 +53,9 @@
         {
           "t": "Ordnung aus Zahlen berechnen",
           "h": "Drei Fehler reichen: $10^{-2},10^{-4},10^{-8}$. Exponenten-Sprünge: zuerst $-2$, dann $-4$. Verhältnis $p=\\frac{-4}{-2}=2$. Das ist die Formel mit den Logarithmen, nur im Kopf."
-        },
-        {
-          "t": "Im Plot",
-          "h": "Auf semilogy ist linear eine Gerade. Quadratisch knickt immer steiler nach unten weg."
         }
       ],
+      "code": "import numpy as np\ne = np.abs(x - xstar)\np = np.log(e[2:] / e[1:-1]) / np.log(e[1:-1] / e[:-2])",
       "kern": "Ordnung $p$: der neue Fehler ist proportional zur $p$-ten Potenz des alten. $p=1$ (mit $C&lt;1$) heisst linear, $p=2$ quadratisch: die Zahl der richtigen Stellen verdoppelt sich pro Schritt.",
       "formeln": [
         "\\|x^{(k+1)}-x^*\\|\\le C\\,\\|x^{(k)}-x^*\\|^p,\\qquad p\\approx\\frac{\\log(e_{k+1}/e_k)}{\\log(e_k/e_{k-1})}"
@@ -69,7 +78,6 @@
           "v": "in $\\mathbb{R}^d$ sind alle Normen äquivalent (Thm. 6.1.10): <i>ob</i> eine Folge konvergiert, hängt nicht von der Norm ab, die Rate $L$ schon"
         }
       ],
-      "code": "import numpy as np\ne = np.abs(x - xstar)\np = np.log(e[2:] / e[1:-1]) / np.log(e[1:-1] / e[:-2])",
       "abfrage": [
         {
           "f": "Fehlerfolge $10^{-1},10^{-2},10^{-4},10^{-8}$. Welche Ordnung?",
@@ -93,8 +101,9 @@
         "seite": 223,
         "nummer": "Abschnitt 6.2"
       },
+      "problem": "<p>Eine Iteration läuft theoretisch unendlich lange. Wann hört man auf, ohne die Lösung zu kennen?</p>",
       "idee": "<p>Man weiss nicht, wie weit man noch vom Ziel weg ist, denn dann wüsste man ja das Ziel. Was man sieht: wie gross der letzte Schritt war. Werden die Schritte winzig, ist man wahrscheinlich angekommen.</p>",
-      "schritte": [
+      "konzept": [
         {
           "t": "Warum nicht einfach $|f(x)|$ prüfen?",
           "h": "Ist $f$ sehr flach, ist $f(x)$ schon fast null, lange bevor $x$ stimmt. Ist $f$ sehr steil, umgekehrt."
@@ -108,6 +117,13 @@
           "h": "<code>for _ in range(maxit)</code> statt <code>while True</code>. Sonst läuft das Programm ewig, wenn es nicht konvergiert."
         }
       ],
+      "algorithmus": [
+        "Schleife mit <code>for k in range(maxit)</code>.",
+        "Schritt berechnen: $s=x_{\\text{neu}}-x$.",
+        "Abbruch, wenn $\\|s\\|\\le\\text{atol}+\\text{rtol}\\,\\|x_{\\text{neu}}\\|$.",
+        "Nach <code>maxit</code> ohne Abbruch: Warnung, nicht stillschweigend zurückgeben."
+      ],
+      "code": "import numpy as np\ndef iteriere(phi, x, rtol=1e-10, atol=1e-12, maxit=100):\n    for k in range(maxit):\n        x_neu = phi(x)\n        if np.linalg.norm(x_neu - x) <= atol + rtol * np.linalg.norm(x_neu):\n            return x_neu, k + 1\n        x = x_neu\n    raise RuntimeError('keine Konvergenz')\n\nprint(iteriere(np.cos, 1.0))",
       "kern": "Den wahren Fehler kennt man nicht. Praktisch: Korrektur $\\|x^{(k+1)}-x^{(k)}\\|$ relativ und absolut klein, oder maximale Schrittzahl. Ein kleines Residuum $|F(x)|$ allein garantiert keinen kleinen Fehler (flache Funktion).",
       "formeln": [
         "\\|x^{(k+1)}-x^{(k)}\\|\\le\\text{rtol}\\,\\|x^{(k+1)}\\|+\\text{atol}"
@@ -133,13 +149,14 @@
         "seite": 227,
         "nummer": "Satz 6.3.7"
       },
+      "problem": "<p>Eine Gleichung wie $x=\\cos x$ lässt sich nicht nach $x$ auflösen.</p>",
       "idee": "<p>Tippe eine Zahl in den Taschenrechner und drücke immer wieder auf «cos». Irgendwann ändert sich die Anzeige nicht mehr: $0.739$. Du hast gerade $x=\\cos x$ gelöst. Das ist Fixpunktiteration: einsetzen, Ergebnis wieder einsetzen. Ob es klappt, hängt nur davon ab, wie steil die Funktion am Ziel ist.</p>",
       "grafik": {
         "id": "fixpunkt",
         "frage": "<p>Die orange Linie springt: senkrecht zur Kurve, waagrecht zur Diagonalen, und so weiter. Schieb $a$ langsam über $3$. Was passiert, und wie gross ist dann die Steigung?</p>",
         "schau": "<p>Unter $a=3$ spiralt die Linie zum Schnittpunkt. Bei $a=3$ ist die Steigung genau $-1$. Darüber entfernt sie sich und pendelt zwischen zwei Werten hin und her. Ist die Steigung flacher als $45°$, zieht der Fixpunkt an, ist sie steiler, stösst er ab.</p>"
       },
-      "schritte": [
+      "konzept": [
         {
           "t": "Warum die Steigung entscheidet",
           "h": "Fehler jetzt: $e$. Nach einem Schritt: $\\phi(x^*+e)-\\phi(x^*)\\approx\\phi'(x^*)\\cdot e$. Der Fehler wird also mit $\\phi'(x^*)$ multipliziert."
@@ -153,6 +170,12 @@
           "h": "Newton ist die Fixpunktiteration, bei der die Steigung am Ziel absichtlich null gemacht wird."
         }
       ],
+      "algorithmus": [
+        "Gleichung umformen zu $x=\\phi(x)$, so dass $|\\phi'|&lt;1$ beim Ziel.",
+        "$x_{k+1}=\\phi(x_k)$ wiederholen.",
+        "Abbruch, wenn der Schritt klein genug ist."
+      ],
+      "code": "def fixpunkt(phi, x, tol=1e-12, maxit=1000):\n    for _ in range(maxit):\n        neu = phi(x)\n        if abs(neu - x) <= tol * max(1, abs(neu)):\n            return neu\n        x = neu\n    raise RuntimeError('nicht konvergiert')",
       "kern": "$F(x)=0$ umformen zu $x=\\phi(x)$ und iterieren. Konvergiert, wenn $\\phi$ eine Kontraktion ist (Banach). Lokal entscheidet $|\\phi'(x^*)|$: unter $1$ konvergent, je kleiner desto schneller. Braucht keine Ableitung.",
       "formeln": [
         "x^{(k+1)}=\\phi(x^{(k)}),\\qquad |\\phi'(x^*)|&lt;1\\Rightarrow\\text{lokal linear mit Rate }|\\phi'(x^*)|"
@@ -163,7 +186,6 @@
           "v": "wenn $\\phi'(x^*)=\\dots=\\phi^{(m)}(x^*)=0$"
         }
       ],
-      "code": "def fixpunkt(phi, x, tol=1e-12, maxit=1000):\n    for _ in range(maxit):\n        neu = phi(x)\n        if abs(neu - x) <= tol * max(1, abs(neu)):\n            return neu\n        x = neu\n    raise RuntimeError('nicht konvergiert')",
       "abfrage": [
         {
           "f": "Konvergiert $x_{k+1}=\\cos x_k$ gegen $x^*\\approx0.739$?",
@@ -183,8 +205,21 @@
         "seite": 231,
         "nummer": "Code 6.4.1"
       },
+      "problem": "<p>Gesucht ist eine Nullstelle von $f$. Man hat keine Ableitung und keinen guten Startwert, aber zwei Stellen mit verschiedenem Vorzeichen.</p>",
       "idee": "<p>Wie beim Zahlenraten: «Ich denke an eine Zahl zwischen $0$ und $100$.» Du fragst «grösser als $50$?» und halbierst jedes Mal den Bereich. Hier fragt man nach dem Vorzeichen. Ist $f$ links negativ und rechts positiv, muss dazwischen eine Nullstelle liegen.</p>",
-      "schritte": [
+      "konzept": [
+        {
+          "t": "Wie lange?",
+          "h": "Jeder Schritt halbiert. Für eine Dezimalstelle braucht man $\\log_210\\approx3.3$ Schritte. Langsam, aber es geht nie schief."
+        }
+      ],
+      "algorithmus": [
+        "Voraussetzung: $f(a)$ und $f(b)$ haben verschiedene Vorzeichen.",
+        "$m=\\frac{a+b}2$.",
+        "Hat $f(m)$ dasselbe Vorzeichen wie $f(a)$: $a=m$, sonst $b=m$.",
+        "Wiederholen, bis $b-a&lt;$ tol."
+      ],
+      "beispiel": [
         {
           "t": "$x^2-2$ auf $[1,2]$",
           "h": "$f(1)=-1$, $f(2)=2$: Vorzeichenwechsel."
@@ -192,18 +227,14 @@
         {
           "t": "Halbieren",
           "h": "$f(1.5)=0.25&gt;0$, also liegt die Nullstelle in $[1,1.5]$. $f(1.25)=-0.44$, also in $[1.25,1.5]$."
-        },
-        {
-          "t": "Wie lange?",
-          "h": "Jeder Schritt halbiert. Für eine Dezimalstelle braucht man $\\log_210\\approx3.3$ Schritte. Langsam, aber es geht nie schief."
         }
       ],
+      "code": "def bisect(f, a, b, tol=1e-12):\n    fa = f(a)\n    while b - a > tol:\n        m = 0.5*(a + b); fm = f(m)\n        if fa * fm <= 0: b = m\n        else: a, fa = m, fm\n    return 0.5*(a + b)",
+      "bibliothek": "from scipy.optimize import brentq\nx = brentq(f, a, b)                    # f(a), f(b) mit verschiedenem Vorzeichen",
       "kern": "Startintervall mit Vorzeichenwechsel, immer halbieren und die Hälfte mit Vorzeichenwechsel behalten. Konvergiert immer, aber nur linear mit Rate $\\frac12$. Nur in 1D.",
       "formeln": [
         "\\text{Schritte bis Toleranz }\\varepsilon:\\ k\\ge\\log_2\\frac{b-a}{\\varepsilon}"
       ],
-      "code": "def bisect(f, a, b, tol=1e-12):\n    fa = f(a)\n    while b - a > tol:\n        m = 0.5*(a + b); fm = f(m)\n        if fa * fm <= 0: b = m\n        else: a, fa = m, fm\n    return 0.5*(a + b)",
-      "bibliothek": "from scipy.optimize import brentq\nx = brentq(f, a, b)                    # f(a), f(b) mit verschiedenem Vorzeichen",
       "abfrage": [
         {
           "f": "Wie viele Bisektionsschritte braucht man auf $[0,1]$ für $10^{-6}$?",
@@ -219,17 +250,29 @@
         "seite": 232,
         "nummer": "(6.5.1)"
       },
+      "problem": "<p>Bisektion gewinnt pro Schritt nur ein Bit. Für $15$ Stellen sind das $50$ Schritte. Wenn man $f'$ kennt, geht es viel schneller.</p>",
       "idee": "<p>Eine krumme Kurve mit der $x$-Achse zu schneiden ist schwer. Eine Gerade zu schneiden ist einfach. Also: ersetze die Kurve durch ihre Tangente, schneide die, geh dorthin, und mach dasselbe nochmals. Je näher man kommt, desto besser passt die Tangente.</p>",
       "grafik": {
         "id": "nullstelle",
         "frage": "<p>Geh Schritt für Schritt. Wechsle dann auf $\\arctan x$ und zieh den grünen Startpunkt langsam nach aussen. Ab wo geht es schief?</p>",
         "schau": "<p>Bei $\\arctan$ ist die Grenze bei etwa $|x_0|=1.39$. Dahinter ist die Kurve so flach, dass die Tangente weit über das Ziel hinausschiesst, jedes Mal weiter. Newton ist schnell, aber nur in der Nähe der Lösung zuverlässig. «Gedämpft» rettet es.</p>"
       },
-      "schritte": [
+      "konzept": [
         {
           "t": "Formel herleiten",
           "h": "Tangente in $x_0$: $f(x_0)+f'(x_0)(x-x_0)$. Null setzen und auflösen: $x=x_0-\\frac{f(x_0)}{f'(x_0)}$."
         },
+        {
+          "t": "Wann es nicht so schnell ist",
+          "h": "Ist $f'(x^*)=0$, berührt die Kurve die Achse nur. Dann wird durch fast null geteilt, und man halbiert den Fehler nur noch pro Schritt."
+        }
+      ],
+      "algorithmus": [
+        "Startwert $x_0$ nahe an der Lösung.",
+        "$s=-f(x)/f'(x)$, $x=x+s$.",
+        "Abbruch, wenn $|s|\\le\\text{atol}+\\text{rtol}\\,|x|$."
+      ],
+      "beispiel": [
         {
           "t": "$\\sqrt2$ als Nullstelle von $x^2-2$",
           "h": "$x_0=1$. $x_1=1-\\frac{-1}2=1.5$. $x_2=1.5-\\frac{0.25}3=1.41667$. $x_3=1.41667-\\frac{0.00694}{2.8333}=1.414216$. Richtig ist $1.4142136$."
@@ -237,12 +280,10 @@
         {
           "t": "Beobachten",
           "h": "Richtige Stellen: $1$, $3$, $6$, dann $12$. Verdoppelung."
-        },
-        {
-          "t": "Wann es nicht so schnell ist",
-          "h": "Ist $f'(x^*)=0$, berührt die Kurve die Achse nur. Dann wird durch fast null geteilt, und man halbiert den Fehler nur noch pro Schritt."
         }
       ],
+      "code": "def newton(f, df, x, atol=1e-12, rtol=1e-12, maxit=50):\n    for _ in range(maxit):\n        dx = f(x) / df(x)\n        x = x - dx\n        if abs(dx) < atol + rtol*abs(x): break\n    return x",
+      "bibliothek": "import sympy\nfrom scipy.optimize import newton\nt = sympy.symbols('t')\nausdruck = sympy.exp(2*t) - sympy.sin(t) - 2\nf = sympy.lambdify(t, ausdruck)\ndf = sympy.lambdify(t, sympy.diff(ausdruck, t))\nx = newton(f, 0.5, fprime=df)",
       "kern": "Tangente in $x^{(k)}$ legen und deren Nullstelle nehmen. Quadratisch konvergent, falls $f'(x^*)\\ne0$ und der Startwert nahe genug liegt. Bei doppelter Nullstelle nur linear.",
       "formeln": [
         "x^{(k+1)}=x^{(k)}-\\frac{f(x^{(k)})}{f'(x^{(k)})}"
@@ -253,8 +294,6 @@
           "v": "$f'(x)\\approx\\frac{f(x+h)-f(x)}{h}$, $h\\approx10^{-7}$: fast quadratisch"
         }
       ],
-      "code": "def newton(f, df, x, atol=1e-12, rtol=1e-12, maxit=50):\n    for _ in range(maxit):\n        dx = f(x) / df(x)\n        x = x - dx\n        if abs(dx) < atol + rtol*abs(x): break\n    return x",
-      "bibliothek": "import sympy\nfrom scipy.optimize import newton\nt = sympy.symbols('t')\nausdruck = sympy.exp(2*t) - sympy.sin(t) - 2\nf = sympy.lambdify(t, ausdruck)\ndf = sympy.lambdify(t, sympy.diff(ausdruck, t))\nx = newton(f, 0.5, fprime=df)",
       "fallen": [
         "$x+\\frac{f}{f'}$ statt $x-\\frac{f}{f'}$.",
         "Ableitung falsch: $\\frac{d}{dx}(e^{2x}-\\sin x)=2e^{2x}-\\cos x$."
@@ -278,8 +317,21 @@
         "seite": 235,
         "nummer": "Code 6.6.2"
       },
-      "idee": "<p>Newton braucht die Ableitung. Was, wenn man sie nicht hat? Dann nimmt man statt der Tangente die Gerade durch die <b>letzten beiden Punkte</b>. Die liegen nahe beieinander, also ist es fast dasselbe. In der Grafik oben kannst du «Sekante» wählen.</p>",
-      "schritte": [
+      "problem": "<p>Newton braucht $f'$. Oft gibt es keine Formel dafür, oder sie ist teuer.</p>",
+      "idee": "<p>Man nimmt statt der Tangente die Gerade durch die <b>letzten beiden Punkte</b>. Die liegen nahe beieinander, also ist es fast dasselbe. In der Grafik oben kannst du «Sekante» wählen.</p>",
+      "konzept": [
+        {
+          "t": "Lohnt sich das?",
+          "h": "Etwas mehr Schritte als Newton, aber pro Schritt nur <i>eine</i> Auswertung statt zwei ($f$ und $f'$)."
+        }
+      ],
+      "algorithmus": [
+        "Zwei Startwerte $x_0,x_1$.",
+        "$x_2=x_1-f(x_1)\\dfrac{x_1-x_0}{f(x_1)-f(x_0)}$.",
+        "Verschieben: $x_0=x_1$, $x_1=x_2$; nur $f(x_2)$ ist neu.",
+        "Abbruch wie bei Newton."
+      ],
+      "beispiel": [
         {
           "t": "$x^2-2$ mit $x_0=1$, $x_1=2$",
           "h": "Steigung der Sekante: $\\frac{2-(-1)}{2-1}=3$. Nächster Punkt: $2-\\frac23=1.3333$."
@@ -287,18 +339,14 @@
         {
           "t": "Weiter",
           "h": "Mit $2$ und $1.3333$: Steigung $3.3333$, $f(1.3333)=-0.2222$, nächster Punkt $1.4$. Dann $1.41463$."
-        },
-        {
-          "t": "Lohnt sich das?",
-          "h": "Etwas mehr Schritte als Newton, aber pro Schritt nur <i>eine</i> Auswertung statt zwei ($f$ und $f'$)."
         }
       ],
+      "code": "def sekante(f, x0, x1, atol=1e-12, rtol=1e-12, maxit=50):\n    f0, f1 = f(x0), f(x1)\n    for _ in range(maxit):\n        if f1 == f0: break                     # Sekante waagrecht\n        dx = f1 * (x1 - x0) / (f1 - f0)\n        x0, f0 = x1, f1\n        x1 = x1 - dx; f1 = f(x1)               # nur eine Auswertung pro Schritt\n        if abs(dx) < atol + rtol*abs(x1): break\n    return x1",
+      "bibliothek": "from scipy.optimize import newton\nx = newton(f, x0)                      # ohne fprime: Sekantenverfahren\nx = newton(f, x0, x1=x1)               # zweiter Startwert selber gewaehlt",
       "kern": "Newton mit der Ableitung ersetzt durch den Differenzenquotienten der letzten zwei Iterierten. Eine $f$-Auswertung pro Schritt, Ordnung $\\approx1.62$. Pro Auswertung oft effizienter als Newton.",
       "formeln": [
         "x^{(k+1)}=x^{(k)}-f(x^{(k)})\\,\\frac{x^{(k)}-x^{(k-1)}}{f(x^{(k)})-f(x^{(k-1)})}"
       ],
-      "code": "def sekante(f, x0, x1, atol=1e-12, rtol=1e-12, maxit=50):\n    f0, f1 = f(x0), f(x1)\n    for _ in range(maxit):\n        if f1 == f0: break                     # Sekante waagrecht\n        dx = f1 * (x1 - x0) / (f1 - f0)\n        x0, f0 = x1, f1\n        x1 = x1 - dx; f1 = f(x1)               # nur eine Auswertung pro Schritt\n        if abs(dx) < atol + rtol*abs(x1): break\n    return x1",
-      "bibliothek": "from scipy.optimize import newton\nx = newton(f, x0)                      # ohne fprime: Sekantenverfahren\nx = newton(f, x0, x1=x1)               # zweiter Startwert selber gewaehlt",
       "fallen": [
         "Zwei Startwerte nötig.",
         "Nahe der Lösung kann $f(x^{(k)})-f(x^{(k-1)})$ auslöschen: früh abbrechen."
@@ -318,14 +366,20 @@
         "seite": 239,
         "nummer": "Code 6.7.3"
       },
-      "idee": "<p>Zwei Gleichungen, zwei Unbekannte: man sucht den Schnittpunkt zweier Kurven. Dieselbe Idee wie in 1D: beide Kurven in der Nähe durch <b>Geraden</b> ersetzen und die Geraden schneiden. Zwei Geraden schneiden heisst ein kleines lineares Gleichungssystem lösen. Die Koeffizienten darin sind die Jacobi-Matrix.</p>",
+      "problem": "<p>Mehrere nichtlineare Gleichungen mit mehreren Unbekannten, etwa der Schnittpunkt eines Kreises und einer Hyperbel.</p>",
+      "idee": "<p>Bei zwei Gleichungen sucht man den Schnittpunkt zweier Kurven. Dieselbe Idee wie in 1D: beide Kurven in der Nähe durch <b>Geraden</b> ersetzen und die Geraden schneiden. Zwei Geraden schneiden heisst ein kleines lineares Gleichungssystem lösen. Die Koeffizienten darin sind die Jacobi-Matrix.</p>",
       "grafik": {
         "id": "newton2d",
         "frage": "<p>Der graue Punkt ist der Schnittpunkt der gestrichelten Geraden, also der nächste Schritt. Zieh den orangen Startpunkt auf die Diagonale $x=y$. Was passiert mit den Geraden?</p>",
         "schau": "<p>Auf $x=y$ sind die beiden Geraden parallel und haben keinen Schnittpunkt. Die Jacobi-Matrix ist dort nicht invertierbar (Determinante $2x^2-2y^2=0$). Genau das ist die Voraussetzung, nach der in der Prüfung gefragt wird.</p>"
       },
-      "schritteTitel": "Einen Schritt von Hand",
-      "schritte": [
+      "algorithmus": [
+        "Jacobi-Matrix $DF$ aufstellen: Zeile $i$ = Gradient von $F_i$.",
+        "$DF(x)\\,s=-F(x)$ lösen (<code>np.linalg.solve</code>, nie invertieren).",
+        "$x=x+s$.",
+        "Abbruch, wenn $\\|s\\|\\le$ tol $\\cdot\\|x\\|$."
+      ],
+      "beispiel": [
         {
           "t": "Aufgabe",
           "h": "$F=\\begin{bmatrix}x^2+y^2-4\\\\xy-1\\end{bmatrix}$, Start $(2,0)$."
@@ -347,6 +401,8 @@
           "h": "Neuer Punkt: $(2,\\frac12)$. Kontrolle: $xy=1$ stimmt schon, $x^2+y^2=4.25$ ist nahe bei $4$."
         }
       ],
+      "code": "import numpy as np\nfor k in range(maxit):\n    s = np.linalg.solve(DF(x), -F(x))\n    x = x + s\n    if np.linalg.norm(s) < tol * np.linalg.norm(x): break",
+      "bibliothek": "import sympy\nfrom scipy.optimize import root\nx, y = sympy.symbols('x y')\nF = sympy.Matrix([x**2 + y**2 - 4, x*y - 1])\nFn = sympy.lambdify((x, y), list(F))\nDFn = sympy.lambdify((x, y), F.jacobian([x, y]))      # exakte Jacobi-Matrix\nsol = root(lambda v: Fn(*v), [2.0, 0.5], jac=lambda v: DFn(*v))\nsol.x, sol.success                     # ohne jac= wird DF genaehert",
       "kern": "$F$ um $x^{(k)}$ linearisieren und das lineare System lösen. Nie die Inverse bilden. Voraussetzung: $F$ stetig differenzierbar, $DF(x^*)$ invertierbar, Startwert nahe genug.",
       "formeln": [
         "DF(x^{(k)})\\,s=-F(x^{(k)}),\\qquad x^{(k+1)}=x^{(k)}+s"
@@ -361,8 +417,6 @@
           "v": "$(DF)_{ij}=\\partial F_i/\\partial x_j$"
         }
       ],
-      "code": "import numpy as np\nfor k in range(maxit):\n    s = np.linalg.solve(DF(x), -F(x))\n    x = x + s\n    if np.linalg.norm(s) < tol * np.linalg.norm(x): break",
-      "bibliothek": "import sympy\nfrom scipy.optimize import root\nx, y = sympy.symbols('x y')\nF = sympy.Matrix([x**2 + y**2 - 4, x*y - 1])\nFn = sympy.lambdify((x, y), list(F))\nDFn = sympy.lambdify((x, y), F.jacobian([x, y]))      # exakte Jacobi-Matrix\nsol = root(lambda v: Fn(*v), [2.0, 0.5], jac=lambda v: DFn(*v))\nsol.x, sol.success                     # ohne jac= wird DF genaehert",
       "fallen": [
         "Zeilen und Spalten der Jacobi-Matrix vertauscht.",
         "<code>np.linalg.inv(DF) @ F</code>: teurer und ungenauer als <code>solve</code>.",
@@ -387,8 +441,26 @@
         "seite": 248,
         "nummer": "Code 6.8.6"
       },
+      "problem": "<p>Newton konvergiert nur, wenn man schon nahe an der Lösung startet. Von weiter weg kann ein voller Schritt weit über das Ziel hinausschiessen.</p>",
       "idee": "<p>Newton zeigt meist in die richtige Richtung, geht aber manchmal viel zu weit. Wie beim Abstieg im Nebel: lieber einen halben Schritt machen und prüfen, ob es wirklich besser geworden ist. Wenn nicht, nochmals halbieren.</p>",
-      "schritte": [
+      "konzept": [
+        {
+          "t": "Woran man «besser» erkennt",
+          "h": "Man vergleicht nicht $|F|$, sondern Newton-Schritte: den alten $s$ mit dem, den man vom neuen Punkt aus gehen müsste. Ist der neue kürzer, ist man näher am Ziel. Dafür nimmt man dieselbe Matrix $DF(x)$, also kostet die Probe keine neue Zerlegung."
+        },
+        {
+          "t": "Am Ziel ganze Schritte",
+          "h": "Dort besteht $\\lambda=1$ den Test immer, und man behält das schnelle quadratische Ende."
+        }
+      ],
+      "algorithmus": [
+        "Newton-Richtung $s$ aus $DF(x)s=-F(x)$.",
+        "$\\lambda$ = doppeltes $\\lambda$ des letzten Schritts, höchstens $1$ (am Anfang $1$).",
+        "Probe: $\\bar s$ aus $DF(x)\\bar s=-F(x+\\lambda s)$ (dieselbe Zerlegung).",
+        "Ist $\\|\\bar s\\|\\le(1-\\frac\\lambda2)\\|s\\|$: $x=x+\\lambda s$ annehmen. Sonst $\\lambda=\\lambda/2$ und zurück zu 3.",
+        "Ist $\\lambda$ winzig (im Code $&lt;10^{-10}$): abbrechen, keine Verbesserung möglich."
+      ],
+      "beispiel": [
         {
           "t": "Beispiel $\\arctan x$ ab $x_0=2$",
           "h": "Newton-Schritt: $-\\frac{\\arctan2}{1/5}=-5.54$. Man landet bei $-3.54$, weiter weg als vorher."
@@ -396,12 +468,9 @@
         {
           "t": "Halbieren",
           "h": "$\\lambda=\\frac12$: man landet bei $-0.77$. Das ist näher, also akzeptieren. Ab hier läuft Newton von selbst."
-        },
-        {
-          "t": "Am Ziel ganze Schritte",
-          "h": "Dort besteht $\\lambda=1$ den Test immer, und man behält das schnelle quadratische Ende."
         }
       ],
+      "code": "import numpy as np\nfrom scipy.linalg import lu_factor, lu_solve\n\ndef newton_gedaempft(F, DF, x, tol=1e-12, maxit=100):\n    lam = 1.0\n    for _ in range(maxit):\n        lu = lu_factor(DF(x))                        # einmal pro Schritt\n        s = -lu_solve(lu, F(x))\n        while np.linalg.norm(lu_solve(lu, F(x + lam*s))) > (1 - lam/2)*np.linalg.norm(s):\n            lam /= 2                                 # Schritt war zu gross\n            if lam < 1e-10: raise RuntimeError('keine Verbesserung')\n        x = x + lam*s\n        if np.linalg.norm(s) < tol*max(1, np.linalg.norm(x)): break\n        lam = min(1.0, 2*lam)                        # wieder mutiger werden\n    return x",
       "kern": "Den Newton-Schritt nur teilweise gehen: $x^{(k+1)}=x^{(k)}+\\lambda s$. Man halbiert $\\lambda$, bis der <i>vereinfachte</i> nächste Newton-Schritt kleiner wird (natürlicher Monotonietest). Vergrössert den Einzugsbereich, nahe $x^*$ wieder $\\lambda=1$ und quadratisch.",
       "formeln": [
         "\\|DF(x^{(k)})^{-1}F(x^{(k)}+\\lambda s)\\|\\le\\big(1-\\tfrac\\lambda2\\big)\\|s\\|"
@@ -412,7 +481,6 @@
           "v": "eine LU-Zerlegung pro Schritt, mehrfach wiederverwendet"
         }
       ],
-      "code": "import numpy as np\nfrom scipy.linalg import lu_factor, lu_solve\n\ndef newton_gedaempft(F, DF, x, tol=1e-12, maxit=100):\n    lam = 1.0\n    for _ in range(maxit):\n        lu = lu_factor(DF(x))                        # einmal pro Schritt\n        s = -lu_solve(lu, F(x))\n        while np.linalg.norm(lu_solve(lu, F(x + lam*s))) > (1 - lam/2)*np.linalg.norm(s):\n            lam /= 2                                 # Schritt war zu gross\n            if lam < 1e-10: raise RuntimeError('keine Verbesserung')\n        x = x + lam*s\n        if np.linalg.norm(s) < tol*max(1, np.linalg.norm(x)): break\n        lam = min(1.0, 2*lam)                        # wieder mutiger werden\n    return x",
       "abfrage": [
         {
           "f": "Wozu dient die Dämpfung?",
@@ -428,8 +496,9 @@
         "seite": 252,
         "nummer": "Code 6.9.4"
       },
+      "problem": "<p>Newton in $d$ Dimensionen braucht in jedem Schritt die ganze Jacobi-Matrix ($d^2$ Ableitungen) und eine neue Zerlegung ($d^3$).</p>",
       "idee": "<p>Die Sekante für mehrere Dimensionen. Bei jedem Schritt erfährt man etwas über die Funktion: «Ich bin um $s$ gegangen, und $F$ hat sich um so viel geändert.» Broyden baut genau diese eine Information in die alte Jacobi-Matrix ein und lässt alles andere, wie es war.</p>",
-      "schritte": [
+      "konzept": [
         {
           "t": "Was die neue Matrix können muss",
           "h": "$J_{\\text{neu}}\\,s=F(x_{\\text{neu}})-F(x_{\\text{alt}})$. In 1D heisst das: Steigung = Höhenunterschied durch Strecke."
@@ -447,6 +516,14 @@
           "h": "Nicht mehr ganz quadratisch, sondern superlinear. Ein paar Schritte mehr, dafür jeder viel billiger."
         }
       ],
+      "algorithmus": [
+        "$J_0=DF(x_0)$ einmal berechnen.",
+        "$J_ks=-F(x_k)$ lösen, $x_{k+1}=x_k+s$.",
+        "$J_{k+1}=J_k+\\dfrac{F(x_{k+1})s^T}{s^Ts}$.",
+        "Abbruch wie bei Newton."
+      ],
+      "code": "import numpy as np\n\ndef broyden(F, x, J, tol=1e-12, maxit=100):  # J: Startmatrix, z. B. DF(x)\n    Ji = np.linalg.inv(J); f = F(x)\n    for _ in range(maxit):\n        s = -Ji @ f\n        x = x + s; f = F(x)\n        if np.linalg.norm(s) < tol*max(1, np.linalg.norm(x)): break\n        u = Ji @ f                               # Sherman-Morrison fuer J + f s^T/(s^T s)\n        Ji -= np.outer(u, s @ Ji) / (s @ s + s @ u)\n    return x",
+      "bibliothek": "from scipy.optimize import root, broyden1\nx = broyden1(F, x0, f_tol=1e-10)\nx = root(F, x0, method='broyden1').x",
       "kern": "Jacobi-Matrix nicht neu berechnen, sondern durch Rang-1-Updates aus den Schritten nachführen. Die Sekantenbedingung $J_{k+1}s_k=F(x^{(k+1)})-F(x^{(k)})$ wird erfüllt. Mit Sherman-Morrison kostet ein Schritt $\\mathcal{O}(d^2)$ statt $\\mathcal{O}(d^3)$.",
       "formeln": [
         "J_{k+1}=J_k+\\frac{F(x^{(k+1)})\\,s_k^T}{\\|s_k\\|_2^2}"
@@ -461,8 +538,6 @@
           "v": "$DF(x^{(0)})$ einmal zerlegen, immer wiederverwenden: nur linear"
         }
       ],
-      "code": "import numpy as np\n\ndef broyden(F, x, J, tol=1e-12, maxit=100):  # J: Startmatrix, z. B. DF(x)\n    Ji = np.linalg.inv(J); f = F(x)\n    for _ in range(maxit):\n        s = -Ji @ f\n        x = x + s; f = F(x)\n        if np.linalg.norm(s) < tol*max(1, np.linalg.norm(x)): break\n        u = Ji @ f                               # Sherman-Morrison fuer J + f s^T/(s^T s)\n        Ji -= np.outer(u, s @ Ji) / (s @ s + s @ u)\n    return x",
-      "bibliothek": "from scipy.optimize import root, broyden1\nx = broyden1(F, x0, f_tol=1e-10)\nx = root(F, x0, method='broyden1').x",
       "abfrage": [
         {
           "f": "Was ist das Ziel des Broyden-Verfahrens?",

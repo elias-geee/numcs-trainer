@@ -32,26 +32,33 @@
         "seite": 66,
         "nummer": "Def. 3.1.1"
       },
+      "problem": "<p>Ein periodisches Signal, etwa ein Ton oder die Temperatur über ein Jahr, sieht kompliziert aus. Woraus besteht es?</p>",
       "idee": "<p>Ein Akkord klingt wie <i>ein</i> Klang, besteht aber aus einzelnen Tönen. Die Fourier-Reihe macht das für jede periodische Funktion: sie zerlegt sie in reine Schwingungen mit $1,2,3,\\dots$ Perioden. Der Koeffizient $\\hat f(k)$ sagt, wie laut der Ton mit Frequenz $k$ ist.</p>",
       "grafik": {
         "id": "fourier",
         "frage": "<p>Das Rechteck hat nur gerade Stücke und Ecken. Kann man es aus lauter glatten Wellen zusammensetzen? Erhöh $K$ und schau, welche Frequenzen überhaupt vorkommen.</p>",
         "schau": "<p>Man kommt beliebig nahe heran, ausser direkt neben den Sprüngen. Beim Rechteck kommen nur ungerade Frequenzen vor, und sie werden langsam kleiner. Beim glatten Signal reichen schon wenige.</p>"
       },
-      "schritte": [
+      "konzept": [
         {
           "t": "Wie findet man einen Koeffizienten?",
           "h": "Man multipliziert $f$ mit der Gegen-Schwingung $e^{-2\\pi ikt}$ und integriert. Steckt die Frequenz $k$ in $f$, wird daraus ein Stück Konstante, und das Integral ist nicht null. Alle anderen Frequenzen drehen sich weiter und mitteln sich weg."
-        },
-        {
-          "t": "Beispiel",
-          "h": "$f(t)=\\cos(2\\pi t)=\\frac12e^{2\\pi it}+\\frac12e^{-2\\pi it}$. Also $\\hat f(1)=\\hat f(-1)=\\frac12$, alle anderen $0$. Ablesen genügt, kein Integral nötig."
         },
         {
           "t": "Parseval",
           "h": "Die Energie ist die Summe der Quadrate: $\\frac14+\\frac14=\\frac12$. Und tatsächlich ist $\\int_0^1\\cos^2(2\\pi t)dt=\\frac12$."
         }
       ],
+      "beispiel": [
+        {
+          "t": "Beispiel",
+          "h": "$f(t)=\\cos(2\\pi t)=\\frac12e^{2\\pi it}+\\frac12e^{-2\\pi it}$. Also $\\hat f(1)=\\hat f(-1)=\\frac12$, alle anderen $0$. Ablesen genügt, kein Integral nötig."
+        }
+      ],
+      "experiment": {
+        "h": "<p>Koeffizienten numerisch: das Integral wird zum Mittelwert über viele Punkte. Erwartet: $\\frac12$ bei $\\pm1$ und $\\mp\\frac i4$ bei $\\pm3$.</p>",
+        "code": "import numpy as np\nf = lambda t: np.cos(2*np.pi*t) + 0.5*np.sin(6*np.pi*t)\nt = np.arange(1000) / 1000\nc = lambda k: np.mean(f(t) * np.exp(-2j*np.pi*k*t))\nprint(np.round([c(k) for k in range(-3, 4)], 3) + 0)   # k = -3, ..., 3"
+      },
       "kern": "Auf $[0,1)$ bilden die $e^{2\\pi ikt}$ eine Orthonormalbasis von $L^2(0,1)$. Jede $L^2$-Funktion ist ihre Fourier-Reihe, die Energie bleibt erhalten (Parseval).",
       "formeln": [
         "\\hat f(k)=\\int_0^1 f(t)e^{-2\\pi ikt}\\,dt,\\qquad f=\\sum_{k\\in\\mathbb{Z}}\\hat f(k)e^{2\\pi ikt},\\qquad \\sum|\\hat f(k)|^2=\\|f\\|_{L^2}^2"
@@ -77,22 +84,30 @@
         "seite": 69,
         "nummer": "Thm. 3.1.15"
       },
+      "problem": "<p>Wie viele Fourier-Koeffizienten braucht man für eine gute Näherung? Bei manchen Funktionen reichen zehn, bei anderen nicht zehntausend.</p>",
       "idee": "<p>Um eine scharfe Kante zu zeichnen, braucht man einen feinen Stift. Hier sind die hohen Frequenzen der feine Stift. Hat die Funktion einen Sprung, braucht sie viele davon, und die Koeffizienten werden nur langsam klein. Ist sie glatt, sind hohe Frequenzen überflüssig.</p>",
-      "schritteTitel": "Die Regel herleiten und anwenden",
-      "schritte": [
+      "konzept": [
         {
           "t": "Ableiten heisst multiplizieren",
           "h": "Aus $e^{2\\pi ikt}$ wird beim Ableiten $2\\pi ik\\,e^{2\\pi ikt}$. Also $\\widehat{f'}(k)=2\\pi ik\\hat f(k)$, umgekehrt $\\hat f(k)=\\frac{\\widehat{f'}(k)}{2\\pi ik}$. Jede Ableitung, die es gibt, bringt einen Faktor $\\frac1k$."
-        },
+        }
+      ],
+      "algorithmus": [
         {
           "t": "So prüfst du eine Funktion auf $[0,1)$",
           "h": "1. Ist $f(0)=f(1)$? Nein: Sprung, $\\frac1k$. 2. Ist auch $f'(0)=f'(1)$? Nein: Knick, $\\frac1{k^2}$. 3. Und so weiter. Passt alles und ist $f$ im Inneren glatt: exponentiell."
-        },
+        }
+      ],
+      "beispiel": [
         {
           "t": "Drei Beispiele",
           "h": "$f=t$: $0\\ne1$, Sprung. $f=t(1-t)$: Werte passen, Steigungen $1$ und $-1$ nicht, Knick. $f=e^{\\cos2\\pi t}$: passt alles, exponentiell."
         }
       ],
+      "experiment": {
+        "h": "<p>Grösse der Koeffizienten bei Frequenz $1$, $8$ und $64$ für $t$ (Sprung), $t(1-t)$ (Knick) und $e^{\\cos2\\pi t}$ (glatt).</p>",
+        "code": "import numpy as np\nN = 1024; t = np.arange(N) / N\nfor f in (t, t*(1 - t), np.exp(np.cos(2*np.pi*t))):\n    c = np.abs(np.fft.fft(f) / N)\n    print(c[[1, 8, 64]])"
+      },
       "kern": "Ableiten multipliziert $\\hat f(k)$ mit $2\\pi ik$. Ist die <i>periodische</i> Fortsetzung $p$-mal stetig differenzierbar, fallen die Koeffizienten wie $|k|^{-(p+1)}$ oder schneller. Analytisch: exponentiell.",
       "formeln": [
         "\\widehat{f'}(k)=2\\pi ik\\,\\hat f(k)"
@@ -125,7 +140,18 @@
         "seite": 69,
         "nummer": "Bsp. 3.1.17"
       },
+      "problem": "<p>Fourier-Summe eines Rechtecksignals: man nimmt immer mehr Terme, aber direkt neben dem Sprung bleibt ein Zacken stehen.</p>",
       "idee": "<p>Glatte Wellen können einen Sprung nicht genau nachmachen. Direkt daneben schiessen sie über das Ziel hinaus. Mehr Wellen machen den Zacken schmaler, aber nicht niedriger. In der Grafik oben siehst du es mit dem Rechteck: ab $K\\approx10$ bleibt der Überschwinger bei etwa $9\\,\\%$.</p>",
+      "konzept": [
+        {
+          "t": "Warum er nicht kleiner wird",
+          "h": "Die Teilsumme ist die Funktion, geglättet mit einem Kern, der aussieht wie $\\frac{\\sin(Kx)}{x}$. Mehr Terme stauchen diesen Kern nur in $x$-Richtung. Seine Form bleibt, und damit auch der Überschwinger von etwa $9\\,\\%$ der Sprunghöhe."
+        }
+      ],
+      "experiment": {
+        "h": "<p>Überschwinger des Rechtecks für immer mehr Terme.</p>",
+        "code": "import numpy as np\nt = np.linspace(0, 0.5, 20001)\nfor K in (11, 51, 201):\n    k = np.arange(1, K + 1, 2)\n    s = 0.5 + np.sin(2*np.pi*np.outer(t, k)) @ (2/(np.pi*k))\n    print(K, s.max() - 1)                  # bleibt bei etwa 0.09"
+      },
       "kern": "An einer Sprungstelle überschwingt die abgeschnittene Fourier-Reihe um etwa $9\\%$ der Sprunghöhe. Mehr Terme schieben das Überschwingen nur näher an den Sprung, es verschwindet nicht.",
       "abfrage": [
         {
@@ -142,8 +168,21 @@
         "seite": 75,
         "nummer": "Def. 3.2.5"
       },
-      "idee": "<p>Am Computer hat man keine Funktion, sondern $N$ Messwerte. Aus dem Integral wird eine Summe. Die DFT fragt für jede Frequenz $k$: wie stark schwingen meine $N$ Werte in diesem Takt? Die Antwort ist $c_k$.</p>",
-      "schritte": [
+      "problem": "<p>Man hat keine Funktion, sondern $N$ Messwerte. Welche Frequenzen stecken darin?</p>",
+      "idee": "<p>Aus dem Integral der Fourier-Reihe wird eine Summe. Die DFT fragt für jede Frequenz $k$: wie stark schwingen meine $N$ Werte in diesem Takt? Die Antwort ist $c_k$.</p>",
+      "konzept": [
+        {
+          "t": "Warum $k=3$ dasselbe ist wie $-1$",
+          "h": "Dreiviertel nach rechts drehen landet am selben Ort wie ein Viertel nach links. Darum steht die zweite Hälfte des FFT-Ergebnisses für <b>negative</b> Frequenzen."
+        }
+      ],
+      "algorithmus": [
+        "$\\omega=e^{-2\\pi i/N}$.",
+        "$c_k=\\sum_jy_j\\,\\omega^{jk}$ für $k=0,\\dots,N-1$. Als Matrix: $F_{kj}=\\omega^{jk}$.",
+        "Zurück: $y_j=\\frac1N\\sum_kc_k\\,\\omega^{-jk}$.",
+        "Im Code nie die Matrix: <code>np.fft.fft(y)</code>."
+      ],
+      "beispiel": [
         {
           "t": "$N=4$, Frequenz $k=0$",
           "h": "$c_0=y_0+y_1+y_2+y_3$. Frequenz null ist einfach die Summe, also $N$ mal der Mittelwert."
@@ -155,12 +194,9 @@
         {
           "t": "Mit Zahlen",
           "h": "$y=(1,0,-1,0)$ ist ein Cosinus mit einer Periode. $c_0=0$, $c_1=1+1=2$, $c_2=1+0-1=0$, $c_3=2$. Es leuchten genau $k=1$ und $k=3$ auf, und $3$ steht für $-1$."
-        },
-        {
-          "t": "Warum $k=3$ dasselbe ist wie $-1$",
-          "h": "Dreiviertel nach rechts drehen landet am selben Ort wie ein Viertel nach links. Darum steht die zweite Hälfte des FFT-Ergebnisses für <b>negative</b> Frequenzen."
         }
       ],
+      "code": "import numpy as np\nN = 8; j = np.arange(N)\nF = np.exp(-2j*np.pi*np.outer(j, j)/N)              # Fouriermatrix\ny = np.random.rand(N)\nprint(np.allclose(F @ y, np.fft.fft(y)), np.allclose(F.conj() @ F, N*np.eye(N)))",
       "kern": "Mit $\\omega_N=e^{-2\\pi i/N}$ ist die DFT ein Matrix-Vektor-Produkt. $\\frac{1}{\\sqrt N}\\mathbf{F}_N$ ist unitär, die Inverse ist bis auf $\\frac1N$ die konjugierte Matrix.",
       "formeln": [
         "c_k=\\sum_{j=0}^{N-1}y_j\\,\\omega_N^{kj},\\qquad \\mathbf{F}_N^{-1}=\\tfrac1N\\overline{\\mathbf{F}_N}",
@@ -207,8 +243,13 @@
         "seite": 94,
         "nummer": "Code 3.4.2"
       },
+      "problem": "<p>Für periodische Daten auf einem gleichmässigen Gitter sind Polynome die falschen Bausteine (Runge, und sie sind nicht periodisch).</p>",
       "idee": "<p>Dasselbe Ziel wie in Woche 3: eine Kurve durch gegebene Punkte. Nur nimmt man jetzt Schwingungen statt Potenzen als Bausteine. Und statt ein Gleichungssystem zu lösen, ruft man einmal <code>fft</code> auf.</p>",
-      "schritte": [
+      "konzept": [
+        {
+          "t": "Warum die FFT die Koeffizienten liefert",
+          "h": "Interpolieren heisst: $\\sum_k\\gamma_ke^{2\\pi ikj/N}=y_j$ für alle $j$. Das ist ein Gleichungssystem mit der konjugierten Fouriermatrix, und deren Inverse kennt man: $\\gamma=\\frac1N\\,\\mathrm{fft}(y)$. Kein Gauss nötig."
+        },
         {
           "t": "Die Reihenfolge verstehen",
           "h": "<code>np.fft.fft</code> liefert für $N=8$ die Frequenzen in dieser Reihenfolge: $0,1,2,3,-4,-3,-2,-1$."
@@ -226,6 +267,12 @@
           "h": "Jeden Koeffizienten mit $2\\pi ik$ multiplizieren, fertig. Kein Differenzenquotient nötig."
         }
       ],
+      "algorithmus": [
+        "$\\gamma=\\mathrm{fftshift}(\\mathrm{fft}(y))/N$, Frequenzen $k=-\\frac N2,\\dots,\\frac N2-1$.",
+        "$p(t)=\\operatorname{Re}\\sum_k\\gamma_ke^{2\\pi ikt}$.",
+        "Ableitung: dieselbe Summe mit $2\\pi ik\\,\\gamma_k$."
+      ],
+      "code": "import numpy as np\nN = len(y)\ngamma = np.fft.fftshift(np.fft.fft(y)) / N     # gamma_{-N/2} .. gamma_{N/2-1}\nk = np.arange(-N//2, N//2)\np = lambda t: np.real(np.exp(2j*np.pi*np.outer(t, k)) @ gamma)\ndp = lambda t: np.real(np.exp(2j*np.pi*np.outer(t, k)) @ (2j*np.pi*k*gamma))",
       "kern": "An $t_j=j/N$ interpoliert $p(t)=\\sum_{k=-N/2}^{N/2-1}\\gamma_ke^{2\\pi ikt}$ mit $\\gamma=\\frac1N\\,\\mathrm{fft}(y)$, umsortiert. Die Trapezregel für $\\hat f(k)$ ergibt genau diese Koeffizienten.",
       "fakten": [
         {
@@ -237,7 +284,6 @@
           "v": "Koeffizienten mal $2\\pi ik$"
         }
       ],
-      "code": "import numpy as np\nN = len(y)\ngamma = np.fft.fftshift(np.fft.fft(y)) / N     # gamma_{-N/2} .. gamma_{N/2-1}\nk = np.arange(-N//2, N//2)\np = lambda t: np.real(np.exp(2j*np.pi*np.outer(t, k)) @ gamma)\ndp = lambda t: np.real(np.exp(2j*np.pi*np.outer(t, k)) @ (2j*np.pi*k*gamma))",
       "fallen": [
         "Faktor $\\frac1N$ vergessen.",
         "Ohne <code>fftshift</code> stehen hohe Indizes für negative Frequenzen, Ableitung wird falsch."
@@ -257,8 +303,9 @@
         "seite": 90,
         "nummer": "Code 3.3.4"
       },
-      "idee": "<p>Die DFT als Matrix kostet $N^2$. Die FFT merkt, dass darin fast alles doppelt gerechnet wird. Sie teilt die Werte in gerade und ungerade Nummern auf, löst zwei halb so grosse Probleme und setzt sie zusammen. Und die halben Probleme löst sie wieder genauso.</p>",
-      "schritte": [
+      "problem": "<p>Die DFT als Matrix-Vektor-Produkt kostet $N^2$. Für eine Sekunde Audio ($N=44\\,100$) sind das zwei Milliarden Operationen.</p>",
+      "idee": "<p>Die FFT nutzt aus, dass in der Fouriermatrix fast alles doppelt gerechnet wird. Sie teilt die Werte in gerade und ungerade Nummern auf, löst zwei halb so grosse Probleme und setzt sie zusammen. Und die halben Probleme löst sie wieder genauso.</p>",
+      "konzept": [
         {
           "t": "Einmal teilen",
           "h": "Zwei DFTs der Länge $\\frac N2$ kosten $2\\cdot(\\frac N2)^2=\\frac{N^2}2$. Schon halbiert. Das Zusammensetzen kostet nur $N$."
@@ -272,6 +319,13 @@
           "h": "$c_k=g_k+\\omega^ku_k$ und $c_{k+N/2}=g_k-\\omega^ku_k$, weil eine halbe Drehung nur das Vorzeichen ändert. Die Teile $g$ und $u$ braucht man also für beide Hälften nur einmal."
         }
       ],
+      "algorithmus": [
+        "Ist $N=1$: $c=y$.",
+        "$g=\\mathrm{FFT}(y_0,y_2,y_4,\\dots)$, $u=\\mathrm{FFT}(y_1,y_3,\\dots)$.",
+        "$w_k=e^{-2\\pi ik/N}$ für $k&lt;N/2$.",
+        "$c=[\\,g+w\\odot u,\\ g-w\\odot u\\,]$."
+      ],
+      "code": "import numpy as np\n\ndef fft_rekursiv(y):                        # len(y) = 2**m\n    N = len(y)\n    if N == 1:\n        return np.asarray(y, dtype=complex)\n    g = fft_rekursiv(y[0::2])               # gerade Nummern\n    u = fft_rekursiv(y[1::2])               # ungerade Nummern\n    w = np.exp(-2j*np.pi*np.arange(N//2) / N)\n    return np.concatenate([g + w*u, g - w*u])",
       "kern": "Teile die Summe in gerade und ungerade Indizes: zwei DFTs halber Länge plus $\\mathcal{O}(N)$ Arbeit. Rekursiv ergibt das $\\mathcal{O}(N\\log N)$.",
       "formeln": [
         "c_k=\\underbrace{\\textstyle\\sum_j y_{2j}\\omega_{N/2}^{jk}}_{\\text{gerade}}+\\omega_N^k\\underbrace{\\textstyle\\sum_j y_{2j+1}\\omega_{N/2}^{jk}}_{\\text{ungerade}}"
@@ -286,7 +340,6 @@
           "v": "$\\mathcal{O}(N\\log N)$, am schnellsten für $N=2^m$"
         }
       ],
-      "code": "import numpy as np\n\ndef fft_rekursiv(y):                        # len(y) = 2**m\n    N = len(y)\n    if N == 1:\n        return np.asarray(y, dtype=complex)\n    g = fft_rekursiv(y[0::2])               # gerade Nummern\n    u = fft_rekursiv(y[1::2])               # ungerade Nummern\n    w = np.exp(-2j*np.pi*np.arange(N//2) / N)\n    return np.concatenate([g + w*u, g - w*u])",
       "abfrage": [
         {
           "f": "Wie viel schneller ist FFT als DFT für $N=2^{20}$ grob?",
@@ -302,23 +355,32 @@
         "seite": 95,
         "nummer": "Code 3.4.3"
       },
-      "idee": "<p>Du hast $8$ Messwerte und willst eine schöne glatte Kurve mit $1000$ Punkten. Die Kurve ist durch ihre Schwingungen schon festgelegt. Man muss dem Computer also nur sagen: «Es gibt auch höhere Frequenzen, aber die haben alle Stärke null.» Dann zurücktransformieren, und man bekommt dieselbe Kurve auf einem feineren Gitter.</p>",
-      "schritte": [
+      "problem": "<p>Aus $8$ Messwerten soll die trigonometrische Interpolierende auf $1000$ Punkten ausgewertet werden, schnell und ohne die Summe $1000$-mal zu bilden.</p>",
+      "idee": "<p>Die Kurve ist durch ihre Schwingungen schon festgelegt. Man muss dem Computer also nur sagen: «Es gibt auch höhere Frequenzen, aber die haben alle Stärke null.» Dann zurücktransformieren, und man bekommt dieselbe Kurve auf einem feineren Gitter.</p>",
+      "konzept": [
         {
           "t": "Warum in die Mitte?",
           "h": "Reihenfolge der FFT: $0,1,2,3,|\\,-4,-3,-2,-1$. Vorne stehen die positiven, hinten die negativen Frequenzen. Die <i>höchsten</i> Frequenzen liegen in der Mitte, dort kommen die Nullen hin."
-        },
-        {
-          "t": "Beispiel $N=4\\to M=8$",
-          "h": "Aus $[c_0,c_1,c_2,c_3]$ wird $[c_0,c_1,\\frac{c_2}2,0,0,0,\\frac{c_2}2,c_3]$. Die mittlere Frequenz $c_2$ steht gleichzeitig für $+2$ und $-2$ und wird auf beide Seiten verteilt."
         },
         {
           "t": "Skalieren",
           "h": "<code>ifft</code> teilt durch $M$, gebraucht wird $\\frac1N$. Also am Schluss mal $\\frac MN$."
         }
       ],
-      "kern": "Um $p$ auf $M&gt;N$ äquidistanten Punkten auszuwerten: Koeffizientenvektor in der Mitte mit Nullen auf Länge $M$ auffüllen, dann <code>ifft</code> und mit $M$ skalieren. Kostet $\\mathcal{O}(M\\log M)$.",
+      "algorithmus": [
+        "$c=\\mathrm{fft}(y)$, Länge $N$ (gerade).",
+        "Neues Array $z$ der Länge $M$ voller Nullen. Vorne $c_0,\\dots,c_{N/2-1}$, hinten $c_{N/2+1},\\dots,c_{N-1}$ einsetzen.",
+        "$c_{N/2}$ halbiert an Position $N/2$ und $M-N/2$.",
+        "Ergebnis: $\\mathrm{ifft}(z)\\cdot\\frac MN$, Realteil."
+      ],
+      "beispiel": [
+        {
+          "t": "Beispiel $N=4\\to M=8$",
+          "h": "Aus $[c_0,c_1,c_2,c_3]$ wird $[c_0,c_1,\\frac{c_2}2,0,0,0,\\frac{c_2}2,c_3]$. Die mittlere Frequenz $c_2$ steht gleichzeitig für $+2$ und $-2$ und wird auf beide Seiten verteilt."
+        }
+      ],
       "code": "import numpy as np\n\ndef evaliptrig(y, M):                       # Werte auf dem Gitter j/M, M > len(y)\n    N = len(y); c = np.fft.fft(y)           # N gerade\n    z = np.zeros(M, dtype=complex)\n    z[:N//2] = c[:N//2]                     # 0, 1, ..., N/2-1\n    z[-(N//2)+1:] = c[N//2+1:]              # -N/2+1, ..., -1\n    z[N//2] += c[N//2] / 2                  # mittlere Frequenz auf beide Seiten\n    z[-(N//2)] += c[N//2] / 2\n    return np.fft.ifft(z).real * M / N",
+      "kern": "Um $p$ auf $M&gt;N$ äquidistanten Punkten auszuwerten: Koeffizientenvektor in der Mitte mit Nullen auf Länge $M$ auffüllen, dann <code>ifft</code> und mit $M$ skalieren. Kostet $\\mathcal{O}(M\\log M)$.",
       "fallen": [
         "Nullen am Ende statt in der Mitte anhängen: die negativen Frequenzen werden zu hohen positiven."
       ],
@@ -337,13 +399,14 @@
         "seite": 99,
         "nummer": "Thm. 3.5.6"
       },
+      "problem": "<p>Eine hohe Frequenz, zu selten gemessen, sieht aus wie eine tiefe. Wann passiert das, und welche Frequenz sieht man dann?</p>",
       "idee": "<p>In alten Westernfilmen drehen sich Kutschenräder manchmal rückwärts. Die Kamera macht zu wenige Bilder pro Sekunde, und zwischen zwei Bildern dreht das Rad fast eine ganze Runde. Das Auge sieht eine kleine Drehung zurück. Das ist Aliasing: <b>eine hohe Frequenz sieht auf zu wenigen Messpunkten aus wie eine tiefe</b>.</p>",
       "grafik": {
         "id": "aliasing",
         "frage": "<p>Die echte Schwingung hat Frequenz $7$, gemessen wird mit $N=8$ Punkten. Durch dieselben Punkte passt auch eine viel langsamere Welle. Ab welchem $N$ verschwindet die Täuschung?</p>",
         "schau": "<p>Sobald $N&gt;2\\cdot7=14$, also ab $N=16$. Man braucht mehr als zwei Messpunkte pro Schwingung.</p>"
       },
-      "schritte": [
+      "konzept": [
         {
           "t": "Die Rechenregel",
           "h": "Frequenz $k$ und $k-N$ sind auf dem Gitter nicht zu unterscheiden, weil $e^{2\\pi iNj/N}=1$ ist. Zieh also $N$ ab, bis du zwischen $-\\frac N2$ und $\\frac N2$ landest."
@@ -353,6 +416,10 @@
           "h": "$N=10$, Frequenz $13$: $13-10=3$. Im Spektrum erscheint eine Spitze bei $3$, obwohl nichts mit Frequenz $3$ schwingt."
         }
       ],
+      "experiment": {
+        "h": "<p>Frequenz $13$, gemessen mit $N=10$ Punkten: die Spitze erscheint bei $3$.</p>",
+        "code": "import numpy as np\nN = 10; t = np.arange(N) / N\ny = np.cos(2*np.pi*13*t)\nprint(np.argmax(np.abs(np.fft.fft(y))[:N//2 + 1]))"
+      },
       "kern": "Die diskreten Koeffizienten sind die echten plus alle um Vielfache von $N$ verschobenen. Hohe Frequenzen tarnen sich als tiefe. Ist $f$ ein trig. Polynom vom Grad $&lt;N/2$, ist die Interpolation exakt.",
       "formeln": [
         "\\hat p_N(k)=\\hat f(k)+\\sum_{j\\ne0}\\hat f(k+jN)"
@@ -378,9 +445,15 @@
         "seite": 100,
         "nummer": "Thm. 3.5.8"
       },
+      "problem": "<p>Wie schnell wird der Fehler der trigonometrischen Interpolation kleiner, wenn man $N$ verdoppelt? Das entscheidet bei «Plots zuordnen».</p>",
       "idee": "<p>Der Fehler besteht aus den Schwingungen, die man nicht mehr darstellen kann. Wie schnell er fällt, hängt also daran, wie schnell die Koeffizienten klein werden. Und das weisst du schon: Sprung langsam, Knick etwas schneller, glatt und periodisch extrem schnell.</p>",
-      "schritteTitel": "So löst du «Plots zuordnen»",
-      "schritte": [
+      "konzept": [
+        {
+          "t": "Warum es an den Koeffizienten hängt",
+          "h": "Der Fehler besteht aus den Koeffizienten mit $|k|&gt;N/2$, dazu noch einmal so viel durch Aliasing. Fallen sie wie $k^{-m}$, ist ihre Summe etwa $N^{1-m}$. Sprung ($m=1$): kein Abfall. Knick ($m=2$): wie $N^{-1}$."
+        }
+      ],
+      "algorithmus": [
         {
           "t": "Jede Funktion auf $[0,1)$ prüfen",
           "h": "Passen Wert und Steigung am Ende zum Anfang?"
@@ -394,6 +467,10 @@
           "h": "Immer eine Stufe schlechter, weil jeder Koeffizient mit $k$ multipliziert wird. Bei einem Sprung in $f$ <i>wächst</i> der Fehler von $f'$ sogar mit $N$."
         }
       ],
+      "experiment": {
+        "h": "<p>$|\\sin\\pi t|$ hat einen Knick bei $t=0$, $e^{\\cos2\\pi t}$ ist glatt.</p>",
+        "code": "import numpy as np\nfrom scipy.signal import resample\nM = 4096; T = np.arange(M) / M\nfor f in (lambda t: np.abs(np.sin(np.pi*t)), lambda t: np.exp(np.cos(2*np.pi*t))):\n    for N in (16, 32, 64):\n        t = np.arange(N) / N\n        print(N, np.max(np.abs(resample(f(t), M) - f(T))))"
+      },
       "kern": "Für periodische $f\\in C^p$ fällt der Fehler wie $N^{-p}$ (algebraisch). Für analytisch-periodische $f$ exponentiell. Der Fehler von $f'$ ist eine Ordnung schlechter, weil $2\\pi ik$ hohe Frequenzen verstärkt.",
       "fakten": [
         {
@@ -424,8 +501,9 @@
         "seite": 85,
         "nummer": "Thm. 3.2.27"
       },
+      "problem": "<p>Ein Signal glätten heisst ein kurzes Muster über die Daten schieben. Als Matrix (zirkulant) kostet das $N^2$ Operationen.</p>",
       "idee": "<p>Falten heisst: ein kurzes Muster über die Daten schieben und an jeder Stelle den gewichteten Durchschnitt nehmen. So funktioniert Weichzeichnen in der Bildbearbeitung. Das Erstaunliche: was im Zeitbereich mühsames Schieben ist, wird im Frequenzbereich zu <b>simplem Multiplizieren</b>, Eintrag für Eintrag.</p>",
-      "schritte": [
+      "konzept": [
         {
           "t": "Was ist eine zirkulante Matrix?",
           "h": "Jede Zeile ist die vorige, um eins nach rechts geschoben: $\\begin{bmatrix}a&c&b\\\\b&a&c\\\\c&b&a\\end{bmatrix}$. Multiplizieren mit ihr ist genau «Muster rundherum schieben»."
@@ -433,12 +511,14 @@
         {
           "t": "Warum die FFT hilft",
           "h": "Eine Schwingung bleibt beim Verschieben dieselbe Schwingung, nur gedreht. Sie ist also ein Eigenvektor jeder Verschiebung und damit jeder zirkulanten Matrix. In dieser Basis ist die Matrix diagonal."
-        },
-        {
-          "t": "Rezept",
-          "h": "FFT von beiden, eintragsweise multiplizieren, iFFT. Aus $N^2$ wird $N\\log N$."
         }
       ],
+      "algorithmus": [
+        "$\\hat c=\\mathrm{fft}(c)$, $\\hat y=\\mathrm{fft}(y)$.",
+        "Eintragsweise multiplizieren.",
+        "$z=\\mathrm{ifft}(\\hat c\\odot\\hat y)$, bei reellen Daten der Realteil. Kosten $\\mathcal{O}(N\\log N)$."
+      ],
+      "code": "import numpy as np\nfrom scipy.linalg import circulant\nc = np.array([0.5, 0.25, 0, 0, 0.25]); y = np.random.rand(5)\nz = np.fft.ifft(np.fft.fft(c) * np.fft.fft(y)).real\nprint(np.allclose(z, circulant(c) @ y))",
       "kern": "Zirkulante Matrizen werden alle von der Fouriermatrix diagonalisiert. Zyklische Faltung $=$ zirkulante Matrix mal Vektor $=$ punktweises Produkt im Frequenzbereich.",
       "formeln": [
         "\\mathbf{a}*\\mathbf{b}=\\mathrm{ifft}\\big(\\mathrm{fft}(\\mathbf{a})\\odot\\mathrm{fft}(\\mathbf{b})\\big)"
@@ -468,21 +548,27 @@
         "seite": 87,
         "nummer": "Bem. 3.2.35"
       },
+      "problem": "<p>Zwei Polynome oder Signale multiplizieren kostet direkt $\\mathcal{O}(nm)$. Die FFT kann es schneller, liefert ohne Vorsicht aber ein falsches Ergebnis.</p>",
       "idee": "<p>Multipliziere $(1+2x+4x^2)(3+5x^2)$ und sammle nach Potenzen. Du hast gerade gefaltet. Die FFT kann das schnell, hat aber eine Eigenheit: sie rechnet im Kreis. Was hinten übersteht, erscheint vorne wieder. Mit genug Nullen am Ende steht nichts mehr über.</p>",
-      "schritte": [
-        {
-          "t": "Von Hand ausmultiplizieren",
-          "h": "$(1+2x+4x^2)\\cdot3=3+6x+12x^2$ und $(1+2x+4x^2)\\cdot5x^2=5x^2+10x^3+20x^4$. Zusammen: $(3,6,17,10,20)$. Aus $3+3$ Einträgen wurden $5$."
-        },
+      "konzept": [
         {
           "t": "Was die FFT der Länge 3 macht",
           "h": "Für $x^3$ und $x^4$ ist kein Platz. Sie werden zu $x^0$ und $x^1$ addiert: $(3+10,\\ 6+20,\\ 17)$."
-        },
-        {
-          "t": "Abhilfe",
-          "h": "Platz schaffen: beide mit Nullen auf Länge $5$ auffüllen, dann FFT, Produkt, iFFT."
         }
       ],
+      "algorithmus": [
+        "Länge des Ergebnisses: $L=n+m-1$.",
+        "Beide mit Nullen auf Länge $L$ auffüllen: <code>np.fft.fft(a, L)</code>, <code>np.fft.fft(b, L)</code>.",
+        "Eintragsweise multiplizieren, <code>ifft</code>, Realteil."
+      ],
+      "beispiel": [
+        {
+          "t": "Von Hand ausmultiplizieren",
+          "h": "$(1+2x+4x^2)\\cdot3=3+6x+12x^2$ und $(1+2x+4x^2)\\cdot5x^2=5x^2+10x^3+20x^4$. Zusammen: $(3,6,17,10,20)$. Aus $3+3$ Einträgen wurden $5$."
+        }
+      ],
+      "code": "import numpy as np\nL = len(a) + len(b) - 1                  # fft(a, L) fuellt mit Nullen auf\nc = np.fft.ifft(np.fft.fft(a, L) * np.fft.fft(b, L)).real",
+      "bibliothek": "import numpy as np\nfrom scipy.signal import fftconvolve\nc = fftconvolve(a, b)          # linear, fuellt selber auf\nc = np.convolve(a, b)          # linear, direkt in O(N^2)",
       "kern": "Das Produkt zweier Polynome hat als Koeffizienten die <i>lineare</i> Faltung, und die ist länger als die Eingaben. Die FFT rechnet aber <i>zyklisch</i>: was über die Länge $N$ hinausragt, wird vorne wieder dazugezählt. Abhilfe: beide Vektoren mit Nullen auf Länge $2N-1$ auffüllen.",
       "formeln": [
         "\\text{linear: }(\\mathbf{a}*\\mathbf{b})_k=\\sum_{n}a_n\\,b_{k-n},\\quad k=0,\\dots,2N-2",
@@ -506,8 +592,6 @@
           "v": "$\\mathcal{O}(N\\log N)$ statt $\\mathcal{O}(N^2)$ bei <code>np.convolve</code>"
         }
       ],
-      "code": "import numpy as np\nL = len(a) + len(b) - 1                  # fft(a, L) fuellt mit Nullen auf\nc = np.fft.ifft(np.fft.fft(a, L) * np.fft.fft(b, L)).real",
-      "bibliothek": "import numpy as np\nfrom scipy.signal import fftconvolve\nc = fftconvolve(a, b)          # linear, fuellt selber auf\nc = np.convolve(a, b)          # linear, direkt in O(N^2)",
       "fallen": [
         "<code>ifft(fft(a) * fft(b))</code> ohne Auffüllen ist die zyklische Faltung, nicht <code>np.convolve(a, b)</code>.",
         "Nicht verwechseln: hier kommen die Nullen ans <i>Ende</i> der Daten. Beim Zero-Padding zum feineren Auswerten kommen sie in die <i>Mitte</i> der Koeffizienten."
@@ -531,12 +615,26 @@
         "seite": 78,
         "nummer": "Bsp. 3.2.21, Bem. 3.2.31 (S. 86)"
       },
+      "problem": "<p>In einem verrauschten Signal sind ein paar Töne versteckt. Im Zeitverlauf sieht man nur Gezappel.</p>",
       "idee": "<p>Im Verkehrslärm hört man trotzdem das Hupen: seine Energie steckt in einem einzigen Ton, der Lärm verteilt sich auf alle. Im Zeitverlauf sieht man nur Gezappel. Im Spektrum ragt das Signal als Spitze heraus, und man kann den Rest einfach abschneiden.</p>",
       "grafik": {
         "id": "filter",
         "frage": "<p>Links siehst du ein verrauschtes Signal, in dem zwei Frequenzen versteckt sind. Findest du sie rechts? Erhöh dann die Schwelle, bis nur noch die beiden übrig sind.</p>",
         "schau": "<p>Bei $k=5$ und $k=12$. Ab etwa $25$–$30\\,\\%$ bleiben genau diese beiden, und die orange Kurve liegt fast auf der blauen. Zu hohe Schwelle: die schwächere Frequenz verschwindet auch.</p>"
       },
+      "konzept": [
+        {
+          "t": "Warum das Spektrum hilft",
+          "h": "Ein reiner Ton steckt seine ganze Energie $|c_k|^2$ in eine einzige Frequenz. Rauschen verteilt seine Energie auf alle $N$ Frequenzen. Im Spektrum ragt der Ton deshalb weit heraus, auch wenn er im Zeitverlauf untergeht."
+        }
+      ],
+      "algorithmus": [
+        "$c=\\mathrm{rfft}(y)$ (reelle Daten: nur $k=0,\\dots,\\frac N2$).",
+        "Energiespektrum $|c_k|^2/N$, Frequenzen in Hz mit <code>rfftfreq</code>.",
+        "Spitzen ablesen: das sind die Töne. Zum Filtern alle kleinen $c_k$ auf $0$ setzen und <code>irfft</code>.",
+        "Autokorrelation: $\\mathrm{ifft}(|\\mathrm{fft}(y)|^2)$, Realteil."
+      ],
+      "code": "import numpy as np\nc = np.fft.rfft(y)                       # reell: nur k = 0..N/2\nP = np.abs(c)**2 / len(y)\nf = np.fft.rfftfreq(len(y), d=T/len(y))  # in Hz\nautokorr = np.fft.ifft(np.abs(np.fft.fft(y))**2).real   # zyklisch",
       "kern": "Welche Schwingungen stecken in einem verrauschten Signal? FFT, dann $|c_k|^2$ gegen $k$ auftragen. Echte Frequenzen geben hohe Spitzen, Rauschen verteilt sich flach über alle $k$.",
       "formeln": [
         "P_k=\\tfrac1N|c_k|^2,\\qquad f_k=\\frac kT=k\\,\\frac{f_s}N\\quad(0\\le k\\le\\tfrac N2)"
@@ -555,7 +653,6 @@
           "v": "$f(t)*\\overline{f(-t)}$ hat die Fourier-Koeffizienten $|\\hat f_k|^2$: das Energiespektrum ist die Autokorrelation im Frequenzbereich"
         }
       ],
-      "code": "import numpy as np\nc = np.fft.rfft(y)                       # reell: nur k = 0..N/2\nP = np.abs(c)**2 / len(y)\nf = np.fft.rfftfreq(len(y), d=T/len(y))  # in Hz\nautokorr = np.fft.ifft(np.abs(np.fft.fft(y))**2).real   # zyklisch",
       "fallen": [
         "Bei reellen Daten gibt es jede Spitze doppelt, bei $k$ und $N-k$. Nur die erste Hälfte ansehen."
       ],
@@ -578,8 +675,9 @@
         "seite": 106,
         "nummer": "Code 3.6.1"
       },
+      "problem": "<p>Chebyshev-Koeffizienten mit der Summe aus Woche 4 kosten $\\mathcal{O}(n^2)$. Geht es mit der FFT?</p>",
       "idee": "<p>Chebyshev-Punkte liegen gleichmässig auf dem Kreis. $T_k$ ist dort nichts anderes als $\\cos(k\\theta)$. Von $\\theta$ aus gesehen ist Chebyshev-Interpolation also gewöhnliche Fourier-Interpolation, und man darf die FFT benutzen. Das ist der ganze Trick.</p>",
-      "schritte": [
+      "konzept": [
         {
           "t": "Warum Länge $2n$?",
           "h": "Die Abszissen decken nur den halben Kreis ab, $\\theta\\in[0,\\pi]$. Man spiegelt die Daten auf die untere Hälfte: $y_0,y_1,\\dots,y_n,y_{n-1},\\dots,y_1$. Das sind $2n$ Werte."
@@ -587,14 +685,16 @@
         {
           "t": "Was herauskommt",
           "h": "Eine gerade Funktion hat nur Cosinus-Anteile. Die FFT liefert also reelle Zahlen, und daraus sind $c_k$ (mal $\\frac1n$, am Rand halbiert) direkt ablesbar."
-        },
-        {
-          "t": "Kürzer",
-          "h": "<code>scipy.fft.dct(y, type=1)</code> macht Spiegeln und FFT in einem."
         }
       ],
-      "kern": "Mit $x=\\cos\\theta$ wird $T_k(x)=\\cos k\\theta$. Chebyshev-Interpolation ist also trigonometrische Interpolation einer geraden Funktion von $\\theta$: die $c_k$ kommen aus einer FFT der Länge $2n$ (bzw. DCT).",
+      "algorithmus": [
+        "Daten in den Abszissen: $y_j=f(\\cos\\frac{j\\pi}n)$, $j=0,\\dots,n$.",
+        "Spiegeln: $(y_0,\\dots,y_n,y_{n-1},\\dots,y_1)$, Länge $2n$.",
+        "$c=\\operatorname{Re}\\mathrm{fft}(\\cdot)/n$ (die ersten $n+1$), dann $c_0$ und $c_n$ halbieren.",
+        "Kürzer: <code>scipy.fft.dct(y, type=1) / n</code> mit denselben Halbierungen."
+      ],
       "code": "import numpy as np\nfrom scipy.fft import dct\n\ndef cheb_dct(y):                       # y_j = f(cos(j*pi/n)), j = 0..n\n    n = len(y) - 1\n    c = dct(y, type=1) / n\n    c[0] /= 2; c[-1] /= 2              # Randkoeffizienten halbieren\n    return c                           # p = sum c_k T_k",
+      "kern": "Mit $x=\\cos\\theta$ wird $T_k(x)=\\cos k\\theta$. Chebyshev-Interpolation ist also trigonometrische Interpolation einer geraden Funktion von $\\theta$: die $c_k$ kommen aus einer FFT der Länge $2n$ (bzw. DCT).",
       "abfrage": [
         {
           "f": "Welche Substitution verbindet Chebyshev und Fourier?",

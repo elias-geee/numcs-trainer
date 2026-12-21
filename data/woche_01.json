@@ -31,8 +31,9 @@
         "seite": 7,
         "nummer": "Def. 1.1.1"
       },
+      "problem": "<p>Der Computer kann die meisten Zahlen nicht exakt speichern, nicht einmal $0.1$. Schon <code>0.1 + 0.2 == 0.3</code> ist <code>False</code>. Wie gross ist dieser Fehler, und wann ist er schlimm?</p>",
       "idee": "<p>Stell dir ein Lineal vor, dessen Striche immer weiter auseinanderliegen, je weiter man von der Null weggeht. Genau so liegen die Zahlen im Computer. Zwischen zwei Strichen gibt es nichts, also wird auf den nächsten gerundet.</p><p>Ob ein Fehler schlimm ist, hängt von der Grösse der Zahl ab. Ein Zentimeter daneben ist bei einer Schraube viel und bei der Strecke Zürich–Bern nichts. Darum teilt man den Fehler durch die Grösse: das ist der <b>relative</b> Fehler.</p>",
-      "schritte": [
+      "konzept": [
         {
           "t": "Absolut und relativ an einem Beispiel",
           "h": "Wahr ist $x=1000$, gespeichert ist $\\tilde x=1001$. Absoluter Fehler: $1$. Relativer Fehler: $\\frac{1}{1000}=10^{-3}$, also ein Promille."
@@ -46,6 +47,10 @@
           "h": "Beim Runden entsteht ein relativer Fehler von höchstens $\\mathrm{eps}/2\\approx10^{-16}$. Besser wird es nie. Wenn ein Fehlerplot bei $10^{-16}$ flach wird, ist das der Grund."
         }
       ],
+      "experiment": {
+        "h": "<p>Der Abstand zur nächsten Zahl wächst mit der Grösse (<code>np.spacing</code>), der <i>relative</i> Abstand bleibt aber immer etwa $\\mathrm{eps}$.</p>",
+        "code": "import numpy as np\nprint(0.1 + 0.2 == 0.3, 0.1 + 0.2 - 0.3)\nfor x in (1.0, 1e6, 1e16):\n    print(x, np.spacing(x), np.spacing(x) / x)    # absolut wächst, relativ ~ 2.2e-16"
+      },
       "kern": "Absoluter Fehler $\\|\\tilde x-x\\|$, relativer Fehler $\\|\\tilde x-x\\|/\\|x\\|$. Gleitkommazahlen garantieren einen kleinen <i>relativen</i> Fehler, nicht einen kleinen absoluten.",
       "fakten": [
         {
@@ -79,17 +84,20 @@
         "seite": 9,
         "nummer": "Bsp. 1.1.4"
       },
-      "idee": "<p>Der Exponent einer Zahl hat auch nur begrenzt Platz. Über $10^{308}$ gibt der Computer auf und schreibt <code>inf</code>. Unter etwa $10^{-308}$ wird aus der Zahl eine glatte $0$. Das Gemeine: oft ist nur ein <i>Zwischenergebnis</i> zu gross, das Endergebnis wäre harmlos.</p>",
-      "schritte": [
-        {
-          "t": "Beispiel",
-          "h": "$\\sqrt{a^2+b^2}$ mit $a=b=10^{200}$. Das Ergebnis $1.4\\cdot10^{200}$ wäre kein Problem. Aber $a^2=10^{400}$ ist <code>inf</code>, und damit alles."
-        },
+      "problem": "<p>$\\sqrt{a^2+b^2}$ mit $a=b=10^{200}$ gibt <code>inf</code>, obwohl das Ergebnis $1.4\\cdot10^{200}$ problemlos darstellbar wäre. Schuld ist ein zu grosses <i>Zwischenergebnis</i>.</p>",
+      "idee": "<p>Der Exponent hat nur begrenzt Platz: über $10^{308}$ wird alles zu <code>inf</code>, unter $10^{-308}$ zu $0$. Man rechnet deshalb so, dass kein Zwischenergebnis grösser wird als nötig: die grösste Zahl ausklammern oder mit Logarithmen rechnen.</p>",
+      "konzept": [
         {
           "t": "Ausweg",
           "h": "Die grosse Zahl ausklammern: $|a|\\sqrt{1+(b/a)^2}$. Jetzt ist kein Zwischenergebnis grösser als das Ergebnis selbst. Bei Produkten rechnet man mit Logarithmen: aus $\\prod x_i$ wird $\\sum\\log x_i$."
         }
       ],
+      "algorithmus": [
+        "$m=\\max(|a|,|b|)$; ist $m=0$, ist das Ergebnis $0$.",
+        "Ergebnis $m\\sqrt{(a/m)^2+(b/m)^2}$: beide Quotienten sind höchstens $1$.",
+        "Für Produkte vieler Zahlen: $\\sum\\log x_i$ statt $\\prod x_i$ rechnen."
+      ],
+      "code": "import numpy as np\ndef betrag(a, b):\n    m = max(abs(a), abs(b))\n    if m == 0:\n        return 0.0\n    return m * np.sqrt((a/m)**2 + (b/m)**2)\n\na = np.float64(1e200)\nprint(np.sqrt(a**2 + a**2), betrag(a, a), np.hypot(a, a))   # inf, 1.414e200, 1.414e200",
       "kern": "Zu grosse Ergebnisse werden <code>inf</code>, zu kleine still zu $0$. Danach ist der Fehler nicht mehr klein, sondern total. $\\infty-\\infty$ und $0/0$ geben <code>nan</code>.",
       "fakten": [
         {
@@ -116,13 +124,14 @@
         "seite": 11,
         "nummer": "Bem. 1.1.9"
       },
-      "idee": "<p>Du willst wissen, wie schwer eine Briefmarke ist, und wiegst dazu dein Auto einmal mit und einmal ohne Briefmarke. Beide Messungen sind auf ein Kilo genau, also sehr gut. Trotzdem sagt die Differenz nichts über die Briefmarke.</p><p>Genau das passiert, wenn man zwei fast gleiche Zahlen voneinander abzieht. Die vorderen Stellen heben sich weg. Übrig bleiben die hinteren, und dort sitzt der Rundungsfehler.</p>",
+      "problem": "<p>Du willst wissen, wie schwer eine Briefmarke ist, und wiegst dazu dein Auto einmal mit und einmal ohne Briefmarke. Beide Messungen sind auf ein Kilo genau, also sehr gut. Trotzdem sagt die Differenz nichts über die Briefmarke.</p><p>Genau das passiert, wenn man zwei fast gleiche, schon gerundete Zahlen voneinander abzieht. Die vorderen Stellen heben sich weg, übrig bleiben die hinteren, und dort sitzt der Rundungsfehler.</p>",
+      "idee": "<p>Den Rundungsfehler kann man nicht verhindern, die Subtraktion schon. Man formt die Formel algebraisch um, bis nirgends mehr zwei fast gleiche Zahlen voneinander abgezogen werden. Mathematisch ist es dieselbe Formel, numerisch eine ganz andere.</p>",
       "grafik": {
         "id": "ausloeschung",
         "frage": "<p>$\\sqrt{x+1}-\\sqrt x$ wird für grosse $x$ immer kleiner. Wie viele Stellen sind bei $x=10^{8}$ noch richtig, wenn man direkt subtrahiert? Und bei $x=10^{16}$?</p>",
         "schau": "<p>Bei $x=10^8$ noch etwa die Hälfte, bei $10^{16}$ gar keine mehr: dort ist $x+1$ im Computer dasselbe wie $x$, und die Differenz wird $0$. Die umgeformte Version ist immer auf alle Stellen genau.</p>"
       },
-      "schritte": [
+      "konzept": [
         {
           "t": "Mit fünf Stellen von Hand",
           "h": "$a=1.2345678$ und $b=1.2344321$. Gerundet auf fünf Stellen: $1.2346$ und $1.2344$. Differenz: $0.0002$. Richtig wäre $0.0001357$. Aus zwei Zahlen mit fünf guten Stellen ist eine ohne eine einzige gute geworden."
@@ -132,14 +141,17 @@
           "h": "Nicht die Subtraktion, die hat fehlerfrei gerechnet. Schuld ist das Runden <i>vorher</i>. Das Subtrahieren macht den Fehler nur sichtbar."
         },
         {
-          "t": "So vermeidet man es",
-          "h": "Formel umstellen, bis keine Subtraktion fast gleicher Zahlen mehr da ist. Bei Wurzeln hilft Erweitern: $$\\sqrt{x+1}-\\sqrt x=\\frac{(\\sqrt{x+1}-\\sqrt x)(\\sqrt{x+1}+\\sqrt x)}{\\sqrt{x+1}+\\sqrt x}=\\frac1{\\sqrt{x+1}+\\sqrt x}$$"
-        },
-        {
           "t": "Wo du es erkennst",
           "h": "Immer wenn ein <i>kleines</i> Ergebnis aus <i>grossen</i> Zwischenwerten entsteht. Typisch: $1-\\cos x$ für kleine $x$, $f(x+h)-f(x)$ für kleine $h$, Varianz als $\\overline{x^2}-\\bar x^2$."
         }
       ],
+      "algorithmus": [
+        "Jede Subtraktion $a-b$ in der Formel suchen.",
+        "Prüfen, ob $a\\approx b$ vorkommen kann: entsteht ein <i>kleines</i> Ergebnis aus <i>grossen</i> Zwischenwerten?",
+        "Umformen: mit der Summe erweitern (Wurzeln), Identitäten ($1-\\cos x=2\\sin^2\\frac x2$), Vieta, für kleine $x$ Taylor.",
+        "Beide Formeln für extreme Eingaben vergleichen."
+      ],
+      "code": "import numpy as np\nx = 10.0**np.arange(0, 17, 4)\ndirekt = np.sqrt(x + 1) - np.sqrt(x)\nstabil = 1 / (np.sqrt(x + 1) + np.sqrt(x))\nprint(np.abs(direkt - stabil) / stabil)    # relativer Fehler der direkten Formel",
       "kern": "Subtrahiert man zwei fast gleiche, schon gerundete Zahlen, bleibt der <i>absolute</i> Fehler klein, aber das Ergebnis ist klein. Der <i>relative</i> Fehler wird gross. Faustregel: stimmen $k$ führende Stellen überein, gehen $k$ Stellen verloren.",
       "formeln": [
         "\\frac{|(\\tilde a-\\tilde b)-(a-b)|}{|a-b|}\\;\\le\\;\\mathrm{eps}\\cdot\\frac{|a|+|b|}{|a-b|}"
@@ -166,8 +178,20 @@
         "seite": 13,
         "nummer": "Bsp. 1.1.13"
       },
+      "problem": "<p>Für $x^2-10^8x+1=0$ liefert die Schulformel die kleine Nullstelle $10^{-8}$ völlig falsch, obwohl jede einzelne Rechnung korrekt gerundet ist.</p>",
       "idee": "<p>Die Schulformel hat ein $\\pm$. Eines der beiden Vorzeichen führt auf eine Summe, das andere auf eine Differenz. Ist $b$ gross und $c$ klein, ist die Wurzel fast gleich $|b|$, und die Differenz löscht aus. Der Trick: nur die harmlose Nullstelle mit der Formel rechnen und die andere über das Produkt holen.</p>",
-      "schritte": [
+      "konzept": [
+        {
+          "t": "Warum Vieta hilft",
+          "h": "Bei $x_2=c/x_1$ wird nur geteilt. Multiplizieren und Teilen verändern den <i>relativen</i> Fehler kaum. Gefährlich ist nur die Subtraktion fast gleicher Zahlen, und die kommt jetzt nicht mehr vor."
+        }
+      ],
+      "algorithmus": [
+        "$d=\\sqrt{b^2-4c}$.",
+        "Vorzeichen so wählen, dass sich nichts aufhebt: $x_1=\\dfrac{-b-\\operatorname{sign}(b)\\,d}{2}$.",
+        "Zweite Nullstelle aus Vieta: $x_2=c/x_1$."
+      ],
+      "beispiel": [
         {
           "t": "Beispiel",
           "h": "$x^2-10^8x+1=0$. Hier ist $b=-10^8$, $c=1$. Die Wurzel $\\sqrt{10^{16}-4}$ ist im Computer praktisch $10^8$."
@@ -181,11 +205,11 @@
           "h": "$x_2=\\frac{10^8-10^8}2$: fast alles löscht sich weg. Stattdessen Vieta: für $x^2+bx+c$ gilt $x_1x_2=c$, also $x_2=\\frac1{10^8}=10^{-8}$. Genau auf alle Stellen."
         }
       ],
+      "code": "import numpy as np\n\ndef stabzeros(b, c):\n    D = np.sqrt(b**2 - 4*c)\n    x1 = (-b - np.sign(b)*D) / 2   # gleiche Vorzeichen: keine Auslöschung\n    return x1, c / x1              # Vieta",
       "kern": "Für $x^2+bx+c=0$ mit $|b|\\gg|c|$ löscht die Schulformel bei der kleinen Nullstelle aus. Stabil: die betragsgrosse Nullstelle ohne Auslöschung berechnen, die andere mit Vieta $x_1x_2=c$.",
       "formeln": [
         "x_1=\\frac{-b-\\operatorname{sign}(b)\\sqrt{b^2-4c}}{2},\\qquad x_2=\\frac{c}{x_1}"
       ],
-      "code": "import numpy as np\n\ndef stabzeros(b, c):\n    D = np.sqrt(b**2 - 4*c)\n    x1 = (-b - np.sign(b)*D) / 2   # gleiche Vorzeichen: keine Auslöschung\n    return x1, c / x1              # Vieta",
       "abfrage": [
         {
           "f": "Welche der beiden Nullstellen von $x^2-10^8x+1$ wird mit der Schulformel falsch und warum?",
@@ -201,13 +225,14 @@
         "seite": 12,
         "nummer": "Bsp. 1.1.11"
       },
-      "idee": "<p>Die Ableitung ist eine Steigung. Am Computer kann man $h\\to0$ nicht ausrechnen, also nimmt man ein kleines, festes $h$ und misst die Steigung der Sekante. Kleineres $h$ sollte besser sein. Ist es auch, aber nur bis zu einem Punkt: dann kommt die Auslöschung aus dem vorigen Thema und macht alles kaputt.</p>",
+      "problem": "<p>Gesucht ist $f'(x)$, aber man kann nur $f$ auswerten. Kleineres $h$ sollte den Differenzenquotienten genauer machen. Ab etwa $h=10^{-8}$ wird er aber wieder schlechter.</p>",
+      "idee": "<p>Man ersetzt die Tangente durch eine Sekante mit kleinem, festem $h$. Der Fehler hat zwei Teile, die in entgegengesetzte Richtungen ziehen: der Abbruchfehler will kleine $h$, der Rundungsfehler grosse. Man wählt $h$ dort, wo beide gleich gross sind. Symmetrisch messen macht den ersten Teil viel kleiner.</p>",
       "grafik": {
         "id": "differenzenquotient",
         "frage": "<p>Schieb $h$ von $1$ langsam nach links. Bei welchem $h$ ist der Fehler von «vorwärts» am kleinsten? Und wird er danach wieder grösser?</p>",
         "schau": "<p>Am besten ist $h\\approx10^{-8}$, der Fehler ist dort auch etwa $10^{-8}$. Danach steigt er wieder: ein V. Symmetrisch liegt der tiefste Punkt bei $h\\approx10^{-5}$ und ist tiefer. Der imaginäre Schritt hat gar keinen Anstieg, weil dort nichts subtrahiert wird.</p>"
       },
-      "schritte": [
+      "konzept": [
         {
           "t": "Der Abbruchfehler",
           "h": "Taylor sagt $f(x+h)=f(x)+hf'(x)+\\frac{h^2}2f''(x)+\\dots$. Umgestellt: $$\\frac{f(x+h)-f(x)}h=f'(x)+\\underbrace{\\tfrac h2f''(x)}_{\\text{Fehler}}+\\dots$$ Zehnmal kleineres $h$ gibt zehnmal kleineren Fehler. Das ist der rechte Ast des V."
@@ -225,6 +250,12 @@
           "h": "Nimmt man $\\frac{f(x+h)-f(x-h)}{2h}$, heben sich die $h^2$-Terme der beiden Taylor-Reihen weg. Der Fehler ist dann $\\sim h^2$ statt $\\sim h$, für denselben Aufwand."
         }
       ],
+      "algorithmus": [
+        "Schrittweite wählen: vorwärts $h\\approx\\sqrt{\\mathrm{eps}}\\approx10^{-8}$, symmetrisch $h\\approx\\mathrm{eps}^{1/3}\\approx6\\cdot10^{-6}$ (mal $\\max(1,|x|)$).",
+        "$f(x+h)$ und $f(x-h)$ auswerten.",
+        "$f'(x)\\approx\\dfrac{f(x+h)-f(x-h)}{2h}$."
+      ],
+      "code": "import numpy as np\ndef ableitung(f, x, h=None):\n    if h is None:\n        h = np.cbrt(np.finfo(float).eps) * max(1.0, abs(x))    # ca. 6e-6\n    return (f(x + h) - f(x - h)) / (2*h)\n\nh = 10.0**-np.arange(1, 17)\nfehler = np.abs((np.exp(1 + h) - np.exp(1)) / h - np.exp(1))   # vorwärts: das V im loglog-Plot",
       "kern": "Der Vorwärtsquotient hat Abbruchfehler $\\frac12 f''h$. Für kleines $h$ löscht $f(x+h)-f(x)$ aus, der Rundungsfehler wächst wie $\\mathrm{eps}/h$. Die Summe ist minimal bei $h\\approx\\sqrt{\\mathrm{eps}}$.",
       "formeln": [
         "\\text{Fehler}(h)\\approx \\tfrac12|f''|\\,h+\\frac{2\\,\\mathrm{eps}\\,|f|}{h}\\quad\\Rightarrow\\quad h_{\\text{opt}}\\approx\\sqrt{\\mathrm{eps}}\\approx10^{-8}"
@@ -258,8 +289,9 @@
         "seite": 14,
         "nummer": "Bsp. 1.1.16"
       },
-      "idee": "<p>Um auf $0.000000002$ zu kommen, addiert und subtrahiert diese Reihe Zahlen von über vierzig Millionen. Das ist wieder das Auto und die Briefmarke, nur über viele Terme verteilt.</p>",
-      "schritte": [
+      "problem": "<p>Die Reihe $e^x=\\sum\\frac{x^k}{k!}$ konvergiert für jedes $x$. Am Computer liefert sie für $x=-20$ trotzdem Unsinn: richtig wäre $2.06\\cdot10^{-9}$, und schon die erste Stelle stimmt nicht.</p>",
+      "idee": "<p>Nicht die Reihe ist schuld, sondern die Grösse ihrer Terme: um auf $0.000000002$ zu kommen, addiert und subtrahiert sie Zahlen von über vierzig Millionen. Das ist wieder das Auto und die Briefmarke. Für negative $x$ rechnet man darum $e^{x}=1/e^{-x}$: dort sind alle Terme positiv, nichts hebt sich auf.</p>",
+      "konzept": [
         {
           "t": "Die Grösse der Terme",
           "h": "Für $x=-20$ ist der Term $\\frac{20^k}{k!}$ bei $k=20$ etwa $4.3\\cdot10^7$. Er ist auf $16$ Stellen genau, hat also einen absoluten Fehler von etwa $4\\cdot10^7\\cdot10^{-16}\\approx4\\cdot10^{-9}$."
@@ -267,12 +299,14 @@
         {
           "t": "Der Vergleich",
           "h": "Das Ergebnis ist $e^{-20}\\approx2\\cdot10^{-9}$. Der Fehler ist also so gross wie das Ergebnis selbst."
-        },
-        {
-          "t": "Ausweg",
-          "h": "$e^{-20}=\\frac1{e^{20}}$. Bei $e^{20}$ sind alle Terme positiv, nichts hebt sich weg."
         }
       ],
+      "algorithmus": [
+        "Ist $x&lt;0$: $s=\\sum_k\\frac{|x|^k}{k!}$ summieren, bis der Term unter $\\mathrm{eps}\\cdot s$ fällt.",
+        "Ergebnis $1/s$.",
+        "Ist $x\\ge0$: direkt summieren."
+      ],
+      "code": "import numpy as np\nfrom math import factorial\ndef exp_reihe(x, K=150):\n    return sum(x**k / factorial(k) for k in range(K))\n\ndef exp_stabil(x):\n    return 1 / exp_reihe(-x) if x < 0 else exp_reihe(x)\n\nprint(exp_reihe(-20.0), exp_stabil(-20.0), np.exp(-20.0))",
       "kern": "Für $x=-20$ sind die Summanden bis $\\approx 4\\cdot10^{7}$ gross und wechseln das Vorzeichen, das Ergebnis ist $\\approx2\\cdot10^{-9}$. Die Rundungsfehler der grossen Terme überdecken es vollständig.",
       "fakten": [
         {
@@ -290,13 +324,14 @@
     {
       "id": "w1-k9",
       "titel": "Rekursionen: Wächst oder schrumpft der Fehler?",
+      "problem": "<p>$y_n=\\int_0^1x^ne^{x-1}dx$ erfüllt exakt $y_n=1-n\\,y_{n-1}$. Am Computer ist diese Formel nach etwa $18$ Schritten unbrauchbar, obwohl sie mathematisch stimmt und der Startwert auf 16 Stellen genau ist.</p>",
       "idee": "<p>Ein winziger Rundungsfehler am Anfang ist unvermeidlich. Entscheidend ist, was die Rechnung in jedem weiteren Schritt damit macht. Wird er mit einer grossen Zahl multipliziert, explodiert er wie ein Gerücht, das jeder weitererzählt und dabei übertreibt. Wird er geteilt, stirbt er aus.</p><p>Dieselbe Formel kann in eine Richtung unbrauchbar und in die andere perfekt sein.</p>",
       "grafik": {
         "id": "rekursion",
         "frage": "<p>Gesucht ist $y_n=\\int_0^1x^ne^{x-1}dx$ über $y_n=1-n\\,y_{n-1}$. Vorwärts startet man mit einem Wert, der auf 16 Stellen stimmt. Rückwärts startet man absichtlich ganz falsch mit $0$. Welche Variante gewinnt?</p>",
         "schau": "<p>Rückwärts. Der falsche Start wird bei jedem Schritt durch $n$ geteilt und ist nach wenigen Schritten verschwunden. Vorwärts wird der winzige Anfangsfehler mit $1\\cdot2\\cdot3\\cdots n=n!$ multipliziert. Ab etwa $n=18$ ist das Ergebnis Unsinn.</p>"
       },
-      "schritte": [
+      "konzept": [
         {
           "t": "Den Fehler durch einen Schritt verfolgen",
           "h": "Statt $y_{n-1}$ haben wir $y_{n-1}+\\delta$. Einsetzen: $1-n(y_{n-1}+\\delta)=y_n-n\\,\\delta$. Der Fehler wurde mit $n$ multipliziert."
@@ -314,12 +349,17 @@
           "h": "Vor jeder langen Schleife fragen: womit wird ein Fehler pro Durchgang multipliziert? Betrag unter $1$ ist gut. Dieselbe Frage entscheidet in Woche 9 über Fixpunktiterationen und in Woche 15 über Differentialgleichungen."
         }
       ],
+      "algorithmus": [
+        "Den Schritt als $y_n=a_n\\,y_{n-1}+b_n$ schreiben und $a_n$ ablesen: damit wird jeder Fehler pro Schritt multipliziert.",
+        "Ist $|a_n|&gt;1$ über viele Schritte: nach $y_{n-1}$ auflösen und rückwärts rechnen.",
+        "Rückwärts weit oben ($N\\gg n$) mit irgendeinem Wert beginnen. Der Startfehler wird pro Schritt durch $|a_n|$ geteilt."
+      ],
+      "code": "import numpy as np\nN = 25\nvor = np.zeros(N + 1); vor[0] = 1 - np.exp(-1)\nfor n in range(1, N + 1):\n    vor[n] = 1 - n*vor[n-1]          # Fehler wird mit n multipliziert\n\nrueck = np.zeros(N + 1)              # Start mit 0 bei n = N: falsch, aber egal\nfor n in range(N, 0, -1):\n    rueck[n-1] = (1 - rueck[n]) / n  # Fehler wird durch n geteilt",
       "kern": "Ein Schritt $y_n=a_ny_{n-1}+b_n$ multipliziert jeden vorhandenen Fehler mit $a_n$. Nach $n$ Schritten ist er um $|a_1a_2\\cdots a_n|$ gewachsen. Ist das gross, rechnet man die Rekursion rückwärts.",
       "formeln": [
         "y_n=1-n\\,y_{n-1}:\\quad\\delta_n=(-1)^n\\,n!\\,\\delta_0",
         "y_{n-1}=\\frac{1-y_n}n:\\quad|\\delta_{n-1}|=\\frac{|\\delta_n|}n"
       ],
-      "code": "import numpy as np\nN = 25\nvor = np.zeros(N + 1); vor[0] = 1 - np.exp(-1)\nfor n in range(1, N + 1):\n    vor[n] = 1 - n*vor[n-1]          # Fehler wird mit n multipliziert\n\nrueck = np.zeros(N + 1)              # Start mit 0 bei n = N: falsch, aber egal\nfor n in range(N, 0, -1):\n    rueck[n-1] = (1 - rueck[n]) / n  # Fehler wird durch n geteilt",
       "fallen": [
         "Aus $0&lt;x^n\\le1$ folgt $0&lt;y_n&lt;1$. Kommt beim Rechnen etwas ausserhalb heraus, ist es kein kleiner Fehler, sondern das ganze Ergebnis ist falsch. Solche Plausibilitätstests kosten nichts."
       ],
@@ -342,12 +382,9 @@
         "seite": 16,
         "nummer": "Bsp. 1.1.18"
       },
-      "idee": "<p>Die Auslöschung beim Ableiten kommt von der Subtraktion $f(x+h)-f(x)$. Könnte man die Änderung messen, ohne abzuziehen? Ja: man geht nicht nach rechts, sondern ein winziges Stück in die <b>imaginäre</b> Richtung. Dann landet der Funktionswert im Realteil und die Änderung separat im Imaginärteil. Man liest sie einfach ab.</p>",
-      "schritte": [
-        {
-          "t": "An $f(x)=x^2$",
-          "h": "$(x+ih)^2=x^2+2ixh-h^2$. Imaginärteil: $2xh$. Geteilt durch $h$: $2x$. Das ist genau die Ableitung, und es wurde nichts voneinander abgezogen."
-        },
+      "problem": "<p>Der Differenzenquotient verliert durch die Subtraktion $f(x+h)-f(x)$ etwa die Hälfte der Stellen. Mehr als $10^{-8}$ Genauigkeit ist so nicht drin.</p>",
+      "idee": "<p>Könnte man die Änderung messen, ohne abzuziehen? Ja: man geht nicht nach rechts, sondern ein winziges Stück in die <b>imaginäre</b> Richtung. Dann landet der Funktionswert im Realteil und die Änderung separat im Imaginärteil. Man liest sie einfach ab.</p>",
+      "konzept": [
         {
           "t": "Allgemein mit Taylor",
           "h": "$f(x+ih)=f(x)+ihf'(x)-\\frac{h^2}2f''(x)-i\\frac{h^3}6f'''(x)+\\dots$ denn $i^2=-1$ und $i^3=-i$. Im Imaginärteil stehen $hf'(x)$ und dann erst ein $h^3$-Term."
@@ -357,6 +394,19 @@
           "h": "$\\frac{\\operatorname{Im}f(x+ih)}h=f'(x)-\\frac{h^2}6f'''(x)+\\dots$. Bei $h=10^{-20}$ ist der Fehler $10^{-40}$, also weit unter eps. Und kein Rundungsproblem wartet."
         }
       ],
+      "algorithmus": [
+        "Voraussetzung: $f$ ist für komplexe Argumente auswertbar und reell analytisch (<code>np.exp</code>, <code>np.sin</code>, Polynome; kein <code>abs</code>, kein <code>np.real</code>).",
+        "$f(x+ih)$ mit winzigem $h$, etwa $h=10^{-20}$, auswerten.",
+        "$f'(x)\\approx\\operatorname{Im}f(x+ih)/h$."
+      ],
+      "beispiel": [
+        {
+          "t": "An $f(x)=x^2$",
+          "h": "$(x+ih)^2=x^2+2ixh-h^2$. Imaginärteil: $2xh$. Geteilt durch $h$: $2x$. Das ist genau die Ableitung, und es wurde nichts voneinander abgezogen."
+        }
+      ],
+      "code": "import numpy as np\ndf = np.imag(f(x + 1j*h)) / h    # h = 1e-20 ist erlaubt",
+      "bibliothek": "import sympy\nx = sympy.symbols('x')\nausdruck = sympy.exp(x) * sympy.sin(x)\ndf = sympy.lambdify(x, sympy.diff(ausdruck, x))   # exakte Ableitung als NumPy-Funktion",
       "kern": "Taylor in komplexer Richtung: $f(x+ih)=f(x)+ihf'(x)-\\frac{h^2}{2}f''(x)-\\dots$. Der Imaginärteil liefert $f'$ ohne jede Subtraktion. Fehler $\\mathcal{O}(h^2)$, es gibt kein Rundungsminimum.",
       "formeln": [
         "f'(x)=\\frac{\\operatorname{Im} f(x+ih)}{h}+\\mathcal{O}(h^2)"
@@ -367,8 +417,6 @@
           "v": "$f$ analytisch und reell auf $\\mathbb{R}$, im Code nur komplex-taugliche Funktionen (kein <code>abs</code>)"
         }
       ],
-      "code": "import numpy as np\ndf = np.imag(f(x + 1j*h)) / h    # h = 1e-20 ist erlaubt",
-      "bibliothek": "import sympy\nx = sympy.symbols('x')\nausdruck = sympy.exp(x) * sympy.sin(x)\ndf = sympy.lambdify(x, sympy.diff(ausdruck, x))   # exakte Ableitung als NumPy-Funktion",
       "fallen": [
         "<code>np.real</code> statt <code>np.imag</code>; durch $ih$ statt $h$ teilen."
       ],
@@ -387,14 +435,14 @@
         "seite": 18,
         "nummer": "Bsp. 1.1.20"
       },
+      "problem": "<p>Der symmetrische Differenzenquotient $d(h)$ ist bei grossem $h$ ungenau (Abbruchfehler) und bei kleinem $h$ auch (Auslöschung). Mehr als etwa $10$ richtige Stellen scheinen nicht möglich.</p>",
       "idee": "<p>Wir möchten $d(0)$, denn bei $h=0$ wäre der Differenzenquotient exakt. Ausrechnen geht nicht, dort steht $\\frac00$. Aber wir können $d(h)$ für ein paar grössere $h$ ausrechnen und schauen, <b>wohin die Werte zielen</b>.</p><p>Das ist wie bei einem Auto, das gleichmässig bremst: aus zwei Messungen der Geschwindigkeit kannst du vorhersagen, wann es steht, ohne zu warten. Extrapolieren heisst genau das, die Linie über die Messpunkte hinaus verlängern.</p>",
       "grafik": {
         "id": "richardson",
         "frage": "<p>Links ist $d(h)$ gegen $h^2$ aufgetragen, nicht gegen $h$. Die zwei blauen Punkte sind ausgerechnet: $d(1)=1.175$ und $d(\\frac12)=1.042$. Der exakte Wert ist $1$. Wo trifft die Gerade durch die beiden Punkte die linke Achse? Was passiert mit einer dritten Halbierung?</p>",
         "schau": "<p>Die Gerade landet bei $0.998$, also viel näher an $1$ als jeder der beiden Punkte. Mit mehr Halbierungen legt man statt der Geraden eine Parabel, dann ein kubisches Polynom hindurch und trifft die Achse immer genauer. Nach vier Halbierungen stimmen rund 13 Stellen, obwohl das kleinste $h$ noch $\\frac1{16}$ ist. Im rechten Bild ist jede Spalte der Tabelle eine steilere Gerade.</p>"
       },
-      "schritteTitel": "Warum das funktioniert",
-      "schritte": [
+      "konzept": [
         {
           "t": "Den Fehler kennen wir, bis auf eine Zahl",
           "h": "Aus Taylor folgt für den symmetrischen Differenzenquotienten: $$d(h)=f'(x)+c\\,h^2+\\text{(viel Kleineres)}$$ Die Konstante $c$ kennen wir nicht. Aber wir wissen, <i>wie</i> der Fehler schrumpft: wie $h^2$. Darum liegen die Punkte über $h^2$ fast auf einer Geraden."
@@ -408,18 +456,22 @@
           "h": "Viermal die zweite minus die erste. Der Term mit $c$ fällt weg: $$4\\,d(\\tfrac h2)-d(h)=3f'\\quad\\Rightarrow\\quad f'\\approx\\frac{4\\,d(\\frac h2)-d(h)}3$$"
         },
         {
-          "t": "Mit Zahlen",
-          "h": "$f=e^x$ bei $x=0$, also $f'=1$. Mit $h=1$: $d(1)=1.17520$ und $d(\\frac12)=1.04219$. Kombiniert: $\\frac{4\\cdot1.04219-1.17520}3=0.99785$. Der Fehler fiel von $0.042$ auf $0.002$."
-        },
-        {
           "t": "Und nochmal",
           "h": "Der grösste Fehler ist jetzt weg, übrig bleibt einer wie $h^4$. Beim Halbieren schrumpft der um $2^4=16$. Also dasselbe Spiel mit $16$ statt $4$: $\\frac{16\\cdot\\text{neu}-\\text{alt}}{15}$. Danach mit $64$ und $63$. Daher das allgemeine $4^k$ und $4^k-1$."
-        },
-        {
-          "t": "Als Tabelle, so steht es im Code",
-          "h": "<p>Spalte 0 sind die Differenzenquotienten. Jeder weitere Eintrag entsteht aus seinem <b>linken</b> Nachbarn und dem <b>links oben</b>:</p><table><tr><th>$h$</th><th>$k=0$</th><th>$k=1$</th><th>$k=2$</th></tr><tr><td>$1$</td><td>$1.1752012$</td><td></td><td></td></tr><tr><td>$\\frac12$</td><td>$1.0421906$</td><td>$0.9978538$</td><td></td></tr><tr><td>$\\frac14$</td><td>$1.0104493$</td><td>$0.9998688$</td><td>$1.0000032$</td></tr></table><p>Kontrolle für unten rechts: $\\frac{16\\cdot0.9998688-0.9978538}{15}=1.0000032$. Im Code sind das zwei Schleifen: aussen die Zeilen, innen die Spalten.</p>"
         }
       ],
+      "algorithmus": [
+        "Zeilen $\\ell=0,1,2,\\dots$: $R_{\\ell,0}=d(h/2^\\ell)$.",
+        "In jeder Zeile nach rechts: $R_{\\ell,k}=\\dfrac{4^kR_{\\ell,k-1}-R_{\\ell-1,k-1}}{4^k-1}$ für $k=1,\\dots,\\ell$.",
+        "Abbruch, wenn $|R_{\\ell,\\ell}-R_{\\ell-1,\\ell-1}|&lt;\\mathrm{tol}$. Ergebnis $R_{\\ell,\\ell}$."
+      ],
+      "beispiel": [
+        {
+          "t": "Mit Zahlen",
+          "h": "$f=e^x$ bei $x=0$, also $f'=1$. Mit $h=1$: $d(1)=1.17520$ und $d(\\frac12)=1.04219$. Kombiniert: $\\frac{4\\cdot1.04219-1.17520}3=0.99785$. Der Fehler fiel von $0.042$ auf $0.002$."
+        }
+      ],
+      "code": "import numpy as np\n\ndef richardson(d, h, tol=1e-12, maxit=15):\n    R = np.zeros((maxit, maxit))\n    for l in range(maxit):                      # Zeile: h, h/2, h/4, ...\n        R[l, 0] = d(h / 2**l)\n        for k in range(1, l + 1):               # nach rechts: Ordnung 4, 6, 8, ...\n            R[l, k] = (4**k * R[l, k-1] - R[l-1, k-1]) / (4**k - 1)\n        if l > 0 and abs(R[l, l] - R[l-1, l-1]) < tol:\n            break                               # rechtzeitig aufhoeren\n    return R[l, l]\n\nf, x = np.exp, 0.0\nd = lambda h: (f(x + h) - f(x - h)) / (2*h)     # symmetrischer Differenzenquotient\ndf = richardson(d, 0.5)",
       "kern": "Der symmetrische DQ $d(h)$ hat eine Fehlerentwicklung in <i>geraden</i> Potenzen von $h$. Kombiniert man $d(h)$ und $d(h/2)$ geschickt, fällt der führende Fehlerterm weg. Wiederholt ergibt das ein Tableau.",
       "formeln": [
         "f'(x)-d(h)=c_1h^2+c_2h^4+\\dots",
@@ -435,7 +487,6 @@
           "v": "wenn $|R_{\\ell,\\ell}-R_{\\ell-1,\\ell-1}|$ unter Toleranz"
         }
       ],
-      "code": "import numpy as np\n\ndef richardson(d, h, tol=1e-12, maxit=15):\n    R = np.zeros((maxit, maxit))\n    for l in range(maxit):                      # Zeile: h, h/2, h/4, ...\n        R[l, 0] = d(h / 2**l)\n        for k in range(1, l + 1):               # nach rechts: Ordnung 4, 6, 8, ...\n            R[l, k] = (4**k * R[l, k-1] - R[l-1, k-1]) / (4**k - 1)\n        if l > 0 and abs(R[l, l] - R[l-1, l-1]) < tol:\n            break                               # rechtzeitig aufhoeren\n    return R[l, l]\n\nf, x = np.exp, 0.0\nd = lambda h: (f(x + h) - f(x - h)) / (2*h)     # symmetrischer Differenzenquotient\ndf = richardson(d, 0.5)",
       "fallen": [
         "$2^k$ statt $4^k$: nur richtig, wenn der Fehler alle Potenzen von $h$ enthält (z. B. Vorwärts-DQ).",
         "Richardson beseitigt keine Auslöschung: zu kleine $h$ bleiben schlecht."

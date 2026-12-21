@@ -31,14 +31,25 @@
         "seite": 167,
         "nummer": "Abschnitt 5.7"
       },
-      "idee": "<p>In einer Dimension sind $10$ Gitterpunkte nicht viel. In zwei Dimensionen braucht ein Gitter $10\\times10=100$, in drei $1000$, in zehn $10^{10}$. Man zahlt mit jeder Dimension wieder den vollen Faktor. Umgekehrt: eine Million Punkte klingt nach viel, sind in zehn Dimensionen aber nur vier pro Richtung.</p>",
+      "problem": "<p>Integrale in vielen Dimensionen (etwa ein Erwartungswert über $10$ Zufallsgrössen). Ein Gitter mit $10$ Punkten pro Richtung hat in $10$ Dimensionen $10^{10}$ Punkte.</p>",
+      "idee": "<p>Die naheliegende Lösung: die 1D-Regel in jeder Richtung anwenden und alle Kombinationen nehmen. Das ist genau, solange die Dimension klein ist. Man zahlt aber mit jeder Dimension wieder den vollen Faktor $n$. Eine Million Punkte sind in zehn Dimensionen nur vier pro Richtung.</p>",
       "grafik": {
         "id": "fluch",
         "frage": "<p>Ab welcher Dimension ist Monte-Carlo besser als ein Trapez-Gitter? Und als ein Simpson-Gitter?</p>",
         "schau": "<p>Trapez hat Rate $N^{-2/d}$, gleich gut wie $N^{-1/2}$ bei $d=4$. Simpson hat $N^{-4/d}$, gleich gut bei $d=8$. Darüber gewinnt der Zufall.</p>"
       },
-      "schritteTitel": "2D-Regel bauen",
-      "schritte": [
+      "konzept": [
+        {
+          "t": "Rate umrechnen",
+          "h": "Mit $n$ Punkten pro Richtung ist der Fehler $n^{-r}$. Insgesamt sind es $N=n^d$, also $n=N^{1/d}$ und der Fehler $N^{-r/d}$."
+        }
+      ],
+      "algorithmus": [
+        "1D-Knoten $c$ und Gewichte $w$ wählen.",
+        "Alle Kombinationen: <code>np.meshgrid(c, c, ...)</code>, Gewicht = Produkt der 1D-Gewichte.",
+        "$Q=\\sum$ Gewicht $\\cdot f$(Punkt). Kosten $n^d$."
+      ],
+      "beispiel": [
         {
           "t": "1D-Regel in beiden Richtungen",
           "h": "Trapez auf $[0,1]$ mit $h=\\frac12$: Punkte $0,\\frac12,1$, Gewichte $\\frac14,\\frac12,\\frac14$."
@@ -46,12 +57,10 @@
         {
           "t": "Gewichte multiplizieren",
           "h": "Die Ecke $(0,0)$ bekommt $\\frac14\\cdot\\frac14=\\frac1{16}$, die Mitte $\\frac12\\cdot\\frac12=\\frac14$. Alle $9$ zusammen ergeben $1$."
-        },
-        {
-          "t": "Rate umrechnen",
-          "h": "Mit $n$ Punkten pro Richtung ist der Fehler $n^{-r}$. Insgesamt sind es $N=n^d$, also $n=N^{1/d}$ und der Fehler $N^{-r/d}$."
         }
       ],
+      "code": "import numpy as np\n\ndef tensor2d(f, x, wx, y, wy):               # 1D-Knoten und -Gewichte je Richtung\n    X, Y = np.meshgrid(x, y, indexing='ij')\n    return np.sum(np.outer(wx, wy) * f(X, Y))\n\ndef trapez_gewichte(a, b, N):\n    x = np.linspace(a, b, N + 1); w = np.full(N + 1, (b - a)/N)\n    w[[0, -1]] /= 2\n    return x, w",
+      "bibliothek": "from scipy.integrate import dblquad, nquad\nI, err = nquad(lambda x, y: x * y**2, [[0, 1], [0, 2]])    # x in [0,1], y in [0,2]\nI, err = dblquad(lambda y, x: x * y**2, 0, 1, 0, 2)       # Achtung: f(y, x)",
       "kern": "1D-Formeln in jeder Richtung kombinieren: $n$ Knoten pro Richtung ergeben $N=n^d$ Auswertungen. Eine 1D-Rate $n^{-r}$ wird zu $N^{-r/d}$.",
       "formeln": [
         "I\\approx\\sum_{j_1=1}^{n}\\cdots\\sum_{j_d=1}^{n}w_{j_1}\\cdots w_{j_d}\\,f(c_{j_1},\\dots,c_{j_d}),\\qquad \\text{Fehler }\\mathcal{O}(N^{-r/d})"
@@ -62,8 +71,6 @@
           "v": "Simpson ($r=4$) in $d=10$: $N^{-0.4}$, schlechter als MC"
         }
       ],
-      "code": "import numpy as np\n\ndef tensor2d(f, x, wx, y, wy):               # 1D-Knoten und -Gewichte je Richtung\n    X, Y = np.meshgrid(x, y, indexing='ij')\n    return np.sum(np.outer(wx, wy) * f(X, Y))\n\ndef trapez_gewichte(a, b, N):\n    x = np.linspace(a, b, N + 1); w = np.full(N + 1, (b - a)/N)\n    w[[0, -1]] /= 2\n    return x, w",
-      "bibliothek": "from scipy.integrate import dblquad, nquad\nI, err = nquad(lambda x, y: x * y**2, [[0, 1], [0, 2]])    # x in [0,1], y in [0,2]\nI, err = dblquad(lambda y, x: x * y**2, 0, 1, 0, 2)       # Achtung: f(y, x)",
       "abfrage": [
         {
           "f": "Wie viele Punkte braucht ein Tensorgitter mit 10 Punkten pro Richtung in $d=8$?",
@@ -84,7 +91,8 @@
         "nummer": "Smolyak-Formel"
       },
       "pruefungsrelevant": false,
-      "idee": "<p>Ein volles Gitter ist überall gleichzeitig fein. Meist reicht es, wenn es in <i>einer</i> Richtung fein und in den anderen grob ist. Man lässt alle Kombinationen weg, die in mehreren Richtungen gleichzeitig fein sind, und spart damit fast alle Punkte.</p>",
+      "problem": "<p>Das volle Gitter hat $n^d$ Punkte. Viele davon sind in mehreren Richtungen gleichzeitig fein, und das ist meist unnötig.</p>",
+      "idee": "<p>Meist reicht es, wenn es in <i>einer</i> Richtung fein und in den anderen grob ist. Man lässt alle Kombinationen weg, die in mehreren Richtungen gleichzeitig fein sind, und spart damit fast alle Punkte.</p>",
       "kern": "1D-Formeln geschachtelter Level $Q_\\ell$ schreiben: $Q_L=\\sum_\\ell\\Delta_\\ell$ mit Überschüssen $\\Delta_\\ell=Q_\\ell-Q_{\\ell-1}$, die schnell klein werden. In $d$ Dimensionen nur Kombinationen mit $\\ell_1+\\dots+\\ell_d\\le L$ behalten. Die Punktzahl wächst fast wie in 1D.",
       "formeln": [
         "Q^{(d)}_L=\\sum_{|\\boldsymbol\\ell|_1\\le L}\\Delta_{\\ell_1}\\otimes\\cdots\\otimes\\Delta_{\\ell_d}"
@@ -114,8 +122,9 @@
         "seite": 178,
         "nummer": "Def. 5.8.4–5.8.11"
       },
+      "problem": "<p>Monte-Carlo beruht auf Wahrscheinlichkeit. Ohne die drei Grundbegriffe versteht man nicht, warum ein Mittelwert ein Integral ergibt und wie genau er ist.</p>",
       "idee": "<p>Diese Begriffe brauchst du nur aus einem Grund: um zu verstehen, warum ein <b>Durchschnitt über zufällige Punkte</b> ein Integral ergibt und wie falsch er ungefähr ist.</p>",
-      "schritte": [
+      "konzept": [
         {
           "t": "Vom Durchschnitt zum Integral",
           "h": "Miss die Temperatur an vielen zufälligen Orten im Zimmer und mittle. Das ergibt ungefähr die Durchschnittstemperatur. Durchschnitt mal Volumen ist das Integral."
@@ -129,6 +138,10 @@
           "h": "Ein einzelner Wurf schwankt mit $\\sigma$. Der Mittelwert von $N$ Würfen nur mit $\\frac\\sigma{\\sqrt N}$, weil sich Ausreisser nach oben und unten teilweise aufheben. $100$ Würfe: zehnmal ruhiger."
         }
       ],
+      "experiment": {
+        "h": "<p>Mittelwert von $N$ Würfeln: die Streuung fällt wie $\\frac1{\\sqrt N}$.</p>",
+        "code": "import numpy as np\nrng = np.random.default_rng(0)\nfor N in (1, 100, 10000):\n    m = rng.integers(1, 7, size=(2000, N)).mean(axis=1)    # 2000 Wiederholungen\n    print(N, m.std())                                       # 1.71, 0.171, 0.0171"
+      },
       "kern": "Eine stetige Zufallsvariable $X$ ist durch ihre Dichte $f$ bestimmt: $f(t)\\,dt$ ist die Wahrscheinlichkeit, in $[t,t+dt]$ zu landen. Die Verteilungsfunktion $F$ summiert auf. Der Erwartungswert ist ein Integral, und genau darum kann man Integrale durch Mittelwerte schätzen.",
       "formeln": [
         "F(x)=P(X\\le x)=\\int_{-\\infty}^xf(t)\\,dt",
@@ -173,13 +186,26 @@
         "seite": 177,
         "nummer": "Bem. 5.8.1"
       },
+      "problem": "<p>Gitter werden in hohen Dimensionen unbezahlbar (Fluch der Dimension). Gesucht ist ein Verfahren, dessen Genauigkeit nicht von der Dimension abhängt.</p>",
       "idee": "<p>Wirf blind Dartpfeile auf ein Quadrat, in das ein Viertelkreis gezeichnet ist. Der Anteil der Treffer im Kreis ist ungefähr seine Fläche. Das ist keine clevere Methode, aber sie funktioniert in jeder Dimension gleich gut. Genau das macht sie so wertvoll.</p>",
       "grafik": {
         "id": "montecarlo",
         "frage": "<p>Mit $100$ Punkten ist der Fehler etwa $0.04$. Wie viele Punkte brauchst du, damit er zehnmal kleiner wird? Klick auch mehrmals auf «Neue Zufallspunkte».</p>",
         "schau": "<p>Etwa $10\\,000$, also hundertmal so viele. Der einzelne Verlauf springt wild herum, folgt im Mittel aber der blauen Geraden mit Steigung $-\\frac12$.</p>"
       },
-      "schritte": [
+      "konzept": [
+        {
+          "t": "Warum die Dimension egal ist",
+          "h": "Der Fehler $\\frac\\sigma{\\sqrt N}$ kennt nur die Anzahl Punkte und wie stark $f$ schwankt. Wie viele Koordinaten ein Punkt hat, kommt nicht vor."
+        }
+      ],
+      "algorithmus": [
+        "$N$ Punkte gleichverteilt im Gebiet ziehen: <code>rng.uniform(a, b, size=(N, d))</code>.",
+        "$f$ an allen Punkten auswerten.",
+        "Ergebnis: Volumen $\\cdot$ Mittelwert.",
+        "Fehler schätzen: Volumen $\\cdot\\frac{\\text{Standardabweichung}}{\\sqrt N}$."
+      ],
+      "beispiel": [
         {
           "t": "$\\int_0^2x^2dx$ mit vier Punkten",
           "h": "Gezogen: $0.3,\\ 1.9,\\ 1.1,\\ 0.8$. Quadrate: $0.09,\\ 3.61,\\ 1.21,\\ 0.64$. Mittel: $1.3875$."
@@ -187,12 +213,9 @@
         {
           "t": "Mal Breite",
           "h": "$2\\cdot1.3875=2.78$. Exakt wäre $\\frac83\\approx2.67$. Für vier Zufallspunkte nicht schlecht."
-        },
-        {
-          "t": "Warum die Dimension egal ist",
-          "h": "Der Fehler $\\frac\\sigma{\\sqrt N}$ kennt nur die Anzahl Punkte und wie stark $f$ schwankt. Wie viele Koordinaten ein Punkt hat, kommt nicht vor."
         }
       ],
+      "code": "import numpy as np\nrng = np.random.default_rng(1903)       # Seed: reproduzierbar\nx = a + (b - a) * rng.random(N)\nI = (b - a) * np.mean(f(x))",
       "kern": "Integral über $[0,1]^d$ = Erwartungswert von $f(X)$ für gleichverteiltes $X$. Schätzer: Mittelwert über $N$ Zufallspunkte. Fehler $\\sigma/\\sqrt N$: für eine Stelle mehr braucht man $100$-mal so viele Punkte.",
       "formeln": [
         "\\int_{[0,1]^d}f\\approx m_N=\\frac1N\\sum_{j=1}^Nf(X_j),\\qquad \\mathbb{E}[m_N]=I,\\quad \\sqrt{\\operatorname{Var}m_N}=\\frac{\\sigma(f)}{\\sqrt N}"
@@ -207,7 +230,6 @@
           "v": "steckt nur in $\\sigma$"
         }
       ],
-      "code": "import numpy as np\nrng = np.random.default_rng(1903)       # Seed: reproduzierbar\nx = a + (b - a) * rng.random(N)\nI = (b - a) * np.mean(f(x))",
       "fallen": [
         "Faktor $(b-a)$ (Volumen) vergessen.",
         "Ohne Seed nicht reproduzierbar."
@@ -231,8 +253,21 @@
         "seite": 183,
         "nummer": "Thm. 5.8.17"
       },
-      "idee": "<p>Monte-Carlo liefert jedes Mal eine andere Zahl. Ein Ergebnis ohne Angabe der Unsicherheit ist darum wertlos. Zum Glück verraten die Punkte selbst, wie stark sie streuen, und damit, wie weit man etwa danebenliegt.</p>",
-      "schritte": [
+      "problem": "<p>Monte-Carlo gibt jedes Mal eine andere Zahl. Wie genau ist das Ergebnis?</p>",
+      "idee": "<p>Ein Ergebnis ohne Angabe der Unsicherheit ist wertlos. Zum Glück verraten die Punkte selbst, wie stark sie streuen, und damit, wie weit man etwa danebenliegt.</p>",
+      "konzept": [
+        {
+          "t": "Richtig lesen",
+          "h": "Wiederholt man das ganze Experiment oft, enthält das Intervall in $95$ von $100$ Fällen den wahren Wert. In der Grafik oben kannst du das durchklicken."
+        }
+      ],
+      "algorithmus": [
+        "Werte $f(x_j)$ speichern.",
+        "Mittel $m$ und Standardabweichung $d$ (<code>np.std(fx, ddof=1)</code>).",
+        "Standardfehler $d/\\sqrt N$.",
+        "95 %-Intervall: $m\\pm1.96\\,d/\\sqrt N$."
+      ],
+      "beispiel": [
         {
           "t": "Beispiel",
           "h": "$N=10\\,000$ Werte, Mittel $1.72$, Standardabweichung $d=0.5$."
@@ -244,12 +279,9 @@
         {
           "t": "95%-Intervall",
           "h": "$1.72\\pm1.96\\cdot0.005=1.72\\pm0.01$, also $[1.71,\\ 1.73]$."
-        },
-        {
-          "t": "Richtig lesen",
-          "h": "Wiederholt man das ganze Experiment oft, enthält das Intervall in $95$ von $100$ Fällen den wahren Wert. In der Grafik oben kannst du das durchklicken."
         }
       ],
+      "bibliothek": "import numpy as np\nfrom scipy.stats import norm\nlam = norm.ppf(0.975)                  # 1.96 fuer 95 %\nfx = f(X)\nhalb = lam * np.std(fx, ddof=1) / np.sqrt(len(fx))\nintervall = (fx.mean() - halb, fx.mean() + halb)",
       "kern": "Mit der Stichprobenvarianz $d^2$ schätzt man den Fehler mit: der wahre Wert liegt mit Wahrscheinlichkeit $\\approx95\\%$ in $m_N\\pm1.96\\,d/\\sqrt N$ (zentraler Grenzwertsatz).",
       "formeln": [
         "d^2=\\frac{N}{N-1}\\big(m_N(f^2)-m_N(f)^2\\big),\\qquad I\\in\\Big[m_N-\\lambda\\frac{d}{\\sqrt N},\\ m_N+\\lambda\\frac{d}{\\sqrt N}\\Big]"
@@ -260,7 +292,6 @@
           "v": "$0.6745$: $50\\%$; $1$: $68.3\\%$; $1.645$: $90\\%$; $1.96$: $95\\%$; $2.58$: $99\\%$"
         }
       ],
-      "bibliothek": "import numpy as np\nfrom scipy.stats import norm\nlam = norm.ppf(0.975)                  # 1.96 fuer 95 %\nfx = f(X)\nhalb = lam * np.std(fx, ddof=1) / np.sqrt(len(fx))\nintervall = (fx.mean() - halb, fx.mean() + halb)",
       "abfrage": [
         {
           "f": "Wie ändert sich die Breite des Konfidenzintervalls, wenn man $N$ vervierfacht?",
@@ -276,12 +307,20 @@
         "seite": 200,
         "nummer": "Code 5.10.2"
       },
+      "problem": "<p>Der Monte-Carlo-Fehler fällt nur wie $\\frac\\sigma{\\sqrt N}$. Zehnmal genauer kostet hundertmal mehr Punkte. Bleibt nur, $\\sigma$ zu verkleinern.</p>",
       "idee": "<p>Du willst wissen, wie gross ein Berg ist, und kennst einen fast gleich grossen Nachbarberg genau. Dann musst du nur den kleinen <b>Unterschied</b> schätzen. Selbst wenn du den auf $10\\,\\%$ falsch schätzt, ist die Gesamthöhe sehr genau.</p>",
-      "schritte": [
+      "konzept": [
         {
           "t": "Zerlegen",
           "h": "$\\int f=\\int g+\\int(f-g)$. Den ersten Teil rechnet man von Hand, nur den zweiten schätzt der Zufall."
-        },
+        }
+      ],
+      "algorithmus": [
+        "Eine Funktion $g\\approx f$ wählen, deren Integral man exakt kennt.",
+        "Monte-Carlo nur für $f-g$.",
+        "Ergebnis $\\int g+\\text{Mittel}(f-g)\\cdot$Volumen."
+      ],
+      "beispiel": [
         {
           "t": "Beispiel $\\int_0^1e^xdx$ mit $g=1+x$",
           "h": "$\\int_0^1g=1.5$ exakt. $e^x$ schwankt zwischen $1$ und $2.7$ ($\\sigma\\approx0.49$), der Rest $e^x-1-x$ nur zwischen $0$ und $0.72$ ($\\sigma\\approx0.21$)."
@@ -291,6 +330,7 @@
           "h": "$\\sigma$ ist $2.3$-mal kleiner, also reichen für denselben Fehler rund $5$-mal weniger Punkte. Die Rate $N^{-1/2}$ bleibt gleich, nur die Konstante wird besser."
         }
       ],
+      "code": "import numpy as np\nrng = np.random.default_rng(1903)\nx = rng.random(N)\nI = 1.5 + np.mean(np.exp(x) - (1 + x))       # int g = 1.5 exakt, Rest mit MC",
       "kern": "Ein Teil $g$ von $f$ ist exakt integrierbar. Nur den Rest $f-g$ mit MC schätzen. Je ähnlicher $g$ und $f$, desto kleiner die Varianz.",
       "formeln": [
         "\\int f=\\int g+\\int(f-g)\\approx\\int g+\\frac1N\\sum_j\\big(f(X_j)-g(X_j)\\big)"
@@ -301,7 +341,6 @@
           "v": "$e^{-\\cos t}$ mit Taylor $g=1-\\cos t+\\frac12\\cos^2t$"
         }
       ],
-      "code": "import numpy as np\nrng = np.random.default_rng(1903)\nx = rng.random(N)\nI = 1.5 + np.mean(np.exp(x) - (1 + x))       # int g = 1.5 exakt, Rest mit MC",
       "abfrage": [
         {
           "f": "Warum ist $\\operatorname{Var}(f-g)$ klein, wenn $g\\approx f$?",
@@ -317,14 +356,20 @@
         "seite": 202,
         "nummer": "Thm. 5.10.3"
       },
+      "problem": "<p>Steckt fast das ganze Integral in einem kleinen Bereich, landen gleichverteilte Punkte meist dort, wo $f$ fast null ist. Sie tragen wenig bei, und die Streuung bleibt gross.</p>",
       "idee": "<p>Wer die durchschnittliche Höhe der Alpen schätzen will, sollte nicht $99\\,\\%$ der Messungen im Flachland machen. Man misst bevorzugt dort, wo viel passiert. Damit das Ergebnis nicht verfälscht wird, muss man jede Messung durch ihre Bevorzugung <b>wieder teilen</b>.</p>",
       "grafik": {
         "id": "importance",
         "frage": "<p>$f$ ist fast überall klein und rechts gross. Vergleich die drei Dichten. Bei welcher ist das Verhältnis $f/g$ im rechten Bild am flachsten?</p>",
         "schau": "<p>Bei der Dichte, die $f$ ähnlich sieht. Flaches $f/g$ heisst: jede Stichprobe liefert fast denselben Wert, also kaum Streuung. Bei der falsch herum gewählten Dichte explodiert $f/g$ genau dort, wo $f$ wichtig ist.</p>"
       },
-      "schritteTitel": "Punkte nach einer Dichte ziehen",
-      "schritte": [
+      "algorithmus": [
+        "Dichte $g\\ge0$ mit $\\int g=1$ wählen, die ungefähr wie $|f|$ aussieht.",
+        "$G(x)=\\int_0^xg$ berechnen und umkehren.",
+        "$u$ gleichverteilt ziehen, $x=G^{-1}(u)$.",
+        "Ergebnis: Mittel von $f(x)/g(x)$."
+      ],
+      "beispiel": [
         {
           "t": "Dichte wählen",
           "h": "$g(x)=2x$ auf $[0,1]$. Die Fläche ist $1$, also ist es eine Dichte. Rechts landen mehr Punkte."
@@ -342,6 +387,7 @@
           "h": "Nicht $f(x)$, sondern $\\frac{f(x)}{2x}$. Orte, die doppelt so oft vorkommen, zählen halb."
         }
       ],
+      "code": "import numpy as np\nrng = np.random.default_rng(1903)\nu = rng.random(N)\nx = -1 + np.sqrt(1 + 3*u)                # Dichte g(x) = 2/3*(1 + x)\nI = np.mean(np.exp(x) / (2/3*(1 + x)))   # exakt: e - 1",
       "kern": "Punkte nicht gleichverteilt, sondern nach einer Dichte $g$ ziehen, die dort gross ist, wo $|f|$ gross ist. Dann $f/g$ mitteln. Optimal wäre $g\\propto|f|$.",
       "formeln": [
         "\\int f=\\int\\frac{f}{g}\\,g\\approx\\frac1N\\sum_j\\frac{f(X_j)}{g(X_j)},\\quad X_j\\sim g",
@@ -357,7 +403,6 @@
           "v": "$g=\\frac23(1+x)$, $G=\\frac23\\big(x+\\frac{x^2}2\\big)$, also $x=-1+\\sqrt{1+3u}$"
         }
       ],
-      "code": "import numpy as np\nrng = np.random.default_rng(1903)\nu = rng.random(N)\nx = -1 + np.sqrt(1 + 3*u)                # Dichte g(x) = 2/3*(1 + x)\nI = np.mean(np.exp(x) / (2/3*(1 + x)))   # exakt: e - 1",
       "fallen": [
         "$g$ zu klein, wo $f$ nicht klein ist: $f/g$ explodiert, die Varianz steigt.",
         "Punkte nach $g$ ziehen, aber das Teilen durch $g(X_j)$ vergessen."
@@ -381,14 +426,19 @@
         "seite": 212,
         "nummer": "Bem. 5.10.13"
       },
-      "idee": "<p>Echter Zufall ist klumpig: an manchen Stellen liegen drei Punkte übereinander, woanders ist ein Loch. Für ein Integral will man aber gleichmässig abdecken. Quasi-Zufallspunkte setzen jeden neuen Punkt gezielt in eine Lücke.</p>",
+      "problem": "<p>Zufallspunkte bilden Klumpen und Löcher. Der Fehler fällt darum nur wie $N^{-1/2}$.</p>",
+      "idee": "<p>Für ein Integral will man gleichmässig abdecken. Quasi-Zufallspunkte setzen jeden neuen Punkt gezielt in eine Lücke.</p>",
       "grafik": {
         "id": "halton",
         "frage": "<p>Vergleich die beiden Bilder bei $128$ Punkten. Wo sind die Löcher?</p>",
         "schau": "<p>Links gibt es Haufen und leere Flecken, rechts kaum. Mit viermal so vielen Punkten halbiert sich der typische Fehler beim Zufall, bei Halton wird er etwa viermal kleiner.</p>"
       },
-      "schritteTitel": "Woher Halton-Punkte kommen",
-      "schritte": [
+      "algorithmus": [
+        "Für Koordinate $i$ die $i$-te Primzahl $p$ als Basis.",
+        "Index $n$ in Basis $p$ schreiben und die Ziffern hinter dem Komma spiegeln.",
+        "In SciPy: <code>qmc.Halton(d).random(N)</code>, dann wie Monte-Carlo mitteln."
+      ],
+      "beispiel": [
         {
           "t": "Zahlen im Zweiersystem spiegeln",
           "h": "$1=1_2\\to0.1_2=\\frac12$. $2=10_2\\to0.01_2=\\frac14$. $3=11_2\\to0.11_2=\\frac34$. Es entsteht $\\frac12,\\frac14,\\frac34,\\frac18,\\dots$: immer wird die grösste Lücke halbiert."
@@ -398,8 +448,8 @@
           "h": "Dasselbe im Dreiersystem: $\\frac13,\\frac23,\\frac19,\\dots$. Für jede Dimension eine neue Primzahl."
         }
       ],
-      "kern": "Statt Zufallszahlen deterministische, gleichmässig verteilte Folgen (Halton, Sobol). Fehler fast $N^{-1}$ statt $N^{-1/2}$ für glatte $f$ in mässiger Dimension. Randomisiert erhält man wieder Fehlerschätzungen.",
       "bibliothek": "import numpy as np\nfrom scipy.stats import qmc\nX = qmc.Sobol(d, seed=0).random_base2(m)   # 2**m Punkte in [0,1]^d\nX = qmc.Halton(d, seed=0).random(N)        # beliebige Anzahl\nI = np.mean(f(X))                          # X hat die Form (N, d)",
+      "kern": "Statt Zufallszahlen deterministische, gleichmässig verteilte Folgen (Halton, Sobol). Fehler fast $N^{-1}$ statt $N^{-1/2}$ für glatte $f$ in mässiger Dimension. Randomisiert erhält man wieder Fehlerschätzungen.",
       "abfrage": [
         {
           "f": "Was ist der Vorteil von Halton-Punkten gegenüber Zufallspunkten?",
@@ -415,7 +465,8 @@
         "seite": 191,
         "nummer": "Abschnitt 5.9"
       },
-      "idee": "<p>Wie hell ist ein Pixel? Licht kommt aus allen Richtungen, und jedes Mal, wenn es abprallt, kommen neue Richtungen dazu. Jeder Abprall ist eine weitere Dimension im Integral. Darum rechnen Animationsfilme mit Monte-Carlo, und darum sind Bilder mit zu wenig Punkten körnig.</p>",
+      "problem": "<p>Wie hell ist ein Pixel? Dafür muss man Licht über alle Richtungen und alle Abpraller integrieren: ein Integral in sehr vielen Dimensionen.</p>",
+      "idee": "<p>Jeder Abprall ist eine weitere Dimension im Integral. Ein Gitter ist hier hoffnungslos, Monte-Carlo funktioniert in jeder Dimension. Darum rechnen Animationsfilme mit Monte-Carlo, und darum sind Bilder mit zu wenig Strahlen pro Pixel körnig.</p>",
       "kern": "Ein Lichtweg mit $d$ Streurichtungen ist ein $d$-dimensionales Integral pro Pixel. Vergleich im Skript: Vollgitter brechen ab $d\\approx6$ ein, Kombinationstechnik (dünne Gitter, nicht prüfungsrelevant) und Halton bleiben brauchbar, MC konvergiert langsam aber stabil in jeder Dimension.",
       "abfrage": [
         {
@@ -432,12 +483,9 @@
         "seite": 166,
         "nummer": "nur in CodeExpert, vgl. 5.7"
       },
-      "idee": "<p>Gitter passen auf Rechtecke, nicht auf Dreiecke. Man löst das Problem einmal für ein einfaches Dreieck und verzerrt dann. Beim Verzerren ändert sich die Fläche, und der Faktor dafür ist die Determinante.</p>",
-      "schritte": [
-        {
-          "t": "Dreieck mit Ecken $(0,0),(2,0),(0,3)$",
-          "h": "$J=\\begin{bmatrix}2&0\\\\0&3\\end{bmatrix}$, $|\\det J|=6$. Das Referenzdreieck hat Fläche $\\frac12$, unseres $6\\cdot\\frac12=3$. Stimmt mit $\\frac{2\\cdot3}2$ überein."
-        },
+      "problem": "<p>Auf einem Dreieck gibt es kein Gitter mit Tensorprodukt, und jedes Dreieck eines Netzes ist anders.</p>",
+      "idee": "<p>Man löst das Problem einmal für ein einfaches Dreieck und verzerrt dann. Beim Verzerren ändert sich die Fläche, und der Faktor dafür ist die Determinante.</p>",
+      "konzept": [
         {
           "t": "Einfachste Regel",
           "h": "Schwerpunktregel: $\\frac12f(\\frac13,\\frac13)$ auf dem Referenzdreieck, exakt für lineare Funktionen."
@@ -447,11 +495,23 @@
           "h": "$(u,v)\\mapsto(u,\\ v(1-u))$ quetscht das Quadrat zum Dreieck. Bei $u=1$ wird die ganze Seite zu einem Punkt. Flächenfaktor: $1-u$."
         }
       ],
+      "algorithmus": [
+        "Ecken $\\mathbf a,\\mathbf b,\\mathbf c$: $J=[\\mathbf b-\\mathbf a,\\ \\mathbf c-\\mathbf a]$.",
+        "Regel auf dem Referenzdreieck: Punkte $\\hat{\\mathbf x}_i$, Gewichte $\\hat w_i$.",
+        "Punkte abbilden: $\\mathbf a+J\\hat{\\mathbf x}_i$.",
+        "$Q=|\\det J|\\sum\\hat w_if(\\cdot)$."
+      ],
+      "beispiel": [
+        {
+          "t": "Dreieck mit Ecken $(0,0),(2,0),(0,3)$",
+          "h": "$J=\\begin{bmatrix}2&0\\\\0&3\\end{bmatrix}$, $|\\det J|=6$. Das Referenzdreieck hat Fläche $\\frac12$, unseres $6\\cdot\\frac12=3$. Stimmt mit $\\frac{2\\cdot3}2$ überein."
+        }
+      ],
+      "code": "import numpy as np\nfrom scipy.special import roots_legendre\n\ndef dreieck(f, a, b, c, s=4):               # Ecken a, b, c; Duffy + Gauss\n    t, w = roots_legendre(s); t = 0.5*(t + 1); w = 0.5*w       # auf [0, 1]\n    U, V = np.meshgrid(t, t, indexing='ij')\n    W = np.outer(w, w) * (1 - U)            # Flaechenfaktor von Duffy\n    X, Y = U, V*(1 - U)                     # Punkte im Referenzdreieck\n    J = np.column_stack([b - a, c - a])\n    P = a[:, None, None] + np.einsum('ij,jkl->ikl', J, np.array([X, Y]))\n    return abs(np.linalg.det(J)) * np.sum(W * f(P[0], P[1]))",
       "kern": "Formel auf dem Referenzdreieck $\\{(x,y):x,y\\ge0,\\,x+y\\le1\\}$ (Fläche $\\frac12$) angeben und affin auf jedes Dreieck abbilden. Die Gewichte skalieren mit $|\\det J|$. Alternative: Duffy-Transformation vom Quadrat aufs Dreieck plus Tensor-Gauss.",
       "formeln": [
         "\\int_Tf=|\\det J|\\int_{\\hat T}f(\\mathbf{a}+J\\hat{\\mathbf{x}})\\,d\\hat{\\mathbf{x}},\\qquad J=[\\mathbf{b}-\\mathbf{a},\\ \\mathbf{c}-\\mathbf{a}]"
       ],
-      "code": "import numpy as np\nfrom scipy.special import roots_legendre\n\ndef dreieck(f, a, b, c, s=4):               # Ecken a, b, c; Duffy + Gauss\n    t, w = roots_legendre(s); t = 0.5*(t + 1); w = 0.5*w       # auf [0, 1]\n    U, V = np.meshgrid(t, t, indexing='ij')\n    W = np.outer(w, w) * (1 - U)            # Flaechenfaktor von Duffy\n    X, Y = U, V*(1 - U)                     # Punkte im Referenzdreieck\n    J = np.column_stack([b - a, c - a])\n    P = a[:, None, None] + np.einsum('ij,jkl->ikl', J, np.array([X, Y]))\n    return abs(np.linalg.det(J)) * np.sum(W * f(P[0], P[1]))",
       "fallen": [
         "Gewichte summieren auf dem Referenzdreieck zu $\\frac12$, nicht zu $1$."
       ],
