@@ -32,6 +32,7 @@ sind rund 15 MB; der Browser cacht sie danach.
 ```
 numcs/
   index.html                 Shell
+  try.html                   Editor für «Selbst ausprobieren» (wie bei W3Schools)
   css/style.css              Light/Dark über CSS-Tokens, eine Farbe pro Kapitel (--k)
   js/art.js                  Kapitel und die gerechnete Grafik pro Woche
   js/stepper.js              eine Aufgabe pro Bildschirm, Tastatur 1–9 und Enter
@@ -46,6 +47,7 @@ numcs/
   js/grafiken-1.js           die Grafiken zu den Wochen 1–6
   js/grafiken-2.js           die Grafiken zu den Wochen 7–15
   js/summary.js              Zusammenfassung und Abfragen als Kartenstapel
+  js/try.js                  «Selbst ausprobieren»: Code-Fenster im eigenen Tab (try.html)
   js/app.js                  Router und Seiten
   data/index.json            Liste der Wochen
   data/shims.json            Ersatzmodule (timerpro, plotstuff, …)
@@ -159,6 +161,9 @@ Checker meckert, wenn beide auseinanderlaufen.
   "code":    "import numpy as np\n…",           // 5 Code, mit Importen
   "bibliothek": "from scipy.…",                // 5 fertiger Aufruf, erscheint als «Mit Library»
   "experiment": { "h": "<p>…</p>", "code": "…" }, // statt 4/5 bei Begriffskarten: «Selbst nachprüfen», im Browser ausführbar
+  // «Selbst ausprobieren»: Beispieldaten vor und Aufruf nach dem Snippet, pro Code-Fenster
+  "ausprobieren": { "code": { "vor": "A = np.eye(3)\n", "nach": "print(x)\n" },
+                    "bibliothek": { "nach": "…" } },
   // Spickzettel:
   "kern": "Zwei, drei kurze Sätze. Mathe als $…$.",
   "formeln": ["T_n(x)=\\cos(n\\arccos x)"],   // wird als $$…$$ gerendert
@@ -167,6 +172,16 @@ Checker meckert, wenn beide auseinanderlaufen.
   "abfrage": [{ "f": "Frage?", "a": "Antwort" }]
 }
 ```
+
+**Selbst ausprobieren.** Unter jedem Code-Fenster (Von Hand, Mit Library,
+Selbst nachprüfen) öffnet ein Knopf `try.html#karte=<id>&teil=<code|bibliothek|experiment>`
+in einem neuen Tab: links der Editor, rechts Ausgabe und Plots, Python über
+Pyodide. Der Code ist `ausprobieren[teil].vor` + Snippet + `ausprobieren[teil].nach`
+(`tryCode` in `js/util.js`). Viele Snippets sind Fragmente (`A`, `x`, `f` fehlen)
+oder definieren nur Funktionen; `vor` liefert dann Beispieldaten, `nach` einen
+Aufruf mit `print`. `check_solutions.py` verlangt, dass jedes Fenster so
+zusammengesetzt fehlerfrei läuft **und etwas anzeigt**; im Browser prüft das
+`tools/pyodide-selftest.html?weeks=1,…,15&nur=try`.
 
 `"pruefungsrelevant": false` markiert Stoff, der an der Prüfung nicht drankommt,
 auf einer Karte, einer Moodle-Frage oder der ganzen Woche. Aktuell sind das dünne

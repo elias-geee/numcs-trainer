@@ -53,6 +53,11 @@
         "Für $|x|\\le1$ auch direkt: $T_k(x)=\\cos(k\\arccos x)$."
       ],
       "code": "import numpy as np\ndef cheb_T(n, x):\n    T = [np.ones_like(x), x]\n    for k in range(1, n):\n        T.append(2*x*T[k] - T[k-1])\n    return np.array(T[:n + 1])                 # Zeile k = T_k(x)\n\nx = np.linspace(-1, 1, 5)\nprint(np.allclose(cheb_T(4, x)[4], np.cos(4*np.arccos(x))))",
+      "ausprobieren": {
+        "code": {
+          "nach": "print(\"T_0..T_3 an den Stellen x:\")\nprint(np.round(cheb_T(3, x), 4))\n"
+        }
+      },
       "kern": "$T_n(x)=\\cos(n\\arccos x)$ auf $[-1,1]$. Trotz Cosinus ein Polynom: die Drei-Term-Rekursion folgt aus dem Additionstheorem.",
       "formeln": [
         "T_0=1,\\quad T_1=x,\\quad T_{n+1}(x)=2x\\,T_n(x)-T_{n-1}(x)"
@@ -119,6 +124,12 @@
         }
       ],
       "code": "import numpy as np\nk = np.arange(n + 1)\nxk = np.cos((2*k + 1) / (2*(n + 1)) * np.pi)       # Knoten\nxa = np.cos(k * np.pi / n)                           # Abszissen\nx_ab = a + 0.5*(b - a)*(xk + 1)                      # auf [a, b]",
+      "ausprobieren": {
+        "code": {
+          "vor": "import numpy as np\nn = 4\na, b = 0.0, 2.0\n",
+          "nach": "print(\"Knoten   xk:\", np.round(xk, 4))\nprint(\"Abszissen xa:\", np.round(xa, 4))\nprint(\"auf [a, b]:  \", np.round(x_ab, 4))\nprint(\"T_{n+1}(xk) =\", np.round(np.cos((n + 1)*np.arccos(xk)), 12), \"(Nullstellen)\")\n"
+        }
+      },
       "kern": "<b>Knoten</b> = Nullstellen von $T_{n+1}$ (keine Randpunkte). <b>Abszissen</b> = Extrema von $T_n$ (inklusive $\\pm1$). Beide häufen sich an den Rändern. Auf $[a,b]$ affin transformieren.",
       "formeln": [
         "\\text{Knoten: } x_k=\\cos\\Big(\\frac{2k+1}{2(n+1)}\\pi\\Big),\\qquad \\text{Abszissen: } x_k=\\cos\\Big(\\frac{k}{n}\\pi\\Big),\\ k=0..n",
@@ -252,6 +263,11 @@
         }
       ],
       "code": "import numpy as np\nn = np.array([10, 20, 40, 80]); E = np.array([3e-3, 4e-4, 5e-5, 6e-6])\np = -np.polyfit(np.log(n), np.log(E), 1)[0]        # algebraisch: Steigung im loglog\nq = np.exp(np.polyfit(n, np.log(E), 1)[0])          # exponentiell: E ~ q**n",
+      "ausprobieren": {
+        "code": {
+          "nach": "print(f\"algebraisch:   E ~ n^(-{p:.2f})\")\nprint(f\"exponentiell:  E ~ {q:.3f}^n\")\n"
+        }
+      },
       "kern": "Glattheit entscheidet: analytische $f$ geben exponentielle Konvergenz $\\mathcal{O}(q^n)$, $f\\in C^k$ nur algebraische $\\mathcal{O}(n^{-k})$. Ein Knick (z. B. $|x|$) bremst auf $\\mathcal{O}(n^{-1})$.",
       "fakten": [
         {
@@ -307,6 +323,15 @@
       ],
       "code": "import numpy as np\n\ndef cheb_koeffizienten(f, n):\n    theta = (2*np.arange(n + 1) + 1) * np.pi / (2*(n + 1))\n    y = f(np.cos(theta))                          # Daten in den Knoten\n    T = np.cos(np.outer(np.arange(n + 1), theta)) # T[k, l] = T_k(x_l)\n    c = 2 / (n + 1) * T @ y\n    c[0] /= 2                                     # nur c_0 hat den Faktor 1/(n+1)\n    return c",
       "bibliothek": "from numpy.polynomial import chebyshev as C\nc = C.chebinterpolate(f, n)    # Koeffizienten c_0..c_n, f auf [-1, 1]\nc = C.chebfit(xk, yk, n)       # dasselbe aus gegebenen Daten",
+      "ausprobieren": {
+        "code": {
+          "nach": "from numpy.polynomial import chebyshev as C\nf = lambda x: 1 / (1 + 25*x**2)\nxx = np.linspace(-1, 1, 1001)\nfor n in [4, 8, 16, 32, 64]:\n    c = cheb_koeffizienten(f, n)\n    fehler = np.max(np.abs(C.chebval(xx, c) - f(xx)))\n    print(f\"n = {n:2d}: |c_n| = {abs(c[-1]):.1e},  max. Fehler = {fehler:.1e}\")\n"
+        },
+        "bibliothek": {
+          "vor": "import numpy as np\nf = np.exp\nn = 5\nxk = np.cos((2*np.arange(n + 1) + 1) * np.pi / (2*(n + 1)))   # Chebyshev-Knoten\nyk = f(xk)\n",
+          "nach": "print(\"chebfit:        \", np.round(c, 8))\nprint(\"chebinterpolate:\", np.round(C.chebinterpolate(f, n), 8))\nxx = np.linspace(-1, 1, 101)\nprint(\"max. Fehler:\", np.max(np.abs(C.chebval(xx, c) - f(xx))))\n"
+        }
+      },
       "kern": "$p=\\sum c_kT_k$. Wegen der diskreten Orthogonalität sind die $c_k$ gewichtete Summen der Daten. Für grosse $n$ berechnet man sie mit FFT bzw. DCT in $\\mathcal{O}(n\\log n)$.",
       "formeln": [
         "c_0=\\frac{1}{n+1}\\sum_{l=0}^n f(x_l),\\qquad c_k=\\frac{2}{n+1}\\sum_{l=0}^n f(x_l)\\,T_k(x_l)\\ \\ (k\\ge1)"
@@ -368,6 +393,15 @@
       ],
       "code": "def clenshaw(c, x):\n    d1, d2 = 0.0, 0.0                  # d_{k+1}, d_{k+2}\n    for ck in c[:0:-1]:                # k = n, ..., 1\n        d1, d2 = ck + 2*x*d1 - d2, d1\n    return c[0] + x*d1 - d2            # = d_0 - x d_1",
       "bibliothek": "from numpy.polynomial import chebyshev as C\ny = C.chebval(x, c)            # Clenshaw, c aufsteigend c_0..c_n",
+      "ausprobieren": {
+        "code": {
+          "nach": "import numpy as np\nc = np.array([1.0, 0.5, 0.25, 0.125])\nfor x in [-1.0, 0.0, 0.3, 1.0]:\n    print(f\"x = {x:4}:  clenshaw = {clenshaw(c, x):.6f}   chebval = {np.polynomial.chebyshev.chebval(x, c):.6f}\")\n"
+        },
+        "bibliothek": {
+          "vor": "import numpy as np\nc = np.array([1.0, 0.5, 0.25])          # 1*T_0 + 0.5*T_1 + 0.25*T_2\nx = np.linspace(-1, 1, 5)\n",
+          "nach": "print(y)\nprint(1 + 0.5*x + 0.25*(2*x**2 - 1))     # von Hand: T_2 = 2x^2 - 1\n"
+        }
+      },
       "kern": "Wertet $\\sum_{k=0}^n c_kT_k(x)$ rückwärts aus, wie Horner für die Chebyshev-Basis. $\\mathcal{O}(n)$ pro Punkt und stabil.",
       "formeln": [
         "d_{n+1}=d_{n+2}=0,\\qquad d_k=c_k+2x\\,d_{k+1}-d_{k+2}\\ (k=n,\\dots,0),\\qquad p(x)=\\tfrac12(d_0-d_2)\\ \\text{bzw. } d_0-x\\,d_1"
@@ -405,6 +439,11 @@
         "Stellen, die genau auf einen Knoten fallen, separat setzen."
       ],
       "code": "import numpy as np\n\ndef cheb_interpolation(f, n, xx):\n    x = np.cos(np.arange(n + 1) * np.pi / n)      # Abszissen\n    lam = (-1.0)**np.arange(n + 1)\n    lam[[0, -1]] *= 0.5\n    with np.errstate(divide='ignore', invalid='ignore'):\n        w = lam / (xx[:, None] - x)\n        p = (w @ f(x)) / w.sum(axis=1)\n    i, j = np.nonzero(xx[:, None] == x)           # Auswertung genau im Knoten\n    p[i] = f(x)[j]\n    return p",
+      "ausprobieren": {
+        "code": {
+          "nach": "f = lambda x: 1 / (1 + 25*x**2)\nxx = np.linspace(-1, 1, 2001)\nfor n in [10, 20, 40, 80]:\n    fehler = np.max(np.abs(cheb_interpolation(f, n, xx) - f(xx)))\n    print(f\"n = {n:2d}: max. Fehler = {fehler:.2e}\")\n"
+        }
+      },
       "kern": "Für Chebyshev-Abszissen sind die baryzentrischen Gewichte explizit bekannt, es braucht kein $\\mathcal{O}(n^2)$-Produkt.",
       "formeln": [
         "\\lambda_k=(-1)^k\\cdot\\begin{cases}\\tfrac12 & k=0,n\\\\ 1&\\text{sonst}\\end{cases}\\qquad\\text{(Abszissen)}"

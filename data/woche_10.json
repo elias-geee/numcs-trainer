@@ -106,6 +106,15 @@
       ],
       "code": "import numpy as np\n\ndef mgs(A):\n    m, n = A.shape; Q = A.astype(float).copy(); R = np.zeros((n, n))\n    for j in range(n):\n        for i in range(j):                 # MGS: gegen aktuelles Q[:, j]\n            R[i, j] = Q[:, i] @ Q[:, j]\n            Q[:, j] -= R[i, j] * Q[:, i]\n        R[j, j] = np.linalg.norm(Q[:, j])\n        Q[:, j] /= R[j, j]\n    return Q, R\n\ndef mgs2(A):                               # mit zweitem Durchgang\n    m, n = A.shape; Q = np.zeros((m, n)); R = np.zeros((n, n))\n    for j in range(n):\n        v = A[:, j].astype(float)\n        h1 = Q[:, :j].T @ v; v -= Q[:, :j] @ h1\n        h2 = Q[:, :j].T @ v; v -= Q[:, :j] @ h2\n        R[:j, j] = h1 + h2\n        R[j, j] = np.linalg.norm(v)\n        Q[:, j] = v / R[j, j]\n    return Q, R",
       "bibliothek": "import numpy as np\nQ, R = np.linalg.qr(A)                 # Householder; Vorzeichen koennen anders sein",
+      "ausprobieren": {
+        "code": {
+          "nach": "A = np.random.default_rng(0).random((5, 3))\nQ, R = mgs(A)\nprint(\"Q^T Q = I:\", np.allclose(Q.T @ Q, np.eye(3)), \"   QR = A:\", np.allclose(Q @ R, A))\n\n# fast linear abhaengige Spalten: hier verliert MGS die Orthogonalitaet\neps = 1e-8\nA = np.array([[1, 1, 1], [eps, 0, 0], [0, eps, 0], [0, 0, eps]])\nfor name, verfahren in [(\"mgs \", mgs), (\"mgs2\", mgs2)]:\n    Q, R = verfahren(A)\n    print(f\"{name}: ||Q^T Q - I|| = {np.linalg.norm(Q.T @ Q - np.eye(3)):.1e}\")\n"
+        },
+        "bibliothek": {
+          "vor": "import numpy as np\nA = np.array([[3.0, 1.0], [4.0, 2.0], [0.0, 2.0]])\n",
+          "nach": "print(\"Q =\\n\", Q)\nprint(\"R =\\n\", R)\nprint(\"QR = A:\", np.allclose(Q @ R, A))\n"
+        }
+      },
       "kern": "Spalten nacheinander orthogonalisieren: von $a_j$ die Projektionen auf $q_1..q_{j-1}$ abziehen, normieren. Liefert $A=QR$. Klassisch (CGS) verliert in Gleitkomma die Orthogonalität; modifiziert (MGS) projiziert gegen den schon reduzierten Vektor und ist stabiler.",
       "fakten": [
         {
@@ -174,6 +183,12 @@
         }
       ],
       "code": "from scipy.linalg import lu_factor, lu_solve\nlu, piv = lu_factor(A)         # O(n^3), einmal\nfor b in rechte_seiten:\n    x = lu_solve((lu, piv), b) # O(n^2) pro Seite",
+      "ausprobieren": {
+        "code": {
+          "vor": "import numpy as np\nA = np.array([[2.0, 1.0, 1.0], [4.0, -6.0, 0.0], [-2.0, 7.0, 2.0]])\nrechte_seiten = [np.array([5.0, -2.0, 9.0]), np.array([1.0, 0.0, 0.0])]\n",
+          "nach": "for b in rechte_seiten:\n    x = lu_solve((lu, piv), b)\n    print(\"b =\", b, \" ->  x =\", x, \"  Probe Ax = b:\", np.allclose(A @ x, b))\nprint(\"LU kompakt (L unten ohne 1-Diagonale, U oben):\\n\", lu)\nprint(\"Pivot:\", piv)\n"
+        }
+      },
       "kern": "Gauss-Elimination speichert ihre Faktoren in $L$ (unten, Einsen auf der Diagonale) und das Ergebnis in $U$. Mit Zeilenvertauschung existiert sie für jede reguläre Matrix. Dann zwei Dreieckssysteme lösen.",
       "formeln": [
         "PA=LU:\\quad Ly=Pb,\\quad Ux=y"
@@ -243,6 +258,12 @@
         }
       ],
       "code": "import numpy as np\nfrom scipy.linalg import lu_factor, lu_solve\nlu = lu_factor(A)\nAiB, Aif = lu_solve(lu, B), lu_solve(lu, f)   # nie A^{-1} selber bilden\ny = np.linalg.solve(D - C @ AiB, g - C @ Aif)\nx = Aif - AiB @ y",
+      "ausprobieren": {
+        "code": {
+          "vor": "import numpy as np\nrng = np.random.default_rng(0)\nn, m = 4, 2                              # [[A, B], [C, D]] [x; y] = [f; g]\nA = rng.random((n, n)) + n*np.eye(n)\nB, C, D = rng.random((n, m)), rng.random((m, n)), rng.random((m, m)) + 2*np.eye(m)\nf, g = rng.random(n), rng.random(m)\n",
+          "nach": "M = np.block([[A, B], [C, D]])\nprint(\"x =\", x)\nprint(\"y =\", y)\nprint(\"gleich wie das grosse System:\", np.allclose(np.r_[x, y], np.linalg.solve(M, np.r_[f, g])))\n"
+        }
+      },
       "kern": "Gauss-Elimination funktioniert auch mit ganzen Blöcken statt Zahlen. Mit dem Block $A$ eliminiert man $C$, rechts unten bleibt das Schur-Komplement $S$. Das lohnt sich, wenn Systeme mit $A$ billig sind (diagonal, Band, schon zerlegt) und $S$ klein ist.",
       "formeln": [
         "\\begin{bmatrix}I&0\\\\-CA^{-1}&I\\end{bmatrix}\\begin{bmatrix}A&B\\\\C&D\\end{bmatrix}=\\begin{bmatrix}A&B\\\\0&S\\end{bmatrix},\\qquad S=D-CA^{-1}B",
@@ -306,6 +327,12 @@
         }
       ],
       "code": "from scipy.linalg import cho_factor, cho_solve\nc = cho_factor(A)        # O(n^3)/3, einmal\nx = cho_solve(c, b)      # O(n^2) pro rechte Seite",
+      "ausprobieren": {
+        "code": {
+          "vor": "import numpy as np\nA = np.array([[4.0, 2.0, 0.0], [2.0, 5.0, 2.0], [0.0, 2.0, 5.0]])   # s.p.d.\nb = np.array([2.0, 1.0, 3.0])\n",
+          "nach": "print(\"x =\", x, \"  Probe Ax = b:\", np.allclose(A @ x, b))\nprint(\"Faktor (oberes Dreieck gilt):\\n\", np.triu(c[0]))\n"
+        }
+      },
       "kern": "Zieht man die Pivots aus $U$ in eine Diagonalmatrix $D$ heraus, steht links und rechts je ein Faktor mit Einsen auf der Diagonale. Ist $A$ symmetrisch, sind die beiden Faktoren transponiert zueinander. Sind ausserdem alle Pivots positiv, verteilt man $\\sqrt D$ auf beide Seiten: das ist Cholesky.",
       "formeln": [
         "A=LU=LD\\widetilde U,\\qquad D=\\operatorname{diag}(u_{11},\\dots,u_{nn}),\\quad\\widetilde u_{ij}=\\frac{u_{ij}}{u_{ii}}",
@@ -367,6 +394,12 @@
         "Nie <code>inv(A) @ b</code>: teurer und ungenauer als <code>solve</code>."
       ],
       "bibliothek": "import numpy as np\nx = np.linalg.solve(A, b)              # LU mit Pivotisierung\nkappa = np.linalg.cond(A)              # 2-Norm",
+      "ausprobieren": {
+        "bibliothek": {
+          "vor": "import numpy as np\nn = 8\nA = 1 / (np.arange(1, n + 1)[:, None] + np.arange(n))   # Hilbert-Matrix\nx_exakt = np.ones(n)\nb = A @ x_exakt\n",
+          "nach": "print(\"kappa(A) =\", f\"{kappa:.1e}\")\nprint(\"rel. Fehler von x:\", f\"{np.linalg.norm(x - x_exakt) / np.linalg.norm(x_exakt):.1e}\")\nprint(\"Faustregel kappa * eps:\", f\"{kappa * np.finfo(float).eps:.1e}\")\n"
+        }
+      },
       "kern": "Relative Fehler in $A$ oder $b$ werden höchstens um $\\operatorname{cond}(A)$ verstärkt. Faustregel: man verliert $\\log_{10}\\operatorname{cond}(A)$ Stellen. Die Inverse explizit zu bilden ist dreimal teurer als LU und ungenauer.",
       "formeln": [
         "\\operatorname{cond}(A)=\\|A\\|\\,\\|A^{-1}\\|,\\qquad \\frac{\\|\\delta x\\|}{\\|x\\|}\\lesssim\\operatorname{cond}(A)\\frac{\\|\\delta b\\|}{\\|b\\|}"
@@ -427,6 +460,11 @@
         }
       ],
       "code": "import numpy as np\n\ndef cholesky(A):                            # A = R^T R, R oben\n    n = len(A); R = np.zeros((n, n))\n    for j in range(n):\n        d = A[j, j] - R[:j, j] @ R[:j, j]\n        if d <= 0: raise ValueError('nicht positiv definit')\n        R[j, j] = np.sqrt(d)\n        R[j, j+1:] = (A[j, j+1:] - R[:j, j] @ R[:j, j+1:]) / R[j, j]\n    return R",
+      "ausprobieren": {
+        "code": {
+          "nach": "A = np.array([[4.0, 2.0, 0.0], [2.0, 5.0, 2.0], [0.0, 2.0, 5.0]])\nR = cholesky(A)\nprint(\"R =\\n\", np.round(R, 4))\nprint(\"R^T R = A:\", np.allclose(R.T @ R, A))\nprint(\"wie np.linalg.cholesky (L = R^T):\", np.allclose(R.T, np.linalg.cholesky(A)))\ntry:\n    cholesky(np.array([[1.0, 2.0], [2.0, 1.0]]))\nexcept ValueError as e:\n    print(\"indefinit:\", e)\n"
+        }
+      },
       "kern": "Für symmetrisch positiv definite $A$ gilt $A=R^TR$ mit oberer Dreiecksmatrix $R$. Halber Aufwand von LU, keine Pivotisierung nötig. Scheitert sie (negative Wurzel), ist $A$ nicht s.p.d.",
       "formeln": [
         "A=R^TR,\\qquad r_{jj}=\\sqrt{a_{jj}-\\textstyle\\sum_{k&lt;j}r_{kj}^2}"
@@ -490,6 +528,11 @@
         }
       ],
       "code": "import numpy as np\n\ndef householder_qr(A):                       # m >= n\n    R = A.astype(float).copy(); m, n = R.shape; Q = np.eye(m)\n    for j in range(min(n, m - 1)):\n        v = R[j:, j].copy()\n        v[0] += np.copysign(np.linalg.norm(v), v[0])\n        if v @ v == 0: continue\n        v /= np.linalg.norm(v)\n        R[j:, j:] -= 2*np.outer(v, v @ R[j:, j:])     # H nie als Matrix bauen\n        Q[:, j:] -= 2*np.outer(Q[:, j:] @ v, v)\n    return Q, R",
+      "ausprobieren": {
+        "code": {
+          "nach": "A = np.array([[3.0, 1.0], [4.0, 2.0], [0.0, 2.0]])\nQ, R = householder_qr(A)\nprint(\"R =\\n\", np.round(R, 4))\nprint(\"Q orthogonal:\", np.allclose(Q.T @ Q, np.eye(3)), \"  QR = A:\", np.allclose(Q @ R, A))\n"
+        }
+      },
       "kern": "Spiegelt einen Vektor $a$ auf $\\pm\\|a\\|e_1$ und erzeugt so in einem Schritt alle Nullen unter der Diagonalen einer Spalte. $n-1$ Spiegelungen ergeben $R$. Vorzeichen so wählen, dass keine Auslöschung entsteht.",
       "formeln": [
         "H=I-2\\frac{vv^T}{v^Tv},\\qquad v=a+\\operatorname{sign}(a_1)\\|a\\|_2e_1"
@@ -543,6 +586,11 @@
         }
       ],
       "code": "import numpy as np\n\ndef givens(a, b):\n    r = np.hypot(a, b)\n    return (1.0, 0.0) if r == 0 else (a/r, b/r)\n\ndef qr_tridiagonal(A):                       # ein Eintrag pro Spalte unter der Diagonalen\n    R = A.astype(float).copy(); m, n = R.shape; Q = np.eye(m)\n    for j in range(min(m - 1, n)):\n        g, s = givens(R[j, j], R[j+1, j])\n        G = np.array([[g, s], [-s, g]])\n        R[j:j+2, j:] = G @ R[j:j+2, j:]      # nur zwei Zeilen anfassen\n        Q[:, j:j+2] = Q[:, j:j+2] @ G.T\n    return Q, R",
+      "ausprobieren": {
+        "code": {
+          "nach": "A = np.diag([4.0, 4, 4, 4]) + np.diag([1.0, 1, 1], 1) + np.diag([1.0, 1, 1], -1)\nQ, R = qr_tridiagonal(A)\nprint(\"R =\\n\", np.round(R, 4))\nprint(\"QR = A:\", np.allclose(Q @ R, A), \"  Q orthogonal:\", np.allclose(Q.T @ Q, np.eye(4)))\n"
+        }
+      },
       "kern": "Dreht in der Ebene zweier Koordinaten $i,k$ so, dass ein einzelner Eintrag null wird. Gezielt und billig, wenn nur wenige Einträge zu eliminieren sind (Band-, Hessenberg-, dünne Matrizen).",
       "formeln": [
         "\\begin{bmatrix}\\gamma&\\sigma\\\\-\\sigma&\\gamma\\end{bmatrix}\\begin{bmatrix}a\\\\b\\end{bmatrix}=\\begin{bmatrix}r\\\\0\\end{bmatrix},\\quad r=\\sqrt{a^2+b^2},\\ \\gamma=\\frac ar,\\ \\sigma=\\frac br"
@@ -580,6 +628,12 @@
         "Rang unklar: <code>scipy.linalg.qr(A, pivoting=True)</code> sortiert die Spalten."
       ],
       "code": "import numpy as np\nimport scipy.linalg\nQ, R = np.linalg.qr(A)                       # reduced (Standard)\nQ, R = scipy.linalg.qr(A, mode='economic')\nQ, R, P = scipy.linalg.qr(A, pivoting=True)  # |R_11| >= |R_22| >= ...",
+      "ausprobieren": {
+        "code": {
+          "vor": "import numpy as np\nA = np.array([[1.0, 2.0], [1.0, 2.0001], [1.0, 1.9999]])\n",
+          "nach": "print(\"Pivot P:\", P)\nprint(\"diag(R):\", np.diag(R), \" (fallend)\")\nprint(\"A[:, P] = QR:\", np.allclose(A[:, P], Q @ R))\n"
+        }
+      },
       "kern": "Voll: $Q\\in\\mathbb{R}^{m\\times m}$, $R\\in\\mathbb{R}^{m\\times n}$. Ökonomisch: $Q\\in\\mathbb{R}^{m\\times n}$, $R\\in\\mathbb{R}^{n\\times n}$, reicht für Ausgleich und spart Speicher. Mit Spaltenpivot erkennt man den Rang.",
       "fallen": [
         "<code>scipy.linalg.qr</code> ist standardmässig voll, <code>np.linalg.qr</code> reduziert."
@@ -625,6 +679,12 @@
         }
       ],
       "bibliothek": "import numpy as np\nimport scipy.sparse as sparse\nfrom scipy.sparse.linalg import spsolve\nA = sparse.diags([-1, 2, -1], [-1, 0, 1], shape=(n, n), format='csr')\nA.data, A.indices, A.indptr            # val, ind, ptr\nx = spsolve(A.tocsc(), np.ones(n))",
+      "ausprobieren": {
+        "bibliothek": {
+          "vor": "n = 6\n",
+          "nach": "print(A.toarray())\nprint(\"data:   \", A.data)\nprint(\"indices:\", A.indices)\nprint(\"indptr: \", A.indptr)\nprint(\"x =\", x)\n"
+        }
+      },
       "kern": "Nur Nichtnulleinträge speichern: $\\mathcal{O}(\\text{nnz})$ statt $mn$. COO zum Aufbauen, CSR für Zeilen und Matvec, CSC für Spalten und direkte Löser, LIL/DOK zum schrittweisen Einfügen.",
       "formeln": [
         "(Ax)_i=\\sum_{k=\\text{ptr}_i}^{\\text{ptr}_{i+1}-1}\\text{val}_k\\,x_{\\text{ind}_k}"
@@ -673,6 +733,12 @@
       "experiment": {
         "h": "<p>Pfeilmatrix: voll besetzte erste Zeile und Spalte. Mit dem Pfeil oben links läuft $L$ voll, mit dem Pfeil unten rechts bleibt es dünn.</p>",
         "code": "import numpy as np\nfrom scipy.linalg import lu\nn = 8; A = 4*np.eye(n); A[0, :] = A[:, 0] = 1; A[0, 0] = n\nP = np.arange(n)[::-1]                       # Reihenfolge umdrehen\nfor M in (A, A[P][:, P]):\n    print(np.count_nonzero(np.abs(lu(M)[1]) > 1e-14))    # Einträge in L"
+      },
+      "ausprobieren": {
+        "bibliothek": {
+          "vor": "import numpy as np\nn = 6\nb = np.ones(n)\n",
+          "nach": "print(\"ab =\\n\", ab)\nprint(\"x =\", x)\nT = np.diag(4*np.ones(n)) - np.diag(np.ones(n - 1), 1) - np.diag(np.ones(n - 1), -1)\nprint(\"Probe:\", np.allclose(T @ x, b), np.allclose(T @ solve_banded((1, 1), ab, b), b))\n"
+        }
       },
       "kern": "Bei LU/Cholesky entstehen Nichtnulleinträge an leeren Stellen (Fill-in). Eine gute Umordnung (AMD, COLAMD, Reverse Cuthill-McKee) reduziert ihn stark. Bei Bandmatrizen bleibt alles im Band: Aufwand $\\mathcal{O}(np^2)$.",
       "fakten": [

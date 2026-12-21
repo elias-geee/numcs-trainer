@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Selbst ausprobieren · NumCS</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/gabarito@5.3.1/index.css"
+      integrity="sha384-KHELRlS3w7lkhLi6o79+AqIYnnUmgPXK4ZBcX95NUv93k6vHMWDpg/LZpSq3CCmh" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/atkinson-hyperlegible-next@5.3.1/index.css"
+      integrity="sha384-FCseDsHoKcEBM2m0ROvFzt/BHbmI1yGWHHBEiadKScJTLu/yPsDemuXEWAwmiLcM" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/jetbrains-mono@5.3.1/index.css"
+      integrity="sha384-bNykZ+bGB4FclZiYvLmgUfE8clWCvZlLOJ3v63czgIEgamTe0EhkaLXIbptJkvmW" crossorigin="anonymous">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23FFD02F'/%3E%3Cpath d='M6 22C11 2 17 30 26 9' fill='none' stroke='%23191614' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<script>
+try { const t = localStorage.getItem('numcs.theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+</script>
+</head>
+<body class="tryit">
+
+<header class="topbar">
+  <a class="brand" href="index.html" aria-label="NumCS, zur Kursübersicht">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 23C10 -3 18 35 29 8"/><circle cx="8" cy="13.4" r="3"/><circle cx="21.6" cy="20.2" r="3"/></svg>
+    <span>NumCS</span>
+  </a>
+  <div class="try-titel">
+    <span id="tryOrt" class="muted"></span>
+    <h1 id="tryTitel">Selbst ausprobieren</h1>
+  </div>
+  <span id="pyStatus" class="pystatus hidden" role="status"></span>
+  <button id="themeBtn" class="theme-btn" aria-label="Hell oder dunkel umschalten" title="Hell oder dunkel">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z"/></svg>
+  </button>
+</header>
+
+<div class="try-leiste">
+  <button id="runBtn" class="btn btn-primary" type="button" title="Strg/⌘ + Enter">Ausführen ▶</button>
+  <button id="resetBtn" class="btn" type="button">Zurücksetzen</button>
+  <button id="copyBtn" class="btn" type="button">Kopieren</button>
+  <span class="faint try-tipp">Strg/⌘ + Enter führt aus · Tab rückt ein · Python läuft lokal im Browser (Pyodide)</span>
+</div>
+
+<main class="try-main">
+  <section class="try-pane" aria-label="Code">
+    <div class="try-pane-kopf">Code</div>
+    <div class="try-editor">
+      <pre class="try-zeilen" id="tryZeilen" aria-hidden="true"></pre>
+      <div class="try-feld">
+        <pre class="try-farbe" id="tryFarbe" aria-hidden="true"></pre>
+        <textarea id="tryCode" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Python-Code"></textarea>
+      </div>
+    </div>
+  </section>
+  <section class="try-pane" aria-label="Ergebnis">
+    <div class="try-pane-kopf">Ergebnis</div>
+    <div class="try-ergebnis" id="tryAus" aria-live="polite"></div>
+  </section>
+</main>
+
+<script src="js/util.js"></script>
+<script src="js/pyodide-runner.js"></script>
+<script src="js/try.js"></script>
+</body>
+</html>

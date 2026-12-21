@@ -197,6 +197,11 @@
         }
       ],
       "code": "import numpy as np\nN = 8; j = np.arange(N)\nF = np.exp(-2j*np.pi*np.outer(j, j)/N)              # Fouriermatrix\ny = np.random.rand(N)\nprint(np.allclose(F @ y, np.fft.fft(y)), np.allclose(F.conj() @ F, N*np.eye(N)))",
+      "ausprobieren": {
+        "code": {
+          "nach": "print(\"Zeile 1 von F:\", np.round(F[1], 3))\n"
+        }
+      },
       "kern": "Mit $\\omega_N=e^{-2\\pi i/N}$ ist die DFT ein Matrix-Vektor-Produkt. $\\frac{1}{\\sqrt N}\\mathbf{F}_N$ ist unitär, die Inverse ist bis auf $\\frac1N$ die konjugierte Matrix.",
       "formeln": [
         "c_k=\\sum_{j=0}^{N-1}y_j\\,\\omega_N^{kj},\\qquad \\mathbf{F}_N^{-1}=\\tfrac1N\\overline{\\mathbf{F}_N}",
@@ -273,6 +278,12 @@
         "Ableitung: dieselbe Summe mit $2\\pi ik\\,\\gamma_k$."
       ],
       "code": "import numpy as np\nN = len(y)\ngamma = np.fft.fftshift(np.fft.fft(y)) / N     # gamma_{-N/2} .. gamma_{N/2-1}\nk = np.arange(-N//2, N//2)\np = lambda t: np.real(np.exp(2j*np.pi*np.outer(t, k)) @ gamma)\ndp = lambda t: np.real(np.exp(2j*np.pi*np.outer(t, k)) @ (2j*np.pi*k*gamma))",
+      "ausprobieren": {
+        "code": {
+          "vor": "import numpy as np\nN = 16\nt = np.arange(N) / N\ny = np.exp(np.sin(2*np.pi*t))           # glatt und 1-periodisch\n",
+          "nach": "tt = np.linspace(0, 1, 7)\nf = lambda t: np.exp(np.sin(2*np.pi*t))\ndf = lambda t: 2*np.pi*np.cos(2*np.pi*t) * f(t)\nprint(\"p(t_j) = y_j:\", np.allclose(p(t), y))\nprint(\"Fehler p: \", np.max(np.abs(p(tt) - f(tt))))\nprint(\"Fehler dp:\", np.max(np.abs(dp(tt) - df(tt))))\n"
+        }
+      },
       "kern": "An $t_j=j/N$ interpoliert $p(t)=\\sum_{k=-N/2}^{N/2-1}\\gamma_ke^{2\\pi ikt}$ mit $\\gamma=\\frac1N\\,\\mathrm{fft}(y)$, umsortiert. Die Trapezregel für $\\hat f(k)$ ergibt genau diese Koeffizienten.",
       "fakten": [
         {
@@ -326,6 +337,11 @@
         "$c=[\\,g+w\\odot u,\\ g-w\\odot u\\,]$."
       ],
       "code": "import numpy as np\n\ndef fft_rekursiv(y):                        # len(y) = 2**m\n    N = len(y)\n    if N == 1:\n        return np.asarray(y, dtype=complex)\n    g = fft_rekursiv(y[0::2])               # gerade Nummern\n    u = fft_rekursiv(y[1::2])               # ungerade Nummern\n    w = np.exp(-2j*np.pi*np.arange(N//2) / N)\n    return np.concatenate([g + w*u, g - w*u])",
+      "ausprobieren": {
+        "code": {
+          "nach": "y = np.random.default_rng(0).random(16)\nprint(\"gleich wie np.fft.fft:\", np.allclose(fft_rekursiv(y), np.fft.fft(y)))\nprint(np.round(fft_rekursiv(y)[:4], 4))\n"
+        }
+      },
       "kern": "Teile die Summe in gerade und ungerade Indizes: zwei DFTs halber Länge plus $\\mathcal{O}(N)$ Arbeit. Rekursiv ergibt das $\\mathcal{O}(N\\log N)$.",
       "formeln": [
         "c_k=\\underbrace{\\textstyle\\sum_j y_{2j}\\omega_{N/2}^{jk}}_{\\text{gerade}}+\\omega_N^k\\underbrace{\\textstyle\\sum_j y_{2j+1}\\omega_{N/2}^{jk}}_{\\text{ungerade}}"
@@ -380,6 +396,11 @@
         }
       ],
       "code": "import numpy as np\n\ndef evaliptrig(y, M):                       # Werte auf dem Gitter j/M, M > len(y)\n    N = len(y); c = np.fft.fft(y)           # N gerade\n    z = np.zeros(M, dtype=complex)\n    z[:N//2] = c[:N//2]                     # 0, 1, ..., N/2-1\n    z[-(N//2)+1:] = c[N//2+1:]              # -N/2+1, ..., -1\n    z[N//2] += c[N//2] / 2                  # mittlere Frequenz auf beide Seiten\n    z[-(N//2)] += c[N//2] / 2\n    return np.fft.ifft(z).real * M / N",
+      "ausprobieren": {
+        "code": {
+          "nach": "N, M = 8, 32\ng = lambda t: np.cos(2*np.pi*t) + 0.5*np.sin(4*np.pi*t)\ny = g(np.arange(N) / N)\nz = evaliptrig(y, M)\nprint(\"auf dem feinen Gitter, Fehler:\", np.max(np.abs(z - g(np.arange(M) / M))))\nprint(\"z[::M//N] = y:\", np.allclose(z[::M//N], y))\n"
+        }
+      },
       "kern": "Um $p$ auf $M&gt;N$ äquidistanten Punkten auszuwerten: Koeffizientenvektor in der Mitte mit Nullen auf Länge $M$ auffüllen, dann <code>ifft</code> und mit $M$ skalieren. Kostet $\\mathcal{O}(M\\log M)$.",
       "fallen": [
         "Nullen am Ende statt in der Mitte anhängen: die negativen Frequenzen werden zu hohen positiven."
@@ -519,6 +540,11 @@
         "$z=\\mathrm{ifft}(\\hat c\\odot\\hat y)$, bei reellen Daten der Realteil. Kosten $\\mathcal{O}(N\\log N)$."
       ],
       "code": "import numpy as np\nfrom scipy.linalg import circulant\nc = np.array([0.5, 0.25, 0, 0, 0.25]); y = np.random.rand(5)\nz = np.fft.ifft(np.fft.fft(c) * np.fft.fft(y)).real\nprint(np.allclose(z, circulant(c) @ y))",
+      "ausprobieren": {
+        "code": {
+          "nach": "print(circulant(c))\n"
+        }
+      },
       "kern": "Zirkulante Matrizen werden alle von der Fouriermatrix diagonalisiert. Zyklische Faltung $=$ zirkulante Matrix mal Vektor $=$ punktweises Produkt im Frequenzbereich.",
       "formeln": [
         "\\mathbf{a}*\\mathbf{b}=\\mathrm{ifft}\\big(\\mathrm{fft}(\\mathbf{a})\\odot\\mathrm{fft}(\\mathbf{b})\\big)"
@@ -569,6 +595,16 @@
       ],
       "code": "import numpy as np\nL = len(a) + len(b) - 1                  # fft(a, L) fuellt mit Nullen auf\nc = np.fft.ifft(np.fft.fft(a, L) * np.fft.fft(b, L)).real",
       "bibliothek": "import numpy as np\nfrom scipy.signal import fftconvolve\nc = fftconvolve(a, b)          # linear, fuellt selber auf\nc = np.convolve(a, b)          # linear, direkt in O(N^2)",
+      "ausprobieren": {
+        "code": {
+          "vor": "import numpy as np\na = np.array([1.0, 2.0, 3.0])\nb = np.array([0.0, 1.0, 0.5])\n",
+          "nach": "print(\"per FFT:    \", np.round(c, 12))\nprint(\"np.convolve:\", np.convolve(a, b))\n"
+        },
+        "bibliothek": {
+          "vor": "import numpy as np\na = np.array([1.0, 2.0, 3.0])\nb = np.array([0.0, 1.0, 0.5])\n",
+          "nach": "print(\"np.convolve: \", c)\nprint(\"fftconvolve: \", np.round(fftconvolve(a, b), 12))\n"
+        }
+      },
       "kern": "Das Produkt zweier Polynome hat als Koeffizienten die <i>lineare</i> Faltung, und die ist länger als die Eingaben. Die FFT rechnet aber <i>zyklisch</i>: was über die Länge $N$ hinausragt, wird vorne wieder dazugezählt. Abhilfe: beide Vektoren mit Nullen auf Länge $2N-1$ auffüllen.",
       "formeln": [
         "\\text{linear: }(\\mathbf{a}*\\mathbf{b})_k=\\sum_{n}a_n\\,b_{k-n},\\quad k=0,\\dots,2N-2",
@@ -635,6 +671,12 @@
         "Autokorrelation: $\\mathrm{ifft}(|\\mathrm{fft}(y)|^2)$, Realteil."
       ],
       "code": "import numpy as np\nc = np.fft.rfft(y)                       # reell: nur k = 0..N/2\nP = np.abs(c)**2 / len(y)\nf = np.fft.rfftfreq(len(y), d=T/len(y))  # in Hz\nautokorr = np.fft.ifft(np.abs(np.fft.fft(y))**2).real   # zyklisch",
+      "ausprobieren": {
+        "code": {
+          "vor": "import numpy as np\nT = 1.0                                   # Messdauer in s\nt = np.linspace(0, T, 256, endpoint=False)\nrng = np.random.default_rng(0)\ny = np.sin(2*np.pi*10*t) + 0.5*np.sin(2*np.pi*35*t) + 0.3*rng.standard_normal(t.size)\n",
+          "nach": "top = np.argsort(P)[-2:][::-1]\nprint(\"staerkste Frequenzen [Hz]:\", f[top])\nprint(\"Autokorrelation bei 0 = Energie:\", autokorr[0], np.sum(y**2))\n\nimport matplotlib.pyplot as plt\nplt.plot(f, P)\nplt.xlabel('Frequenz [Hz]'); plt.ylabel('Leistung')\n"
+        }
+      },
       "kern": "Welche Schwingungen stecken in einem verrauschten Signal? FFT, dann $|c_k|^2$ gegen $k$ auftragen. Echte Frequenzen geben hohe Spitzen, Rauschen verteilt sich flach über alle $k$.",
       "formeln": [
         "P_k=\\tfrac1N|c_k|^2,\\qquad f_k=\\frac kT=k\\,\\frac{f_s}N\\quad(0\\le k\\le\\tfrac N2)"
@@ -694,6 +736,11 @@
         "Kürzer: <code>scipy.fft.dct(y, type=1) / n</code> mit denselben Halbierungen."
       ],
       "code": "import numpy as np\nfrom scipy.fft import dct\n\ndef cheb_dct(y):                       # y_j = f(cos(j*pi/n)), j = 0..n\n    n = len(y) - 1\n    c = dct(y, type=1) / n\n    c[0] /= 2; c[-1] /= 2              # Randkoeffizienten halbieren\n    return c                           # p = sum c_k T_k",
+      "ausprobieren": {
+        "code": {
+          "nach": "from numpy.polynomial import chebyshev as C\nn = 16\nx = np.cos(np.arange(n + 1) * np.pi / n)\nf = lambda x: np.exp(x) * np.sin(3*x)\nc = cheb_dct(f(x))\nprint(\"c_0..c_5:\", np.round(c[:6], 5))\nprint(\"p(x_j) = y_j:\", np.allclose(C.chebval(x, c), f(x)))\n"
+        }
+      },
       "kern": "Mit $x=\\cos\\theta$ wird $T_k(x)=\\cos k\\theta$. Chebyshev-Interpolation ist also trigonometrische Interpolation einer geraden Funktion von $\\theta$: die $c_k$ kommen aus einer FFT der Länge $2n$ (bzw. DCT).",
       "abfrage": [
         {

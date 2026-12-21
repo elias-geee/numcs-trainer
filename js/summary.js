@@ -32,8 +32,19 @@ const Summary = (() => {
     ]);
   }
 
+  /** «Selbst ausprobieren»: öffnet das Code-Fenster in try.html in einem neuen Tab. */
+  function tryKnopf(karteId, teil) {
+    const icon = el('span', { 'aria-hidden': 'true', html:
+      '<svg viewBox="0 0 16 16"><path d="M9 2h5v5M14 2 7.5 8.5M12 9.5V13a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3.5"/></svg>' });
+    return el('div', { class: 'try-knopf-zeile' }, [
+      el('a', { class: 'btn try-knopf', href: `try.html#karte=${encodeURIComponent(karteId)}&teil=${teil}`,
+        target: '_blank', rel: 'noopener', title: 'Im Editor in einem neuen Tab öffnen, ändern und ausführen' },
+        ['Selbst ausprobieren', icon])
+    ]);
+  }
+
   /** Kurzes Python-Experiment mit Knopf zum Ausführen im Browser. */
-  function experiment(x) {
+  function experiment(x, karteId) {
     const aus = el('div', { class: 'exp-aus' });
     const knopf = el('button', { type: 'button', class: 'btn', onclick: async () => {
       knopf.disabled = true;
@@ -46,7 +57,7 @@ const Summary = (() => {
       }
       knopf.disabled = false;
     } }, 'Ausführen');
-    return [el('div', { html: x.h }), el('pre', { class: 'code' }, pyCode(x.code)), el('div', { class: 'exp-knopf' }, [knopf]), aus];
+    return [el('div', { html: x.h }), el('pre', { class: 'code' }, pyCode(x.code)), el('div', { class: 'exp-knopf' }, [knopf, tryKnopf(karteId, 'experiment')]), aus];
   }
 
   /* Aufbau einer Karte, vom Konkreten zum Abstrakten:
@@ -77,15 +88,15 @@ const Summary = (() => {
       const teile = [];
       if (z.code) {
         if (z.bibliothek) teile.push(el('h4', { class: 'code-titel' }, 'Von Hand'));
-        teile.push(el('pre', { class: 'code' }, pyCode(z.code)));
+        teile.push(el('pre', { class: 'code' }, pyCode(z.code)), tryKnopf(z.id, 'code'));
       }
       if (z.bibliothek) {
         teile.push(el('h4', { class: 'code-titel' }, 'Mit Library'));
-        teile.push(el('pre', { class: 'code' }, pyCode(z.bibliothek)));
+        teile.push(el('pre', { class: 'code' }, pyCode(z.bibliothek)), tryKnopf(z.id, 'bibliothek'));
       }
       box.appendChild(teil(++nr, 'Code', 'teil-code', teile, false));
     }
-    if (z.experiment) box.appendChild(teil(++nr, 'Selbst nachprüfen', 'teil-exp', experiment(z.experiment)));
+    if (z.experiment) box.appendChild(teil(++nr, 'Selbst nachprüfen', 'teil-exp', experiment(z.experiment, z.id)));
 
     // Spickzettel: oben Kern, Formeln, Fakten; unten Fehler und Abfragen.
     const oben = el('div', { class: 'kurz-oben' }), unten = el('div', { class: 'kurz-unten' });

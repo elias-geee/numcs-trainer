@@ -66,6 +66,12 @@
         }
       ],
       "code": "import numpy as np\n\ndef f(t, z):                     # Pendel als System 1. Ordnung\n    alpha, p = z\n    return np.array([p, -g/l*np.sin(alpha)])",
+      "ausprobieren": {
+        "code": {
+          "vor": "g, l = 9.81, 1.0\n",
+          "nach": "print(\"f(0, [pi/4, 0]) =\", f(0, np.array([np.pi/4, 0.0])))\n\nfrom scipy.integrate import solve_ivp\nsol = solve_ivp(f, (0, 5), [np.pi/4, 0.0], max_step=0.01)\nimport matplotlib.pyplot as plt\nplt.plot(sol.t, sol.y[0], label='alpha')\nplt.plot(sol.t, sol.y[1], label='p')\nplt.xlabel('t'); plt.legend()\n"
+        }
+      },
       "kern": "Gesucht ist $y:[t_0,T]\\to\\mathbb{R}^d$ mit $\\dot y=f(t,y)$ und $y(t_0)=y_0$. Autonom heisst $f$ hängt nicht von $t$ ab. Jede ODE höherer Ordnung wird durch neue Variablen ein System erster Ordnung.",
       "formeln": [
         "\\ddot y=g(y,\\dot y)\\quad\\Longrightarrow\\quad \\begin{bmatrix}y\\\\v\\end{bmatrix}^{\\cdot}=\\begin{bmatrix}v\\\\g(y,v)\\end{bmatrix}"
@@ -155,6 +161,11 @@
         "h": "<p>$\\dot y=y^2$ mit $y_0=1$ explodiert bei $t^*=1$. Der Löser merkt es und bricht ab.</p>",
         "code": "import numpy as np\nfrom scipy.integrate import solve_ivp\nsol = solve_ivp(lambda t, y: y**2, (0, 2), [1.0], rtol=1e-8)\nprint(sol.status, sol.t[-1])        # bricht kurz vor t* = 1/y0 = 1 ab"
       },
+      "ausprobieren": {
+        "bibliothek": {
+          "nach": "print(\"y(t) =\", sol.rhs)\nprint(\"y(0), y(1), y(3):\", exakt(0), exakt(1), exakt(3))\n"
+        }
+      },
       "kern": "Lösungen existieren nicht immer für alle Zeiten: $\\dot y=y^2$ explodiert bei $t=1/y_0$. Die logistische Gleichung hat einen abstossenden Fixpunkt $0$ und einen anziehenden $\\alpha/\\beta$.",
       "formeln": [
         "\\dot y=y^2:\\quad y(t)=\\frac{y_0}{1-y_0t}",
@@ -226,6 +237,15 @@
       ],
       "code": "import numpy as np\n\ndef euler(f, y0, T, N):\n    h = T / N; y = np.zeros((N + 1, len(y0))); y[0] = y0\n    for k in range(N):\n        y[k+1] = y[k] + h * f(k*h, y[k])\n    return y",
       "bibliothek": "from scipy.optimize import root\n# ein Schritt implizites Euler\ny_neu = root(lambda z: z - y - h*f(t + h, z), y).x",
+      "ausprobieren": {
+        "code": {
+          "nach": "f = lambda t, y: -2*y                    # y' = -2y, y(0) = 1, exakt exp(-2t)\nfor N in [10, 20, 40, 80]:\n    y = euler(f, np.array([1.0]), 1.0, N)\n    print(f\"N = {N:3d}: Fehler bei T = 1: {abs(y[-1, 0] - np.exp(-2)):.2e}\")\n"
+        },
+        "bibliothek": {
+          "vor": "import numpy as np\nf = lambda t, y: -50*(y - np.cos(t))     # steif\nt, y, h = 0.0, np.array([0.0]), 0.1\n",
+          "nach": "print(\"ein Schritt implizit:\", y_neu)\n\nye, yi = y.copy(), y.copy()\nfor k in range(10):                      # bis t = 1\n    tk = k*h\n    ye = ye + h*f(tk, ye)\n    yi = root(lambda z: z - yi - h*f(tk + h, z), yi).x\nprint(f\"t = 1: explizit {ye[0]:.3e}, implizit {yi[0]:.4f}, cos(1) = {np.cos(1):.4f}\")\n"
+        }
+      },
       "kern": "Explizit: Tangente am Anfang des Schritts. Implizit: Steigung am Ende, dafür ist pro Schritt eine (nicht)lineare Gleichung zu lösen. Beide: lokaler Fehler $\\mathcal{O}(h^2)$, global $\\mathcal{O}(h)$.",
       "formeln": [
         "\\text{eE: }y_{k+1}=y_k+hf(t_k,y_k)\\qquad \\text{iE: }y_{k+1}=y_k+hf(t_{k+1},y_{k+1})"
@@ -290,6 +310,11 @@
         }
       ],
       "code": "def emp_schritt(f, t, y, h):              # explizite Mittelpunktsregel\n    k1 = f(t, y)\n    return y + h*f(t + h/2, y + h/2*k1)\n\ndef etr_schritt(f, t, y, h):              # explizite Trapezregel (Heun)\n    k1 = f(t, y)\n    k2 = f(t + h, y + h*k1)\n    return y + h/2*(k1 + k2)",
+      "ausprobieren": {
+        "code": {
+          "nach": "import numpy as np\nf = lambda t, y: -2*y\nfor N in [10, 20, 40, 80]:\n    h = 1/N; ym = yt = 1.0\n    for k in range(N):\n        ym = emp_schritt(f, k*h, ym, h)\n        yt = etr_schritt(f, k*h, yt, h)\n    print(f\"N = {N:3d}: Mittelpunkt {abs(ym - np.exp(-2)):.1e}   Trapez {abs(yt - np.exp(-2)):.1e}\")\n"
+        }
+      },
       "kern": "Steigung in der Intervallmitte (iM) oder Mittel der Endsteigungen (iT): implizit, lokal $\\mathcal{O}(h^3)$, global Ordnung $2$. Ersetzt man den unbekannten Endwert durch einen Euler-Schritt, erhält man die expliziten Varianten (auch Ordnung $2$).",
       "formeln": [
         "\\text{eMP: }k_1=f(t_0,y_0),\\ k_2=f\\big(t_0+\\tfrac h2,y_0+\\tfrac h2k_1\\big),\\ y_1=y_0+hk_2",
@@ -344,6 +369,12 @@
         }
       ],
       "code": "for k in range(N):\n    v_half = v + 0.5*h*F(x)\n    x = x + h*v_half\n    v = v_half + 0.5*h*F(x)",
+      "ausprobieren": {
+        "code": {
+          "vor": "import numpy as np\nF = lambda x: -x                         # Feder x'' = -x, Energie (v^2 + x^2)/2\nx, v = 1.0, 0.0\nh, N = 0.1, 1000\n",
+          "nach": "print(f\"t = {N*h:.0f}: x = {x:.4f}, cos(t) = {np.cos(N*h):.4f}\")\nprint(\"Energie Verlet:\", 0.5*(v**2 + x**2), \" (Start 0.5)\")\nxe, ve = 1.0, 0.0\nfor k in range(N):\n    xe, ve = xe + h*ve, ve + h*F(xe)     # explizites Euler zum Vergleich\nprint(\"Energie Euler: \", 0.5*(ve**2 + xe**2))\n"
+        }
+      },
       "kern": "Für $\\ddot y=f(y)$: Parabel durch drei Punkte, also zentrale zweite Differenz. Explizit, eine $f$-Auswertung pro Schritt, Ordnung $2$. Strukturerhaltend: die Energie schwankt, driftet aber auch über sehr lange Zeiten nicht weg (anders als Euler).",
       "formeln": [
         "y_{k+1}=2y_k-y_{k-1}+h^2f(y_k)",
@@ -425,6 +456,11 @@
         }
       ],
       "code": "def rk_step(f, t, y, h, A, b, c):        # explizit\n    s = len(b); k = []\n    for i in range(s):\n        k.append(f(t + c[i]*h, y + h*sum(A[i][j]*k[j] for j in range(i))))\n    return y + h*sum(b[i]*k[i] for i in range(s))",
+      "ausprobieren": {
+        "code": {
+          "nach": "import numpy as np\nA = [[0, 0, 0, 0], [0.5, 0, 0, 0], [0, 0.5, 0, 0], [0, 0, 1, 0]]     # klassisches RK4\nb = [1/6, 1/3, 1/3, 1/6]\nc = [0, 0.5, 0.5, 1]\nf = lambda t, y: y                       # y(1) = e\nfor N in [5, 10, 20]:\n    y, h = 1.0, 1/N\n    for k in range(N):\n        y = rk_step(f, k*h, y, h, A, b, c)\n    print(f\"N = {N:2d}: Fehler = {abs(y - np.e):.2e}\")\n"
+        }
+      },
       "kern": "Quadratur auf $\\int_{t_0}^{t_1}f(\\tau,y(\\tau))d\\tau$, die unbekannten Zwischenwerte selbst wieder durch Quadratur nähern. $s$ Stufen $k_i$. $A$ strikt untere Dreiecksmatrix ⇒ explizit, sonst implizit.",
       "formeln": [
         "k_i=f\\Big(t_0+c_ih,\\ y_0+h\\sum_{j=1}^sa_{ij}k_j\\Big),\\qquad y_1=y_0+h\\sum_{i=1}^sb_ik_i",
@@ -498,6 +534,11 @@
         }
       ],
       "code": "import numpy as np\nA = np.array([[0, 0], [1, 0]]); b = np.array([.5, .5]); c = A.sum(axis=1)\nprint(b.sum(), b @ c, b @ c**2, b @ A @ c)      # 1, 1/2 ok; 1/2 statt 1/3: Ordnung 2",
+      "ausprobieren": {
+        "code": {
+          "nach": "A = np.array([[0, 0, 0, 0], [.5, 0, 0, 0], [0, .5, 0, 0], [0, 0, 1, 0]])\nb = np.array([1, 2, 2, 1]) / 6; c = A.sum(axis=1)\nprint(\"RK4:\", b.sum(), b @ c, b @ c**2, b @ A @ c, \"  (soll 1, 1/2, 1/3, 1/6)\")\n"
+        }
+      },
       "kern": "Ordnung $q$: lokaler Fehler $\\mathcal{O}(h^{q+1})$, globaler $\\mathcal{O}(h^q)$. Die Gewichte $b,c$ müssen eine Quadraturformel der Ordnung $\\ge q$ bilden; ab $q=3$ kommen Bedingungen an $A$ dazu.",
       "formeln": [
         "q\\ge1:\\ \\sum_ib_i=1\\qquad q\\ge2:\\ \\sum_ib_ic_i=\\tfrac12",
@@ -554,6 +595,11 @@
         "Als implizites RK-Verfahren anwenden."
       ],
       "code": "import numpy as np\ndef kollokation(c):\n    s = len(c); A = np.zeros((s, s)); b = np.zeros(s)\n    for j in range(s):\n        l = np.poly1d(np.poly(np.delete(c, j)))\n        L = (l / l(c[j])).integ()                    # Stammfunktion von l_j\n        A[:, j] = L(c) - L(0); b[j] = L(1) - L(0)\n    return A, b\n\nprint(kollokation(np.array([0.5])))                  # implizite Mittelpunktsregel",
+      "ausprobieren": {
+        "code": {
+          "nach": "A, b = kollokation(np.array([0.5 - np.sqrt(3)/6, 0.5 + np.sqrt(3)/6]))\nprint(\"Gauss-Kollokation s = 2:\\nA =\\n\", A, \"\\nb =\", b)\n"
+        }
+      },
       "kern": "Polynom $u$ vom Grad $s$ mit $u(t_0)=y_0$, das die ODE in $s$ Knoten $t_0+c_ih$ exakt erfüllt. Das ist ein implizites RK mit $a_{ij}=\\int_0^{c_i}\\ell_j$, $b_i=\\int_0^1\\ell_i$. Ordnung = Ordnung der Quadraturformel.",
       "fakten": [
         {
@@ -624,6 +670,11 @@
         }
       ],
       "code": "import numpy as np\n\ndef adaptiv_euler_trapez(f, t, T, y, h=0.1, rtol=1e-4, atol=1e-6):\n    ts, ys = [t], [np.atleast_1d(y).astype(float)]\n    while t < T:\n        h = min(h, T - t)\n        y = ys[-1]; k1 = f(t, y); k2 = f(t + h, y + h*k1)\n        tief = y + h*k1                          # Ordnung 1\n        hoch = y + h/2*(k1 + k2)                 # Ordnung 2\n        est = np.linalg.norm(hoch - tief)\n        tol = max(atol, rtol*np.linalg.norm(y))\n        if est <= tol:                           # annehmen, mit dem besseren weiter\n            t = t + h; ts.append(t); ys.append(hoch)\n        fak = np.sqrt(tol/est) if est > 0 else 2 # Exponent 1/(p+1) mit p = 1\n        h *= min(2, max(0.5, 0.9*fak))\n        if h < 1e-14*max(1, abs(T)): raise RuntimeError('h zu klein')\n    return np.array(ts), np.array(ys)",
+      "ausprobieren": {
+        "code": {
+          "nach": "f = lambda t, y: -2*t*y                  # exakt y = exp(-t^2)\nts, ys = adaptiv_euler_trapez(f, 0.0, 3.0, 1.0)\nprint(len(ts) - 1, \"Schritte, Fehler am Ende:\", abs(ys[-1, 0] - np.exp(-9)))\nprint(\"kleinste / groesste Schrittweite:\", np.diff(ts).min(), np.diff(ts).max())\n"
+        }
+      },
       "kern": "Zwei Verfahren der Ordnung $p$ und $p+1$ auf denselben Schritt anwenden, Differenz als Fehlerschätzer. Schritt akzeptieren, wenn $\\text{EST}\\le\\text{TOL}$, und die nächste Schrittweite aus dem Fehlermodell $\\text{EST}\\approx Ch^{p+1}$ bestimmen.",
       "formeln": [
         "\\text{EST}=\\|\\tilde\\Psi^hy_k-\\Psi^hy_k\\|,\\qquad h_{\\text{neu}}=h\\cdot\\min\\Big(2,\\max\\Big(\\tfrac12,\\big(\\tfrac{\\text{TOL}}{\\text{EST}}\\big)^{1/(p+1)}\\Big)\\Big)"
@@ -685,6 +736,12 @@
         }
       ],
       "code": "import numpy as np\nfrom scipy.integrate import solve_ivp\nsol = solve_ivp(f, (0, T), y0, method='RK45', t_eval=np.linspace(0, T, 200),\n                rtol=1e-8, atol=1e-10)\nt, Y = sol.t, sol.y          # Y.shape == (d, len(t))",
+      "ausprobieren": {
+        "code": {
+          "vor": "import numpy as np\nf = lambda t, y: np.array([y[1], -np.sin(y[0])])     # Pendel\ny0 = [2.0, 0.0]\nT = 20.0\n",
+          "nach": "print(\"Auswertungen von f:\", sol.nfev)\nimport matplotlib.pyplot as plt\nplt.plot(t, Y[0], label='Winkel')\nplt.plot(t, Y[1], label='Geschwindigkeit')\nplt.xlabel('t'); plt.legend()\n"
+        }
+      },
       "kern": "Standardlöser mit automatischer Schrittweite. <code>RK45</code> für nicht steife Probleme; bei steifen (sehr verschiedene Zeitskalen, explizite Löser brauchen winzige Schritte) <code>Radau</code> oder <code>BDF</code>.",
       "fakten": [
         {

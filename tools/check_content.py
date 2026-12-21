@@ -72,7 +72,8 @@ ALLOWED = {
              "pruefungsrelevant", "auffrischung", "aufgabenhilfe"},
     "zus": {"id", "titel", "ref", "text", "formeln", "merke",
             "kern", "fakten", "code", "bibliothek", "fallen", "abfrage", "pruefungsrelevant",
-            "problem", "idee", "grafik", "konzept", "algorithmus", "beispiel", "experiment"},
+            "problem", "idee", "grafik", "konzept", "algorithmus", "beispiel", "experiment",
+            "ausprobieren"},
     "moodle": {"id", "quelle", "typ", "thema", "frageHtml", "hinweisOriginal",
                "optionen", "loesung", "felder", "loesungsStatus",
                "damaligeAuswahl", "erklaerung", "skriptRef",
@@ -279,6 +280,24 @@ def check_erklaerung(name: str, week: dict) -> None:
                 fail(w, "experiment braucht genau h und code")
             else:
                 check_code(f"{w}.experiment", x["code"])
+        # «Selbst ausprobieren» (try.html): Beispieldaten vor und Aufruf nach dem Snippet
+        a = z.get("ausprobieren")
+        if a is not None:
+            if not isinstance(a, dict) or not set(a) <= {"code", "bibliothek", "experiment"}:
+                fail(w, "ausprobieren: erlaubt sind nur code, bibliothek, experiment")
+            else:
+                for teil, e in a.items():
+                    if not z.get(teil):
+                        fail(w, f"ausprobieren.{teil}, aber die Karte hat kein {teil}")
+                    if not isinstance(e, dict) or not e or not set(e) <= {"vor", "nach"} \
+                            or not all(isinstance(v, str) for v in e.values()):
+                        fail(w, f"ausprobieren.{teil} braucht vor und/oder nach als Text")
+                        continue
+                    snip = z[teil]["code"] if teil == "experiment" else z.get(teil) or ""
+                    try:
+                        ast.parse("\n\n".join(x for x in (e.get("vor"), snip, e.get("nach")) if x))
+                    except SyntaxError as err:
+                        fail(w, f"ausprobieren.{teil}: zusammengesetzt kein gültiges Python: {err}")
         if week.get("pruefungsrelevant") is not False and not z.get("problem"):
             fail(w, "Karte ohne problem")
     for s in week.get("auffrischung") or []:

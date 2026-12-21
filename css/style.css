@@ -653,3 +653,58 @@ textarea.editor.kurz { min-height: 120px; font: 400 17px/1.55 var(--sans); white
   .claude-kasten { left: 8px; right: 8px; bottom: 8px; padding: 10px 12px 8px; }
   .ck-tipp { display: none; }
 }
+
+/* ---------- Selbst ausprobieren (try.html, try.js) ---------- */
+
+/* Knopf unter einem Code-Fenster der Zusammenfassung */
+.try-knopf-zeile { display: flex; justify-content: flex-start; margin: -6px 0 18px; }
+.try-knopf { min-height: 40px; padding: 6px 15px; font-size: 15px; gap: 8px; box-shadow: 0 3px 0 var(--bt); }
+.try-knopf svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.exp-knopf { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.exp-knopf .try-knopf-zeile { margin: 0; }
+
+/* Seite: Kopf, Leiste, zwei Spalten auf voller Höhe */
+body.tryit { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+.tryit .topbar { flex: none; border-bottom: 2px solid var(--flaeche-2); }
+.try-titel { min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
+.try-titel h1 { font-size: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.try-titel span { font-size: 14px; }
+.try-leiste { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 24px 8px; }
+.try-leiste .btn { min-height: 42px; padding: 7px 16px; font-size: 16px; }
+.try-tipp { margin-left: auto; font-size: 13px; }
+.try-main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; padding: 4px 24px 20px; }
+.try-pane { min-height: 0; display: flex; flex-direction: column; border: 2px solid var(--rand); border-radius: 16px; overflow: hidden; background: var(--flaeche); }
+.try-pane-kopf { flex: none; padding: 7px 16px; font: 650 14px/1.3 var(--display); color: var(--text-2); border-bottom: 2px solid var(--rand); background: var(--bg); }
+
+/* Editor: Zeilennummern + eingefärbter Text hinter einer durchsichtigen Textarea */
+.try-editor { flex: 1; min-height: 0; display: flex; }
+.try-zeilen, .try-farbe, .try-editor textarea {
+  margin: 0; padding: 14px 0; font: 450 14px/1.7 var(--mono); font-variant-ligatures: none; tab-size: 4;
+}
+.try-zeilen { flex: none; min-width: 3.4em; padding-left: 8px; padding-right: 10px; text-align: right; color: var(--text-3); overflow: hidden; user-select: none; border-right: 2px solid var(--rand); }
+.try-feld { position: relative; flex: 1; min-width: 0; }
+.try-farbe, .try-editor textarea { position: absolute; inset: 0; padding-left: 14px; padding-right: 14px; white-space: pre; overflow: auto; }
+.try-farbe { color: var(--text); pointer-events: none; scrollbar-width: none; }
+.try-farbe::-webkit-scrollbar { display: none; }
+.try-editor textarea {
+  width: 100%; height: 100%; border: 0; resize: none; outline: none; background: transparent;
+  color: transparent; caret-color: var(--text); -webkit-text-fill-color: transparent;
+}
+.try-editor textarea::selection { background: color-mix(in srgb, var(--k) 45%, transparent); -webkit-text-fill-color: transparent; }
+.try-editor:focus-within { box-shadow: inset 0 0 0 2px var(--k); }
+
+.try-ergebnis { flex: 1; min-height: 0; overflow: auto; padding: 4px 16px 16px; background: var(--bg); }
+.try-ergebnis .out { max-height: none; margin-top: 12px; }
+.try-ergebnis .plot img { background: #fff; border-radius: 10px; }
+.try-zeit { margin: 10px 0 0; font-size: 13px; }
+
+@media (max-width: 860px) {
+  body.tryit { height: auto; overflow: visible; }
+  .try-main { grid-template-columns: 1fr; padding: 4px 12px 20px; }
+  .try-pane { min-height: 0; }
+  .try-editor { height: 60vh; flex: none; }
+  .try-ergebnis { min-height: 30vh; }
+  .try-leiste { padding: 10px 12px 6px; }
+  .try-tipp { display: none; }
+  .try-titel h1 { font-size: 17px; }
+}

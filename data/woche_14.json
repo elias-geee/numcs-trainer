@@ -112,6 +112,12 @@
       },
       "kern": "Eingabe Schicht für Schicht durchreichen und alle $a^{(j)}$ und $z^{(j)}$ <i>speichern</i>, denn der Rückwärtsdurchlauf braucht sie.",
       "code": "import numpy as np\nz = [t]; a = []\nfor W, b in zip(Ws[:-1], bs[:-1]):\n    a.append(W @ z[-1] + b); z.append(np.tanh(a[-1]))\ny_hat = Ws[-1] @ z[-1] + bs[-1]",
+      "ausprobieren": {
+        "code": {
+          "vor": "import numpy as np\nrng = np.random.default_rng(0)\nbreiten = [1, 8, 8, 1]                           # Eingabe, 2 versteckte Schichten, Ausgabe\nWs = [rng.standard_normal((m, n)) / np.sqrt(n) for n, m in zip(breiten[:-1], breiten[1:])]\nbs = [np.zeros((m, 1)) for m in breiten[1:]]\nt = np.linspace(-1, 1, 5)[None, :]               # 5 Eingaben als Spalten\n",
+          "nach": "print(\"Formen der Schichten:\", [zi.shape for zi in z])\nprint(\"y_hat =\", y_hat)\n"
+        }
+      },
       "abfrage": [
         {
           "f": "Welche Grössen muss der Vorwärtsdurchlauf speichern?",
@@ -178,6 +184,12 @@
         }
       ],
       "code": "import scipy.optimize\nres = scipy.optimize.minimize(J, theta0, jac=gradJ, method='BFGS')",
+      "ausprobieren": {
+        "code": {
+          "vor": "import numpy as np\nrng = np.random.default_rng(0)\nt = np.linspace(-1, 1, 30)\ny = np.sin(3*t)\n\ndef modell(theta, t):                # kleines Netz 1 -> 5 -> 1 mit tanh\n    W1, b1, W2, b2 = theta[:5], theta[5:10], theta[10:15], theta[15]\n    return np.tanh(np.outer(t, W1) + b1) @ W2 + b2\n\ndef J(theta):\n    return 0.5 * np.mean((modell(theta, t) - y)**2)\n\ndef gradJ(theta):                    # Backpropagation von Hand\n    W1, b1, W2, b2 = theta[:5], theta[5:10], theta[10:15], theta[15]\n    h = np.tanh(np.outer(t, W1) + b1)\n    r = (h @ W2 + b2 - y) / len(t)\n    dh = np.outer(r, W2) * (1 - h**2)\n    return np.concatenate([t @ dh, dh.sum(axis=0), h.T @ r, [r.sum()]])\n\ntheta0 = rng.standard_normal(16)\n",
+          "nach": "print(\"Gradient-Check:\", scipy.optimize.check_grad(J, gradJ, theta0))\nprint(\"Kosten vorher:\", J(theta0), \"  nachher:\", res.fun, \"  nach\", res.nit, \"Iterationen\")\n\nimport matplotlib.pyplot as plt\nplt.plot(t, y, 'o', label='Daten')\nplt.plot(t, modell(res.x, t), label='Netz')\nplt.legend()\n"
+        }
+      },
       "abfrage": [
         {
           "f": "Was bringt die Batch-Verarbeitung?",

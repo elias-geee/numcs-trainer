@@ -66,6 +66,12 @@
         }
       ],
       "code": "import numpy as np\nA = np.column_stack([np.ones_like(t), t, np.exp(t)])\nx, res, rank, s = np.linalg.lstsq(A, y, rcond=None)",
+      "ausprobieren": {
+        "code": {
+          "vor": "import numpy as np\nt = np.linspace(0, 1, 20)\nrng = np.random.default_rng(0)\ny = 1 + 2*t + 0.5*np.exp(t) + 0.01*rng.standard_normal(t.size)\n",
+          "nach": "print(\"x =\", x, \" (wahr: 1, 2, 0.5)\")\nprint(\"Residuum:\", res, \"  Rang:\", rank)\n"
+        }
+      },
       "kern": "Modell $y\\approx\\sum_jx_j\\varphi_j(t)$ mit bekannten Basisfunktionen. Jede Messung ist eine Zeile, jede Basisfunktion eine Spalte. Gesucht: $x$ mit kleinster Summe der Fehlerquadrate.",
       "formeln": [
         "A_{ij}=\\varphi_j(t_i),\\qquad x^*=\\arg\\min_x\\|Ax-b\\|_2^2=\\arg\\min_x\\sum_i\\Big(b_i-\\sum_jx_j\\varphi_j(t_i)\\Big)^2"
@@ -121,6 +127,11 @@
         "$Mx=c$ lösen (symmetrisch, für vollen Rang s.p.d., also Cholesky)."
       ],
       "code": "import numpy as np\nfrom scipy.linalg import cho_factor, cho_solve\nA = np.array([[1., 0], [1, 1], [1, 2], [1, 3]]); b = np.array([1., 2, 2, 4])\nx = cho_solve(cho_factor(A.T @ A), A.T @ b)       # [0.9, 0.9]",
+      "ausprobieren": {
+        "code": {
+          "nach": "print(\"x =\", x)\nprint(\"cond(A) =\", np.linalg.cond(A), \"  cond(A^T A) =\", np.linalg.cond(A.T @ A))\n"
+        }
+      },
       "kern": "Im Optimum steht das Residuum senkrecht auf dem Bild von $A$. Das gibt ein $n\\times n$ System. Bei vollem Spaltenrang ist $A^TA$ s.p.d., also Cholesky. Problem: die Kondition wird quadriert.",
       "formeln": [
         "A^T(b-Ax)=0\\iff A^TAx=A^Tb"
@@ -175,6 +186,11 @@
         "Mit <code>spsolve</code> lösen, $x$ = die letzten $n$ Einträge."
       ],
       "code": "import numpy as np\nimport scipy.sparse as sp\nfrom scipy.sparse.linalg import spsolve\nA = sp.csr_matrix([[1., 0], [1, 1], [1, 2], [1, 3]]); b = np.array([1., 2, 2, 4])\nm, n = A.shape\nK = sp.bmat([[-sp.eye(m), A], [A.T, None]], format='csc')\nz = spsolve(K, np.r_[b, np.zeros(n)])\nr, x = z[:m], z[m:]                            # x = [0.9, 0.9], r = Ax - b",
+      "ausprobieren": {
+        "code": {
+          "nach": "print(\"x =\", x)\nprint(\"r =\", r)\nprint(\"A^T r = 0:\", np.allclose(A.T @ r, 0))\n"
+        }
+      },
       "kern": "Residuum $r=Ax-b$ als zusätzliche Unbekannte. Das grössere System enthält $A^TA$ nicht, behält die Dünnbesetztheit und ist besser konditioniert.",
       "formeln": [
         "\\begin{bmatrix}-I&A\\\\A^T&0\\end{bmatrix}\\begin{bmatrix}r\\\\x\\end{bmatrix}=\\begin{bmatrix}b\\\\0\\end{bmatrix}"
@@ -219,6 +235,12 @@
         "Rest: $\\|b\\|^2-\\|c\\|^2=\\|Ax-b\\|^2$."
       ],
       "code": "import numpy as np\nimport scipy.linalg\nQ, R = np.linalg.qr(A)                 # ökonomisch\nx = scipy.linalg.solve_triangular(R, Q.T @ b)",
+      "ausprobieren": {
+        "code": {
+          "vor": "import numpy as np\nA = np.array([[1.0, 0], [1, 1], [1, 2], [1, 3]])\nb = np.array([1.0, 2, 2, 4])\n",
+          "nach": "print(\"x =\", x)\nprint(\"wie lstsq:\", np.allclose(x, np.linalg.lstsq(A, b, rcond=None)[0]))\n"
+        }
+      },
       "kern": "Orthogonale Matrizen ändern die 2-Norm nicht. Mit $A=QR$ (ökonomisch) zerfällt das Residuum in einen Teil, den man null machen kann, und einen Rest. Also nur ein Dreieckssystem lösen.",
       "formeln": [
         "\\|Ax-b\\|_2^2=\\|Rx-Q^Tb\\|_2^2+\\|(I-QQ^T)b\\|_2^2\\ \\Rightarrow\\ Rx=Q^Tb"
@@ -265,6 +287,16 @@
       ],
       "code": "import numpy as np\nU, s, Vh = np.linalg.svd(A, full_matrices=False)\nr = np.sum(s > tol * s[0])\nx = Vh[:r].T @ ((U[:, :r].T @ b) / s[:r])",
       "bibliothek": "import numpy as np\nx = np.linalg.pinv(A) @ b\nx = np.linalg.lstsq(A, b, rcond=None)[0]   # dieselbe Loesung, ohne A^+ zu bilden",
+      "ausprobieren": {
+        "code": {
+          "vor": "import numpy as np\nA = np.array([[1.0, 2.0], [2.0, 4.0], [3.0, 6.0]])     # Rang 1: unendlich viele Loesungen\nb = np.array([1.0, 2.0, 2.0])\ntol = 1e-12\n",
+          "nach": "print(\"Rang:\", r)\nprint(\"x =\", x, \"  (die mit kleinster Norm)\")\nprint(\"wie pinv:\", np.allclose(x, np.linalg.pinv(A) @ b))\n"
+        },
+        "bibliothek": {
+          "vor": "import numpy as np\nA = np.array([[1.0, 0], [1, 1], [1, 2], [1, 3]])\nb = np.array([1.0, 2, 2, 4])\n",
+          "nach": "print(\"lstsq:\", x)\nprint(\"pinv: \", np.linalg.pinv(A) @ b)\n"
+        }
+      },
       "kern": "Bei Rangdefekt gibt es unendlich viele Minimierer. Die SVD liefert den mit kleinster Norm $\\|x\\|_2$. Singulärwerte unter einer Toleranz werden als null behandelt, sonst explodiert das Ergebnis.",
       "formeln": [
         "x^\\dagger=V_1\\Sigma_r^{-1}U_1^Tb=A^\\dagger b,\\qquad A^\\dagger=V_1\\Sigma_r^{-1}U_1^T"
@@ -318,6 +350,11 @@
         }
       ],
       "code": "import numpy as np\nfrom scipy.linalg import null_space\n\ndef ausgleich_mit_nebenbedingung(A, b, C, d):\n    x0 = np.linalg.pinv(C) @ d                   # erfuellt C x0 = d\n    V2 = null_space(C)                           # C V2 = 0\n    y = np.linalg.lstsq(A @ V2, b - A @ x0, rcond=None)[0]\n    return x0 + V2 @ y",
+      "ausprobieren": {
+        "code": {
+          "nach": "t = np.array([0.0, 1, 2, 3])\nA = np.column_stack([np.ones_like(t), t])\nb = np.array([1.0, 2, 2, 4])\nC = np.array([[1.0, 0.0]]); d = np.array([1.0])      # Gerade muss durch (0, 1)\nx = ausgleich_mit_nebenbedingung(A, b, C, d)\nprint(\"x =\", x, \"  C x =\", C @ x)\nprint(\"ohne Nebenbedingung:\", np.linalg.lstsq(A, b, rcond=None)[0])\n"
+        }
+      },
       "kern": "$\\min\\|Ax-b\\|$ unter $Cx=d$. Nullraum-Methode (SVD von $C$): alle zulässigen $x$ sind $x_0+V_2y$, $V_2$ spannt den Kern von $C$ auf. Bleibt ein gewöhnliches Ausgleichsproblem für $y$. Alternative: Lagrange-Multiplikatoren, also ein symmetrisches Blocksystem.",
       "formeln": [
         "x=x_0+V_2y,\\qquad \\min_y\\|(AV_2)\\,y-(b-Ax_0)\\|_2,\\qquad x_0=V_1\\Sigma_r^{-1}U_1^Td",
@@ -360,6 +397,11 @@
         "Zurückrechnen: $\\alpha=c_2/c_1$, Nullpunkt bei $T=-c_1/c_2$."
       ],
       "code": "import numpy as np\nT = np.array([0., 20, 40, 60, 80, 100])                  # Temperatur in °C\nV = np.array([1.000, 1.073, 1.147, 1.219, 1.293, 1.366]) # Volumen\nA = np.c_[np.ones_like(T), T]\nc1, c2 = np.linalg.lstsq(A, V, rcond=None)[0]\nprint(-c1 / c2)                                          # Nullpunkt, etwa -273",
+      "ausprobieren": {
+        "code": {
+          "nach": "print(\"V(T) = c1 + c2*T  mit  c1 =\", c1, \" c2 =\", c2)\nprint(\"Residuen:\", V - A @ [c1, c2])\n"
+        }
+      },
       "kern": "Gay-Lussac: $V=V_0(1+\\alpha T)$ ist nichtlinear in $(V_0,\\alpha)$, aber mit $c_1=V_0$, $c_2=V_0\\alpha$ linear: $V=c_1+c_2T$. Den Nullpunkt liefert $T_0=-c_1/c_2$.",
       "abfrage": [
         {
@@ -394,6 +436,11 @@
         "$x=-v_{1:n}/v_{n+1}$."
       ],
       "code": "import numpy as np\n\ndef total(A, b):\n    Vh = np.linalg.svd(np.column_stack([A, b]))[2]\n    v = Vh[-1]                                   # kleinster Singulaerwert\n    return -v[:-1] / v[-1]",
+      "ausprobieren": {
+        "code": {
+          "nach": "rng = np.random.default_rng(0)\nt = np.linspace(0, 1, 30)\nA = (t + 0.02*rng.standard_normal(30))[:, None]     # auch die x-Werte verrauscht\nb = 2*t + 0.02*rng.standard_normal(30)\nprint(\"total:  \", total(A, b))\nprint(\"normal: \", np.linalg.lstsq(A, b, rcond=None)[0], \" (wahr: 2)\")\n"
+        }
+      },
       "kern": "Sind auch die Einträge von $A$ fehlerbehaftet, sucht man die kleinste Störung von $[A\\ b]$, die das System lösbar macht. Lösung über die SVD von $[A\\ b]$: der rechte Singulärvektor zum kleinsten Singulärwert.",
       "formeln": [
         "[A\\ b]=U\\Sigma V^T,\\quad v=V_{:,n+1}\\ \\Rightarrow\\ x=-\\frac{v_{1:n}}{v_{n+1}}"

@@ -103,6 +103,11 @@
         }
       ],
       "code": "import numpy as np\nn = np.array([1000, 2000, 4000, 8000])\nT = np.array([0.21, 0.80, 3.3, 12.9])              # gemessene Zeiten\nq = np.polyfit(np.log(n), np.log(T), 1)[0]         # Steigung im loglog-Plot, hier ~ 2",
+      "ausprobieren": {
+        "code": {
+          "nach": "print(\"Steigung q =\", round(q, 3), \" ->  T(n) = O(n^%.0f)\" % q)\n"
+        }
+      },
       "kern": "$F(n)=\\mathcal{O}(G(n))$, wenn $F(n)\\le C\\,G(n)$ für alle grossen $n$. Formal eine obere Schranke, in Komplexitätsangaben aber scharf gemeint. Bei Fehlern schreibt man $\\mathcal{O}(h^p)$ für $h\\to0$: dort ist <i>grosses</i> $p$ gut.",
       "formeln": [
         "F(n)=\\mathcal{O}(G(n))\\iff \\exists C,n_*:\\ F(n)\\le C\\,G(n)\\ \\ \\forall n\\ge n_*"
@@ -193,6 +198,12 @@
         "$D^{-1}b$: <code>b / d</code>."
       ],
       "code": "import numpy as np\nDA = d[:, None] * A      # Zeilen skalieren  = np.diag(d) @ A\nAD = A * d[None, :]      # Spalten skalieren = A @ np.diag(d)",
+      "ausprobieren": {
+        "code": {
+          "vor": "import numpy as np\nA = np.arange(1.0, 17.0).reshape(4, 4)\nd = np.array([1.0, 10.0, 100.0, 1000.0])\n",
+          "nach": "print(DA)\nprint(\"gleich wie np.diag(d) @ A:\", np.allclose(DA, np.diag(d) @ A))\nprint(\"gleich wie A @ np.diag(d):\", np.allclose(AD, A @ np.diag(d)))\n"
+        }
+      },
       "kern": "$\\mathbf{D}\\mathbf{A}$ skaliert die <i>Zeilen</i> von $\\mathbf{A}$, $\\mathbf{A}\\mathbf{D}$ die <i>Spalten</i>. Mit Broadcasting kostet das $\\mathcal{O}(n^2)$ statt $\\mathcal{O}(n^3)$ und braucht keine $n\\times n$-Matrix $\\mathbf{D}$.",
       "fallen": [
         "<code>d*A</code> (ohne <code>[:,None]</code>) skaliert die Spalten, nicht die Zeilen.",
@@ -241,6 +252,12 @@
         }
       ],
       "code": "import numpy as np\ny = a * (b @ x)          # statt np.outer(a, b) @ x\ny = A @ (B.T @ x)        # Rang p, statt (A @ B.T) @ x",
+      "ausprobieren": {
+        "code": {
+          "vor": "import numpy as np\nrng = np.random.default_rng(0)\nn, p = 5, 2\na, b, x = rng.random(n), rng.random(n), rng.random(n)\nA, B = rng.random((n, p)), rng.random((n, p))\n",
+          "nach": "print(\"y =\", y)\nprint(\"gleich wie (A @ B.T) @ x:\", np.allclose(y, (A @ B.T) @ x))\nprint(\"Rang 1 gleich wie np.outer(a, b) @ x:\", np.allclose(a * (b @ x), np.outer(a, b) @ x))\n"
+        }
+      },
       "kern": "$(\\mathbf{a}\\mathbf{b}^T)\\mathbf{x}$ baut eine $n\\times n$-Matrix, $\\mathbf{a}(\\mathbf{b}^T\\mathbf{x})$ nur ein Skalarprodukt. Gleiches Ergebnis, $\\mathcal{O}(n)$ statt $\\mathcal{O}(n^2)$. Für Rang $p$: $\\mathbf{A}(\\mathbf{B}^T\\mathbf{x})$ kostet $\\mathcal{O}(np)$.",
       "abfrage": [
         {
@@ -281,6 +298,12 @@
         }
       ],
       "code": "import numpy as np\ny = np.sum(A * np.cumsum((B * x[:, None])[::-1], axis=0)[::-1], axis=1)",
+      "ausprobieren": {
+        "code": {
+          "vor": "import numpy as np\nrng = np.random.default_rng(0)\nn, p = 6, 2\nA, B, x = rng.random((n, p)), rng.random((n, p)), rng.random(n)\n",
+          "nach": "print(\"y =\", y)\nprint(\"gleich wie np.triu(A @ B.T) @ x:\", np.allclose(y, np.triu(A @ B.T) @ x))\n"
+        }
+      },
       "kern": "$\\operatorname{triu}(\\mathbf{A}\\mathbf{B}^T)\\mathbf{x}$ zerfällt in $p$ Rang-1-Summanden. Für jeden gilt: $\\operatorname{triu}(\\mathbf{a}\\mathbf{b}^T)\\mathbf{x}=\\mathbf{a}\\odot\\big(\\text{Teilsummen von hinten von } \\mathbf{b}\\odot\\mathbf{x}\\big)$.",
       "formeln": [
         "\\big[\\operatorname{triu}(\\mathbf{a}\\mathbf{b}^T)\\mathbf{x}\\big]_i=a_i\\sum_{j\\ge i}b_jx_j"
@@ -332,6 +355,16 @@
       ],
       "code": "X = x.reshape(n, k)          # n = Spalten von A, k = Spalten von B\ny = (A @ X @ B.T).ravel()    # O(n^3) statt O(n^4) für n x n",
       "bibliothek": "import numpy as np\ny = np.kron(A, B) @ x          # nur zur Kontrolle bei kleinem n",
+      "ausprobieren": {
+        "code": {
+          "vor": "import numpy as np\nrng = np.random.default_rng(0)\nA = rng.random((3, 3)); n = A.shape[1]\nB = rng.random((2, 2)); k = B.shape[1]\nx = rng.random(n * k)\n",
+          "nach": "print(\"y =\", y)\nprint(\"gleich wie np.kron(A, B) @ x:\", np.allclose(y, np.kron(A, B) @ x))\n"
+        },
+        "bibliothek": {
+          "vor": "import numpy as np\nA = np.array([[1.0, 2.0], [3.0, 4.0]])\nB = np.array([[0.0, 1.0], [1.0, 0.0]])\nx = np.arange(1.0, 5.0)\n",
+          "nach": "print(np.kron(A, B))\nprint(\"y =\", y)\n"
+        }
+      },
       "kern": "$\\mathbf{A}\\otimes\\mathbf{B}$ ersetzt jeden Eintrag $a_{ij}$ durch den Block $a_{ij}\\mathbf{B}$. Nie aufbauen: $\\mathbf{x}$ als Matrix $\\mathbf{X}$ umformen, dann $\\mathbf{A}\\mathbf{X}\\mathbf{B}^T$ rechnen und wieder flachklopfen.",
       "formeln": [
         "(\\mathbf{A}\\otimes\\mathbf{B})\\,\\operatorname{vec}(\\mathbf{X})=\\operatorname{vec}(\\mathbf{A}\\mathbf{X}\\mathbf{B}^T)\\quad(\\text{zeilenweises vec})"
@@ -369,6 +402,12 @@
         "Für die Komplexität über mehrere $n$ messen und im loglog-Plot die Steigung ablesen."
       ],
       "code": "import timeit\nt = min(timeit.repeat(lambda: f(x), number=1, repeat=7))",
+      "ausprobieren": {
+        "code": {
+          "vor": "import numpy as np\nf = np.sort\nx = np.random.default_rng(0).random(100_000)\n",
+          "nach": "print(f\"beste von 7 Laeufen: {t*1e3:.2f} ms\")\nfor n in [10_000, 100_000, 1_000_000]:\n    x = np.random.default_rng(0).random(n)\n    t = min(timeit.repeat(lambda: f(x), number=1, repeat=7))\n    print(f\"n = {n:>9,}: {t*1e3:7.2f} ms\")\n"
+        }
+      },
       "kern": "Laufzeit misst man mehrfach und nimmt das <b>Minimum</b>: Ausreisser entstehen durch andere Prozesse, nie durch einen zu schnellen Lauf. Darstellung im log-log-Plot gegen $n$.",
       "abfrage": [
         {
@@ -403,6 +442,12 @@
         "Oder <code>np.vander(x, n, increasing=True)</code>."
       ],
       "code": "import numpy as np\nV = x[:, None] ** np.arange(n)          # V[i, j] = x_i^j\nV = np.vander(x, n, increasing=True)    # dasselbe",
+      "ausprobieren": {
+        "code": {
+          "vor": "import numpy as np\nx = np.array([1.0, 2.0, 3.0, 4.0])\nn = 4\n",
+          "nach": "print(V)\nprint(\"beide Varianten gleich:\", np.allclose(V, x[:, None] ** np.arange(n)))\n"
+        }
+      },
       "kern": "Spalten der Vandermonde-Matrix sind Potenzen $x_i^j$. Statt Doppelschleife: Broadcasting <code>x[:,None]**np.arange(n)</code> oder kumulatives Produkt. Allgemeine Regel: Python-Schleifen durch Array-Operationen ersetzen.",
       "fallen": [
         "<code>np.vander</code> ohne <code>increasing=True</code> liefert absteigende Potenzen (wie <code>polyfit</code>)."

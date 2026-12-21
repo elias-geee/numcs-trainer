@@ -142,3 +142,28 @@ function fmtNum(x) {
   if (x !== 0 && (Math.abs(x) < 1e-3 || Math.abs(x) >= 1e6)) return x.toExponential(4);
   return String(Math.round(x * 1e8) / 1e8);
 }
+
+/* ---------- «Selbst ausprobieren» (try.html) ---------- */
+
+/**
+ * Code eines Code-Fensters für try.html: Beispieldaten, der Snippet genau wie
+ * in der Zusammenfassung, dann ein Aufruf mit print. teil: code | bibliothek
+ * | experiment. Dieselbe Funktion nutzt tools/pyodide-selftest.html.
+ */
+function tryCode(z, teil) {
+  const snippet = teil === 'experiment' ? z.experiment && z.experiment.code : z[teil];
+  if (!snippet) return null;
+  const a = (z.ausprobieren || {})[teil] || {};
+  const stuecke = [];
+  if (a.vor) stuecke.push('# Beispieldaten: ändere sie und schau, was passiert\n' + a.vor.trimEnd());
+  stuecke.push((a.vor || a.nach ? '# Code aus der Zusammenfassung\n' : '') + snippet.trimEnd());
+  if (a.nach) stuecke.push('# Ausprobieren\n' + a.nach.trimEnd());
+  return stuecke.join('\n\n') + '\n';
+}
+
+/** Pyodide-Pakete aus den Importen lesen; geladen wird nur, was gebraucht wird. */
+function tryPakete(code) {
+  const p = new Set(['numpy']);
+  for (const m of code.matchAll(/^\s*(?:from|import)\s+(scipy|matplotlib|sympy)\b/gm)) p.add(m[1]);
+  return [...p];
+}

@@ -13,6 +13,7 @@
 <h1 id="hdr">Pyodide-Selbsttest läuft …</h1>
 <div id="log"></div>
 
+<script src="../js/util.js"></script>
 <script src="../js/pyodide-runner.js"></script>
 <script>
 /* Führt jede CodeExpert-Aufgabe in der ECHTEN Browser-Umgebung aus:
@@ -20,6 +21,9 @@
    ausgewiesenen Lösungen. Das prüft, was tools/check_solutions.py nicht
    kann — Pyodide-Eigenheiten (Prelude, timerpro-Shim, matplotlib-Backend,
    Plot-Capture).
+   Dazu jedes Code-Fenster der Zusammenfassung so, wie try.html es
+   zusammensetzt («Selbst ausprobieren»): es muss fehlerfrei laufen und
+   etwas anzeigen. Nur das: ?weeks=1,3&nur=try
    Aufruf: tools/pyodide-selftest.html?weeks=1,3&exams=probe_02,probe_03 */
 
 const GAP_RE = /«(L\d+)»/g;
@@ -69,6 +73,26 @@ async function evaluate(task, code) {
     }
     if (week.coding) week.codeexpert = week.coding.filter(c => c.task).map(c => c.task);
     line('dim', `=== ${n} — ${week.titel} ===`);
+
+    // «Selbst ausprobieren»: jedes Code-Fenster der Zusammenfassung
+    for (const z of (week.zusammenfassung || [])) {
+      for (const teil of ['code', 'bibliothek', 'experiment']) {
+        const code = tryCode(z, teil);
+        if (!code) continue;
+        const t0 = performance.now();
+        const r = await Py.run({ code, packages: tryPakete(code) });
+        const ms = Math.round(performance.now() - t0);
+        if (r.ok && (r.stdout.trim() || r.images.length)) {
+          line('ok', `OK    ${z.id}/${teil}: Selbst ausprobieren läuft (${ms} ms, ${r.images.length} Plot(s))`);
+          pass++;
+        } else {
+          line('fail', `FAIL  ${z.id}/${teil}: Selbst ausprobieren ${r.ok ? 'zeigt nichts an' : 'wirft eine Ausnahme'} (${ms} ms)`);
+          pre(r.error || '(kein Fehlertext)');
+          fail++;
+        }
+      }
+    }
+    if (params.get('nur') === 'try') continue;
 
     for (const task of (week.codeexpert || [])) {
       // 1) Musterlösung

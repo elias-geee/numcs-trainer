@@ -14,6 +14,10 @@ Geprüft wird pro CodeExpert-Aufgabe:
   5. Jede falsche MC-Option darf den Test NICHT bestehen
      → fängt Tests ab, die alles akzeptieren
 
+Pro Code-Fenster der Zusammenfassung («Selbst ausprobieren», try.html):
+  - Beispieldaten + Snippet + Aufruf (`ausprobieren`) laufen fehlerfrei
+    und zeigen etwas an (Ausgabe oder Grafik)
+
 Und pro Moodle-Frage:
   - mc-single: loesung ist ein gültiger Index
   - mc-multi:  loesung ist eine Liste gültiger, verschiedener Indizes
@@ -232,6 +236,28 @@ def check_codetask(task: dict, make_plots: bool) -> None:
             ok(f"{tid}: alle falschen Optionen fallen durch")
 
 
+def check_ausprobieren(z: dict) -> None:
+    """Jedes Code-Fenster einer Karte so ausführen, wie try.html es zusammensetzt."""
+    for teil in ("code", "bibliothek", "experiment"):
+        snip = z.get(teil)
+        if teil == "experiment" and snip:
+            snip = snip["code"]
+        if not snip:
+            continue
+        e = (z.get("ausprobieren") or {}).get(teil, {})
+        code = "\n\n".join(x.strip("\n") for x in (e.get("vor"), snip, e.get("nach")) if x)
+        name = f"{z['id']}/{teil}"
+        good, _, _, out, tb = run_code(code, None)
+        if not good:
+            bad(f"{name}: Selbst ausprobieren wirft eine Ausnahme", tb)
+        elif not out.strip() and not plt.get_fignums():
+            bad(f"{name}: Selbst ausprobieren läuft, zeigt aber nichts an "
+                f"(ausprobieren.{teil}.nach mit print ergänzen)")
+        else:
+            ok(f"{name}: Selbst ausprobieren läuft")
+        plt.close("all")
+
+
 def check_moodle(q: dict) -> None:
     qid = q["id"]
     if q["typ"] == "mc-single":
@@ -333,6 +359,7 @@ def main() -> int:
         for z in week.get("zusammenfassung", []):
             if not z.get("ref"):
                 warn(f"Woche {n}/{z.get('id')}: Zusammenfassungspunkt ohne Skript-Verweis")
+            check_ausprobieren(z)
 
         for q in week.get("moodle", []):
             if q["id"] in seen_ids:

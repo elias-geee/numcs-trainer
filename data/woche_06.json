@@ -86,6 +86,11 @@
         }
       ],
       "code": "import numpy as np\n\ndef linear(t, y, x):                                # t sortiert\n    i = np.searchsorted(t, x, side='right') - 1     # t[i] <= x < t[i+1]\n    i = np.clip(i, 0, len(t) - 2)                   # rechter Rand gehoert zum letzten Stueck\n    m = np.diff(y) / np.diff(t)                     # Steigungen\n    return y[i] + m[i] * (x - t[i])",
+      "ausprobieren": {
+        "code": {
+          "nach": "t = np.array([0.0, 1.0, 2.0, 4.0])\ny = np.array([1.0, 3.0, 2.0, 2.5])\nx = np.array([0.0, 0.5, 1.5, 3.0, 4.0])\nprint(\"linear:   \", linear(t, y, x))\nprint(\"np.interp:\", np.interp(x, t, y))\n"
+        }
+      },
       "kern": "Auf jedem Intervall die Gerade durch die beiden Randpunkte. Konvexkombination der Nachbarwerte, also keine Überschwinger. Stetig, aber Knicke an den Knoten.",
       "formeln": [
         "s(x)=y_{j-1}\\frac{x_j-x}{h_j}+y_j\\frac{x-x_{j-1}}{h_j},\\quad x\\in[x_{j-1},x_j]"
@@ -146,6 +151,12 @@
         "$s(x)$ mit der Formel aus $\\varphi$ und $\\psi$ (unten) auswerten."
       ],
       "bibliothek": "from scipy.interpolate import CubicHermiteSpline, PchipInterpolator, Akima1DInterpolator\ns = CubicHermiteSpline(x, y, dy)   # Steigungen dy gegeben\ns = PchipInterpolator(x, y)        # Steigungen geschaetzt, erhaelt Monotonie\ns = Akima1DInterpolator(x, y)      # Steigungen geschaetzt, glatter\nyy, dyy = s(xx), s(xx, 1)          # Wert und 1. Ableitung",
+      "ausprobieren": {
+        "bibliothek": {
+          "vor": "import numpy as np\nx = np.array([0.0, 1.0, 2.0, 3.0, 4.0])\ny = np.array([0.0, 0.1, 0.9, 1.0, 1.0])      # monotone Daten\ndy = np.gradient(y, x)\nxx = np.linspace(0, 4, 9)\n",
+          "nach": "print(\"Akima s(xx): \", np.round(yy, 3))\nprint(\"Akima s'(xx):\", np.round(dyy, 3))\nfein = np.linspace(0, 4, 401)\nfor name, s in [(\"Hermite\", CubicHermiteSpline(x, y, dy)),\n                (\"PCHIP\", PchipInterpolator(x, y)),\n                (\"Akima\", Akima1DInterpolator(x, y))]:\n    v = s(fein)\n    print(f\"{name:8s} monoton: {bool(np.all(np.diff(v) >= -1e-12))},  max = {v.max():.4f}\")\n"
+        }
+      },
       "kern": "Pro Intervall vier Bedingungen: Werte $y_{j-1},y_j$ und Steigungen $c_{j-1},c_j$. Ergebnis ist $C^1$ und lokal. Fehlen die Ableitungen, schätzt man sie (finite Differenzen, PCHIP, Akima).",
       "formeln": [
         "\\varphi(t)=3t^2-2t^3,\\qquad \\psi(t)=t^3-t^2",
@@ -264,6 +275,11 @@
         }
       ],
       "code": "import numpy as np\nfrom scipy.linalg import solve_banded\n\ndef spline_steigungen(x, y):                 # natuerliche Raender\n    h = np.diff(x); N = len(h); m = np.diff(y) / h\n    ab = np.zeros((3, N + 1)); r = np.zeros(N + 1)\n    ab[1, 1:-1] = 2/h[:-1] + 2/h[1:]         # Hauptdiagonale\n    ab[0, 1:] = 1/h                          # obere Nebendiagonale\n    ab[2, :-1] = 1/h                         # untere Nebendiagonale\n    r[1:-1] = 3*(m[:-1]/h[:-1] + m[1:]/h[1:])\n    ab[1, 0], ab[1, -1] = 2/h[0], 2/h[-1]    # s'' = 0 links und rechts\n    r[0], r[-1] = 3*m[0]/h[0], 3*m[-1]/h[-1]\n    return solve_banded((1, 1), ab, r)",
+      "ausprobieren": {
+        "code": {
+          "nach": "from scipy.interpolate import CubicSpline\nx = np.linspace(0, 2*np.pi, 9)\ny = np.sin(x)\nprint(\"eigene: \", np.round(spline_steigungen(x, y), 6))\nprint(\"scipy:  \", np.round(CubicSpline(x, y, bc_type='natural')(x, 1), 6))\n"
+        }
+      },
       "kern": "Hermite-Darstellung mit unbekannten Steigungen $c_j$. Die Stetigkeit von $s''$ an jedem inneren Knoten liefert eine Gleichung mit $c_{j-1},c_j,c_{j+1}$: ein tridiagonales, diagonal dominantes System, lösbar in $\\mathcal{O}(N)$.",
       "formeln": [
         "\\frac{c_{j-1}}{h_j}+\\Big(\\frac{2}{h_j}+\\frac{2}{h_{j+1}}\\Big)c_j+\\frac{c_{j+1}}{h_{j+1}}=3\\Big(\\frac{y_j-y_{j-1}}{h_j^2}+\\frac{y_{j+1}-y_j}{h_{j+1}^2}\\Big)"
@@ -308,6 +324,12 @@
         "<code>'natural'</code> nur, wenn $f''=0$ am Rand wirklich stimmt."
       ],
       "bibliothek": "from scipy.interpolate import CubicSpline\ns = CubicSpline(x, y)                                  # not-a-knot\ns = CubicSpline(x, y, bc_type='natural')\ns = CubicSpline(x, y, bc_type=((1, dya), (1, dyb)))    # s'(a) = dya, s'(b) = dyb\ns = CubicSpline(x, y, bc_type='periodic')              # braucht y[0] == y[-1]\nI = s.integrate(x[0], x[-1])",
+      "ausprobieren": {
+        "bibliothek": {
+          "vor": "import numpy as np\nx = np.linspace(0, 2*np.pi, 9)\ny = np.sin(x)\ny[-1] = y[0]                 # exakt periodisch, sonst wirft 'periodic'\ndya, dyb = 1.0, 1.0          # cos(0), cos(2 pi)\n",
+          "nach": "xx = np.linspace(0, 2*np.pi, 401)\nfor bc in ['not-a-knot', 'natural', ((1, dya), (1, dyb)), 'periodic']:\n    s = CubicSpline(x, y, bc_type=bc)\n    print(f\"{str(bc):22s} max. Fehler = {np.max(np.abs(s(xx) - np.sin(xx))):.1e}\")\nprint(\"Integral:\", I, \" (exakt 0)\")\n"
+        }
+      },
       "kern": "Zwei zusätzliche Gleichungen schliessen das System. Die Wahl beeinflusst vor allem die Ränder.",
       "formeln": [
         "s\\text{ natürlich}:\\qquad\\int_a^b|s''(x)|^2dx\\le\\int_a^b|g''(x)|^2dx\\quad\\text{für alle }g\\in C^2\\text{ mit }g(x_j)=y_j"
@@ -407,6 +429,15 @@
       ],
       "code": "import numpy as np\n\ndef N(j, k, u, x):                           # j-ter B-Spline vom Grad k, Knoten u\n    if k == 0:\n        return np.where((u[j] <= x) & (x < u[j+1]), 1.0, 0.0)\n    y = np.zeros_like(x, dtype=float)\n    if u[j+k] > u[j]:                        # Nenner 0: Term weglassen\n        y += (x - u[j]) / (u[j+k] - u[j]) * N(j, k-1, u, x)\n    if u[j+k+1] > u[j+1]:\n        y += (u[j+k+1] - x) / (u[j+k+1] - u[j+1]) * N(j+1, k-1, u, x)\n    return y",
       "bibliothek": "from scipy.interpolate import make_interp_spline, BSpline\ns = make_interp_spline(x, y, k=3)      # loest das LGS fuer die Koeffizienten\ns.t, s.c                               # Knotenvektor und Koeffizienten\nN = BSpline.basis_element([0, 1, 2, 3, 4])   # ein einzelner kubischer B-Spline",
+      "ausprobieren": {
+        "code": {
+          "nach": "u = np.arange(8.0)                       # Knoten 0, 1, ..., 7 -> 4 kubische B-Splines\nprint(\"N_0,3 an 0, 1, 2, 3, 4:\", N(0, 3, u, np.arange(5.0)))\nxs = np.linspace(3, 3.99, 5)\nprint(\"Summe der B-Splines auf [3, 4):\", sum(N(j, 3, u, xs) for j in range(4)))\n\nimport matplotlib.pyplot as plt\nxx = np.linspace(0, 7, 400)\nfor j in range(4):\n    plt.plot(xx, N(j, 3, u, xx), label=f'$N_{{{j},3}}$')\nplt.legend()\n"
+        },
+        "bibliothek": {
+          "vor": "import numpy as np\nx = np.linspace(0, 1, 7)\ny = np.sin(2*np.pi*x)\n",
+          "nach": "print(\"Knoten t:      \", np.round(s.t, 3))\nprint(\"Koeffizienten c:\", np.round(s.c, 3))\nprint(\"s(x) = y:\", np.allclose(s(x), y))\nprint(\"B-Spline an 0, 1, 2, 3:\", N(np.array([0.0, 1.0, 2.0, 3.0])))\n"
+        }
+      },
       "kern": "B-Splines sind eine <b>lokale</b> Basis des Splineraums. Grad $0$: Indikatorfunktionen der Knotenintervalle. Höhere Grade rekursiv als gewichtete Mittel zweier B-Splines niedrigeren Grades.",
       "formeln": [
         "N_j^k(x)=\\frac{x-u_j}{u_{j+k}-u_j}N_j^{k-1}(x)+\\frac{u_{j+k+1}-x}{u_{j+k+1}-u_{j+1}}N_{j+1}^{k-1}(x)"

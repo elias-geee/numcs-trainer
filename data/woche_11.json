@@ -181,6 +181,12 @@
         "$\\operatorname{cond}_2(A)=\\sigma_1/\\sigma_n$."
       ],
       "bibliothek": "import numpy as np\nnp.linalg.norm(A, 2)                   # sigma_1\nnp.linalg.norm(A)                      # Frobenius, nicht die 2-Norm!\nnp.linalg.cond(A)                      # sigma_1 / sigma_n",
+      "ausprobieren": {
+        "bibliothek": {
+          "vor": "import numpy as np\nA = np.array([[3.0, 0.0], [4.0, 5.0]])\n",
+          "nach": "print(\"||A||_2 = sigma_1:\", np.linalg.norm(A, 2))\nprint(\"||A||_F:          \", np.linalg.norm(A))\nprint(\"cond(A):          \", np.linalg.cond(A))\nprint(\"Singulaerwerte:   \", np.linalg.svd(A, compute_uv=False))\n"
+        }
+      },
       "kern": "Die grösste Streckung ist $\\sigma_1$, die kleinste $\\sigma_n$. Darum sind Spektralnorm und Kondition direkt ablesbar.",
       "formeln": [
         "\\|A\\|_2=\\sigma_1,\\qquad \\|A^{-1}\\|_2=\\frac1{\\sigma_n},\\qquad \\operatorname{cond}_2(A)=\\frac{\\sigma_1}{\\sigma_n}",
@@ -230,6 +236,16 @@
       ],
       "code": "import numpy as np\nimport scipy.linalg\ns = scipy.linalg.svdvals(A)\nr = np.sum(s > max(A.shape) * np.finfo(float).eps * s[0])",
       "bibliothek": "import numpy as np\nr = np.linalg.matrix_rank(A)           # gleiche Toleranz; eigene mit tol=",
+      "ausprobieren": {
+        "code": {
+          "vor": "import numpy as np\nrng = np.random.default_rng(0)\nA = rng.random((6, 2)) @ rng.random((2, 5))      # Rang 2\n# A += 1e-10 * rng.random(A.shape)                # probier: Rauschen dazu\n",
+          "nach": "print(\"Singulaerwerte:\", s)\nprint(\"numerischer Rang:\", r)\n"
+        },
+        "bibliothek": {
+          "vor": "import numpy as np\nrng = np.random.default_rng(0)\nA = rng.random((6, 2)) @ rng.random((2, 5))      # Rang 2\nA += 1e-6 * rng.random(A.shape)                   # deutliches Rauschen\n",
+          "nach": "print(\"matrix_rank:\", r)\nprint(\"mit tol=1e-4:\", np.linalg.matrix_rank(A, tol=1e-4))\n"
+        }
+      },
       "kern": "Mit Rundungs- oder Messfehlern ist kein $\\sigma_i$ exakt null. Man zählt die $\\sigma_i$ über einer Toleranz, typischerweise $\\text{tol}=\\max(m,n)\\,\\varepsilon\\,\\sigma_1$. Eine deutliche Lücke im Spektrum zeigt den effektiven Rang.",
       "abfrage": [
         {
@@ -269,6 +285,12 @@
         }
       ],
       "code": "import numpy as np\nU, s, Vh = np.linalg.svd(A, full_matrices=False)\nAk = U[:, :k] @ np.diag(s[:k]) @ Vh[:k, :]",
+      "ausprobieren": {
+        "code": {
+          "vor": "import numpy as np\nx = np.linspace(0, 1, 40)\nA = np.exp(-np.subtract.outer(x, x)**2 / 0.1)    # glatt -> Singulaerwerte fallen schnell\nk = 3\n",
+          "nach": "print(\"sigma_1..6:\", np.round(s[:6], 6))\nprint(\"||A - A_k||_2 =\", np.linalg.norm(A - Ak, 2), \" = sigma_{k+1} =\", s[k])\n"
+        }
+      },
       "kern": "Nach $k$ Termen abschneiden liefert unter allen Matrizen vom Rang $\\le k$ die beste Näherung, in der 2-Norm wie in der Frobenius-Norm (Eckart-Young). Der Fehler steht direkt in den weggelassenen Singulärwerten.",
       "formeln": [
         "A_k=\\sum_{i=1}^k\\sigma_iu_iv_i^T,\\qquad \\|A-A_k\\|_2=\\sigma_{k+1},\\quad \\|A-A_k\\|_F=\\Big(\\sum_{i&gt;k}\\sigma_i^2\\Big)^{1/2}"
@@ -326,6 +348,12 @@
         "Neue Koordinaten: $U_k^TX$ ($k$ Zahlen pro Messung)."
       ],
       "code": "import numpy as np\nX = daten - daten.mean(axis=1, keepdims=True)   # Punkte als Spalten\nU, s, Vh = np.linalg.svd(X, full_matrices=False)\nhauptachsen = U[:, :k]\nkoordinaten = np.diag(s[:k]) @ Vh[:k]           # = U[:, :k].T @ X",
+      "ausprobieren": {
+        "code": {
+          "vor": "import numpy as np\nrng = np.random.default_rng(0)\nt = rng.standard_normal(200)\ndaten = np.vstack([2*t, t + 0.1*rng.standard_normal(200)]) + np.array([[5.0], [1.0]])\nk = 1\n",
+          "nach": "print(\"Singulaerwerte:\", np.round(s, 3))\nprint(\"Hauptachse:\", hauptachsen[:, 0], \"(etwa +-(2, 1)/sqrt(5))\")\nprint(\"erklaerte Varianz:\", s[0]**2 / np.sum(s**2))\n"
+        }
+      },
       "kern": "Datenpunkte als Spalten (oder Zeilen) einer Matrix, Mittelwert abziehen, SVD. Die linken Singulärvektoren sind die Richtungen grösster Varianz, $\\sigma_i^2/(N-1)$ die Varianz entlang $u_i$. Wenige grosse $\\sigma_i$ heissen: die Daten liegen nahe einem niedrigdimensionalen Unterraum.",
       "fallen": [
         "Nicht zentriert: die erste Hauptachse zeigt dann zum Mittelwert statt in die Streurichtung.",
@@ -364,6 +392,11 @@
         "$x=\\sum_{i\\le r}\\frac{u_i^Tb}{\\sigma_i}v_i$."
       ],
       "code": "import numpy as np\ndef pinv_loesung(A, b, tol=1e-12):\n    U, s, Vh = np.linalg.svd(A, full_matrices=False)\n    r = np.sum(s > tol * s[0])\n    return Vh[:r].T @ ((U[:, :r].T @ b) / s[:r])\n\nA = np.array([[1., 1]]); print(pinv_loesung(A, np.array([2.])), np.linalg.pinv(A) @ [2.])",
+      "ausprobieren": {
+        "code": {
+          "nach": "A = np.array([[1.0, 2.0], [2.0, 4.0], [3.0, 6.0]])     # Rang 1\nb = np.array([1.0, 2.0, 2.0])\nprint(pinv_loesung(A, b), np.linalg.pinv(A) @ b)\n"
+        }
+      },
       "kern": "Bei Rangdefekt ist die Kleinste-Quadrate-Lösung nicht eindeutig; die SVD liefert die mit minimaler Norm. Ausserdem löst $v_n$ das Problem $\\min\\|Ax\\|$ mit $\\|x\\|=1$ (z. B. Ebene durch Punkte fitten).",
       "formeln": [
         "x^\\dagger=A^\\dagger b=\\sum_{i=1}^r\\frac{u_i^Tb}{\\sigma_i}v_i"

@@ -98,6 +98,15 @@
       ],
       "code": "import numpy as np\n\ndef horner(p, x):        # p absteigend wie bei np.polyval\n    y = p[0]\n    for c in p[1:]:\n        y = y * x + c\n    return y",
       "bibliothek": "import numpy as np\ny = np.polyval(p, x)           # p absteigend, rechnet mit Horner\np = np.polyfit(xk, yk, n)      # Interpolation, wenn len(xk) == n + 1",
+      "ausprobieren": {
+        "code": {
+          "nach": "p = np.array([2.0, -3.0, 0.0, 5.0])     # 2x^3 - 3x^2 + 5\nx = np.linspace(-1, 2, 4)\nprint(\"horner:    \", horner(p, x))\nprint(\"np.polyval:\", np.polyval(p, x))\n"
+        },
+        "bibliothek": {
+          "vor": "import numpy as np\np = np.array([1.0, 0.0, -2.0])          # x^2 - 2\nx = 1.5\nxk = np.array([0.0, 1.0, 2.0, 3.0])\nyk = np.array([1.0, 2.0, 0.0, 5.0])\nn = 3\n",
+          "nach": "print(\"p(1.5) =\", y)\nprint(\"Interpolationspolynom durch (xk, yk), absteigend:\", p)\nprint(\"p(xk) =\", np.polyval(p, xk), \"  yk =\", yk)\n"
+        }
+      },
       "kern": "Auswertung in der Monombasis durch Ausklammern: $n$ Multiplikationen und $n$ Additionen statt Potenzen einzeln zu berechnen.",
       "formeln": [
         "p(x)=\\big(\\dots((\\alpha_nx+\\alpha_{n-1})x+\\alpha_{n-2})x+\\dots\\big)x+\\alpha_0"
@@ -150,6 +159,11 @@
         }
       ],
       "code": "import numpy as np\n\ndef auswerten_newton(a, x, t):         # a: Newton-Koeffizienten, x: Knoten\n    p = a[-1]\n    for k in range(len(a) - 2, -1, -1):\n        p = p * (t - x[k]) + a[k]      # Horner mit (t - x_k) statt t\n    return p",
+      "ausprobieren": {
+        "code": {
+          "nach": "x = np.array([0.0, 1.0, 2.0])\na = np.array([1.0, 2.0, -1.5])           # p(t) = 1 + 2 t - 1.5 t (t - 1)\nt = np.linspace(0, 2, 5)\nprint(auswerten_newton(a, x, t))\nprint(1 + 2*t - 1.5*t*(t - 1))\n"
+        }
+      },
       "kern": "$N_0=1$, $N_j(x)=\\prod_{i&lt;j}(x-x_i)$. Das LGS für die Koeffizienten ist untere Dreiecksgestalt, die Koeffizienten sind die dividierten Differenzen. Neuer Knoten: ein Summand mehr, die alten Koeffizienten bleiben.",
       "formeln": [
         "p(x)=\\sum_{j=0}^n y[x_0,\\dots,x_j]\\,N_j(x)"
@@ -211,6 +225,11 @@
         }
       ],
       "code": "import numpy as np\n\ndef dividierte_differenzen(x, y):\n    a = np.array(y, dtype=float)\n    n = len(a)\n    for k in range(1, n):                              # k-te Differenzen\n        a[k:] = (a[k:] - a[k-1:-1]) / (x[k:] - x[:n-k])\n    return a                                           # Newton-Koeffizienten\n\ndef dividierte_differenzen_schleife(x, y):             # dasselbe, Eintrag fuer Eintrag\n    a = np.array(y, dtype=float)\n    for k in range(1, len(a)):\n        for i in range(len(a) - 1, k - 1, -1):         # von hinten!\n            a[i] = (a[i] - a[i-1]) / (x[i] - x[i-k])\n    return a",
+      "ausprobieren": {
+        "code": {
+          "nach": "x = np.array([0.0, 1.0, 2.0, 4.0])\ny = np.array([1.0, 3.0, 2.0, 5.0])\nprint(\"vektorisiert:\", dividierte_differenzen(x, y))\nprint(\"Schleife:    \", dividierte_differenzen_schleife(x, y))\n"
+        }
+      },
       "kern": "Rekursiv aus den Daten, Schema wie ein Dreieck. Jede Spalte teilt die Differenz zweier Nachbarn durch den Abstand der <i>äussersten</i> Knoten.",
       "formeln": [
         "y[x_i]=y_i,\\qquad y[x_i,\\dots,x_{i+k}]=\\frac{y[x_{i+1},\\dots,x_{i+k}]-y[x_i,\\dots,x_{i+k-1}]}{x_{i+k}-x_i}",
@@ -327,6 +346,14 @@
       ],
       "code": "import numpy as np\ndef lagrange_auswerten(x, y, t):\n    p = np.zeros_like(t, dtype=float)\n    for i in range(len(x)):\n        l = np.ones_like(t, dtype=float)\n        for j in range(len(x)):\n            if j != i:\n                l *= (t - x[j]) / (x[i] - x[j])\n        p += y[i] * l\n    return p",
       "bibliothek": "import sympy\nx = sympy.symbols('x')\np = sympy.interpolate([(0, 1), (1, 3), (2, 2)], x)   # exakt: -3*x**2/2 + 7*x/2 + 1\nkoeff = sympy.Poly(p, x).all_coeffs()                # absteigend",
+      "ausprobieren": {
+        "code": {
+          "nach": "x = np.array([0.0, 1.0, 2.0])\ny = np.array([1.0, 3.0, 2.0])\nt = np.linspace(0, 2, 5)\nprint(lagrange_auswerten(x, y, t))\nprint(-1.5*t**2 + 3.5*t + 1)               # exakt\n"
+        },
+        "bibliothek": {
+          "nach": "print(\"p(x) =\", p)\nprint(\"Koeffizienten:\", koeff)\n"
+        }
+      },
       "kern": "$\\ell_i$ ist $1$ in $x_i$ und $0$ in allen anderen Knoten. Dann ist $p=\\sum y_i\\ell_i$, die Koeffizienten sind direkt die Daten.",
       "formeln": [
         "\\ell_i(x)=\\prod_{j\\ne i}\\frac{x-x_j}{x_i-x_j},\\qquad \\sum_{i=0}^n\\ell_i(x)=1"
@@ -382,6 +409,15 @@
       ],
       "code": "import numpy as np\n\ndef barycentric_weights(x):\n    n = len(x)\n    lam = np.ones(n)\n    for k in range(n):\n        lam[k] = 1 / np.prod(x[k] - np.delete(x, k))\n    return lam\n\ndef interp_barycentric(x, y, lam, xx):\n    diff = xx[:, None] - x[None, :]          # (N, n+1)\n    with np.errstate(divide='ignore', invalid='ignore'):\n        w = lam / diff\n        p = (w @ y) / w.sum(axis=1)\n    hit = np.isclose(diff, 0)                # Auswertung genau im Knoten\n    p[hit.any(axis=1)] = y[hit.argmax(axis=1)][hit.any(axis=1)]\n    return p",
       "bibliothek": "from scipy.interpolate import BarycentricInterpolator\np = BarycentricInterpolator(x, y)\nyy = p(xx)                     # behandelt die Knoten selber richtig\np.add_xi(x_neu, y_neu)         # Punkte dazu, ohne von vorne zu rechnen",
+      "ausprobieren": {
+        "code": {
+          "nach": "x = np.cos(np.pi * np.arange(8) / 7)       # Chebyshev-Punkte\ny = np.exp(x)\nlam = barycentric_weights(x)\nxx = np.linspace(-1, 1, 1001)\nprint(\"max. Fehler:\", np.max(np.abs(interp_barycentric(x, y, lam, xx) - np.exp(xx))))\nprint(\"im Knoten:  \", interp_barycentric(x, y, lam, x[:2]), \" soll:\", y[:2])\n"
+        },
+        "bibliothek": {
+          "vor": "import numpy as np\nx = np.linspace(0, 1, 5)\ny = np.sin(3*x)\nxx = np.linspace(0, 1.2, 7)\nx_neu = np.array([1.2])\ny_neu = np.sin(3*x_neu)\n",
+          "nach": "print(\"vorher: \", np.round(yy, 4))\nprint(\"nachher:\", np.round(p(xx), 4))\nprint(\"exakt:  \", np.round(np.sin(3*xx), 4))\n"
+        }
+      },
       "kern": "Lagrange umgeschrieben: Gewichte $\\lambda_k$ einmal in $\\mathcal{O}(n^2)$ vorberechnen, danach jede Auswertung in $\\mathcal{O}(n)$. Numerisch stabil. Gemeinsame Faktoren in $\\lambda_k$ kürzen sich weg.",
       "formeln": [
         "\\lambda_k=\\frac{1}{\\prod_{j\\ne k}(x_k-x_j)},\\qquad p(x)=\\frac{\\sum_k\\frac{\\lambda_k}{x-x_k}y_k}{\\sum_k\\frac{\\lambda_k}{x-x_k}}",

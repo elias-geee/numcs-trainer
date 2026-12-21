@@ -3,3 +3,4 @@
 numpy>=1.26
 scipy>=1.11
 matplotlib>=3.8
+sympy>=1.12        # einige Code-Fenster der Zusammenfassung

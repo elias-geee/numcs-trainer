@@ -61,6 +61,14 @@
       ],
       "code": "import numpy as np\n\ndef tensor2d(f, x, wx, y, wy):               # 1D-Knoten und -Gewichte je Richtung\n    X, Y = np.meshgrid(x, y, indexing='ij')\n    return np.sum(np.outer(wx, wy) * f(X, Y))\n\ndef trapez_gewichte(a, b, N):\n    x = np.linspace(a, b, N + 1); w = np.full(N + 1, (b - a)/N)\n    w[[0, -1]] /= 2\n    return x, w",
       "bibliothek": "from scipy.integrate import dblquad, nquad\nI, err = nquad(lambda x, y: x * y**2, [[0, 1], [0, 2]])    # x in [0,1], y in [0,2]\nI, err = dblquad(lambda y, x: x * y**2, 0, 1, 0, 2)       # Achtung: f(y, x)",
+      "ausprobieren": {
+        "code": {
+          "nach": "f = lambda x, y: x * y**2                # Integral ueber [0,1] x [0,2] = 4/3\nx, wx = trapez_gewichte(0, 1, 20)\ny, wy = trapez_gewichte(0, 2, 20)\nprint(\"Trapez 21 x 21:\", tensor2d(f, x, wx, y, wy), \"  exakt:\", 4/3)\n\nfrom numpy.polynomial.legendre import leggauss\nc, w = leggauss(3)\nprint(\"Gauss 3 x 3:   \", tensor2d(f, 0.5*(c + 1), 0.5*w, c + 1, w))\n"
+        },
+        "bibliothek": {
+          "nach": "print(\"dblquad:\", I, \" +-\", err)\nprint(\"nquad:  \", nquad(lambda x, y: x * y**2, [[0, 1], [0, 2]])[0])\nprint(\"exakt:  \", 4/3)\n"
+        }
+      },
       "kern": "1D-Formeln in jeder Richtung kombinieren: $n$ Knoten pro Richtung ergeben $N=n^d$ Auswertungen. Eine 1D-Rate $n^{-r}$ wird zu $N^{-r/d}$.",
       "formeln": [
         "I\\approx\\sum_{j_1=1}^{n}\\cdots\\sum_{j_d=1}^{n}w_{j_1}\\cdots w_{j_d}\\,f(c_{j_1},\\dots,c_{j_d}),\\qquad \\text{Fehler }\\mathcal{O}(N^{-r/d})"
@@ -216,6 +224,12 @@
         }
       ],
       "code": "import numpy as np\nrng = np.random.default_rng(1903)       # Seed: reproduzierbar\nx = a + (b - a) * rng.random(N)\nI = (b - a) * np.mean(f(x))",
+      "ausprobieren": {
+        "code": {
+          "vor": "import numpy as np\nf = np.exp\na, b = 0.0, 1.0\nN = 10_000\n",
+          "nach": "print(\"MC:\", I, \"  exakt:\", np.e - 1)\nfor N in [100, 10_000, 1_000_000]:\n    x = a + (b - a) * rng.random(N)\n    print(f\"N = {N:>9,}: Fehler = {abs((b - a)*np.mean(f(x)) - (np.e - 1)):.1e}\")\n"
+        }
+      },
       "kern": "Integral über $[0,1]^d$ = Erwartungswert von $f(X)$ für gleichverteiltes $X$. Schätzer: Mittelwert über $N$ Zufallspunkte. Fehler $\\sigma/\\sqrt N$: für eine Stelle mehr braucht man $100$-mal so viele Punkte.",
       "formeln": [
         "\\int_{[0,1]^d}f\\approx m_N=\\frac1N\\sum_{j=1}^Nf(X_j),\\qquad \\mathbb{E}[m_N]=I,\\quad \\sqrt{\\operatorname{Var}m_N}=\\frac{\\sigma(f)}{\\sqrt N}"
@@ -282,6 +296,12 @@
         }
       ],
       "bibliothek": "import numpy as np\nfrom scipy.stats import norm\nlam = norm.ppf(0.975)                  # 1.96 fuer 95 %\nfx = f(X)\nhalb = lam * np.std(fx, ddof=1) / np.sqrt(len(fx))\nintervall = (fx.mean() - halb, fx.mean() + halb)",
+      "ausprobieren": {
+        "bibliothek": {
+          "vor": "import numpy as np\nf = np.exp\nX = np.random.default_rng(1903).random(10_000)    # gleichverteilt auf [0, 1]\n",
+          "nach": "print(\"Schaetzung:   \", fx.mean())\nprint(\"95%-Intervall:\", intervall)\nprint(\"exakt:        \", np.e - 1, \"  im Intervall:\", intervall[0] <= np.e - 1 <= intervall[1])\n"
+        }
+      },
       "kern": "Mit der Stichprobenvarianz $d^2$ schätzt man den Fehler mit: der wahre Wert liegt mit Wahrscheinlichkeit $\\approx95\\%$ in $m_N\\pm1.96\\,d/\\sqrt N$ (zentraler Grenzwertsatz).",
       "formeln": [
         "d^2=\\frac{N}{N-1}\\big(m_N(f^2)-m_N(f)^2\\big),\\qquad I\\in\\Big[m_N-\\lambda\\frac{d}{\\sqrt N},\\ m_N+\\lambda\\frac{d}{\\sqrt N}\\Big]"
@@ -331,6 +351,12 @@
         }
       ],
       "code": "import numpy as np\nrng = np.random.default_rng(1903)\nx = rng.random(N)\nI = 1.5 + np.mean(np.exp(x) - (1 + x))       # int g = 1.5 exakt, Rest mit MC",
+      "ausprobieren": {
+        "code": {
+          "vor": "N = 10_000\n",
+          "nach": "einfach = np.mean(np.exp(x))\nprint(\"Control Variate:\", I, \"  Fehler:\", abs(I - (np.e - 1)))\nprint(\"einfaches MC:   \", einfach, \"  Fehler:\", abs(einfach - (np.e - 1)))\nprint(\"Varianz:\", np.var(np.exp(x)), \"->\", np.var(np.exp(x) - (1 + x)))\n"
+        }
+      },
       "kern": "Ein Teil $g$ von $f$ ist exakt integrierbar. Nur den Rest $f-g$ mit MC schätzen. Je ähnlicher $g$ und $f$, desto kleiner die Varianz.",
       "formeln": [
         "\\int f=\\int g+\\int(f-g)\\approx\\int g+\\frac1N\\sum_j\\big(f(X_j)-g(X_j)\\big)"
@@ -388,6 +414,12 @@
         }
       ],
       "code": "import numpy as np\nrng = np.random.default_rng(1903)\nu = rng.random(N)\nx = -1 + np.sqrt(1 + 3*u)                # Dichte g(x) = 2/3*(1 + x)\nI = np.mean(np.exp(x) / (2/3*(1 + x)))   # exakt: e - 1",
+      "ausprobieren": {
+        "code": {
+          "vor": "N = 10_000\n",
+          "nach": "print(\"Importance Sampling:\", I, \"  Fehler:\", abs(I - (np.e - 1)))\nprint(\"Varianz:\", np.var(np.exp(rng.random(N))), \"->\", np.var(np.exp(x) / (2/3*(1 + x))))\n"
+        }
+      },
       "kern": "Punkte nicht gleichverteilt, sondern nach einer Dichte $g$ ziehen, die dort gross ist, wo $|f|$ gross ist. Dann $f/g$ mitteln. Optimal wäre $g\\propto|f|$.",
       "formeln": [
         "\\int f=\\int\\frac{f}{g}\\,g\\approx\\frac1N\\sum_j\\frac{f(X_j)}{g(X_j)},\\quad X_j\\sim g",
@@ -449,6 +481,12 @@
         }
       ],
       "bibliothek": "import numpy as np\nfrom scipy.stats import qmc\nX = qmc.Sobol(d, seed=0).random_base2(m)   # 2**m Punkte in [0,1]^d\nX = qmc.Halton(d, seed=0).random(N)        # beliebige Anzahl\nI = np.mean(f(X))                          # X hat die Form (N, d)",
+      "ausprobieren": {
+        "bibliothek": {
+          "vor": "import numpy as np\nd, m = 2, 10\nN = 2**m\nf = lambda X: np.prod(np.exp(X), axis=1)    # Integral ueber [0,1]^d = (e - 1)^d\n",
+          "nach": "exakt = (np.e - 1)**d\nprint(\"Fehler Halton:\", abs(I - exakt))\nprint(\"Fehler Sobol: \", abs(np.mean(f(qmc.Sobol(d, seed=0).random_base2(m))) - exakt))\nprint(\"Fehler MC:    \", abs(np.mean(f(np.random.default_rng(0).random((N, d)))) - exakt))\n"
+        }
+      },
       "kern": "Statt Zufallszahlen deterministische, gleichmässig verteilte Folgen (Halton, Sobol). Fehler fast $N^{-1}$ statt $N^{-1/2}$ für glatte $f$ in mässiger Dimension. Randomisiert erhält man wieder Fehlerschätzungen.",
       "abfrage": [
         {
@@ -508,6 +546,11 @@
         }
       ],
       "code": "import numpy as np\nfrom scipy.special import roots_legendre\n\ndef dreieck(f, a, b, c, s=4):               # Ecken a, b, c; Duffy + Gauss\n    t, w = roots_legendre(s); t = 0.5*(t + 1); w = 0.5*w       # auf [0, 1]\n    U, V = np.meshgrid(t, t, indexing='ij')\n    W = np.outer(w, w) * (1 - U)            # Flaechenfaktor von Duffy\n    X, Y = U, V*(1 - U)                     # Punkte im Referenzdreieck\n    J = np.column_stack([b - a, c - a])\n    P = a[:, None, None] + np.einsum('ij,jkl->ikl', J, np.array([X, Y]))\n    return abs(np.linalg.det(J)) * np.sum(W * f(P[0], P[1]))",
+      "ausprobieren": {
+        "code": {
+          "nach": "a, b, c = np.array([0.0, 0.0]), np.array([1.0, 0.0]), np.array([0.0, 1.0])\nprint(\"Flaeche:\", dreieck(lambda x, y: np.ones_like(x), a, b, c), \" (exakt 0.5)\")\nprint(\"int x*y:\", dreieck(lambda x, y: x*y, a, b, c), \" (exakt 1/24 =\", 1/24, \")\")\n"
+        }
+      },
       "kern": "Formel auf dem Referenzdreieck $\\{(x,y):x,y\\ge0,\\,x+y\\le1\\}$ (Fläche $\\frac12$) angeben und affin auf jedes Dreieck abbilden. Die Gewichte skalieren mit $|\\det J|$. Alternative: Duffy-Transformation vom Quadrat aufs Dreieck plus Tensor-Gauss.",
       "formeln": [
         "\\int_Tf=|\\det J|\\int_{\\hat T}f(\\mathbf{a}+J\\hat{\\mathbf{x}})\\,d\\hat{\\mathbf{x}},\\qquad J=[\\mathbf{b}-\\mathbf{a},\\ \\mathbf{c}-\\mathbf{a}]"

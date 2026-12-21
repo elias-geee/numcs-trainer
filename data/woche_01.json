@@ -98,6 +98,11 @@
         "Für Produkte vieler Zahlen: $\\sum\\log x_i$ statt $\\prod x_i$ rechnen."
       ],
       "code": "import numpy as np\ndef betrag(a, b):\n    m = max(abs(a), abs(b))\n    if m == 0:\n        return 0.0\n    return m * np.sqrt((a/m)**2 + (b/m)**2)\n\na = np.float64(1e200)\nprint(np.sqrt(a**2 + a**2), betrag(a, a), np.hypot(a, a))   # inf, 1.414e200, 1.414e200",
+      "ausprobieren": {
+        "code": {
+          "nach": "for a in [1e100, 1e154, 1e155, 1e300]:\n    a = np.float64(a)\n    print(f\"a = {a:.0e}:  naiv = {np.sqrt(a**2 + a**2):.4g},  skaliert = {betrag(a, a):.4g}\")\n"
+        }
+      },
       "kern": "Zu grosse Ergebnisse werden <code>inf</code>, zu kleine still zu $0$. Danach ist der Fehler nicht mehr klein, sondern total. $\\infty-\\infty$ und $0/0$ geben <code>nan</code>.",
       "fakten": [
         {
@@ -152,6 +157,11 @@
         "Beide Formeln für extreme Eingaben vergleichen."
       ],
       "code": "import numpy as np\nx = 10.0**np.arange(0, 17, 4)\ndirekt = np.sqrt(x + 1) - np.sqrt(x)\nstabil = 1 / (np.sqrt(x + 1) + np.sqrt(x))\nprint(np.abs(direkt - stabil) / stabil)    # relativer Fehler der direkten Formel",
+      "ausprobieren": {
+        "code": {
+          "nach": "for xi, d, s in zip(x, direkt, stabil):\n    print(f\"x = {xi:8.0e}:  direkt = {d:.16e}   stabil = {s:.16e}\")\n"
+        }
+      },
       "kern": "Subtrahiert man zwei fast gleiche, schon gerundete Zahlen, bleibt der <i>absolute</i> Fehler klein, aber das Ergebnis ist klein. Der <i>relative</i> Fehler wird gross. Faustregel: stimmen $k$ führende Stellen überein, gehen $k$ Stellen verloren.",
       "formeln": [
         "\\frac{|(\\tilde a-\\tilde b)-(a-b)|}{|a-b|}\\;\\le\\;\\mathrm{eps}\\cdot\\frac{|a|+|b|}{|a-b|}"
@@ -206,6 +216,11 @@
         }
       ],
       "code": "import numpy as np\n\ndef stabzeros(b, c):\n    D = np.sqrt(b**2 - 4*c)\n    x1 = (-b - np.sign(b)*D) / 2   # gleiche Vorzeichen: keine Auslöschung\n    return x1, c / x1              # Vieta",
+      "ausprobieren": {
+        "code": {
+          "nach": "b, c = 1e8, 1.0                          # x^2 + b x + c = 0\nx1, x2 = stabzeros(b, c)\nnaiv = (-b + np.sqrt(b**2 - 4*c)) / 2     # Mitternachtsformel, kleine Wurzel\nprint(\"stabil:\", x1, x2)\nprint(\"naiv:  \", naiv, \"  (exakt ca. -1e-8)\")\nprint(\"Probe p(x2) =\", x2**2 + b*x2 + c, \"  p(naiv) =\", naiv**2 + b*naiv + c)\n"
+        }
+      },
       "kern": "Für $x^2+bx+c=0$ mit $|b|\\gg|c|$ löscht die Schulformel bei der kleinen Nullstelle aus. Stabil: die betragsgrosse Nullstelle ohne Auslöschung berechnen, die andere mit Vieta $x_1x_2=c$.",
       "formeln": [
         "x_1=\\frac{-b-\\operatorname{sign}(b)\\sqrt{b^2-4c}}{2},\\qquad x_2=\\frac{c}{x_1}"
@@ -256,6 +271,11 @@
         "$f'(x)\\approx\\dfrac{f(x+h)-f(x-h)}{2h}$."
       ],
       "code": "import numpy as np\ndef ableitung(f, x, h=None):\n    if h is None:\n        h = np.cbrt(np.finfo(float).eps) * max(1.0, abs(x))    # ca. 6e-6\n    return (f(x + h) - f(x - h)) / (2*h)\n\nh = 10.0**-np.arange(1, 17)\nfehler = np.abs((np.exp(1 + h) - np.exp(1)) / h - np.exp(1))   # vorwärts: das V im loglog-Plot",
+      "ausprobieren": {
+        "code": {
+          "nach": "print(\"ableitung(exp, 1) =\", ableitung(np.exp, 1.0), \"  exakt:\", np.exp(1.0))\nfor hi, fi in zip(h, fehler):\n    print(f\"h = {hi:.0e}   Fehler = {fi:.2e}\")\n\nimport matplotlib.pyplot as plt\nplt.loglog(h, fehler, 'o-')\nplt.xlabel('h'); plt.ylabel('Fehler'); plt.grid(True, which='both', alpha=.3)\n"
+        }
+      },
       "kern": "Der Vorwärtsquotient hat Abbruchfehler $\\frac12 f''h$. Für kleines $h$ löscht $f(x+h)-f(x)$ aus, der Rundungsfehler wächst wie $\\mathrm{eps}/h$. Die Summe ist minimal bei $h\\approx\\sqrt{\\mathrm{eps}}$.",
       "formeln": [
         "\\text{Fehler}(h)\\approx \\tfrac12|f''|\\,h+\\frac{2\\,\\mathrm{eps}\\,|f|}{h}\\quad\\Rightarrow\\quad h_{\\text{opt}}\\approx\\sqrt{\\mathrm{eps}}\\approx10^{-8}"
@@ -307,6 +327,11 @@
         "Ist $x\\ge0$: direkt summieren."
       ],
       "code": "import numpy as np\nfrom math import factorial\ndef exp_reihe(x, K=150):\n    return sum(x**k / factorial(k) for k in range(K))\n\ndef exp_stabil(x):\n    return 1 / exp_reihe(-x) if x < 0 else exp_reihe(x)\n\nprint(exp_reihe(-20.0), exp_stabil(-20.0), np.exp(-20.0))",
+      "ausprobieren": {
+        "code": {
+          "nach": "for x in [-1.0, -10.0, -20.0, -30.0]:\n    print(f\"x = {x:5}:  Reihe = {exp_reihe(x): .3e}   stabil = {exp_stabil(x):.3e}   np.exp = {np.exp(x):.3e}\")\n"
+        }
+      },
       "kern": "Für $x=-20$ sind die Summanden bis $\\approx 4\\cdot10^{7}$ gross und wechseln das Vorzeichen, das Ergebnis ist $\\approx2\\cdot10^{-9}$. Die Rundungsfehler der grossen Terme überdecken es vollständig.",
       "fakten": [
         {
@@ -355,6 +380,11 @@
         "Rückwärts weit oben ($N\\gg n$) mit irgendeinem Wert beginnen. Der Startfehler wird pro Schritt durch $|a_n|$ geteilt."
       ],
       "code": "import numpy as np\nN = 25\nvor = np.zeros(N + 1); vor[0] = 1 - np.exp(-1)\nfor n in range(1, N + 1):\n    vor[n] = 1 - n*vor[n-1]          # Fehler wird mit n multipliziert\n\nrueck = np.zeros(N + 1)              # Start mit 0 bei n = N: falsch, aber egal\nfor n in range(N, 0, -1):\n    rueck[n-1] = (1 - rueck[n]) / n  # Fehler wird durch n geteilt",
+      "ausprobieren": {
+        "code": {
+          "nach": "print(\" n   vorwaerts        rueckwaerts\")\nfor n in range(0, N + 1, 3):\n    print(f\"{n:2d}  {vor[n]: .6e}  {rueck[n]: .6e}\")\n"
+        }
+      },
       "kern": "Ein Schritt $y_n=a_ny_{n-1}+b_n$ multipliziert jeden vorhandenen Fehler mit $a_n$. Nach $n$ Schritten ist er um $|a_1a_2\\cdots a_n|$ gewachsen. Ist das gross, rechnet man die Rekursion rückwärts.",
       "formeln": [
         "y_n=1-n\\,y_{n-1}:\\quad\\delta_n=(-1)^n\\,n!\\,\\delta_0",
@@ -407,6 +437,15 @@
       ],
       "code": "import numpy as np\ndf = np.imag(f(x + 1j*h)) / h    # h = 1e-20 ist erlaubt",
       "bibliothek": "import sympy\nx = sympy.symbols('x')\nausdruck = sympy.exp(x) * sympy.sin(x)\ndf = sympy.lambdify(x, sympy.diff(ausdruck, x))   # exakte Ableitung als NumPy-Funktion",
+      "ausprobieren": {
+        "code": {
+          "vor": "import numpy as np\nf = lambda x: np.exp(x) * np.sin(x)\nx, h = 1.0, 1e-20\n",
+          "nach": "exakt = np.exp(x) * (np.sin(x) + np.cos(x))\nprint(\"imaginaerer Schritt:\", df, \"  Fehler:\", abs(df - exakt))\nfor hh in [1e-4, 1e-8, 1e-12]:\n    d = (f(x + hh) - f(x)) / hh\n    print(f\"Vorwaertsdifferenz h={hh:.0e}: Fehler = {abs(d - exakt):.1e}\")\n"
+        },
+        "bibliothek": {
+          "nach": "print(\"f'(x) =\", sympy.diff(ausdruck, x))\nprint(\"f'(1) =\", df(1.0))\n"
+        }
+      },
       "kern": "Taylor in komplexer Richtung: $f(x+ih)=f(x)+ihf'(x)-\\frac{h^2}{2}f''(x)-\\dots$. Der Imaginärteil liefert $f'$ ohne jede Subtraktion. Fehler $\\mathcal{O}(h^2)$, es gibt kein Rundungsminimum.",
       "formeln": [
         "f'(x)=\\frac{\\operatorname{Im} f(x+ih)}{h}+\\mathcal{O}(h^2)"
@@ -472,6 +511,11 @@
         }
       ],
       "code": "import numpy as np\n\ndef richardson(d, h, tol=1e-12, maxit=15):\n    R = np.zeros((maxit, maxit))\n    for l in range(maxit):                      # Zeile: h, h/2, h/4, ...\n        R[l, 0] = d(h / 2**l)\n        for k in range(1, l + 1):               # nach rechts: Ordnung 4, 6, 8, ...\n            R[l, k] = (4**k * R[l, k-1] - R[l-1, k-1]) / (4**k - 1)\n        if l > 0 and abs(R[l, l] - R[l-1, l-1]) < tol:\n            break                               # rechtzeitig aufhoeren\n    return R[l, l]\n\nf, x = np.exp, 0.0\nd = lambda h: (f(x + h) - f(x - h)) / (2*h)     # symmetrischer Differenzenquotient\ndf = richardson(d, 0.5)",
+      "ausprobieren": {
+        "code": {
+          "nach": "print(\"Richardson:\", df, \"  Fehler:\", abs(df - 1.0))\nfor h in [1e-2, 1e-5, 1e-8]:\n    print(f\"nur d({h:.0e}) = {d(h):.15f}   Fehler: {abs(d(h) - 1.0):.1e}\")\n"
+        }
+      },
       "kern": "Der symmetrische DQ $d(h)$ hat eine Fehlerentwicklung in <i>geraden</i> Potenzen von $h$. Kombiniert man $d(h)$ und $d(h/2)$ geschickt, fällt der führende Fehlerterm weg. Wiederholt ergibt das ein Tableau.",
       "formeln": [
         "f'(x)-d(h)=c_1h^2+c_2h^4+\\dots",

@@ -56,6 +56,11 @@
         }
       ],
       "code": "import numpy as np\ndef gewichte(c, a, b):\n    w = []\n    for i in range(len(c)):\n        l = np.poly1d(np.poly(np.delete(c, i)))      # Nullstellen an allen anderen Knoten\n        L = (l / l(c[i])).integ()                    # l_i(c_i) = 1, dann Stammfunktion\n        w.append(L(b) - L(a))\n    return np.array(w)\n\nprint(gewichte(np.array([0, 0.5, 1]), 0, 1))           # Simpson: 1/6, 4/6, 1/6",
+      "ausprobieren": {
+        "code": {
+          "nach": "print(gewichte(np.array([0, 1/3, 2/3, 1]), 0, 1))       # 3/8-Regel: 1/8, 3/8, 3/8, 1/8\n"
+        }
+      },
       "kern": "$Q(f)=\\sum_iw_if(c_i)$. Gewichte entstehen, indem man $f$ durch ein Interpolationspolynom ersetzt und dieses exakt integriert: $w_i=\\int_a^b\\ell_i$.",
       "formeln": [
         "\\int_a^bf(x)\\,dx\\approx\\sum_{i=1}^sw_if(c_i),\\qquad w_i=\\int_a^b\\ell_i(x)\\,dx"
@@ -112,6 +117,11 @@
         }
       ],
       "code": "for k in range(20):\n    exact = (b**(k+1) - a**(k+1)) / (k+1)\n    if abs(Q(lambda x: x**k) - exact) > 1e-12 * max(1, abs(exact)):\n        print(\"Ordnung\", k); break",
+      "ausprobieren": {
+        "code": {
+          "vor": "import numpy as np\na, b = 0.0, 1.0\nQ = lambda f: (b - a)/6 * (f(a) + 4*f((a + b)/2) + f(b))     # Simpson\n# Q = lambda f: (b - a) * f((a + b)/2)                        # Mittelpunkt\n"
+        }
+      },
       "kern": "Ordnung $q$: exakt für alle Polynome vom Grad $\\le q-1$, nicht für Grad $q$. Testen mit Monomen. Symmetrische Formeln haben gerade Ordnung (eine Stufe gratis).",
       "fakten": [
         {
@@ -168,6 +178,11 @@
         }
       ],
       "code": "import numpy as np\n\ndef auf_intervall(c, w, a, b):           # c, w auf [-1, 1]\n    h = 0.5 * (b - a)\n    return a + h*(c + 1), h*w\n\ndef zusammengesetzt(f, c, w, a, b, N):   # beliebige Regel auf N Teilintervallen\n    r = np.linspace(a, b, N + 1); h = 0.5 * np.diff(r)\n    x = r[:-1, None] + h[:, None]*(c + 1)        # Form (N, s)\n    return np.sum(h[:, None] * w * f(x))",
+      "ausprobieren": {
+        "code": {
+          "nach": "from numpy.polynomial.legendre import leggauss\nc, w = leggauss(3)                       # Gauss mit 3 Punkten auf [-1, 1]\nx, wab = auf_intervall(c, w, 0, np.pi)\nprint(\"Gauss s=3 auf [0, pi]:\", wab @ np.sin(x), \" (exakt 2)\")\nfor N in [1, 2, 4, 8]:\n    I = zusammengesetzt(np.sin, c, w, 0, np.pi, N)\n    print(f\"N = {N}: Fehler = {abs(I - 2):.1e}\")\n"
+        }
+      },
       "kern": "Formeln werden auf einem Referenzintervall angegeben (meist $[-1,1]$). Affin abbilden, Gewichte mit der halben Intervalllänge skalieren.",
       "formeln": [
         "c_j=a+\\tfrac{b-a}{2}(\\hat c_j+1),\\qquad w_j=\\tfrac{b-a}{2}\\hat w_j"
@@ -261,6 +276,15 @@
       ],
       "code": "import numpy as np\n\ndef trapez(f, a, b, N):\n    x = np.linspace(a, b, N + 1); h = (b - a) / N\n    return h * (np.sum(f(x)) - 0.5*(f(a) + f(b)))\n\ndef simpson(f, a, b, N):\n    x = np.linspace(a, b, N + 1); m = 0.5*(x[:-1] + x[1:]); h = (b - a) / N\n    return h/6 * (f(a) + 2*np.sum(f(x[1:-1])) + 4*np.sum(f(m)) + f(b))",
       "bibliothek": "import numpy as np\nfrom scipy.integrate import trapezoid, simpson\nx = np.linspace(a, b, 2*N + 1)         # Simpson: gerade Anzahl Teilintervalle\nT = trapezoid(f(x), x)\nS = simpson(f(x), x=x)                 # Werte zuerst, dann x=",
+      "ausprobieren": {
+        "code": {
+          "nach": "f, a, b = np.exp, 0.0, 1.0\nexakt = np.e - 1\nfor N in [2, 4, 8, 16, 32]:\n    eT = abs(trapez(f, a, b, N) - exakt)\n    eS = abs(simpson(f, a, b, N) - exakt)\n    print(f\"N = {N:2d}: Trapez {eT:.1e}   Simpson {eS:.1e}\")\n"
+        },
+        "bibliothek": {
+          "vor": "import numpy as np\nf, a, b, N = np.exp, 0.0, 1.0, 4\n",
+          "nach": "print(\"Trapez: \", T)\nprint(\"Simpson:\", S)\nprint(\"exakt:  \", np.e - 1)\n"
+        }
+      },
       "kern": "Intervall in $N$ Stücke der Länge $h$ teilen, Formel der Ordnung $q$ auf jedem anwenden. Lokaler Fehler $\\mathcal{O}(h^{q+1})$, $N\\sim1/h$ Stücke: global $\\mathcal{O}(h^q)$.",
       "formeln": [
         "\\Big|\\int_a^bf-Q_h(f)\\Big|\\le C\\,h^q\\,\\|f^{(q)}\\|_\\infty"
@@ -347,6 +371,11 @@
         }
       ],
       "code": "import numpy as np\n\ndef romberg(f, a, b, L=6):\n    R = np.zeros((L, L)); h = b - a\n    R[0, 0] = h/2 * (f(a) + f(b))\n    for l in range(1, L):\n        h /= 2\n        neu = a + h*np.arange(1, 2**l, 2)            # nur die neuen Punkte\n        R[l, 0] = R[l-1, 0]/2 + h*np.sum(f(neu))\n        for k in range(1, l + 1):\n            R[l, k] = (4**k*R[l, k-1] - R[l-1, k-1]) / (4**k - 1)\n    return R[-1, -1]",
+      "ausprobieren": {
+        "code": {
+          "nach": "for L in [2, 3, 4, 5, 6]:\n    print(f\"L = {L}: Fehler = {abs(romberg(np.exp, 0, 1, L) - (np.e - 1)):.1e}\")\n"
+        }
+      },
       "kern": "Richardson-Extrapolation der Trapezregel: Fehlerentwicklung in geraden Potenzen von $h$, also dasselbe Tableau wie in Woche 1.",
       "formeln": [
         "R_{\\ell,k}=\\frac{4^kR_{\\ell,k-1}-R_{\\ell-1,k-1}}{4^k-1}"
@@ -401,6 +430,12 @@
         }
       ],
       "bibliothek": "import numpy as np\nfrom scipy.special import roots_legendre\nfrom scipy.integrate import fixed_quad\nc, w = roots_legendre(s)\nI = 0.5*(b - a) * w @ f(a + 0.5*(b - a)*(c + 1))\nI, _ = fixed_quad(f, a, b, n=s)        # dasselbe in einem Aufruf",
+      "ausprobieren": {
+        "bibliothek": {
+          "vor": "import numpy as np\nf = np.exp\na, b, s = 0.0, 1.0, 3\n",
+          "nach": "print(\"Gauss mit s = 3:\", I, \"  exakt:\", np.e - 1)\nfor s in range(1, 6):\n    print(f\"s = {s}: Fehler = {abs(fixed_quad(f, a, b, n=s)[0] - (np.e - 1)):.1e}\")\n"
+        }
+      },
       "kern": "Mit $s$ Knoten ist Ordnung $2s$ das Maximum. Es wird genau erreicht, wenn die Knoten die Nullstellen des Legendre-Polynoms $P_s$ sind. Alle Gewichte sind positiv, daher stabil.",
       "fakten": [
         {
@@ -541,6 +576,11 @@
         }
       ],
       "code": "import numpy as np\nimport scipy.special\nx, b = scipy.special.roots_hermite(5)\nI = b @ np.cos(x)        # Integral von cos(x) * exp(-x**2) ueber ganz R",
+      "ausprobieren": {
+        "code": {
+          "nach": "print(\"Gauss-Hermite:\", I)\nprint(\"exakt:        \", np.sqrt(np.pi) * np.exp(-0.25))\n"
+        }
+      },
       "kern": "Steckt im Integranden ein bekannter, unangenehmer Faktor $\\omega$ (Randsingularität, unendliches Intervall), zieht man ihn in die Gewichte. Knoten sind dann die Nullstellen der zu $\\omega$ gehörenden orthogonalen Polynome. Ordnung wieder $2s$, gemessen am glatten Rest $f$.",
       "formeln": [
         "\\int_a^bf(x)\\,\\omega(x)\\,dx\\approx\\sum_{i=1}^sb_i\\,f(c_i)"
@@ -692,6 +732,14 @@
       ],
       "code": "import numpy as np\n\ndef adaptiv(f, a, b, tol=1e-6):\n    def stueck(a, b):\n        m = 0.5*(a + b); h = b - a\n        T = h/2*(f(a) + f(b)); S = h/6*(f(a) + 4*f(m) + f(b))\n        return abs(S - T), a, b, S\n    I = [stueck(a, b)]\n    while sum(s[0] for s in I) > tol:\n        s = max(I); I.remove(s)                  # Stueck mit dem groessten Fehler\n        _, a, b, _ = s; m = 0.5*(a + b)\n        I += [stueck(a, m), stueck(m, b)]\n    return sum(s[3] for s in I)",
       "bibliothek": "import numpy as np\nimport sympy\nfrom scipy.integrate import quad\nI, err = quad(lambda x: np.exp(-x**2), 0, np.inf)     # adaptiv, auch bis unendlich\nx = sympy.symbols('x')\nexakt = sympy.integrate(sympy.exp(-x**2), (x, 0, sympy.oo))   # sqrt(pi)/2\nfloat(exakt)                                          # als Zahl",
+      "ausprobieren": {
+        "code": {
+          "nach": "auswertungen = 0\ndef f(x):                                 # zaehlt mit, wie oft f gebraucht wird\n    global auswertungen\n    auswertungen += 1\n    return np.sqrt(x)                     # Ableitung singulaer bei 0\n\nfor tol in [1e-2, 1e-4, 1e-6]:\n    auswertungen = 0\n    I = adaptiv(f, 0.0, 1.0, tol)\n    print(f\"tol = {tol:.0e}: Fehler = {abs(I - 2/3):.1e}  ({auswertungen} Auswertungen)\")\n"
+        },
+        "bibliothek": {
+          "nach": "print(\"quad: \", I, \" +-\", err)\nprint(\"sympy:\", exakt, \"=\", float(exakt))\n"
+        }
+      },
       "kern": "Fehler pro Intervall schätzen (zwei Formeln verschiedener Ordnung vergleichen), Intervalle mit grossem Fehler halbieren, bis die Gesamttoleranz erreicht ist. Gut bei lokalen Spitzen oder Singularitäten.",
       "fakten": [
         {

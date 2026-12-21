@@ -88,6 +88,11 @@
         "$x=x-s$, wiederholen bis $\\|s\\|$ klein."
       ],
       "bibliothek": "import sympy\nfrom scipy.optimize import minimize\nx, y = sympy.symbols('x y')\nphi = (x - 1)**4 + (x - y)**2\ngrad = sympy.lambdify((x, y), [phi.diff(x), phi.diff(y)])\nH = sympy.lambdify((x, y), sympy.hessian(phi, (x, y)))\nPhi = sympy.lambdify((x, y), phi)\nres = minimize(lambda v: Phi(*v), [3.0, 0.0], jac=lambda v: grad(*v),\n               hess=lambda v: H(*v), method='Newton-CG')",
+      "ausprobieren": {
+        "bibliothek": {
+          "nach": "print(\"Minimum:\", res.x, \"  Schritte:\", res.nit, \"  (exakt: 1, 1)\")\n"
+        }
+      },
       "kern": "Newton auf $\\nabla\\Phi=0$ anwenden. Die Hesse-Matrix enthält einen Term mit zweiten Ableitungen von $F$, gewichtet mit den Residuen. Teuer und braucht $F\\in C^2$.",
       "formeln": [
         "H_\\Phi(x)=DF^TDF+\\sum_{j=1}^mF_j(x)\\,D^2F_j(x),\\qquad H_\\Phi(x^{(k)})\\,s=\\nabla\\Phi(x^{(k)})"
@@ -140,6 +145,15 @@
       ],
       "code": "import numpy as np\n\ndef gauss_newton(x, F, DF, tol=1e-12, maxit=50):\n    for _ in range(maxit):\n        s = np.linalg.lstsq(DF(x), F(x), rcond=None)[0]\n        x = x - s\n        if np.linalg.norm(s) < tol * np.linalg.norm(x): break\n    return x",
       "bibliothek": "import numpy as np\nfrom scipy.optimize import curve_fit, least_squares\nmodell = lambda t, a, b: a * np.exp(b*t)\n(a, b), cov = curve_fit(modell, t, y, p0=[1.0, -1.0])\nres = least_squares(lambda p: modell(t, *p) - y, [1.0, -1.0])   # res.x\n\n# Jacobi-Matrix mit SymPy statt von Hand\nimport sympy\nT, A, B = sympy.symbols('T A B')\nf = A * sympy.exp(B*T)\nspalten = [sympy.lambdify((T, A, B), f.diff(p)) for p in (A, B)]\nDF = lambda p: np.column_stack([s(t, *p) for s in spalten])",
+      "ausprobieren": {
+        "code": {
+          "nach": "t = np.linspace(0, 2, 15)\ny = 3*np.exp(-1.5*t) + 0.01*np.random.default_rng(0).standard_normal(t.size)\nF = lambda p: p[0]*np.exp(p[1]*t) - y                     # Residuen\nDF = lambda p: np.column_stack([np.exp(p[1]*t), p[0]*t*np.exp(p[1]*t)])\nprint(\"a, b =\", gauss_newton(np.array([1.0, -1.0]), F, DF), \"  (wahr: 3, -1.5)\")\n"
+        },
+        "bibliothek": {
+          "vor": "import numpy as np\nt = np.linspace(0, 2, 15)\ny = 3*np.exp(-1.5*t) + 0.01*np.random.default_rng(0).standard_normal(t.size)\n",
+          "nach": "print(\"curve_fit:    \", a, b, \"  (wahr: 3, -1.5)\")\nprint(\"least_squares:\", res.x)\nprint(\"DF aus SymPy, erste 3 Zeilen:\\n\", DF(res.x)[:3])\n"
+        }
+      },
       "kern": "$F$ um $x^{(k)}$ linearisieren und das lineare Ausgleichsproblem für die Korrektur lösen (mit QR/<code>lstsq</code>, nicht mit Normalengleichung). Entspricht Newton ohne den Term mit $D^2F_j$. Bei kleinen Residuen fast so schnell wie Newton.",
       "formeln": [
         "s=\\arg\\min_s\\|DF(x^{(k)})\\,s-F(x^{(k)})\\|_2,\\qquad x^{(k+1)}=x^{(k)}-s"
@@ -218,6 +232,11 @@
         "Gauss-Newton ab einem groben Startwert (etwa Erdmittelpunkt, $\\delta=0$)."
       ],
       "code": "import numpy as np\nrng = np.random.default_rng(1)\nS = rng.normal(size=(6, 3)) * 2e7                       # Satelliten (m)\np_wahr, cd_wahr = np.array([1e6, 2e6, 3e6]), 3e4        # Position, c*delta\nd = np.linalg.norm(S - p_wahr, axis=1) + cd_wahr + rng.normal(0, 3, 6)\nx = np.zeros(4)                                         # (p, c*delta)\nfor _ in range(10):\n    r = np.linalg.norm(S - x[:3], axis=1)\n    F = r + x[3] - d\n    J = np.c_[(x[:3] - S) / r[:, None], np.ones(6)]\n    x = x - np.linalg.lstsq(J, F, rcond=None)[0]\nprint(x[:3] - p_wahr)                                   # Fehler in Metern",
+      "ausprobieren": {
+        "code": {
+          "nach": "print(\"Uhrenfehler c*delta daneben um\", x[3] - cd_wahr, \"m\")\n"
+        }
+      },
       "kern": "Unbekannt: Position $(x,y,z)$ und Uhrenfehler des Empfängers, also mindestens 4 Satelliten. Mit mehr Satelliten wird es ein nichtlineares Ausgleichsproblem, gelöst mit Gauss-Newton. Mehr Satelliten und genauere Zeitmessung verkleinern den Positionsfehler.",
       "abfrage": [
         {
@@ -257,6 +276,11 @@
         "Wiederholen, bis $\\|\\nabla\\Phi\\|$ klein."
       ],
       "code": "import numpy as np\ngrad = lambda x: np.array([x[0], 20*x[1]])     # Phi = (x^2 + 20 y^2) / 2\nx, lam = np.array([10., 1.]), 0.09\nfor k in range(30):\n    x = x - lam * grad(x)\nprint(x)                                        # y fast null, x erst bei 0.6",
+      "ausprobieren": {
+        "code": {
+          "nach": "for lam in [0.05, 0.09, 0.1, 0.11]:      # stabil nur fuer lam < 2/20\n    x = np.array([10., 1.])\n    for k in range(30):\n        x = x - lam * grad(x)\n    print(f\"lam = {lam}: x = {x}\")\n"
+        }
+      },
       "kern": "Schritt in Richtung des negativen Gradienten. Billig, aber bei schlecht skalierten Problemen langsam: in einem engen Tal springt man im Zickzack. Für $\\Phi=\\frac12(x_1^2+bx_2^2)$ mit exakter Liniensuche gilt $\\Phi^{(k)}=r^{2k}\\Phi^{(0)}$.",
       "formeln": [
         "s=\\lambda_k\\nabla\\Phi(x^{(k)}),\\qquad r=\\frac{1-b}{1+b}"
@@ -309,6 +333,11 @@
         "Abbruch, wenn $\\|s\\|$ klein."
       ],
       "code": "import numpy as np\n\ndef levenberg_marquardt(F, DF, x, lam=1e-2, tol=1e-12, maxit=200):\n    f = F(x)\n    for _ in range(maxit):\n        J = DF(x)\n        s = np.linalg.solve(J.T @ J + lam*np.eye(len(x)), J.T @ f)\n        neu = F(x - s)\n        if neu @ neu < f @ f:                    # besser: annehmen, mutiger werden\n            x, f, lam = x - s, neu, lam/10\n        else:                                    # schlechter: verwerfen, vorsichtiger\n            lam *= 10\n        if np.linalg.norm(s) < tol*np.linalg.norm(x): break\n    return x",
+      "ausprobieren": {
+        "code": {
+          "nach": "t = np.linspace(0, 2, 15)\ny = 3*np.exp(-1.5*t)\nF = lambda p: p[0]*np.exp(p[1]*t) - y\nDF = lambda p: np.column_stack([np.exp(p[1]*t), p[0]*t*np.exp(p[1]*t)])\nprint(\"Start (1, 1):\", levenberg_marquardt(F, DF, np.array([1.0, 1.0])), \"  (wahr: 3, -1.5)\")\n"
+        }
+      },
       "kern": "Gauss-Newton mit Dämpfung: zu $DF^TDF$ ein Vielfaches der Identität addieren. Grosses $\\lambda$: kurzer Gradientenschritt (robust). Kleines $\\lambda$: Gauss-Newton (schnell). $\\lambda$ wird je nach Erfolg angepasst.",
       "formeln": [
         "\\big(DF^TDF+\\lambda I\\big)s=DF^TF"
@@ -343,6 +372,15 @@
       ],
       "code": "import numpy as np\ngrad = lambda x: np.array([x[0], 20*x[1]])\nx, v, lam, beta = np.array([10., 1.]), np.zeros(2), 0.09, 0.5\nfor k in range(30):\n    v = beta*v - lam*grad(x)                     # Kugel mit Schwung\n    x = x + v\nprint(x)                                         # ohne Momentum (vorige Karte): x noch bei 0.6",
       "bibliothek": "from scipy.optimize import minimize\nres = minimize(Phi, x0, jac=dPhi, method='BFGS')\nres.x, res.nit                         # ohne jac= wird der Gradient genaehert",
+      "ausprobieren": {
+        "code": {
+          "nach": "for beta in [0.0, 0.3, 0.5, 0.7]:\n    x, v = np.array([10., 1.]), np.zeros(2)\n    for k in range(30):\n        v = beta*v - lam*grad(x)\n        x = x + v\n    print(f\"beta = {beta}: |x| = {np.linalg.norm(x):.1e}\")\n"
+        },
+        "bibliothek": {
+          "vor": "import numpy as np\nPhi = lambda x: (1 - x[0])**2 + 100*(x[1] - x[0]**2)**2            # Rosenbrock\ndPhi = lambda x: np.array([-2*(1 - x[0]) - 400*x[0]*(x[1] - x[0]**2),\n                           200*(x[1] - x[0]**2)])\nx0 = np.array([-1.2, 1.0])\n",
+          "nach": "print(\"mit Gradient: \", res.x, res.nit, \"Iterationen\")\nohne = minimize(Phi, x0, method='BFGS')\nprint(\"ohne Gradient:\", ohne.x, ohne.nfev, \"Auswertungen von Phi\")\n"
+        }
+      },
       "kern": "BFGS baut eine Näherung der Hesse-Matrix aus Gradientendifferenzen auf (wie Broyden). Momentum mittelt vergangene Gradienten und dämpft das Zickzack. ADAM skaliert zusätzlich jede Komponente mit dem gleitenden Mittel der quadrierten Gradienten. SGD nutzt nur Gradienten von Teilmengen der Daten.",
       "fakten": [
         {
