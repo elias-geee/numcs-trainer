@@ -467,6 +467,8 @@ const Notizen = (() => {
     clearTimeout(plusWarte);
     plusKommt = plusZiel = null;
     plus.classList.remove('da');
+    // Zurück nach oben (laut CSS erst nach dem Ausblenden): unsichtbar würde es sonst kürzere Seiten verlängern.
+    plus.style.top = plus.style.left = '';
   }
 
   function plusZeigen(e) {
