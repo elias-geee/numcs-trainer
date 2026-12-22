@@ -348,7 +348,13 @@
           "typ": "werte",
           "pruefcode": "import numpy as np\ng = lambda x: x**3 - 2*x\nc, w = np.array([0, .5, 1]), np.array([1, 4, 1])/6\nassert abs(zus_quadratur(g, -1.0, 3.0, 5, c, w) - 12) < 1e-12, 'Simpson muss Polynome vom Grad 3 exakt integrieren (Intervall [-1, 3], N = 5)'\nassert abs(zus_quadratur(lambda x: 1 + 0*x, 2.0, 5.0, 7, c, w) - 3) < 1e-13, 'das Integral der 1 muss b - a sein'\nassert abs(zus_quadratur(np.exp, 0.0, 1.0, 1, np.array([0.5]), np.array([1.0])) - np.exp(.5)) < 1e-14, 'die Formel muss auch mit einem Knoten (Mittelpunktsregel) und N = 1 gehen'\nc2, w2 = gauss2()\nfor k in range(4):\n    assert abs(np.dot(w2, np.asarray(c2)**k) - 1/(k+1)) < 1e-14, f'gauss2 integriert x^{k} auf [0, 1] nicht exakt'\nassert abs(ordnung(np.array([1, 2, 4]), np.array([1, 1/8, 1/64])) - 3) < 1e-10, 'ordnung muss fuer Fehler ~ N^-3 den Wert +3 liefern'\nfor n, p in (('Trapez', 2), ('Simpson', 4), ('Gauss 2', 4)):\n    assert abs(ordnungen[n] - p) < 0.25, f'{n}: Ordnung {p} erwartet, gefunden {ordnungen[n]:.2f}'\n"
         },
-        "referenzPlot": "assets/ref/p2-quad.png"
+        "referenzPlot": "assets/ref/p2-quad.png",
+        "imSkript": {
+          "stufe": "aehnlich",
+          "nummer": "Code 5.4.6",
+          "seite": 141,
+          "hinweis": "Dort nur Trapez und Simpson (Code 5.4.7), nicht für beliebige Formeln."
+        }
       },
       "woche": 7,
       "punkte": 10
@@ -375,7 +381,13 @@
           "typ": "werte",
           "pruefcode": "import numpy as np\nA2, b2, c2 = np.array([[0, 0], [.5, 0]]), np.array([0., 1.]), np.array([0, .5])\ng = lambda t, y: np.array([t * y[1], y[0] - t])\ny0 = np.array([1.0, 2.0]); h = 0.1; t0 = 0.3\nk1 = g(t0, y0); ref = y0 + h*g(t0 + h/2, y0 + h/2*k1)\nassert np.allclose(rk_schritt(g, t0, y0, h, A2, b2, c2), ref), 'ein Schritt der expliziten Mittelpunktsregel stimmt nicht'\nA, b, c = rk4_tableau()\nassert np.shape(A) == (4, 4) and np.allclose(A, np.tril(A, -1)), 'A muss strikt untere Dreiecksmatrix sein'\nfor v, w in ((b.sum(), 1), (b@c, 1/2), (b@c**2, 1/3), (b@A@c, 1/6), (b@c**3, 1/4), ((b*c)@A@c, 1/8), (b@A@c**2, 1/12), (b@A@A@c, 1/24)):\n    assert abs(v - w) < 1e-12, 'das Tableau ist nicht das klassische RK4 (eine Ordnungsbedingung ist verletzt)'\nassert np.allclose(rhs(0.4, np.array([1.5, -2.0])), [-2.0, np.cos(0.8) - 1.5]), 'rhs falsch'\nt_, y_ = rk_loesen(rhs, 1.0, 3.0, [0.5, 0.1], 8, A, b, c)\nassert len(t_) == 9 and y_.shape == (9, 2) and np.allclose(y_[0], [0.5, 0.1]) and abs(t_[0] - 1) < 1e-14 and abs(t_[-1] - 3) < 1e-14, 'Formen oder Startwert von rk_loesen falsch'\ne = [np.linalg.norm(rk_loesen(rhs, 0., 5., [1., 0.], N, A, b, c)[1][-1, 0] - (4/3*np.cos(5) - np.cos(10)/3)) for N in (40, 80)]\nassert e[1] < 1e-5 and 12 < e[0]/e[1] < 20, f'beim Halbieren der Schrittweite muss der Fehler um etwa 16 fallen, nicht {e[0]/e[1]:.1f}'\n"
         },
-        "referenzPlot": "assets/ref/p2-rk.png"
+        "referenzPlot": "assets/ref/p2-rk.png",
+        "imSkript": {
+          "stufe": "gleich",
+          "nummer": "Code 9.4.24",
+          "seite": 406,
+          "hinweis": "Klasse ExplicitRungeKutta."
+        }
       },
       "woche": 15,
       "punkte": 10

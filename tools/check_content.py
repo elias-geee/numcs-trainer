@@ -24,6 +24,7 @@ die man sonst nur im Browser sieht:
  10. Codeblöcke der Karten sind gültiges Python mit vollständigen Importen
  11. Erklärungen: jede Grafik-id gibt es in js/grafiken-*.js, jede Aufgabe und
      jede Karte, auf die «Von der Theorie zu den Aufgaben» zeigt, existiert
+ 12. imSkript: Stufe, Listing-Nummer und Seite passen zu tools/skript_listings.json
 
 Aufruf:
     python3 tools/check_content.py
@@ -73,7 +74,7 @@ ALLOWED = {
     "zus": {"id", "titel", "ref", "text", "formeln", "merke",
             "kern", "fakten", "code", "bibliothek", "fallen", "abfrage", "pruefungsrelevant",
             "problem", "idee", "grafik", "konzept", "algorithmus", "beispiel", "experiment",
-            "ausprobieren"},
+            "ausprobieren", "imSkript"},
     "moodle": {"id", "quelle", "typ", "thema", "frageHtml", "hinweisOriginal",
                "optionen", "loesung", "felder", "loesungsStatus",
                "damaligeAuswahl", "erklaerung", "skriptRef",
@@ -87,7 +88,7 @@ ALLOWED = {
     "coding": {"ref", "woche", "punkte", "beschreibung", "task"},
     "code": {"id", "titel", "quelle", "skriptRef", "braucht", "beschreibung",
              "hinweisUmgebung", "luecken_template", "luecken", "template",
-             "loesung", "test", "referenzPlot"},
+             "loesung", "test", "referenzPlot", "imSkript"},
     "luecke": {"id", "loesung", "optionen", "richtig", "erklaerung", "hinweis"},
 }
 
@@ -258,6 +259,35 @@ KARTEN = {z["id"]: z["titel"] for f in DATA.glob("woche_*.json")
           for z in json.loads(f.read_text(encoding="utf-8")).get("zusammenfassung", [])}
 
 
+LISTINGS = json.loads((ROOT / "tools" / "skript_listings.json").read_text(encoding="utf-8"))
+SEITEN = 428        # letzte gedruckte Seite des Skripts
+
+
+def check_im_skript(w: str, s) -> None:
+    """Label «Im Skript»: {stufe, seite, nummer?, hinweis?}."""
+    global checked
+    checked += 1
+    if not isinstance(s, dict) or not {"stufe", "seite"} <= set(s) <= {"stufe", "seite", "nummer", "hinweis"}:
+        fail(w, "imSkript braucht stufe und seite, dazu höchstens nummer und hinweis")
+        return
+    if s["stufe"] not in ("gleich", "aehnlich"):
+        fail(w, f"imSkript.stufe {s['stufe']!r}: erlaubt sind gleich und aehnlich")
+    if s["stufe"] == "aehnlich" and not s.get("hinweis"):
+        fail(w, "imSkript: «ähnlich» braucht einen hinweis, was anders ist")
+    if not isinstance(s["seite"], int) or not 1 <= s["seite"] <= SEITEN:
+        fail(w, f"imSkript.seite {s['seite']!r} gibt es nicht")
+    elif "nummer" in s:
+        namen = list(LISTINGS)
+        nr = str(s["nummer"]).removeprefix("Code ")
+        if nr not in LISTINGS or not str(s["nummer"]).startswith("Code "):
+            fail(w, f"Listing {s['nummer']!r} gibt es im Skript nicht")
+        else:
+            i = namen.index(nr) + 1
+            bis = LISTINGS[namen[i]] if i < len(namen) else SEITEN
+            if not LISTINGS[nr] <= s["seite"] <= bis:
+                fail(w, f"{s['nummer']} steht auf S. {LISTINGS[nr]}–{bis}, nicht auf S. {s['seite']}")
+
+
 def check_erklaerung(name: str, week: dict) -> None:
     """Teile der Karten, Grafiken, Vorwissen und die Brücke zu den Aufgaben."""
     for z in week.get("zusammenfassung", []):
@@ -280,6 +310,10 @@ def check_erklaerung(name: str, week: dict) -> None:
                 fail(w, "experiment braucht genau h und code")
             else:
                 check_code(f"{w}.experiment", x["code"])
+        for teil, s in (z.get("imSkript") or {}).items():
+            if teil not in ("code", "bibliothek", "experiment") or not z.get(teil):
+                fail(w, f"imSkript.{teil}, aber die Karte hat kein solches Code-Fenster")
+            check_im_skript(f"{w}.imSkript.{teil}", s)
         # «Selbst ausprobieren» (try.html): Beispieldaten vor und Aufruf nach dem Snippet
         a = z.get("ausprobieren")
         if a is not None:
@@ -387,6 +421,9 @@ def check_week(path: Path, seen: dict) -> None:
         if not re.match(rf"^ce-w{n}-[a-z0-9]+$", t["id"]):
             warn(w, f"ID folgt nicht dem Muster ce-w{n}-<kurzname>")
 
+        if "imSkript" in t:
+            check_im_skript(w, t["imSkript"])
+
         src = t.get("quelle")
         if src and not (PROJECT / src).exists():
             fail(w, f"Quelldatei nicht gefunden: {src}")
@@ -469,6 +506,8 @@ def check_exams(seen: dict) -> None:
                 w = f"{path.name}/{t.get('id')}"
                 keys(w, t, ALLOWED["code"])
                 walk_html(t, w)
+                if "imSkript" in t:
+                    check_im_skript(w, t["imSkript"])
                 if t["id"] in seen:
                     fail(w, f"ID doppelt (auch in {seen[t['id']]})")
                 seen[t["id"]] = path.name

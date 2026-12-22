@@ -95,7 +95,15 @@
           "f": "Ist $y=a\\,e^{bt}$ linear?",
           "a": "Nein (in $b$); nach Logarithmieren ja, aber mit anders gewichteten Fehlern."
         }
-      ]
+      ],
+      "imSkript": {
+        "code": {
+          "stufe": "aehnlich",
+          "nummer": "Code 8.1.18",
+          "seite": 343,
+          "hinweis": "lstsq gleich; die Matrix A baust du aus deinem Modell."
+        }
+      }
     },
     {
       "id": "w12-k2",
@@ -206,7 +214,15 @@
           "f": "Wann lohnt sich das erweiterte System?",
           "a": "Bei grossem, dünnbesetztem $A$: sparse LU statt dichtem $A^TA$."
         }
-      ]
+      ],
+      "imSkript": {
+        "code": {
+          "stufe": "aehnlich",
+          "nummer": "Code 8.1.14",
+          "seite": 339,
+          "hinweis": "Die Blockmatrix B steht dort voll besetzt und wird nicht gelöst."
+        }
+      }
     },
     {
       "id": "w12-k4",
@@ -256,7 +272,15 @@
           "f": "Welches System löst man nach <code>Q, R = qr(A)</code>?",
           "a": "$Rx=Q^Tb$ (Rückwärtseinsetzen)."
         }
-      ]
+      ],
+      "imSkript": {
+        "code": {
+          "stufe": "gleich",
+          "nummer": "Code 8.1.18",
+          "seite": 343,
+          "hinweis": "Dort mit solve statt solve_triangular."
+        }
+      }
     },
     {
       "id": "w12-k5",
@@ -312,7 +336,20 @@
           "f": "Was ist $A^\\dagger$ bei vollem Spaltenrang?",
           "a": "$(A^TA)^{-1}A^T$."
         }
-      ]
+      ],
+      "imSkript": {
+        "code": {
+          "stufe": "gleich",
+          "nummer": "Code 8.1.16",
+          "seite": 342
+        },
+        "bibliothek": {
+          "stufe": "aehnlich",
+          "nummer": "Code 8.1.18",
+          "seite": 343,
+          "hinweis": "lstsq steht dort; pinv nur im Text auf S. 337."
+        }
+      }
     },
     {
       "id": "w12-k6",
@@ -408,7 +445,15 @@
           "f": "Wie macht man $V=V_0(1+\\alpha T)$ linear?",
           "a": "Neue Parameter $c_1=V_0$, $c_2=V_0\\alpha$; danach $\\alpha=c_2/c_1$."
         }
-      ]
+      ],
+      "imSkript": {
+        "code": {
+          "stufe": "aehnlich",
+          "nummer": "Code 8.1.18",
+          "seite": 343,
+          "hinweis": "Gleiche Aufgabe mit anderen Messdaten."
+        }
+      }
     },
     {
       "id": "w12-k8",
@@ -787,7 +832,12 @@
         "typ": "werte",
         "pruefcode": "import numpy as np\nassert np.allclose(matrix_A(0.1), [[1.1, 1], [0.9, 1], [0.1, 0.1]]), 'A stimmt nicht'\nM = np.arange(6.0).reshape(3, 2) + np.eye(3, 2)\nB = B_alpha(M, 0.25)\nassert B.shape == (5, 5), f'B_alpha muss (m+n)x(m+n) sein, ist {B.shape}'\nassert np.allclose(B, np.vstack([np.hstack([-0.25*np.eye(3), M]), np.hstack([M.T, np.zeros((2, 2))])])), 'B_alpha falsch aufgebaut'\na = matrix_A(1e-2); c = konditionen(1e-2)\nassert abs(c[0] - np.linalg.cond(a)) < 1e-6*c[0] and abs(c[1]/c[0]**2 - 1) < 1e-6, 'cond(A^T A) muss cond(A)^2 sein'\nal = 1e-2*np.linalg.norm(a, 2)/np.sqrt(2)\nassert abs(c[3] / np.linalg.cond(B_alpha(a, al)) - 1) < 1e-9, 'alpha = eps * ||A||_2 / sqrt(2) mit der Spektralnorm'\nassert np.allclose(steig, [-1, -2, -2, -1], atol=0.15), f'Steigungen muessen etwa -1, -2, -2, -1 sein, sind {np.round(steig, 2)}'\n"
       },
-      "referenzPlot": "assets/ref/ce-w12-normal.png"
+      "referenzPlot": "assets/ref/ce-w12-normal.png",
+      "imSkript": {
+        "stufe": "gleich",
+        "nummer": "Code 8.1.14",
+        "seite": 339
+      }
     },
     {
       "id": "ce-w12-runge",
@@ -878,7 +928,13 @@
         "typ": "werte",
         "pruefcode": "import numpy as np\nA, b = build_system(3, 7)\nxs = np.linspace(-5, 5, 7)\nassert A.shape == (7, 4), f'A muss m x (n+1) sein, ist {A.shape}'\nassert np.allclose(A, np.vander(xs, 4, increasing=True)) and np.allclose(b, 1/(1 + xs**2)), 'A oder b falsch'\nrng = np.random.default_rng(6); M = rng.random((9, 4)); y = rng.random(9)\nref = np.linalg.lstsq(M, y, rcond=None)[0]\nassert np.allclose(solve_qr(M, y), ref), 'solve_qr liefert nicht die Kleinste-Quadrate-Loesung'\nassert np.allclose(solve_svd(M, y), ref), 'solve_svd liefert nicht die Kleinste-Quadrate-Loesung'\nassert np.allclose(auswerten(np.array([1.0, 0.0, 2.0]), np.array([0.0, 1.0, 3.0])), [1, 3, 19]), 'auswerten: c = (1, 0, 2) ist das Polynom 1 + 2x^2'\nassert maxfehler[40, 14] < maxfehler[20, 14], 'mehr Punkte muessen die Schwingungen am Rand daempfen'\nassert maxfehler[40, 14] < 0.5\n"
       },
-      "referenzPlot": "assets/ref/ce-w12-runge.png"
+      "referenzPlot": "assets/ref/ce-w12-runge.png",
+      "imSkript": {
+        "stufe": "aehnlich",
+        "nummer": "Code 8.1.18",
+        "seite": 343,
+        "hinweis": "QR, SVD und lstsq gleich; die Vandermonde-Matrix baust du selber."
+      }
     },
     {
       "id": "ce-w12-nebenbedingung",
@@ -966,6 +1022,12 @@
       "test": {
         "typ": "werte",
         "pruefcode": "import numpy as np\nfrom numpy.linalg import norm, pinv\nassert np.allclose(x0, pinv(C, rcond=1e-10) @ d), 'x0 muss die Loesung minimaler Norm von min ||Cx-d|| sein'\nassert Z.shape == (6, 4) and np.allclose(C @ Z, 0, atol=1e-10) and np.linalg.matrix_rank(Z) == 4, 'Z muss den vierdimensionalen Kern von C aufspannen'\nrC = norm(C @ x0 - d)\nassert abs(norm(C @ xm - d) - rC) < 1e-9, 'xm verletzt die Nebenbedingung'\nassert np.allclose((A @ Z).T @ (A @ xm - b), 0, atol=1e-8), 'xm ist unter der Nebenbedingung nicht optimal'\nrng = np.random.default_rng(9)\nA2, b2, C2 = rng.random((8, 4)), rng.random(8), rng.random((2, 4)); d2 = rng.random(2)\nK = np.block([[A2.T @ A2, C2.T], [C2, np.zeros((2, 2))]])\nref = np.linalg.solve(K, np.concatenate([A2.T @ b2, d2]))[:4]\nassert np.allclose(ausgleich_mit_nb(A2, b2, C2, d2), ref), 'ausgleich_mit_nb stimmt nicht mit der Lagrange-Loesung ueberein'\n"
+      },
+      "imSkript": {
+        "stufe": "aehnlich",
+        "nummer": "Code 8.1.16",
+        "seite": 342,
+        "hinweis": "Die Lösung kleinster Norm steht dort; der Kern und der zweite Schritt fehlen."
       }
     }
   ],

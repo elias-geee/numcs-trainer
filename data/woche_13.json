@@ -102,7 +102,15 @@
           "f": "Warum ist Newton für Ausgleichsprobleme teuer?",
           "a": "$m$ Hesse-Matrizen $D^2F_j$ (je $n\\times n$) und ein LGS pro Schritt."
         }
-      ]
+      ],
+      "imSkript": {
+        "bibliothek": {
+          "stufe": "aehnlich",
+          "nummer": "Code 8.2.11",
+          "seite": 357,
+          "hinweis": "Gradient und Hesse-Matrix mit SymPy gleich; minimiert wird dort mit BFGS."
+        }
+      }
     },
     {
       "id": "w13-k3",
@@ -182,7 +190,14 @@
           "f": "Wann ist Gauss-Newton quadratisch konvergent?",
           "a": "Wenn die Residuen im Optimum null sind ($F(x^*)=0$), z. B. bei exakt passenden Daten."
         }
-      ]
+      ],
+      "imSkript": {
+        "code": {
+          "stufe": "gleich",
+          "nummer": "Code 8.2.2",
+          "seite": 346
+        }
+      }
     },
     {
       "id": "w13-k4",
@@ -204,7 +219,15 @@
           "f": "Was beobachtet man im Konvergenzplot Newton vs. Gauss-Newton bei nicht verschwindendem Residuum?",
           "a": "Newton: quadratisch (Kurve wird steiler). Gauss-Newton: linear (Gerade im semilogy)."
         }
-      ]
+      ],
+      "imSkript": {
+        "experiment": {
+          "stufe": "aehnlich",
+          "nummer": "Code 8.2.7",
+          "seite": 348,
+          "hinweis": "Derselbe Vergleich mit einem anderen Modell."
+        }
+      }
     },
     {
       "id": "w13-k5",
@@ -243,7 +266,15 @@
           "f": "Warum braucht GPS mindestens vier Satelliten?",
           "a": "Vier Unbekannte: drei Koordinaten und der Uhrenfehler des Empfängers."
         }
-      ]
+      ],
+      "imSkript": {
+        "code": {
+          "stufe": "aehnlich",
+          "nummer": "Code 8.2.2",
+          "seite": 346,
+          "hinweis": "Gauss-Newton steht dort; F und die Jacobi-Matrix für GPS fehlen."
+        }
+      }
     },
     {
       "id": "w13-k6",
@@ -300,7 +331,15 @@
           "f": "Konvergenzfaktor von GD mit exakter Liniensuche für $b=0.02$?",
           "a": "$r=0.98/1.02\\approx0.96$ pro Schritt (für $\\sqrt\\Phi$): sehr langsam."
         }
-      ]
+      ],
+      "imSkript": {
+        "code": {
+          "stufe": "aehnlich",
+          "nummer": "Code 8.2.11",
+          "seite": 357,
+          "hinweis": "Funktion gdls, dort mit Liniensuche statt fester Schrittweite."
+        }
+      }
     },
     {
       "id": "w13-k7",
@@ -397,7 +436,21 @@
           "f": "Wozu dient der Momentum-Term?",
           "a": "Er glättet die Schrittrichtung über mehrere Iterationen und reduziert das Zickzack im engen Tal."
         }
-      ]
+      ],
+      "imSkript": {
+        "code": {
+          "stufe": "aehnlich",
+          "nummer": "Code 8.2.11",
+          "seite": 358,
+          "hinweis": "Funktion gdm mit Liniensuche; adam steht gleich darunter."
+        },
+        "bibliothek": {
+          "stufe": "gleich",
+          "nummer": "Code 8.2.11",
+          "seite": 359,
+          "hinweis": "Aufruf in runmin; BFGS ist die Vorgabe von minimize."
+        }
+      }
     }
   ],
   "moodleHinweis": "Die ersten <b>vierzehn</b> Fragen sind das Moodle-Quiz 10, wörtlich. Im Original ist keine Lösung markiert, die Antworten und Begründungen sind von mir. Danach folgen Zusatzfragen im gleichen Stil.",

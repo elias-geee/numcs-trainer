@@ -97,7 +97,15 @@
           "f": "Ein Verfahren in $\\mathbb{R}^3$ konvergiert in der $2$-Norm. Konvergiert es auch in der Maximumnorm?",
           "a": "Ja, alle Normen auf $\\mathbb{R}^3$ sind äquivalent. Hier sogar direkt: $\\|e\\|_\\infty\\le\\|e\\|_2$."
         }
-      ]
+      ],
+      "imSkript": {
+        "code": {
+          "stufe": "gleich",
+          "nummer": "Code 6.7.5",
+          "seite": 241,
+          "hinweis": "Dort als Variable rates."
+        }
+      }
     },
     {
       "id": "w9-k2",
@@ -150,7 +158,15 @@
           "f": "Warum ist $|f(x)|&lt;\\text{tol}$ ein schlechtes Abbruchkriterium für $f(x)=(x-1)^{10}$?",
           "a": "$f$ ist bei $x=1$ extrem flach: $|f(1.1)|=10^{-10}$, obwohl der Fehler $0.1$ ist."
         }
-      ]
+      ],
+      "imSkript": {
+        "code": {
+          "stufe": "aehnlich",
+          "nummer": "Code 6.1.22",
+          "seite": 221,
+          "hinweis": "Dort feste 15 Schritte; das Abbruchkriterium ergänzt du selber."
+        }
+      }
     },
     {
       "id": "w9-k3",
@@ -211,7 +227,15 @@
           "f": "Welche Methode braucht weder eine Ableitung noch eine Approximation der Ableitung?",
           "a": "Die Fixpunktiteration (auch Bisektion)."
         }
-      ]
+      ],
+      "imSkript": {
+        "code": {
+          "stufe": "aehnlich",
+          "nummer": "Code 6.1.22",
+          "seite": 221,
+          "hinweis": "Dort feste 15 Schritte für ein festes Beispiel."
+        }
+      }
     },
     {
       "id": "w9-k4",
@@ -265,7 +289,20 @@
           "f": "Wie viele Bisektionsschritte braucht man auf $[0,1]$ für $10^{-6}$?",
           "a": "$\\log_2 10^6\\approx20$."
         }
-      ]
+      ],
+      "imSkript": {
+        "code": {
+          "stufe": "gleich",
+          "nummer": "Code 6.4.1",
+          "seite": 231
+        },
+        "bibliothek": {
+          "stufe": "aehnlich",
+          "nummer": "Code 6.4.1",
+          "seite": 232,
+          "hinweis": "Dort scipy.optimize.bisect und fsolve statt brentq."
+        }
+      }
     },
     {
       "id": "w9-k5",
@@ -340,7 +377,21 @@
           "f": "Wann konvergiert Newton nur linear?",
           "a": "Bei mehrfacher Nullstelle ($f'(x^*)=0$)."
         }
-      ]
+      ],
+      "imSkript": {
+        "code": {
+          "stufe": "aehnlich",
+          "nummer": "Code 6.7.3",
+          "seite": 239,
+          "hinweis": "Dort für Systeme: solve(DF(x), F(x)) statt f(x)/df(x)."
+        },
+        "bibliothek": {
+          "stufe": "aehnlich",
+          "nummer": "Code 6.7.8",
+          "seite": 244,
+          "hinweis": "SymPy-Ableitung und lambdify gleich, aber mit eigenem Newton."
+        }
+      }
     },
     {
       "id": "w9-k6",
@@ -398,7 +449,14 @@
           "f": "Welche Ordnung hat das Sekantenverfahren?",
           "a": "Den goldenen Schnitt $\\frac{1+\\sqrt5}{2}\\approx1.62$."
         }
-      ]
+      ],
+      "imSkript": {
+        "code": {
+          "stufe": "gleich",
+          "nummer": "Code 6.6.2",
+          "seite": 235
+        }
+      }
     },
     {
       "id": "w9-k7",
@@ -482,7 +540,20 @@
           "f": "Welche Kosten dominieren einen Newton-Schritt für grosses $d$?",
           "a": "Das Lösen des LGS mit $DF$: $\\mathcal{O}(d^3)$."
         }
-      ]
+      ],
+      "imSkript": {
+        "code": {
+          "stufe": "gleich",
+          "nummer": "Code 6.7.3",
+          "seite": 239
+        },
+        "bibliothek": {
+          "stufe": "aehnlich",
+          "nummer": "Code 6.7.8",
+          "seite": 244,
+          "hinweis": "SymPy-Jacobi-Matrix und lambdify gleich, aber mit eigenem Newton statt root."
+        }
+      }
     },
     {
       "id": "w9-k8",
@@ -542,7 +613,15 @@
           "f": "Wozu dient die Dämpfung?",
           "a": "Divergenz bei schlechten Startwerten verhindern (grösserer Einzugsbereich), ohne die quadratische Konvergenz nahe der Lösung zu verlieren."
         }
-      ]
+      ],
+      "imSkript": {
+        "code": {
+          "stufe": "aehnlich",
+          "nummer": "Code 6.8.6",
+          "seite": 248,
+          "hinweis": "Gleicher Monotonietest; dort wird λ nie wieder vergrössert."
+        }
+      }
     },
     {
       "id": "w9-k9",
@@ -608,7 +687,15 @@
           "f": "Was ist das Ziel des Broyden-Verfahrens?",
           "a": "Die teure Jacobi-Matrix und ihre Zerlegung in jedem Schritt vermeiden, mit billigen Rang-1-Updates."
         }
-      ]
+      ],
+      "imSkript": {
+        "code": {
+          "stufe": "gleich",
+          "nummer": "Code 6.9.4",
+          "seite": 252,
+          "hinweis": "Dort zusätzlich mit Neustarts."
+        }
+      }
     }
   ],
   "moodleHinweis": "Die ersten <b>neun</b> Fragen stammen wörtlich aus <code>moodle quizes/Quiz7/</code> (Nullstellensuche), inklusive der Tippfehler des Originals. In <b>keinem</b> Screenshot ist die korrekte Antwort markiert — alle Lösungen sind von mir erarbeitet und mit Skript-Verweis begründet. Danach folgen Zusatzfragen im gleichen Stil.",
@@ -1235,7 +1322,13 @@
         "typ": "werte",
         "pruefcode": "import numpy as np\nfrom scipy.optimize import brentq\nref = brentq(lambda t: np.exp(2*t) - np.sin(t) - 2, 0.0, 1.0, xtol=1e-14)\nt = np.array([0.0, 0.3, 1.0])\nassert np.allclose(f(t), np.exp(2*t) - np.sin(t) - 2), 'f stimmt nicht: f(x) = exp(2x) - sin(x) - 2'\nassert np.allclose(df(t), 2*np.exp(2*t) - np.cos(t)), 'df ist nicht die Ableitung von f'\nassert abs(df_h(0.3) - df(0.3)) < 1e-5, 'df_h soll die Ableitung mit finiten Differenzen approximieren'\nfor name, w, tol in (('root', sol, 1e-8), ('Bisektion', root_bisection, 1e-10), ('Newton', root_newton, 1e-10),\n                     ('Newton mit finiten Differenzen', root_newton_h, 1e-9), ('Sekante', root_secant, 1e-8)):\n    assert abs(float(w) - ref) < tol, f'{name}: erwartet {ref:.10f}, erhalten {float(w):.10f}'\n# die Verfahren muessen auch fuer andere Funktionen funktionieren\ng = lambda s: 8.0 - s**3\nassert abs(bisektion(g, 0.0, 5.0, 80) - 2.0) < 1e-10, 'bisektion muss auch bei fallenden Funktionen funktionieren'\nassert abs(newton(g, lambda s: -3*s**2, 5.0, 1e-12, 1e-12, 50) - 2.0) < 1e-10, 'newton: falsches Ergebnis fuer 8 - x^3, Startwert 5'\nassert abs(newton(g, lambda s: -3*s**2, 1.0, 1e-12, 1e-12, 50) - 2.0) < 1e-10, 'newton: falsches Ergebnis fuer 8 - x^3, Startwert 1'\nassert abs(sekanten(g, 1.0, 3.0, 1e-12, 1e-12, 50) - 2.0) < 1e-10, 'sekanten: falsches Ergebnis fuer 8 - x^3'\nzaehler = [0]\ndef gz(s):\n    zaehler[0] += 1\n    return s**2 - 2.0\nnewton(gz, lambda s: 2*s, 1.5, 1e-10, 1e-10, 100)\nassert zaehler[0] <= 8, 'newton bricht nicht ab, wenn die Korrektur klein genug ist'\n"
       },
-      "referenzPlot": "assets/ref/ce-w9-skalar.png"
+      "referenzPlot": "assets/ref/ce-w9-skalar.png",
+      "imSkript": {
+        "stufe": "gleich",
+        "nummer": "Code 6.4.1",
+        "seite": 231,
+        "hinweis": "Sekante in Code 6.6.2 (S. 235), Newton für Systeme in Code 6.7.3 (S. 239)."
+      }
     },
     {
       "id": "ce-w9-system",
@@ -1310,6 +1403,12 @@
       "test": {
         "typ": "werte",
         "pruefcode": "import numpy as np\nz = np.array([0.3, -0.7]); h = 1e-6\nJn = np.column_stack([(F(z + h*e) - F(z - h*e))/(2*h) for e in np.eye(2)])\nassert np.allclose(F(np.array([0.0, 0.2])), [0.0, 0.04 - 0.55]), 'F stimmt nicht mit der Aufgabenstellung ueberein'\nassert np.allclose(DF(z), Jn, atol=1e-6), f'DF ist nicht die Jacobi-Matrix von F. Numerisch:\\n{Jn}'\nfor s, xs in (('(3/5,1/2)', x1), ('(2/5,1/4)', x2), ('(-23/5,41/5)', x3)):\n    assert np.linalg.norm(F(xs)) < 1e-10, f'Startwert {s}: F(x*) ist nicht null'\nG = lambda v: np.array([v[0] + 2*v[1] - 5.0, v[0]*v[1] - 2.0])\nDG = lambda v: np.array([[1.0, 2.0], [v[1], v[0]]])\nxs, n, fo = newton(np.array([0.5, 3.0]), G, DG, 1e-12, 50)\nassert np.allclose(xs, [1.0, 2.0]), 'newton findet die Nullstelle eines anderen Systems nicht'\nassert n <= 10 and len(fo) == n + 1, 'newton: Schrittzahl oder Liste der Iterierten stimmt nicht'\nassert np.allclose(ordnung([1e-1, 1e-2, 1e-4, 1e-8]), 2.0), 'ordnung: fuer 1e-1, 1e-2, 1e-4, 1e-8 muss 2 herauskommen'\nassert np.allclose(ordnung([1.0, 0.5, 0.25, 0.125]), 1.0), 'ordnung: fuer eine geometrische Folge muss 1 herauskommen'\nassert 1.7 < p1[-1] < 2.3, f'Newton konvergiert quadratisch, gemessen {p1[-1]:.2f}'\n"
+      },
+      "imSkript": {
+        "stufe": "gleich",
+        "nummer": "Code 6.7.3",
+        "seite": 239,
+        "hinweis": "Die Konvergenzordnung steht in Code 6.7.5 (S. 241)."
       }
     },
     {
@@ -1387,6 +1486,12 @@
       "test": {
         "typ": "werte",
         "pruefcode": "import numpy as np\nassert np.allclose(Ziel(np.array([2.0, 1.0, 1.0])), [1 + 1/9 + 1/25 - 1, -1.0, 25/75 + 4/3 + 4/3 - 1]), 'Ziel stimmt nicht mit den drei Ellipsoiden ueberein'\nw = np.array([0.4, -0.3, 1.7]); h = 1e-6\nJn = np.column_stack([(Ziel(w + h*e) - Ziel(w - h*e))/(2*h) for e in np.eye(3)])\nassert np.allclose(DZiel(w), Jn, atol=1e-6), f'DZiel ist nicht die Jacobi-Matrix von Ziel. Numerisch:\\n{Jn}'\nassert np.linalg.norm(Ziel(a)) < 1e-6, 'a (scipy) ist kein Schnittpunkt'\nassert np.linalg.norm(Ziel(x)) < 1e-6, 'x (Newton) ist kein Schnittpunkt'\nxs = newton(lambda v: np.array([v[0]**2 - 4.0, v[0]*v[1] - 6.0, v[2] - 1.0]), [1.0, 1.0, 0.0],\n            lambda v: np.array([[2*v[0], 0, 0], [v[1], v[0], 0], [0, 0, 1.0]]), tol=1e-10)\nassert np.allclose(xs, [2.0, 3.0, 1.0]), 'newton funktioniert fuer ein anderes System nicht'\n"
+      },
+      "imSkript": {
+        "stufe": "gleich",
+        "nummer": "Code 6.7.8",
+        "seite": 244,
+        "hinweis": "Funktion newton; F und DF stellst du selber auf."
       }
     },
     {
@@ -1481,7 +1586,13 @@
       "referenzPlot": [
         "assets/ref/ce-w9-broyden-1.png",
         "assets/ref/ce-w9-broyden-2.png"
-      ]
+      ],
+      "imSkript": {
+        "stufe": "aehnlich",
+        "nummer": "Code 6.9.4",
+        "seite": 252,
+        "hinweis": "Dort wird H als Matrix geführt statt der Vektoren."
+      }
     }
   ],
   "auffrischung": [

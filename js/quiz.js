@@ -330,7 +330,7 @@ const Quiz = (() => {
   /** Liste aller Fragen einer Woche. */
   function schritt(q, onResult) {
     return {
-      ids: [q.id], klasse: 'card q',
+      key: q.id, ids: [q.id], klasse: 'card q',
       mount: (card, fertig) => render(q, card, ok => { fertig(ok); if (onResult) onResult(ok); })
     };
   }

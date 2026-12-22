@@ -73,7 +73,15 @@
           "f": "Warum sagt die Operationszahl allein wenig über die Laufzeit?",
           "a": "Speicherzugriffe, Caches und vektorisierte BLAS-Routinen dominieren. Zwei Algorithmen gleicher Komplexität können sich um Faktoren 100 unterscheiden."
         }
-      ]
+      ],
+      "imSkript": {
+        "experiment": {
+          "stufe": "aehnlich",
+          "nummer": "Code 1.3.12",
+          "seite": 35,
+          "hinweis": "Laufzeitmessung mit time.process_time statt timeit."
+        }
+      }
     },
     {
       "id": "w2-k2",
@@ -123,7 +131,15 @@
           "f": "Ein Laufzeitplot zeigt eine Gerade mit Steigung 3 im log-log-Massstab. Was folgt?",
           "a": "Aufwand $\\mathcal{O}(n^3)$: verdoppeltes $n$ kostet etwa 8-fache Zeit."
         }
-      ]
+      ],
+      "imSkript": {
+        "code": {
+          "stufe": "aehnlich",
+          "nummer": "Code 5.4.6",
+          "seite": 141,
+          "hinweis": "Dort misst polyfit(log, log) die Konvergenzordnung, im Testteil unten."
+        }
+      }
     },
     {
       "id": "w2-k3",
@@ -214,7 +230,14 @@
           "f": "Was berechnet <code>A * d</code> für einen Vektor <code>d</code> der Länge $n$?",
           "a": "$\\mathbf{A}\\mathbf{D}$: Broadcasting entlang der letzten Achse, also Spalte $j$ mal $d_j$."
         }
-      ]
+      ],
+      "imSkript": {
+        "code": {
+          "stufe": "aehnlich",
+          "seite": 34,
+          "hinweis": "D.diagonal()[:,np.newaxis] * A skaliert die Zeilen; Spalten skalieren fehlt."
+        }
+      }
     },
     {
       "id": "w2-k5",
@@ -317,7 +340,14 @@
           "f": "Was macht eine obere Dreiecksmatrix aus Einsen mit einem Vektor?",
           "a": "Sie bildet Teilsummen von hinten: $y_i=\\sum_{j\\ge i}z_j$, also <code>np.cumsum(z[::-1])[::-1]</code>."
         }
-      ]
+      ],
+      "imSkript": {
+        "code": {
+          "stufe": "aehnlich",
+          "seite": 39,
+          "hinweis": "np.cumsum und die Idee stehen dort nur im Text."
+        }
+      }
     },
     {
       "id": "w2-k7",
@@ -383,7 +413,15 @@
           "f": "Wie viele Einträge hat $\\mathbf{A}\\otimes\\mathbf{B}$ für $\\mathbf{A},\\mathbf{B}\\in\\mathbb{R}^{100\\times100}$?",
           "a": "$10^8$ (also 800 MB als float64). Darum nie aufbauen."
         }
-      ]
+      ],
+      "imSkript": {
+        "bibliothek": {
+          "stufe": "aehnlich",
+          "nummer": "Code 1.3.2",
+          "seite": 30,
+          "hinweis": "Nur np.kron(A, B); der schnelle Weg mit reshape fehlt."
+        }
+      }
     },
     {
       "id": "w2-k8",
@@ -414,7 +452,15 @@
           "f": "Warum das Minimum und nicht den Mittelwert mehrerer Läufe?",
           "a": "Störungen verlängern Läufe nur. Das Minimum ist am nächsten an der reinen Rechenzeit."
         }
-      ]
+      ],
+      "imSkript": {
+        "code": {
+          "stufe": "aehnlich",
+          "nummer": "Code 1.3.12",
+          "seite": 35,
+          "hinweis": "Mit time.process_time statt timeit; als Decorator in Code 1.3.13."
+        }
+      }
     },
     {
       "id": "w2-k9",
@@ -457,7 +503,15 @@
           "f": "Welche Spaltenreihenfolge erwartet <code>np.polyval</code>?",
           "a": "Absteigende Potenzen: höchster Koeffizient zuerst."
         }
-      ]
+      ],
+      "imSkript": {
+        "code": {
+          "stufe": "gleich",
+          "nummer": "Code 7.4.25",
+          "seite": 285,
+          "hinweis": "Dort mit np.vander(x, N=n, increasing=True)."
+        }
+      }
     }
   ],
   "moodleHinweis": "Für diese Woche gibt es <b>kein</b> Moodle-Material — im Ordner <code>moodle quizes/</code> existiert kein passendes Quiz zu Rechenaufwand und Matrizenrechnung. Alle Fragen hier sind von mir im Stil der Originalfragen ergänzt (Single Choice mit Scoring SC1/0, Zahleneingaben) und mit Skript-Verweis begründet.",
@@ -807,7 +861,12 @@
         "typ": "werte",
         "pruefcode": "import numpy as np\n\nrng = np.random.default_rng(20250219)\n\n# --- (a) quadratischer Fall: trifft die Semantik (Zeilen- statt Spaltenskalierung) ---\nn = 37\nAq = rng.random((n, n))\ndq = rng.random(n) + 0.5\nDq = np.diag(dq)\nref = dq[:, np.newaxis] * Aq          # unabhaengig nachgerechnet\n\nXs = np.asarray(slowmultiply(Dq, Aq))\nYf = np.asarray(fastmultiply(Dq, Aq))\n\nassert Xs.shape == (n, n), f'slowmultiply liefert die Form {Xs.shape} statt {(n, n)}'\nassert Yf.shape == (n, n), f'fastmultiply liefert die Form {Yf.shape} statt {(n, n)}'\nassert np.allclose(Xs, ref), 'slowmultiply muss D @ A liefern (D skaliert die Zeilen von A)'\nassert np.allclose(Yf, ref), 'fastmultiply muss dasselbe liefern wie D @ A'\nassert np.allclose(Xs, Yf), 'die schnelle und die langsame Variante muessen uebereinstimmen'\n\n# Sicherheitsnetz: die Testdaten duerfen Zeilen- und Spaltenskalierung nicht verwechselbar machen\nassert not np.allclose(ref, Aq * dq[np.newaxis, :]), 'Testdaten zu symmetrisch'\nassert np.linalg.norm(Yf) > 1e-6, 'das Ergebnis darf nicht trivial 0 sein'\n\n# --- (b) rechteckiges A: erzwingt echtes Broadcasting ueber die Zeilen ---\nm, k = 29, 17\nAr = rng.random((m, k))\ndr = rng.random(m) + 0.5\nDr = np.diag(dr)\nrefr = dr[:, np.newaxis] * Ar\n\nXr = np.asarray(slowmultiply(Dr, Ar))\nYr = np.asarray(fastmultiply(Dr, Ar))\nassert Xr.shape == (m, k) and Yr.shape == (m, k), 'auch fuer rechteckiges A muss die Form m x k sein'\nassert np.allclose(Xr, refr) and np.allclose(Yr, refr), 'auch fuer rechteckiges A muss D @ A herauskommen'\n"
       },
-      "referenzPlot": "assets/ref/ce-w2-diagonal.png"
+      "referenzPlot": "assets/ref/ce-w2-diagonal.png",
+      "imSkript": {
+        "stufe": "gleich",
+        "seite": 34,
+        "hinweis": "Die Zeitmessung steht in Code 1.3.13 (S. 36)."
+      }
     },
     {
       "id": "ce-w2-kronecker",
@@ -872,7 +931,13 @@
         "typ": "werte",
         "pruefcode": "import numpy as np\n\nrng = np.random.default_rng(20250220)\n\n# --- (a) rechteckiger Fall: erzwingt die richtigen reshape-Dimensionen ---\nm, n, l, k = 5, 4, 3, 6\nAq = rng.random((m, n))\nBq = rng.random((l, k))\nxq = rng.random(n * k)\nref = np.kron(Aq, Bq) @ xq            # unabhaengig nachgerechnet\n\nys = np.asarray(slowKmultiply(Aq, Bq, xq))\nyf = np.asarray(fastKmultiply(Aq, Bq, xq))\n\nassert ys.shape == (m * l,), f'slowKmultiply liefert die Form {ys.shape} statt {(m * l,)}'\nassert yf.shape == (m * l,), f'fastKmultiply liefert die Form {yf.shape} statt {(m * l,)}'\nassert np.allclose(ys, ref), 'slowKmultiply muss (A kron B) @ x liefern'\nassert np.allclose(yf, ref), 'fastKmultiply muss dasselbe liefern wie (A kron B) @ x'\nassert np.allclose(ys, yf), 'schnelle und langsame Variante muessen uebereinstimmen'\nassert np.linalg.norm(ref) > 1e-6, 'das Ergebnis darf nicht trivial 0 sein'\n\n# Gegenprobe: die Reihenfolge der Faktoren ist nicht egal\nassert not np.allclose(ref, np.kron(Bq, Aq) @ xq), 'Testdaten zu symmetrisch'\n\n# --- (b) quadratischer Fall wie im Zeitexperiment ---\nq = 7\nAq2 = rng.random((q, q))\nBq2 = rng.random((q, q))\nxq2 = rng.random(q * q)\nref2 = np.kron(Aq2, Bq2) @ xq2\nassert np.allclose(np.asarray(slowKmultiply(Aq2, Bq2, xq2)), ref2), 'slowKmultiply: quadratischer Fall'\nassert np.allclose(np.asarray(fastKmultiply(Aq2, Bq2, xq2)), ref2), 'fastKmultiply: quadratischer Fall'\n# hier faellt eine vertauschte oder transponierte reshape-Form auf, weil die Form noch passt\nassert not np.allclose(ref2, np.kron(Aq2, Bq2) @ xq2.reshape(q, q).T.ravel()), 'Testdaten zu symmetrisch'\n"
       },
-      "referenzPlot": "assets/ref/ce-w2-kronecker.png"
+      "referenzPlot": "assets/ref/ce-w2-kronecker.png",
+      "imSkript": {
+        "stufe": "aehnlich",
+        "nummer": "Code 1.3.2",
+        "seite": 30,
+        "hinweis": "Nur np.kron; die schnelle Variante fehlt."
+      }
     },
     {
       "id": "ce-w2-lowrank",
@@ -950,7 +1015,12 @@
         "typ": "werte",
         "pruefcode": "import numpy as np\n\nrng = np.random.default_rng(20250221)\n\n# --- (a) p = 3 ---\nn, p = 23, 3\nAq = rng.random((n, p))\nBq = rng.random((n, p))\nxq = rng.random(n)\nref = np.triu(Aq @ Bq.T) @ xq          # unabhaengig nachgerechnet\n\nys = np.asarray(slowmultiply(Aq, Bq, xq))\nyf = np.asarray(fastmultiply(Aq, Bq, xq))\n\nassert ys.shape == (n,), f'slowmultiply liefert die Form {ys.shape} statt {(n,)}'\nassert yf.shape == (n,), f'fastmultiply liefert die Form {yf.shape} statt {(n,)}'\nassert np.allclose(ys, ref), 'slowmultiply muss triu(A @ B.T) @ x liefern'\nassert np.allclose(yf, ref), 'fastmultiply muss dasselbe liefern wie triu(A @ B.T) @ x'\nassert np.allclose(ys, yf), 'schnelle und langsame Variante muessen uebereinstimmen'\nassert np.linalg.norm(ref) > 1e-6, 'das Ergebnis darf nicht trivial 0 sein'\n\n# Gegenprobe: der UNTERE Teil liefert etwas anderes -> Teilsummen in der richtigen Richtung\nassert not np.allclose(ref, np.tril(Aq @ Bq.T) @ xq), 'Testdaten zu symmetrisch'\n# letzter Eintrag ist der einfachste Testfall: y[n-1] = sum_k a_k[n-1] * b_k[n-1] * x[n-1]\nassert abs(yf[-1] - (Aq[-1, :] @ Bq[-1, :]) * xq[-1]) < 1e-10, 'der letzte Eintrag stimmt nicht'\n\n# --- (b) Spezialfall p = 1, Rang-1-Matrix ---\nn1 = 17\na1 = rng.random((n1, 1))\nb1 = rng.random((n1, 1))\nx1 = rng.random(n1)\nref1 = np.triu(a1 @ b1.T) @ x1\nassert np.allclose(np.asarray(slowmultiply(a1, b1, x1)), ref1), 'slowmultiply: Fall p = 1'\nassert np.allclose(np.asarray(fastmultiply(a1, b1, x1)), ref1), 'fastmultiply: Fall p = 1'\n\n# --- (c) groesseres p, damit die Schleife ueber die Spalten wirklich zaehlt ---\nn2, p2 = 31, 4\nA2 = rng.random((n2, p2))\nB2 = rng.random((n2, p2))\nx2 = rng.random(n2)\nref2 = np.triu(A2 @ B2.T) @ x2\nassert np.allclose(np.asarray(fastmultiply(A2, B2, x2)), ref2), 'fastmultiply: Fall p = 4'\n"
       },
-      "referenzPlot": "assets/ref/ce-w2-lowrank.png"
+      "referenzPlot": "assets/ref/ce-w2-lowrank.png",
+      "imSkript": {
+        "stufe": "aehnlich",
+        "seite": 38,
+        "hinweis": "Nur die langsame Variante np.triu(A @ B.T) @ x; für die schnelle nennt der Text auf S. 39 np.cumsum."
+      }
     },
     {
       "id": "ce-w2-vandermonde",
@@ -1000,6 +1070,12 @@
       "test": {
         "typ": "werte",
         "pruefcode": "import numpy as np\n\n# --- (a) rechteckig und aequidistant, wie im Original ---\nmq, nq = 7, 5\nt = np.linspace(0.0, 1.0, mq)          # die Funktionen lesen t als globale Groesse\nref = np.vander(t, nq, increasing=True)   # unabhaengig nachgerechnet\n\nZd = np.asarray(dirZ(np.ones((mq, nq))))\nZi = np.asarray(indirZ(np.ones((mq, nq))))\n\nassert Zd.shape == (mq, nq), f'dirZ liefert die Form {Zd.shape} statt {(mq, nq)}'\nassert Zi.shape == (mq, nq), f'indirZ liefert die Form {Zi.shape} statt {(mq, nq)}'\nassert np.allclose(Zd, ref), 'dirZ muss die Vandermonde-Matrix Z[i,j] = t_i**j liefern'\nassert np.allclose(Zi, ref), 'indirZ muss dieselbe Vandermonde-Matrix liefern'\nassert np.allclose(Zd, Zi), 'beide Konstruktionen muessen uebereinstimmen'\nassert np.allclose(Zd[:, 0], 1.0), 'die erste Spalte ist t**0, also lauter Einsen'\nassert not np.allclose(Zd[:, 1], 1.0), 'die zweite Spalte ist t selbst, nicht konstant 1'\n\n# --- (b) andere, nicht aequidistante Stuetzstellen und mehr Spalten als Zeilen ---\nt = np.array([0.3, 1.2, 2.0, 0.7, 1.5, 0.4])\nmq, nq = 6, 9\nref2 = np.vander(t, nq, increasing=True)\nassert np.allclose(np.asarray(dirZ(np.ones((mq, nq)))), ref2), 'dirZ: zweite Stuetzstellenmenge'\nassert np.allclose(np.asarray(indirZ(np.ones((mq, nq)))), ref2), 'indirZ: zweite Stuetzstellenmenge'\n\n# --- (c) die Rekursion muss wirklich spaltenweise fortschreiten ---\nZc = np.asarray(indirZ(np.ones((mq, nq))))\nfor j in range(1, nq):\n    assert np.allclose(Zc[:, j], Zc[:, j - 1] * t), f'Spalte {j} entsteht nicht aus Spalte {j - 1}'\n"
+      },
+      "imSkript": {
+        "stufe": "aehnlich",
+        "nummer": "Code 7.4.25",
+        "seite": 285,
+        "hinweis": "Dort fertig mit np.vander."
       }
     }
   ],

@@ -144,7 +144,15 @@
           "f": "Warum bevorzugt man in der Praxis oft die Abszissen?",
           "a": "Sie enthalten die Randpunkte und sind geschachtelt: bei $n\\to2n$ werden die alten Punkte wiederverwendet. Ausserdem passen sie zur DCT."
         }
-      ]
+      ],
+      "imSkript": {
+        "code": {
+          "stufe": "aehnlich",
+          "nummer": "Code 2.4.15",
+          "seite": 61,
+          "hinweis": "Nur die Abszissen, schon auf [a, b]; die Knoten fehlen."
+        }
+      }
     },
     {
       "id": "w4-k3",
@@ -217,7 +225,15 @@
           "f": "Wie gross ist $\\Lambda_{100}$ für Chebyshev-Knoten ungefähr?",
           "a": "$\\frac2\\pi\\log 101+1\\approx 3.9$."
         }
-      ]
+      ],
+      "imSkript": {
+        "experiment": {
+          "stufe": "aehnlich",
+          "nummer": "Code 2.4.15",
+          "seite": 61,
+          "hinweis": "Dort mit Abszissen und einem einzigen n."
+        }
+      }
     },
     {
       "id": "w4-k5",
@@ -288,7 +304,15 @@
           "f": "Im semilogy-Plot fällt der Fehler als Gerade bis $10^{-15}$ und bleibt dann flach. Was für eine Funktion?",
           "a": "Eine analytische (glatte) Funktion: exponentielle Konvergenz bis zur Maschinengenauigkeit."
         }
-      ]
+      ],
+      "imSkript": {
+        "code": {
+          "stufe": "aehnlich",
+          "nummer": "Code 5.4.6",
+          "seite": 141,
+          "hinweis": "Der algebraische Fall steht dort im Testteil; der exponentielle fehlt."
+        }
+      }
     },
     {
       "id": "w4-k6",
@@ -354,7 +378,20 @@
           "f": "Warum braucht man für die $c_k$ kein lineares Gleichungssystem?",
           "a": "Die $T_k$ sind bezüglich der Punktsumme an den Chebyshev-Knoten orthogonal, die Koeffizienten sind Projektionen."
         }
-      ]
+      ],
+      "imSkript": {
+        "code": {
+          "stufe": "aehnlich",
+          "nummer": "Code 3.6.1",
+          "seite": 106,
+          "hinweis": "Dieselben Koeffizienten, aber mit der FFT gerechnet."
+        },
+        "bibliothek": {
+          "stufe": "aehnlich",
+          "seite": 64,
+          "hinweis": "chebfit ist dort nur im Text genannt."
+        }
+      }
     },
     {
       "id": "w4-k7",
@@ -459,7 +496,15 @@
           "f": "Welche Gewichte haben die Randpunkte bei den Chebyshev-Abszissen?",
           "a": "$\\pm\\frac12$ (halbes Gewicht)."
         }
-      ]
+      ],
+      "imSkript": {
+        "code": {
+          "stufe": "aehnlich",
+          "nummer": "Code 2.4.15",
+          "seite": 61,
+          "hinweis": "Gleiche Gewichte, ausgewertet mit BarycentricInterpolator."
+        }
+      }
     }
   ],
   "moodleHinweis": "Für diese Woche gibt es <b>kein</b> Moodle-Material — im Ordner <code>moodle quizes/</code> existiert kein Quiz zur Chebyshev-Interpolation. Alle Fragen hier sind von mir im Stil der Originalfragen ergänzt (Single Choice mit Scoring SC1/0, Zahleneingaben) und mit Skript-Verweis begründet.",
@@ -851,7 +896,13 @@
         "typ": "werte",
         "pruefcode": "import numpy as np\n\ndef _ref_sum(c, t):\n    \"\"\"Unabhaengige Referenz: explizite Summe sum_k c_k T_k(t), wobei die T_k\n       ueber die Drei-Term-Rekursion T_{k+1} = 2 t T_k - T_{k-1} entstehen.\"\"\"\n    t = np.asarray(t, dtype=float)\n    c = np.asarray(c, dtype=float)\n    Tkm1 = np.ones_like(t)\n    s = c[0] * Tkm1\n    if c.shape[0] > 1:\n        Tk = t.copy()\n        s = s + c[1] * Tk\n        for k in range(2, c.shape[0]):\n            Tkp1 = 2.0 * t * Tk - Tkm1\n            s = s + c[k] * Tkp1\n            Tkm1, Tk = Tk, Tkp1\n    return s\n\ntt = np.linspace(-1.0, 1.0, 61)\n\n# --- (1) Spezialfaelle: die Basispolynome selbst ---\nassert np.allclose(clenshaw(np.array([1.0]), tt), np.ones_like(tt), atol=1e-12), \\\n    'a = [1] muss ueberall das konstante Polynom T_0 = 1 liefern'\nassert np.allclose(clenshaw(np.array([0.0, 1.0]), tt), tt, atol=1e-12), \\\n    'a = [0,1] muss T_1(x) = x liefern'\nassert np.allclose(clenshaw(np.array([0.0, 0.0, 1.0]), tt), 2*tt**2 - 1, atol=1e-12), \\\n    'a = [0,0,1] muss T_2(x) = 2x^2 - 1 liefern'\nassert np.allclose(clenshaw(np.array([0.0, 0.0, 0.0, 1.0]), tt), 4*tt**3 - 3*tt, atol=1e-12), \\\n    'a = [0,0,0,1] muss T_3(x) = 4x^3 - 3x liefern'\n\n# --- (2) gegen die explizit aufsummierte Referenz, verschiedene Laengen ---\nrng = np.random.default_rng(20260404)\nfor m in (1, 2, 3, 4, 7, 12, 25):\n    c = rng.standard_normal(m)\n    got = np.asarray(clenshaw(c, tt), dtype=float)\n    assert got.shape == tt.shape, f'clenshaw muss einen Wert pro Auswertungspunkt liefern (m={m})'\n    assert np.allclose(got, _ref_sum(c, tt), rtol=1e-10, atol=1e-12), \\\n        f'clenshaw weicht fuer {m} Koeffizienten von sum_k a_k T_k(x) ab'\n\n# --- (3) zweite, voellig unabhaengige Referenz: numpy.polynomial ---\nc = np.array([0.5, -1.0, 2.0, 0.25, -0.75])\nassert np.allclose(clenshaw(c, tt), np.polynomial.chebyshev.chebval(tt, c),\n                   rtol=1e-10, atol=1e-12), \\\n    'clenshaw stimmt nicht mit numpy.polynomial.chebyshev.chebval ueberein'\n\n# --- (4) Interpolationsbedingung: chebexp + clenshaw muessen f in den Knoten treffen ---\ng = lambda s: 1./(1. + 25.*s**2)\nfor n in (5, 16):\n    x_cheby = np.cos((2.*np.arange(n+1) + 1.)/(n+1)*np.pi/2.)\n    assert np.allclose(clenshaw(chebexp(g(x_cheby)), x_cheby), g(x_cheby),\n                       rtol=1e-9, atol=1e-11), \\\n        f'p(x_k) = f(x_k) in den Chebyshev-Knoten ist verletzt (n={n})'\n\n# --- (5) Linearitaet in den Koeffizienten ---\nc1 = rng.standard_normal(9)\nc2 = rng.standard_normal(9)\nassert np.allclose(clenshaw(c1 + c2, tt), clenshaw(c1, tt) + clenshaw(c2, tt),\n                   rtol=1e-10, atol=1e-12), \\\n    'die Auswertung muss linear in den Koeffizienten sein'\n"
       },
-      "referenzPlot": "assets/ref/ce-w4-clenshaw.png"
+      "referenzPlot": "assets/ref/ce-w4-clenshaw.png",
+      "imSkript": {
+        "stufe": "aehnlich",
+        "nummer": "Code 3.6.1",
+        "seite": 106,
+        "hinweis": "chebexp steht dort; Clenshaw selbst fehlt."
+      }
     },
     {
       "id": "ce-w4-baryzentrisch",
@@ -932,7 +983,13 @@
         "typ": "werte",
         "pruefcode": "\nimport numpy as np\n\nh_values, err_f, err_df = ergebnis\nh_values = np.asarray(h_values, dtype=float)\n\nassert len(err_f) == 5 and len(err_df) == 5, \\\n    'es muessen alle fuenf Testfunktionen durchlaufen worden sein'\nfor e in err_f + err_df:\n    assert len(e) == len(h_values), 'pro Verfeinerungsstufe genau ein Fehlerwert'\n\ne_an  = np.asarray(err_f[0], dtype=float)    # analytisch\nde_an = np.asarray(err_df[0], dtype=float)\ne_run = np.asarray(err_f[1], dtype=float)    # Runge\ne_c3  = np.asarray(err_f[2], dtype=float)    # C^3\n\nassert np.all(np.isfinite(e_an)) and np.all(np.isfinite(de_an)), \\\n    'der Fehler ist nicht endlich — doppelte Knoten in der baryzentrischen Formel?'\n\n# --- (1) Spektrale Genauigkeit: nur Chebyshev-Knoten im richtigen Intervall\n#         druecken den Fehler bis an die Maschinengenauigkeit.\nassert e_an[-1] < 1e-12, \\\n    f'der Interpolationsfehler der analytischen Funktion muss bis ~1e-15 fallen, ist aber {e_an[-1]:.2e}'\nassert e_an[0] / e_an[-1] > 1e8, \\\n    'der Fehler muss ueber die Stufen um viele Groessenordnungen fallen'\n\n# --- (2) Kein Runge-Phaenomen: aequidistante Knoten wuerden hier explodieren.\nassert e_run[-1] < 1e-12, \\\n    f'die Runge-Funktion muss auf Chebyshev-Knoten ebenfalls bis ~1e-15 konvergieren, ist aber {e_run[-1]:.2e}'\nassert np.all(np.diff(e_run) <= 0), \\\n    'auf Chebyshev-Knoten darf der Fehler der Runge-Funktion nie wieder wachsen'\n\n# --- (3) Die Ableitung muss aus dem Interpolanten kommen, nicht aus einer\n#         finiten Differenz auf dem feinen Gitter (die saettigt bei ~1e-6).\nassert de_an[-1] < 1e-10, \\\n    f\"der Fehler von f' muss ebenfalls fast auf Maschinengenauigkeit fallen, ist aber {de_an[-1]:.2e}\"\n\n# --- (4) Begrenzte Glattheit begrenzt die Rate: |u|^3.5 gibt rund h^3.5.\nm = np.isfinite(e_c3) & (e_c3 > 0)\nrate = np.polyfit(np.log(h_values[m][-4:]), np.log(e_c3[m][-4:]), 1)[0]\nassert 2.5 < rate < 4.5, f'fuer die C^3-Funktion wird eine Rate um 3.5 erwartet, gemessen {rate:.2f}'\n"
       },
-      "referenzPlot": "assets/ref/ce-w4-baryzentrisch.png"
+      "referenzPlot": "assets/ref/ce-w4-baryzentrisch.png",
+      "imSkript": {
+        "stufe": "aehnlich",
+        "nummer": "Code 2.4.15",
+        "seite": 61,
+        "hinweis": "BarycentricInterpolator gleich; Knoten und Fehlerstudie fehlen."
+      }
     },
     {
       "id": "ce-w4-chebdft",
@@ -1026,7 +1083,13 @@
         "typ": "werte",
         "pruefcode": "\nimport numpy as np\n\nh_values, err_f, err_df = ergebnis\nh_values = np.asarray(h_values, dtype=float)\nassert len(err_f) == 5 and len(err_df) == 5, 'alle fuenf Testfunktionen muessen durchlaufen'\n\ne_an  = np.asarray(err_f[0],  dtype=float)\nde_an = np.asarray(err_df[0], dtype=float)\ne_run = np.asarray(err_f[1],  dtype=float)\ne_c3  = np.asarray(err_f[2],  dtype=float)\nde_c3 = np.asarray(err_df[2], dtype=float)\n\nassert np.all(np.isfinite(e_an)) and np.all(np.isfinite(de_an)), 'Fehler nicht endlich'\n\n# --- (1) Spektrale Konvergenz von p ---\nassert e_an[-1] < 1e-12, f'analytische Funktion: Fehler muss bis ~1e-15 fallen, ist {e_an[-1]:.2e}'\nassert e_run[-1] < 1e-12, f'Runge auf Chebyshev-Knoten: Fehler muss bis ~1e-15 fallen, ist {e_run[-1]:.2e}'\nassert e_an[0] / e_an[-1] > 1e9, 'der Fehler muss ueber viele Groessenordnungen fallen'\n\n# --- (2) Die Ableitung kommt aus _chebder: sie muss fast genauso genau sein ---\nassert de_an[-1] < 1e-9, f\"Fehler von p' muss unter 1e-9 fallen, ist {de_an[-1]:.2e}\"\nassert de_an[0] / de_an[-1] > 1e9, \"auch p' muss ueber viele Groessenordnungen konvergieren\"\n\n# --- (3) Begrenzte Glattheit -> algebraische Rate ---\ndef rate(h, e):\n    m = np.isfinite(e) & (e > 0)\n    return np.polyfit(np.log(h[m][-4:]), np.log(e[m][-4:]), 1)[0]\nr = rate(h_values, e_c3)\nassert 3.0 < r < 5.0, f'fuer die C^3-Funktion wird eine Rate um 4 erwartet, gemessen {r:.2f}'\nrd = rate(h_values, de_c3)\nassert 2.0 < rd < 4.0, f\"fuer die Ableitung der C^3-Funktion wird eine Rate um 3 erwartet, gemessen {rd:.2f}\"\n\n# --- (4) Direkte Probe der Klasse: Interpolationsbedingung und Ableitung ---\niv = (0.0, 2.0)\na, b = iv\ng  = lambda s: np.exp(s) * np.cos(3.0 * s)\ndg = lambda s: np.exp(s) * (np.cos(3.0 * s) - 3.0 * np.sin(3.0 * s))\nfor m in (8, 32):\n    j = np.arange(m + 1)\n    xn = a + (b - a) * (np.cos(j * np.pi / m) + 1) / 2.0\n    ip = ChebyshevAInterpolator(g(xn), iv)\n    assert np.allclose(ip(xn), g(xn), rtol=1e-9, atol=1e-11), \\\n        f'die Interpolationsbedingung p(x_j) = y_j ist verletzt (m={m})'\nxx = np.linspace(a, b, 401)\nip = ChebyshevAInterpolator(g(a + (b - a) * (np.cos(np.arange(49) * np.pi / 48) + 1) / 2.0), iv)\nassert np.max(np.abs(ip(xx)  - g(xx)))  < 1e-9,  'p trifft die glatte Funktion nicht'\nassert np.max(np.abs(ip.derivative(xx) - dg(xx))) < 1e-7, \\\n    \"p' trifft die Ableitung nicht — Rekursion in _chebder oder die Kettenregel 2/(b-a)?\"\n\n# --- (5) _chebder gegen numpy.polynomial.chebyshev.chebder ---\nrng = np.random.default_rng(20260411)\nfor m in (1, 2, 3, 6, 11):\n    c = rng.standard_normal(m + 1)\n    dummy = ChebyshevAInterpolator(np.zeros(m + 1), (-1.0, 1.0))\n    got = np.asarray(dummy._chebder(c), dtype=float)\n    soll = np.polynomial.chebyshev.chebder(c)\n    assert got.shape == soll.shape, f'_chebder muss n Koeffizienten liefern (m={m})'\n    assert np.allclose(got, soll, rtol=1e-10, atol=1e-12), \\\n        f'_chebder weicht von numpy.polynomial.chebyshev.chebder ab (m={m})'\n"
       },
-      "referenzPlot": "assets/ref/ce-w4-chebdft.png"
+      "referenzPlot": "assets/ref/ce-w4-chebdft.png",
+      "imSkript": {
+        "stufe": "aehnlich",
+        "nummer": "Code 3.6.4",
+        "seite": 108,
+        "hinweis": "Die Koeffizienten mit FFT statt dct; Clenshaw und Ableitung fehlen."
+      }
     },
     {
       "id": "ce-w4-dct1",
@@ -1118,7 +1181,13 @@
         "typ": "werte",
         "pruefcode": "\nimport numpy as np\n\ncheb = np.polynomial.chebyshev\n\ndef extrema(m):\n    \"\"\"m+1 Chebyshev-Extrema, absteigend wie im Hauptprogramm.\"\"\"\n    return np.cos(np.arange(m + 1) * np.pi / m)\n\n# --- (1) Clenshaw muss mit chebval uebereinstimmen (unabhaengige Referenz) ---\ntt = np.linspace(-1.0, 1.0, 97)\nrng = np.random.default_rng(20260409)\nfor m in (1, 2, 3, 5, 9, 20):\n    c = rng.standard_normal(m + 1)\n    got = np.asarray(vals_from_coeffs_clenshaw(c, tt), dtype=float)\n    assert got.shape == tt.shape, f'ein Wert pro Auswertungspunkt (m={m})'\n    assert np.allclose(got, cheb.chebval(tt, c), rtol=1e-10, atol=1e-12), \\\n        f'vals_from_coeffs_clenshaw weicht von sum_k c_k T_k(x) ab (m={m})'\n\n# --- (2) Basispolynome ---\nfor j, ref in enumerate([np.ones_like(tt), tt, 2*tt**2 - 1, 4*tt**3 - 3*tt]):\n    e = np.zeros(j + 1); e[j] = 1.0\n    assert np.allclose(vals_from_coeffs_clenshaw(e, tt), ref, atol=1e-12), \\\n        f'c = e_{j} muss T_{j} liefern'\n\n# --- (3) DCT-I-Analyse: aus bekannten Koeffizienten erzeugte Werte muessen\n#         genau diese Koeffizienten zurueckgeben (Hin- und Rueckweg). ---\nfor m in (2, 4, 8, 16, 17):\n    c_soll = rng.standard_normal(m + 1)\n    xj = extrema(m)\n    y = cheb.chebval(xj, c_soll)\n    c_ist = np.asarray(coeffs_from_vals_dct1(y), dtype=float)\n    assert c_ist.shape == c_soll.shape, \\\n        f'coeffs_from_vals_dct1 muss n+1 Koeffizienten liefern (m={m})'\n    assert np.allclose(c_ist, c_soll, rtol=1e-9, atol=1e-11), \\\n        (f'die Koeffizienten stimmen fuer m={m} nicht:\\n  soll {c_soll}\\n  ist  {c_ist}')\n\n# --- (4) Interpolationsbedingung ueber beide Funktionen zusammen ---\ng = lambda s: np.exp(s) * np.cos(5.0 * s)\nfor m in (8, 16, 32):\n    xj = extrema(m)\n    yj = g(xj)\n    rec = vals_from_coeffs_clenshaw(coeffs_from_vals_dct1(yj), xj)\n    assert np.allclose(yj, rec, rtol=1e-10, atol=1e-12), \\\n        f'P(x_j) = y_j ist in den Extrema verletzt (m={m})'\n\n# --- (5) Spektrale Konvergenz: Grad 32 trifft exp(x)cos(5x) sehr genau ---\ncc = coeffs_from_vals_dct1(g(extrema(32)))\nerr = np.max(np.abs(g(tt) - vals_from_coeffs_clenshaw(cc, tt)))\nassert err < 1e-10, f'bei Grad 32 wird ein Fehler unter 1e-10 erwartet, gemessen {err:.2e}'\n\n# --- (6) exakt fuer Polynome bis zum Grad n ---\nc_soll = np.zeros(9); c_soll[8] = 1.0\ny = cheb.chebval(extrema(8), c_soll)\nassert np.allclose(coeffs_from_vals_dct1(y), c_soll, atol=1e-10), \\\n    'der hoechste Koeffizient c_n wird falsch skaliert (Randfall!)'\n"
       },
-      "referenzPlot": "assets/ref/ce-w4-dct1.png"
+      "referenzPlot": "assets/ref/ce-w4-dct1.png",
+      "imSkript": {
+        "stufe": "aehnlich",
+        "nummer": "Code 3.6.4",
+        "seite": 108,
+        "hinweis": "Die Koeffizienten mit FFT statt dct; Clenshaw fehlt."
+      }
     }
   ],
   "auffrischung": [

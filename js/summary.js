@@ -11,9 +11,9 @@
 
 const Summary = (() => {
 
-  function abfrageBlock(list) {
-    return el('div', { class: 'abfrage' }, list.map(x =>
-      el('details', { class: 'disclose' }, [
+  function abfrageBlock(list, karteId) {
+    return el('div', { class: 'abfrage' }, list.map((x, i) =>
+      el('details', { class: 'disclose', 'data-anker': `${karteId}-a${i}` }, [
         el('summary', { html: x.f }),
         el('div', { class: 'disclose-body', html: x.a })
       ])));
@@ -26,7 +26,7 @@ const Summary = (() => {
 
   /** Ein Teil der Karte mit Nummer und Überschrift; lang = blendet «Nur Kurzfassung» aus. */
   function teil(nr, titel, klasse, inhalt, lang = true) {
-    return el('section', { class: `teil ${klasse}${lang ? ' lang' : ''}` }, [
+    return el('section', { class: `teil ${klasse}${lang ? ' lang' : ''}`, 'data-teil': klasse }, [
       el('h3', { class: 'teil-kopf' }, [el('span', { class: 'teil-nr' }, String(nr)), titel]),
       ...inhalt
     ]);
@@ -43,8 +43,14 @@ const Summary = (() => {
     ]);
   }
 
+  /** Code-Fenster mit Skript-Label darüber. */
+  function codeFenster(z, teil, code) {
+    return [skriptLabel((z.imSkript || {})[teil]), el('pre', { class: 'code', 'data-anker': `${z.id}-${teil}` }, pyCode(code))];
+  }
+
   /** Kurzes Python-Experiment mit Knopf zum Ausführen im Browser. */
-  function experiment(x, karteId) {
+  function experiment(z) {
+    const x = z.experiment, karteId = z.id;
     const aus = el('div', { class: 'exp-aus' });
     const knopf = el('button', { type: 'button', class: 'btn', onclick: async () => {
       knopf.disabled = true;
@@ -57,7 +63,7 @@ const Summary = (() => {
       }
       knopf.disabled = false;
     } }, 'Ausführen');
-    return [el('div', { html: x.h }), el('pre', { class: 'code' }, pyCode(x.code)), el('div', { class: 'exp-knopf' }, [knopf, tryKnopf(karteId, 'experiment')]), aus];
+    return [el('div', { html: x.h }), ...codeFenster(z, 'experiment', x.code), el('div', { class: 'exp-knopf' }, [knopf, tryKnopf(karteId, 'experiment')]), aus];
   }
 
   /* Aufbau einer Karte, vom Konkreten zum Abstrakten:
@@ -65,7 +71,7 @@ const Summary = (() => {
      (Rezept und von Hand durchgerechnet) → Code bzw. Selbst nachprüfen →
      Kurz und genau (Spickzettel). Jeder Teil erscheint nur, wenn es ihn gibt. */
   function item(z) {
-    const box = el('section', { class: 'thema', id: z.id });
+    const box = el('section', { class: 'thema', id: z.id, 'data-anker': z.id });
     box.appendChild(el('div', { class: 'thema-head' }, [el('h2', { html: z.titel }), egalMarke(z), refChip(z.ref)]));
     let nr = 0;
     if (z.problem) box.appendChild(teil(++nr, 'Problem', 'teil-problem', [el('div', { html: z.problem })]));
@@ -88,15 +94,15 @@ const Summary = (() => {
       const teile = [];
       if (z.code) {
         if (z.bibliothek) teile.push(el('h4', { class: 'code-titel' }, 'Von Hand'));
-        teile.push(el('pre', { class: 'code' }, pyCode(z.code)), tryKnopf(z.id, 'code'));
+        teile.push(...codeFenster(z, 'code', z.code), tryKnopf(z.id, 'code'));
       }
       if (z.bibliothek) {
         teile.push(el('h4', { class: 'code-titel' }, 'Mit Library'));
-        teile.push(el('pre', { class: 'code' }, pyCode(z.bibliothek)), tryKnopf(z.id, 'bibliothek'));
+        teile.push(...codeFenster(z, 'bibliothek', z.bibliothek), tryKnopf(z.id, 'bibliothek'));
       }
       box.appendChild(teil(++nr, 'Code', 'teil-code', teile, false));
     }
-    if (z.experiment) box.appendChild(teil(++nr, 'Selbst nachprüfen', 'teil-exp', experiment(z.experiment, z.id)));
+    if (z.experiment) box.appendChild(teil(++nr, 'Selbst nachprüfen', 'teil-exp', experiment(z)));
 
     // Spickzettel: oben Kern, Formeln, Fakten; unten Fehler und Abfragen.
     const oben = el('div', { class: 'kurz-oben' }), unten = el('div', { class: 'kurz-unten' });
@@ -117,8 +123,12 @@ const Summary = (() => {
       ]));
     }
     if (z.merke) unten.appendChild(el('div', { class: 'kern', html: z.merke }));
-    if (z.abfrage && z.abfrage.length) unten.appendChild(abfrageBlock(z.abfrage));
+    if (z.abfrage && z.abfrage.length) unten.appendChild(abfrageBlock(z.abfrage, z.id));
     box.append(oben, unten);
+    oben.dataset.anker = z.id + '-kurz';
+    unten.dataset.anker = z.id + '-fehler';
+    box.querySelectorAll('[data-teil]').forEach(t => { t.dataset.anker = `${z.id}-${t.dataset.teil}`; });
+    box.querySelectorAll('.grafik').forEach(g => { g.dataset.anker = z.id + '-grafik'; });
     return box;
   }
 
@@ -137,15 +147,16 @@ const Summary = (() => {
       knoepfe.forEach((b, i) => b.setAttribute('aria-pressed', String(wert === (i === 1))));
     };
     setze(liesModus());
+    wrap.addEventListener('zeige-alles', () => setze(false));   // Sprung zu einer ausgeblendeten Stelle
     return el('div', { class: 'modus', role: 'group', 'aria-label': 'Umfang' }, knoepfe);
   }
 
   /** Vorwissen aus Analysis und Linearer Algebra, zugeklappt. */
-  function vorwissen(liste) {
+  function vorwissen(liste, n) {
     return el('section', { class: 'vorwissen lang' }, [
       el('h2', {}, 'Vorwissen auffrischen'),
       el('p', { class: 'muted' }, 'Klapp nur auf, was dir nicht mehr präsent ist.'),
-      ...liste.map(v => el('details', { class: 'disclose' }, [
+      ...liste.map((v, i) => el('details', { class: 'disclose', 'data-anker': `w${n}-vorwissen-${i}` }, [
         el('summary', {}, [el('span', { html: v.t })]), el('div', { class: 'disclose-body', html: v.h })
       ]))
     ]);
@@ -155,7 +166,7 @@ const Summary = (() => {
   function aufgabenHilfe(week) {
     const titel = Object.fromEntries((week.zusammenfassung || []).map(z => [z.id, z.titel]));
     const aufgabe = Object.fromEntries((week.codeexpert || []).map(a => [a.id, a.titel]));
-    return el('section', { class: 'bruecke' }, [
+    return el('section', { class: 'bruecke', 'data-anker': `w${week.woche}-bruecke` }, [
       el('h2', {}, 'Von der Theorie zu den CodeExpert-Aufgaben'),
       ...week.aufgabenhilfe.map(a => el('details', { class: 'disclose' }, [
         el('summary', {}, [el('span', { html: aufgabe[a.id] })]),
@@ -177,24 +188,24 @@ const Summary = (() => {
     if (themen.some(z => z.problem || z.idee || z.grafik || z.konzept)) wrap.appendChild(modusWahl(wrap));
 
     if (week.kurzueberblick || week.einleitung) {
-      wrap.appendChild(el('div', { class: 'ueberblick', html: week.kurzueberblick || week.einleitung }));
+      wrap.appendChild(el('div', { class: 'ueberblick', 'data-anker': `w${week.woche}-ueberblick`, html: week.kurzueberblick || week.einleitung }));
     }
 
     wrap.appendChild(el('nav', { class: 'sprung', 'aria-label': 'Themen' }, themen.map(z =>
       el('button', { onclick: () => document.getElementById(z.id).scrollIntoView({ behavior: 'smooth' }), html: z.titel }))));
 
-    if (week.auffrischung) wrap.appendChild(vorwissen(week.auffrischung));
+    if (week.auffrischung) wrap.appendChild(vorwissen(week.auffrischung, week.woche));
 
     themen.forEach(z => wrap.appendChild(item(z)));
     if (week.vergleich) {
-      wrap.appendChild(el('section', { class: 'thema' }, [
+      wrap.appendChild(el('section', { class: 'thema', 'data-anker': `w${week.woche}-vergleich` }, [
         el('div', { class: 'thema-head' }, [el('h2', { html: week.vergleich.titel || 'Vergleich' })]),
         el('div', { class: 'tbl-wrap', html: week.vergleich.html })
       ]));
     }
     if (week.pruefungsfokus && week.pruefungsfokus.length) {
       const egal = week.pruefungsrelevant === false;
-      wrap.appendChild(el('section', { class: 'fokus' + (egal ? ' ruhig' : '') }, [
+      wrap.appendChild(el('section', { class: 'fokus' + (egal ? ' ruhig' : ''), 'data-anker': `w${week.woche}-fokus` }, [
         el('h2', {}, egal ? 'Das Wichtigste aus dieser Woche' : 'Das kommt gern an der Prüfung'),
         el('ul', {}, week.pruefungsfokus.map(p => el('li', { html: p })))
       ]));
@@ -218,14 +229,17 @@ const Summary = (() => {
 
   function alleAbfragen(week) {
     return (week.zusammenfassung || []).flatMap(z =>
-      (z.abfrage || []).map(x => ({
-        ...x, thema: z.titel, ref: z.ref,
+      (z.abfrage || []).map((x, i) => ({
+        ...x, id: `${z.id}-a${i}`, thema: z.titel, ref: z.ref,
         pruefungsrelevant: z.pruefungsrelevant ?? week.pruefungsrelevant
       })));
   }
 
-  function renderAbfragen(week, host) {
+  /** start: id einer Abfrage, die zuerst kommen soll (aus der Suche). */
+  function renderAbfragen(week, host, start_) {
     const alle = alleAbfragen(week);
+    const vorne = alle.findIndex(x => x.id === start_);
+    if (vorne > 0) alle.unshift(...alle.splice(vorne, 1));
     const wrap = el('div', { class: 'stepper stapel' });
     host.appendChild(wrap);
 
@@ -262,7 +276,7 @@ const Summary = (() => {
       const nochmal = el('button', { class: 'btn', 'data-taste': '1' }, 'Nochmal');
       const ja = el('button', { class: 'btn btn-primary', 'data-taste': '2' }, 'Gewusst');
       const row = el('div', { class: 'step-nav' }, [auf]);
-      const card = el('section', { class: 'card karteikarte rein', tabindex: '-1' }, [
+      const card = el('section', { class: 'card karteikarte rein', tabindex: '-1', 'data-anker': x.id }, [
         el('div', { class: 'q-head' }, [el('span', { class: 'q-src', html: x.thema }), refChip(x.ref), egalMarke(x)]),
         el('div', { class: 'frage', html: x.f }), antwort
       ]);

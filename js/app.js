@@ -2,7 +2,8 @@
    app.js — Router und Seiten
    Routen:  #/                      Übersicht
             #/woche/<n>/<tab>       tab: zusammenfassung | abfragen | moodle | code
-                                    Ein viertes Stück springt zu einem Thema: …/zusammenfassung/w3-k7
+                                    Ein viertes Stück springt zu einer Stelle (data-anker):
+                                    …/zusammenfassung/w3-k7, …/moodle/m-w3-02, …/abfragen/w3-k7-a1
             #/wiederholen           falsch gelöste Aufgaben, wochenübergreifend
             #/fortschritt           Export / Import / Zurücksetzen
             #/pruefung              Probeprüfungen + Prüfungsfokus
@@ -150,7 +151,7 @@ const App = (() => {
     return d;
   }
 
-  async function viewWeek(host, n, tab) {
+  async function viewWeek(host, n, tab, stelle) {
     const week = await getWeek(n);
     setKapitel(n);
     localStorage.setItem('numcs.zuletzt', JSON.stringify({ woche: n, tab }));
@@ -189,6 +190,7 @@ const App = (() => {
 
     if (tab === 'moodle') {
       Quiz.renderList(week.moodle, body, null, {
+        start: stelle,
         ende: p => (week.codeexpert || []).length
           ? knopf(`#/woche/${n}/code`, 'Zu den Code-Aufgaben', p) : knopf(naechste.href, naechste.text, p),
         fuss: week.moodleHinweis ? el('details', { class: 'herkunft' }, [
@@ -196,9 +198,9 @@ const App = (() => {
         ]) : null
       });
     } else if (tab === 'code') {
-      CodeTask.renderList(week.codeexpert, body, { ende: p => knopf(naechste.href, naechste.text, p) });
+      CodeTask.renderList(week.codeexpert, body, { start: stelle, ende: p => knopf(naechste.href, naechste.text, p) });
     } else if (tab === 'abfragen') {
-      Summary.renderAbfragen(week, body);
+      Summary.renderAbfragen(week, body, stelle);
     } else {
       Summary.render(week, body);
     }
@@ -240,7 +242,7 @@ const App = (() => {
   function viewProgress(host) {
     host.appendChild(el('h1', {}, 'Fortschritt sichern'));
     host.appendChild(el('p', { class: 'lede' },
-      'Dein Stand liegt nur in diesem Browser. Kopiere den Text, um ihn auf ein anderes Gerät mitzunehmen.'));
+      'Dein Stand und deine Notizen liegen nur in diesem Browser. Kopiere den Text, um beides auf ein anderes Gerät mitzunehmen.'));
 
     const ta = el('textarea', { class: 'editor', spellcheck: 'false', style: 'min-height:240px' });
     ta.value = Progress.exportJson();
@@ -253,7 +255,7 @@ const App = (() => {
         onclick: () => {
           try {
             Progress.importJson(ta.value);
-            msg.replaceChildren(el('div', { class: 'fb fb-ok' }, 'Fortschritt übernommen.'));
+            msg.replaceChildren(el('div', { class: 'fb fb-ok' }, 'Fortschritt und Notizen übernommen.'));
             refreshErrCount();
           } catch (e) {
             msg.replaceChildren(el('div', { class: 'fb fb-err' }, 'Import fehlgeschlagen: ' + e.message));
@@ -263,7 +265,7 @@ const App = (() => {
       el('button', {
         class: 'btn',
         onclick: () => {
-          if (!confirm('Wirklich den gesamten Fortschritt löschen?')) return;
+          if (!confirm('Wirklich den gesamten Fortschritt löschen? Notizen bleiben erhalten.')) return;
           Progress.resetAll();
           ta.value = Progress.exportJson();
           msg.replaceChildren(el('div', { class: 'fb fb-info' }, 'Fortschritt zurückgesetzt.'));
@@ -313,7 +315,7 @@ const App = (() => {
         const n = parseInt(parts[1], 10);
         const tab = parts[2] || 'zusammenfassung';
         markTopnav(null);
-        await viewWeek(host, n, tab);
+        await viewWeek(host, n, tab, parts[3]);
       } else if (parts[0] === 'wiederholen') {
         markTopnav('wiederholen');
         await viewRepeat(host);
@@ -340,7 +342,37 @@ const App = (() => {
     const schluessel = parts.slice(0, 2).join('/');
     if (!(alt === 'woche' && parts[0] === 'woche' && schluessel === letzteSeite)) window.scrollTo(0, 0);
     letzteSeite = schluessel;
-    if (parts[3]) document.getElementById(parts[3])?.scrollIntoView();
+    if (parts[3]) springeZu(parts[3]);
+  }
+
+  /** Zu einer Stelle auf der offenen Seite: Verstecktes aufklappen, hinscrollen, kurz hervorheben. */
+  function springeZu(id) {
+    const ziel = ankerEl(id);
+    if (!ziel) return false;
+    ziel.dispatchEvent(new CustomEvent('springe'));
+    for (let d = ziel.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
+    if (!ziel.getClientRects().length) ziel.closest('.nur-kurz')?.dispatchEvent(new CustomEvent('zeige-alles'));
+    ziel.scrollIntoView();
+    ziel.classList.remove('gefunden');
+    void ziel.offsetWidth;              // Animation neu starten
+    ziel.classList.add('gefunden');
+    ziel.addEventListener('animationend', e => { if (e.target === ziel) ziel.classList.remove('gefunden'); });
+    return true;
+  }
+
+  /** Link öffnen. Liegt die Stelle schon auf der offenen Seite, bleibt diese stehen (halbe Antworten auch). */
+  function oeffne(href) {
+    const teile = h => h.replace(/^#\/?/, '').split('/').filter(Boolean);
+    const neu = teile(href), alt = teile(location.hash);
+    if (alt[0] === 'woche') alt[2] = alt[2] || 'zusammenfassung';
+    if (neu[3] && neu.slice(0, 3).join('/') === alt.slice(0, 3).join('/') && ankerEl(neu[3])) {
+      if (location.hash !== href) history.pushState(null, '', href);
+      springeZu(neu[3]);
+    } else if (location.hash === href) {
+      route();
+    } else {
+      location.hash = href;
+    }
   }
 
   /* ---------------- Theme ---------------- */
@@ -359,6 +391,8 @@ const App = (() => {
 
   function init() {
     initTheme();
+    Notizen.init();
+    Suche.init();
     window.addEventListener('hashchange', route);
     document.addEventListener('progress:changed', refreshErrCount);
     route();
@@ -367,7 +401,7 @@ const App = (() => {
   /** Aktuelle Route neu zeichnen (z. B. nach Start/Abgabe einer Prüfung). */
   function rerender() { route(); }
 
-  return { init, rerender };
+  return { init, rerender, oeffne, alleWochen };
 })();
 
 document.addEventListener('DOMContentLoaded', App.init);

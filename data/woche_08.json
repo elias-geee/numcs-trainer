@@ -88,7 +88,14 @@
           "f": "Ab welcher Dimension ist MC asymptotisch besser als die zusammengesetzte Trapezregel ($r=2$)?",
           "a": "$2/d&lt;1/2\\iff d&gt;4$."
         }
-      ]
+      ],
+      "imSkript": {
+        "bibliothek": {
+          "stufe": "aehnlich",
+          "seite": 166,
+          "hinweis": "nquad ist dort nur im Text genannt."
+        }
+      }
     },
     {
       "id": "w8-k2",
@@ -257,7 +264,15 @@
           "f": "Wie hängt die MC-Konvergenz von der Dimension ab?",
           "a": "Die Rate $N^{-1/2}$ hängt nicht von $d$ ab; $d$ beeinflusst nur die Konstante $\\sigma(f)$."
         }
-      ]
+      ],
+      "imSkript": {
+        "code": {
+          "stufe": "gleich",
+          "nummer": "Code 5.10.7",
+          "seite": 207,
+          "hinweis": "Funktion mc1dquad ohne Dichte p."
+        }
+      }
     },
     {
       "id": "w8-k4",
@@ -317,7 +332,15 @@
           "f": "Wie ändert sich die Breite des Konfidenzintervalls, wenn man $N$ vervierfacht?",
           "a": "Sie halbiert sich."
         }
-      ]
+      ],
+      "imSkript": {
+        "bibliothek": {
+          "stufe": "aehnlich",
+          "nummer": "Code 5.8.21",
+          "seite": 187,
+          "hinweis": "mcquad liefert die Varianz; das Quantil 1.96 ergänzt du selber."
+        }
+      }
     },
     {
       "id": "w8-k5",
@@ -372,7 +395,15 @@
           "f": "Warum ist $\\operatorname{Var}(f-g)$ klein, wenn $g\\approx f$?",
           "a": "Die Differenz ist fast konstant (fast null), schwankt also kaum."
         }
-      ]
+      ],
+      "imSkript": {
+        "code": {
+          "stufe": "gleich",
+          "nummer": "Code 5.10.2",
+          "seite": 201,
+          "hinweis": "Anderer Integrand; für exp(x) siehe Code 5.10.7."
+        }
+      }
     },
     {
       "id": "w8-k6",
@@ -448,7 +479,15 @@
           "f": "Wie zieht man Punkte mit Dichte $g(x)=2x$ auf $[0,1]$?",
           "a": "$G(x)=x^2$, also $x=\\sqrt u$ mit uniformem $u$."
         }
-      ]
+      ],
+      "imSkript": {
+        "code": {
+          "stufe": "gleich",
+          "nummer": "Code 5.10.7",
+          "seite": 208,
+          "hinweis": "Gleiche Dichte p und Transformation prnd."
+        }
+      }
     },
     {
       "id": "w8-k7",
@@ -1154,7 +1193,13 @@
         "typ": "werte",
         "pruefcode": "\nimport numpy as np\n\n# --- (1) Simpson: exakt bis Grad 3, Skalierung stimmt ---\nassert abs(float(simpson(lambda s: np.ones_like(np.asarray(s, dtype=float)), 1.0, 4.0, 5))\n           - 3.0) < 1e-12, 'simpson muss fuer f = 1 auf [1,4] genau 3 liefern'\nfor m, soll in ((0, 1.0), (1, 0.5), (2, 1.0/3.0), (3, 0.25)):\n    g = (lambda mm: (lambda s: np.asarray(s, dtype=float) ** mm))(m)\n    assert abs(float(simpson(g, 0.0, 1.0, 1)) - soll) < 1e-12, \\\n        f'simpson muss x^{m} exakt integrieren (Ordnung 4)'\nassert abs(float(simpson(lambda s: np.asarray(s, dtype=float)**4, 0.0, 1.0, 1)) - 0.2) > 1e-6, \\\n    'simpson darf x^4 nicht exakt integrieren'\n# Ordnung 4\ngl = lambda s: np.exp(np.asarray(s, dtype=float))\nIex = np.exp(1.0) - 1.0\nNs = np.array([4, 8, 16, 32])\ner = np.array([abs(float(simpson(gl, 0.0, 1.0, int(n))) - Iex) for n in Ns])\nassert 3.7 < np.polyfit(np.log(1.0/Ns), np.log(er), 1)[0] < 4.3, 'simpson muss Ordnung 4 haben'\n\n# --- (2) mc: erwartungstreu, richtig skaliert, benutzt den uebergebenen rng ---\nr1 = np.random.default_rng(7)\nr2 = np.random.default_rng(7)\nassert abs(float(mc(lambda s: np.ones_like(np.asarray(s, dtype=float)), 1.0, 4.0, 1000, r1))\n           - 3.0) < 1e-10, \\\n    'fuer f = 1 muss die MC-Quadratur unabhaengig vom Zufall genau b - a liefern'\nassert abs(float(mc(lambda s: np.asarray(s, dtype=float), 0.0, 1.0, 200000, r2)) - 0.5) < 0.01, \\\n    'die MC-Schaetzung von int_0^1 x dx muss nahe 0.5 liegen'\nra, rb = np.random.default_rng(11), np.random.default_rng(11)\nassert abs(float(mc(np.sin, 0.0, 1.0, 50, ra)) - float(mc(np.sin, 0.0, 1.0, 50, rb))) < 1e-15, \\\n    'mc muss den uebergebenen Generator benutzen (gleicher Seed -> gleiches Ergebnis)'\n\n# --- (3) phi und Iphiexakt passen zusammen und phi liegt nahe an f ---\nsoll_phi = 4.0 / (np.exp(1.0) - 1.0)\nassert abs(Iphiexakt - soll_phi) < 1e-12, \\\n    f'Iphiexakt muss 4/(e-1) = {soll_phi:.12f} sein, ist {Iphiexakt:.12f}'\nxx = np.linspace(0.0, 2.0, 2001)\nnum = np.trapezoid(phi(xx), xx) if hasattr(np, 'trapezoid') else np.trapz(phi(xx), xx)\nassert abs(num - Iphiexakt) < 1e-6, \\\n    'das von Hand berechnete Iphiexakt passt nicht zum numerischen Integral von phi'\n# phi muss f wirklich approximieren — sonst bringt die Kontrollvariate nichts\nassert np.max(np.abs(phi(xx) - f(xx))) < 0.35 * np.max(np.abs(f(xx))), \\\n    ('phi muss f gut approximieren (Taylorpolynom 3. Grades), sonst reduziert die '\n     'Kontrollvariate die Varianz nicht')\n# Der Fehler des Taylorpolynoms 3. Grades waechst wie x^4/24: bei x = 0.3 sind\n# das rund 2e-4, bei x = 0.5 schon 1.5e-3.\nxk = np.linspace(0.0, 0.3, 100)\nassert np.max(np.abs(phi(xk) - f(xk))) < 1e-3, \\\n    'nahe x = 0 muss phi f sehr genau treffen (Taylorentwicklung dritten Grades)'\n\n# --- (4) die Varianzkontrolle ist wirklich eingebaut und wirkt ---\ne_mc   = np.asarray(err_mc,   dtype=float).ravel()\ne_mcvc = np.asarray(err_mcvc, dtype=float).ravel()\ne_simp = np.asarray(err_simp, dtype=float).ravel()\nassert np.all(np.isfinite(e_mcvc)) and np.max(e_mcvc) > 0, 'err_mcvc wurde nicht gefuellt'\nassert np.median(e_mcvc) < 0.4 * np.median(e_mc), \\\n    (f'die Kontrollvariate muss den Fehler deutlich druecken: Median MC '\n     f'{np.median(e_mc):.3e}, mit Kontrolle {np.median(e_mcvc):.3e}')\nassert np.median(e_mcvc) > 1e-6, \\\n    'mit Varianzkontrolle bleibt es Monte-Carlo — ein Fehler nahe null waere verdaechtig'\n\n# --- (5) die Raten: 4 fuer Simpson, 1/2 fuer beide MC-Varianten ---\nrs, rm, rv = -p_simp[0, 0], -p_mc[0, 0], -p_mcvc[0, 0]\nassert 3.7 < rs < 4.3, f'Simpson: Rate 4 erwartet, gemessen {rs:.3f}'\nassert 0.35 < rm < 0.65, f'Monte-Carlo: Rate 1/2 erwartet, gemessen {rm:.3f}'\nassert 0.35 < rv < 0.75, \\\n    (f'auch mit Varianzkontrolle bleibt die Rate bei 1/2 — nur die Konstante sinkt. '\n     f'Gemessen {rv:.3f}')\n"
       },
-      "referenzPlot": "assets/ref/ce-w8-montecarlo.png"
+      "referenzPlot": "assets/ref/ce-w8-montecarlo.png",
+      "imSkript": {
+        "stufe": "aehnlich",
+        "nummer": "Code 5.10.7",
+        "seite": 206,
+        "hinweis": "Monte-Carlo und Control Variate gleich, anderer Integrand."
+      }
     },
     {
       "id": "ce-w8-quadrat2d",

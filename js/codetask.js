@@ -377,6 +377,8 @@ const CodeTask = (() => {
     const stageIds = [1, 2, 3].map(n => `${task.id}:s${n}`);
 
     card.appendChild(el('div', { class: 'task-head' }, [el('h2', {}, task.titel), refChip(task.skriptRef)]));
+    const label = skriptLabel(task.imSkript);
+    if (label) card.appendChild(label);
 
     if (task.beschreibung) card.appendChild(el('div', { class: 'task-text', html: task.beschreibung }));
 
@@ -418,7 +420,7 @@ const CodeTask = (() => {
 
   function schritt(t) {
     return {
-      ids: [1, 2, 3].map(n => `${t.id}:s${n}`), klasse: 'card task',
+      key: t.id, ids: [1, 2, 3].map(n => `${t.id}:s${n}`), klasse: 'card task',
       mount: (card, fertig) => render(t, card, fertig)
     };
   }

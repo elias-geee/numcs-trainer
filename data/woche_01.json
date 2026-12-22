@@ -230,7 +230,14 @@
           "f": "Welche der beiden Nullstellen von $x^2-10^8x+1$ wird mit der Schulformel falsch und warum?",
           "a": "Die kleine ($\\approx10^{-8}$): $-b-\\sqrt{b^2-4c}$ subtrahiert zwei fast gleiche Zahlen $\\approx10^8$."
         }
-      ]
+      ],
+      "imSkript": {
+        "code": {
+          "stufe": "gleich",
+          "nummer": "Code 1.1.14",
+          "seite": 14
+        }
+      }
     },
     {
       "id": "w1-k5",
@@ -299,7 +306,15 @@
           "f": "Welche Genauigkeit erreicht der Vorwärts-DQ bestenfalls?",
           "a": "Etwa $\\sqrt{\\mathrm{eps}}\\approx10^{-8}$, also nur die Hälfte der Stellen."
         }
-      ]
+      ],
+      "imSkript": {
+        "code": {
+          "stufe": "aehnlich",
+          "nummer": "Code 1.1.12",
+          "seite": 13,
+          "hinweis": "Dort der Vorwärts-Differenzenquotient in einer Schleife; symmetrisch und das optimale h fehlen."
+        }
+      }
     },
     {
       "id": "w1-k6",
@@ -344,7 +359,15 @@
           "f": "Warum ist die Reihe für $e^{-20}$ numerisch wertlos, obwohl sie konvergiert?",
           "a": "Absolute Fehler der Grössenordnung $\\mathrm{eps}\\cdot 4\\cdot10^{7}\\approx10^{-8}$ sind grösser als das Ergebnis $2\\cdot10^{-9}$."
         }
-      ]
+      ],
+      "imSkript": {
+        "code": {
+          "stufe": "aehnlich",
+          "nummer": "Code 1.1.17",
+          "seite": 15,
+          "hinweis": "Die Reihe steht dort mit Abbruchkriterium; den Trick 1/exp(-x) musst du selber ergänzen."
+        }
+      }
     },
     {
       "id": "w1-k9",
@@ -464,7 +487,15 @@
           "f": "Warum darf $h$ beim imaginären Schritt winzig sein?",
           "a": "Es wird nichts subtrahiert, also keine Auslöschung. Der Fehler fällt monoton wie $h^2$ bis auf eps."
         }
-      ]
+      ],
+      "imSkript": {
+        "bibliothek": {
+          "stufe": "aehnlich",
+          "nummer": "Code 6.7.8",
+          "seite": 244,
+          "hinweis": "diff und lambdify stehen dort für zwei Variablen."
+        }
+      }
     },
     {
       "id": "w1-k8",
@@ -552,7 +583,15 @@
           "f": "Warum trägt man $d(h)$ gegen $h^2$ auf und nicht gegen $h$?",
           "a": "Weil der Fehler fast genau $c\\,h^2$ ist. Über $h^2$ wird daraus eine Gerade, und die lässt sich leicht bis zur Null verlängern."
         }
-      ]
+      ],
+      "imSkript": {
+        "code": {
+          "stufe": "gleich",
+          "nummer": "Code 1.1.21",
+          "seite": 20,
+          "hinweis": "Dort in einem einzigen Vektor statt in einer Tabelle."
+        }
+      }
     }
   ],
   "moodleHinweis": "Für diese Woche gibt es <b>kein</b> Moodle-Material — im Ordner <code>moodle quizes/</code> fehlt ein Quiz 1. Alle Fragen hier sind von mir im Stil der Originalfragen ergänzt (Single Choice mit Scoring SC1/0, Zahleneingaben) und mit Skript-Verweis begründet.",
@@ -905,7 +944,13 @@
         "typ": "werte",
         "pruefcode": "import numpy as np\nd = np.exp(1.0)\n\ny1, h1 = diffd1(np.exp, 1.0, 0.5)\nassert len(h1) >= 36 and len(y1) == len(h1), 'y und h muessen gleich lang sein (mindestens 36 Werte)'\nassert abs(h1[0] - 0.5) < 1e-15 and abs(h1[1] - 0.25) < 1e-15, 'h muss bei h0 starten und halbiert werden'\ne1 = np.abs(y1 - d)\nassert 1.6 < e1[3]/e1[4] < 2.5, 'diffd1 muss Ordnung 1 haben: bei halbem h halbiert sich der Fehler'\nassert e1[35] > 100 * e1[25], 'bei sehr kleinem h muss die Ausloeschung den Fehler wieder gross machen'\n\ny2, h2 = diffih(np.exp, 1.0, 0.5)\nassert abs(h2[0] - 0.5) < 1e-15 and abs(h2[1] - 0.25) < 1e-15, 'auch diffih halbiert h'\ne2 = np.abs(y2 - d)\nassert 3.2 < e2[3]/e2[4] < 5.0, 'diffih muss Ordnung 2 haben: bei halbem h viertelt sich der Fehler'\nassert e2[35] < 1e-12, 'der imaginaere Schritt kennt keine Ausloeschung, der Fehler bleibt winzig'\n\n# Gegenprobe mit einer zweiten Funktion\nys, hs = diffih(np.sin, 1.1, 0.5)\nassert abs(ys[20] - np.cos(1.1)) < 1e-12, 'diffih muss auch fuer sin die Ableitung treffen'\n"
       },
-      "referenzPlot": "assets/ref/ce-w1-imagschritt.png"
+      "referenzPlot": "assets/ref/ce-w1-imagschritt.png",
+      "imSkript": {
+        "stufe": "aehnlich",
+        "nummer": "Code 1.1.12",
+        "seite": 13,
+        "hinweis": "Nur der Vorwärts-Differenzenquotient; der imaginäre Schritt fehlt."
+      }
     },
     {
       "id": "ce-w1-richardson",
@@ -982,7 +1027,12 @@
         "typ": "werte",
         "pruefcode": "import numpy as np\n\n# --- (a) symmetrischer Differenzenquotient ---\ny, h = diffd2(np.sin, 1.1, 0.5)\nassert len(y) == len(h) and len(h) >= 12, 'y und h muessen gleich lang sein (mindestens 12 Werte)'\nassert abs(h[0] - 0.5) < 1e-15 and abs(h[1] - 0.25) < 1e-15, 'h muss bei h0 beginnen und halbiert werden'\ne = np.abs(y - np.cos(1.1))\nassert 3.2 < e[2]/e[3] < 5.0, 'diffd2 muss Ordnung 2 haben: bei halbem h viertelt sich der Fehler'\n\n# --- (b) Richardson ---\nz, hh = diffRichardsonV(np.exp, 1.0, 0.5)\nassert len(z) == len(hh), 'Diagonale und h-Werte muessen gleich lang sein'\nassert 3 <= len(z) < 15, 'mit der Fehlerschaetzung muss das Schema frueh abbrechen (aber mind. 3 Level liefern)'\nassert abs(z[0] - (np.exp(1.5) - np.exp(0.5))/1.0) < 1e-12, 'der erste Eintrag ist d(h0), der symmetrische Quotient zu h0'\nassert abs(z[-1] - np.exp(1.0)) < 1e-11, \"der letzte Diagonaleintrag muss f'(x) sehr genau treffen\"\n\n# Der entscheidende Test: EIN Extrapolationsschritt muss die Ordnung von 2 auf 4\n# heben. Mit dem falschen Nenner 2**j-1 faellt der Fehler nur um den Faktor ~2.\nez = np.abs(z - np.exp(1.0))\nassert ez[0]/ez[1] > 20, ('R[1,1] muss deutlich besser sein als R[0,0] (Ordnung 2 -> 4). '\n                         f'Hier nur Faktor {ez[0]/ez[1]:.2f} — stimmt der Nenner?')\n\n# --- (c) zweite Funktion zur Gegenprobe ---\nz2, h2 = diffRichardsonV(np.sin, 1.1, 0.5)\nassert abs(z2[-1] - np.cos(1.1)) < 1e-11, 'Richardson muss auch fuer sin die Ableitung treffen'\nassert abs(z2[-1] - np.cos(1.1)) < abs(z2[0] - np.cos(1.1)), 'das Schema muss den Startwert deutlich verbessern'\n"
       },
-      "referenzPlot": "assets/ref/ce-w1-richardson.png"
+      "referenzPlot": "assets/ref/ce-w1-richardson.png",
+      "imSkript": {
+        "stufe": "gleich",
+        "nummer": "Code 1.1.21",
+        "seite": 20
+      }
     }
   ],
   "auffrischung": [

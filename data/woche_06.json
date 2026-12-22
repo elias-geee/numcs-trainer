@@ -185,7 +185,14 @@
           "f": "Was ändert sich, wenn man die $c_j$ mit einseitigen Differenzen $\\mathcal{O}(h)$ schätzt?",
           "a": "Der Fehler fällt nur noch wie $\\mathcal{O}(h^2)$."
         }
-      ]
+      ],
+      "imSkript": {
+        "bibliothek": {
+          "stufe": "aehnlich",
+          "seite": 112,
+          "hinweis": "Pchip und Akima sind dort nur im Text genannt."
+        }
+      }
     },
     {
       "id": "w6-k4",
@@ -364,7 +371,14 @@
           "f": "Welche Randbedingung minimiert $\\int (s'')^2$ unter allen $C^2$-Interpolanten?",
           "a": "Die natürliche: $s''(a)=s''(b)=0$."
         }
-      ]
+      ],
+      "imSkript": {
+        "bibliothek": {
+          "stufe": "aehnlich",
+          "seite": 117,
+          "hinweis": "CubicSpline und bc_type sind dort nur im Text genannt."
+        }
+      }
     },
     {
       "id": "w6-k7",
@@ -453,7 +467,15 @@
           "f": "Welchen Grad und welche Glattheit hat $N_j^3$ bei einfachen Knoten?",
           "a": "Grad $3$, $C^2$."
         }
-      ]
+      ],
+      "imSkript": {
+        "bibliothek": {
+          "stufe": "aehnlich",
+          "nummer": "Code 8.3.4",
+          "seite": 371,
+          "hinweis": "make_interp_spline(x, y, k=3); BSpline steht nur im Text auf S. 128."
+        }
+      }
     },
     {
       "id": "w6-k9",
@@ -1266,7 +1288,12 @@
         "assets/ref/ce-w6-splineskonv-4.png",
         "assets/ref/ce-w6-splineskonv-5.png",
         "assets/ref/ce-w6-splineskonv-6.png"
-      ]
+      ],
+      "imSkript": {
+        "stufe": "aehnlich",
+        "seite": 117,
+        "hinweis": "Die Klassen sind dort und auf S. 112 nur im Text genannt."
+      }
     },
     {
       "id": "ce-w6-quadspline",

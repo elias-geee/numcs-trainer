@@ -123,7 +123,15 @@
           "f": "Welche Grössen muss der Vorwärtsdurchlauf speichern?",
           "a": "Alle Voraktivierungen $a^{(j)}$ (für $\\sigma'$) und Aktivierungen $z^{(j)}$ (für die Gewichtsgradienten)."
         }
-      ]
+      ],
+      "imSkript": {
+        "code": {
+          "stufe": "aehnlich",
+          "nummer": "Code 8.3.4",
+          "seite": 369,
+          "hinweis": "Funktion forward, dort zwei feste Schichten und Daten als Zeilen."
+        }
+      }
     },
     {
       "id": "w14-k5",
@@ -195,7 +203,14 @@
           "f": "Was bringt die Batch-Verarbeitung?",
           "a": "Matrix-Vektor- werden zu Matrix-Matrix-Produkten: viel effizienter (BLAS-3, GPU)."
         }
-      ]
+      ],
+      "imSkript": {
+        "code": {
+          "stufe": "gleich",
+          "nummer": "Code 8.3.7",
+          "seite": 377
+        }
+      }
     },
     {
       "id": "w14-k7",

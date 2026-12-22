@@ -406,7 +406,13 @@
           "typ": "werte",
           "pruefcode": "import numpy as np\ns = np.array([0.0, 0.25, 0.5])\nassert np.allclose(design(s), [[1, 0, 1, 0], [1, .25, 0, 1], [1, .5, -1, 0]]), 'design(t) stimmt nicht'\nr = np.random.default_rng(3); M, v = r.random((8, 3)), r.random(8)\nref = np.linalg.lstsq(M, v, rcond=None)[0]\nassert np.allclose(loese_ng(M, v), ref), 'loese_ng liefert nicht die Kleinste-Quadrate-Loesung'\nassert np.allclose(loese_qr(M, v), ref), 'loese_qr liefert nicht die Kleinste-Quadrate-Loesung'\nassert np.allclose(x, np.linalg.lstsq(design(t), y, rcond=None)[0]), 'x sind nicht die optimalen Parameter'\ne1, e2 = vergleich(1e-6)\nassert e2 < 1e-8, 'der QR-Fehler sollte bei eps = 1e-6 sehr klein sein: wird loese_qr verwendet?'\nassert e1 > 100*e2 and e1 > 1e-7, 'bei eps = 1e-6 muss die Normalengleichung deutlich ungenauer sein (Reihenfolge der Rueckgabe?)'\n"
         },
-        "referenzPlot": "assets/ref/p3-ausgleich.png"
+        "referenzPlot": "assets/ref/p3-ausgleich.png",
+        "imSkript": {
+          "stufe": "aehnlich",
+          "nummer": "Code 8.1.18",
+          "seite": 343,
+          "hinweis": "Lösen mit QR; die Normalengleichung ergänzt du selber."
+        }
       },
       "woche": 12,
       "punkte": 10
@@ -433,7 +439,13 @@
           "typ": "werte",
           "pruefcode": "import numpy as np\np = np.array([0.7, -0.4])\nassert np.allclose(F(p), [np.arctan(1.1), 0.7 - 0.064 - 2]), 'F stimmt nicht'\nnum = np.array([(F(p + h) - F(p - h))/2e-6 for h in 1e-6*np.eye(2)]).T\nassert np.allclose(DF(p), num, atol=1e-6), 'DF ist nicht die Jacobi-Matrix von F (Zeilen = Komponenten, Spalten = Ableitungen)'\na = newton([1.5, 0.8])\nassert a.ndim == 2 and a.shape[1] == 2 and np.allclose(a[0], [1.5, 0.8]), 'newton muss alle Iterierten inklusive Startwert zurueckgeben'\nassert np.allclose(a[1], a[0] - np.linalg.solve(DF(a[0]), F(a[0]))), 'der erste Newton-Schritt ist falsch'\nassert np.allclose(a[-1], [1, 1], atol=1e-9) and len(a) < 12, 'newton konvergiert nicht (schnell genug) gegen (1, 1)'\nfor x0 in ([5.0, 1.0], [1.5, 0.8], [8.0, 2.0]):\n    g = newton_gedaempft(x0)\n    assert np.allclose(g[-1], [1, 1], atol=1e-8), f'das gedaempfte Verfahren konvergiert von {x0} nicht'\n    for u, v in zip(g[:-1], g[1:]):\n        s = np.linalg.solve(DF(u), F(u)); n = np.linalg.norm(s)\n        if n < 1e-7: continue\n        lam = np.linalg.norm(u - v)/n\n        assert np.allclose(v, u - lam*s, atol=1e-7), 'ein Schritt geht nicht in Newton-Richtung'\n        soll = 1.0\n        while np.linalg.norm(np.linalg.solve(DF(u), F(u - soll*s))) > (1 - soll/2)*n and soll >= 1e-4: soll /= 2\n        assert abs(lam - soll) < 1e-6, f'lambda = {lam:.4f}, nach dem Monotonietest waere es {soll:.4f}'\n"
         },
-        "referenzPlot": "assets/ref/p3-newton.png"
+        "referenzPlot": "assets/ref/p3-newton.png",
+        "imSkript": {
+          "stufe": "aehnlich",
+          "nummer": "Code 6.8.6",
+          "seite": 248,
+          "hinweis": "Gleicher Monotonietest; dort startet λ nicht jedes Mal neu bei 1."
+        }
       },
       "woche": 9,
       "punkte": 10

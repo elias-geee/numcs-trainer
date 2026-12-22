@@ -146,7 +146,20 @@
           "f": "Warum hilft ein zweiter Orthogonalisierungsdurchgang?",
           "a": "Im ersten löscht es aus, wenn $a_j$ fast im Span der vorherigen liegt; es bleibt ein kleiner falscher Anteil in Richtung der $q_i$. Im zweiten ist dieser Anteil klein gegen $v$, also keine Auslöschung mehr."
         }
-      ]
+      ],
+      "imSkript": {
+        "code": {
+          "stufe": "gleich",
+          "nummer": "Code 7.4.25",
+          "seite": 285,
+          "hinweis": "Funktionen mgs und mgs2."
+        },
+        "bibliothek": {
+          "stufe": "gleich",
+          "nummer": "Code 7.4.25",
+          "seite": 286
+        }
+      }
     },
     {
       "id": "w10-k3",
@@ -223,7 +236,15 @@
           "f": "Darf man $\\operatorname{tridiag}(-1,4,-1)$ ohne Pivotisierung zerlegen?",
           "a": "Ja: diagonaldominant, $|-1|+|-1|=2\\le4$. Vorteil: die Bandstruktur bleibt erhalten."
         }
-      ]
+      ],
+      "imSkript": {
+        "code": {
+          "stufe": "gleich",
+          "nummer": "Code 6.8.6",
+          "seite": 248,
+          "hinweis": "Dort innerhalb des Newton-Verfahrens."
+        }
+      }
     },
     {
       "id": "w10-k11",
@@ -361,7 +382,14 @@
           "f": "Ein Pivot $d_i$ ist negativ. Was heisst das?",
           "a": "$A$ ist nicht positiv definit. $LDL^T$ gibt es noch, Cholesky nicht."
         }
-      ]
+      ],
+      "imSkript": {
+        "code": {
+          "stufe": "gleich",
+          "nummer": "Code 7.5.9",
+          "seite": 322
+        }
+      }
     },
     {
       "id": "w10-k4",
@@ -422,7 +450,15 @@
           "f": "Warum bildet man nie $A^{-1}$?",
           "a": "Teurer ($2n^3$), weniger genau, und bei dünnen Matrizen ist $A^{-1}$ voll."
         }
-      ]
+      ],
+      "imSkript": {
+        "bibliothek": {
+          "stufe": "gleich",
+          "nummer": "Code 8.1.14",
+          "seite": 340,
+          "hinweis": "cond hier; solve zum Beispiel in Code 8.1.18 (S. 343)."
+        }
+      }
     },
     {
       "id": "w10-k5",
@@ -643,7 +679,14 @@
           "f": "Welche QR-Variante für ein $10^5\\times10$ Ausgleichsproblem?",
           "a": "Ökonomisch: $Q$ ist $10^5\\times10$ statt $10^5\\times10^5$."
         }
-      ]
+      ],
+      "imSkript": {
+        "code": {
+          "stufe": "gleich",
+          "seite": 277,
+          "hinweis": "Ausführlicher mit Pivotisierung in Code 7.4.27 (S. 290)."
+        }
+      }
     },
     {
       "id": "w10-k9",
@@ -712,7 +755,15 @@
           "f": "CSR von $\\begin{bmatrix}1&0&2\\\\0&0&3\\\\4&0&0\\end{bmatrix}$?",
           "a": "<code>val=[1,2,3,4]</code>, <code>ind=[0,2,2,0]</code>, <code>ptr=[0,2,3,4]</code>."
         }
-      ]
+      ],
+      "imSkript": {
+        "bibliothek": {
+          "stufe": "aehnlich",
+          "nummer": "Code 7.5.2",
+          "seite": 311,
+          "hinweis": "Die CSR-Felder stehen dort; diags in Code 7.5.10, spsolve fehlt."
+        }
+      }
     },
     {
       "id": "w10-k10",
@@ -764,7 +815,15 @@
           "f": "Kosten der Cholesky-Zerlegung einer s.p.d. Bandmatrix mit Halbbandbreite $p$?",
           "a": "$\\mathcal{O}(np^2)$, Lösen $\\mathcal{O}(np)$."
         }
-      ]
+      ],
+      "imSkript": {
+        "bibliothek": {
+          "stufe": "aehnlich",
+          "nummer": "Code 7.5.10",
+          "seite": 322,
+          "hinweis": "Dort cholesky_banded und cho_solve_banded statt solve_banded."
+        }
+      }
     }
   ],
   "moodleHinweis": "Die ersten <b>elf</b> Fragen sind das Moodle-Quiz 8, wörtlich und samt Tippfehlern. Im Original ist keine Lösung markiert, die Antworten und Begründungen sind von mir. Danach folgen Zusatzfragen im gleichen Stil.",
@@ -1590,7 +1649,12 @@
         "assets/ref/ce-w10-gramschmidt-1.png",
         "assets/ref/ce-w10-gramschmidt-2.png",
         "assets/ref/ce-w10-gramschmidt-3.png"
-      ]
+      ],
+      "imSkript": {
+        "stufe": "gleich",
+        "nummer": "Code 7.3.10",
+        "seite": 264
+      }
     },
     {
       "id": "ce-w10-rmatrizen",
@@ -1745,7 +1809,13 @@
         "typ": "werte",
         "pruefcode": "import numpy as np\nfor e in (3.0, 0.5, 2e-3, 2e-5):\n    soll = np.linalg.cond(matrix(e), np.inf)\n    assert abs(cond_smw(e)/soll - 1) < 1e-3, f'cond_smw({e}) = {cond_smw(e):.4e}, erwartet {soll:.4e}'\nrng = np.random.default_rng(2); M = rng.random((6, 6)) + 2*np.eye(6); y = rng.random(6)\nfor name, f in (('loese_lu', loese_lu), ('loese_qr', loese_qr), ('loese_inv', loese_inv)):\n    assert np.allclose(M @ f(M, y), y), f'{name}: das Ergebnis loest A x = b nicht'\nassert max(res['LU']) < 1e-14 and max(res['QR']) < 1e-13, 'Residuum von LU und QR muss auf Maschinengenauigkeit bleiben'\nassert max(res['Inverse']) > 1e-9, 'bei der expliziten Inversen muss das Residuum mit der Kondition wachsen (nicht solve verwenden)'\nassert err['LU'][-1] > 1e4 * err['LU'][0], 'der Fehler muss mit der Kondition wachsen'\n"
       },
-      "referenzPlot": "assets/ref/ce-w10-inverse.png"
+      "referenzPlot": "assets/ref/ce-w10-inverse.png",
+      "imSkript": {
+        "stufe": "aehnlich",
+        "nummer": "Code 8.1.18",
+        "seite": 343,
+        "hinweis": "Lösen mit QR; LU wie in Code 6.8.6 (S. 248)."
+      }
     },
     {
       "id": "ce-w10-subdiagonale",
@@ -1892,7 +1962,13 @@
       "referenzPlot": [
         "assets/ref/ce-w10-transport-1.png",
         "assets/ref/ce-w10-transport-2.png"
-      ]
+      ],
+      "imSkript": {
+        "stufe": "aehnlich",
+        "nummer": "Code 7.5.11",
+        "seite": 326,
+        "hinweis": "splu und solve in run_superlu; das Aufstellen der Matrix fehlt."
+      }
     },
     {
       "id": "ce-w10-givens",

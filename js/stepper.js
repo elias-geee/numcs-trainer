@@ -13,8 +13,8 @@ const Stepper = (() => {
   const LISTE_KEY = 'numcs.liste';
 
   /**
-   * items: [{ ids: [Fortschritts-IDs], klasse, mount(card, onResult) }]
-   * opts:  { wort: 'Frage', fuss: Node, ende: () => Node }
+   * items: [{ key: Aufgaben-ID, ids: [Fortschritts-IDs], klasse, mount(card, onResult) }]
+   * opts:  { wort: 'Frage', start: key der ersten Aufgabe, fuss: Node, ende: () => Node }
    */
   function render(host, items, opts = {}) {
     const wort = opts.wort || 'Frage';
@@ -34,7 +34,8 @@ const Stepper = (() => {
         : st.some(s => s === 'richtig') ? 'teil' : 'offen';
     };
 
-    let cur = items.findIndex(it => status(it) === 'offen');
+    let cur = opts.start ? items.findIndex(it => it.key === opts.start) : -1;
+    if (cur < 0) cur = items.findIndex(it => status(it) === 'offen');
     if (cur < 0) cur = 0;
 
     const segs = items.map((it, i) => {
@@ -45,7 +46,8 @@ const Stepper = (() => {
     });
 
     const cards = items.map((it, i) => {
-      const card = el('section', { class: it.klasse || 'card', tabindex: '-1', 'aria-label': wort + ' ' + (i + 1) });
+      const card = el('section', { class: it.klasse || 'card', tabindex: '-1', 'aria-label': wort + ' ' + (i + 1), 'data-anker': it.key });
+      card.addEventListener('springe', () => go(i));   // Suche und Notizen
       buehne.appendChild(card);
       it.mount(card, () => { it.fertig = true; sync(); });
       return card;

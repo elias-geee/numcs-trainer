@@ -226,7 +226,7 @@ const Exam = (() => {
       card.appendChild(el('h2', {}, t.titel));
       if (t.einleitung) card.appendChild(el('div', { html: t.einleitung }));
       t.fragen.forEach((q, qi) => {
-        const box = el('div', { class: 'exam-q' });
+        const box = el('div', { class: 'exam-q', 'data-anker': `${ex.id}-${q.id}` });
         box.appendChild(frageKopf(q, q.nr || (ti + 1) + String.fromCharCode(97 + qi) + ')'));
         let w = null;
         w = Quiz.body(q, box, () => patch(ex.id, s => { s.antworten[q.id] = w.get(); }));
@@ -237,7 +237,7 @@ const Exam = (() => {
     });
 
     (ex.coding || []).forEach((c, i) => {
-      const card = el('div', { class: 'card exam' });
+      const card = el('div', { class: 'card exam', 'data-anker': `${ex.id}-${c.task.id}` });
       card.appendChild(el('h2', {}, 'Coding ' + (i + 1) + ': ' + c.task.titel));
       card.appendChild(el('div', { class: 'exam-q-head' }, [
         el('span', { class: 'q-src' }, 'Wie in CodeExpert'),
@@ -306,7 +306,7 @@ const Exam = (() => {
       card.appendChild(el('h2', {}, t.titel));
       if (t.einleitung) card.appendChild(el('div', { html: t.einleitung }));
       t.fragen.forEach((q, qi) => {
-        const box = el('div', { class: 'exam-q' });
+        const box = el('div', { class: 'exam-q', 'data-anker': `${ex.id}-${q.id}` });
         box.appendChild(frageKopf(q, q.nr || (ti + 1) + String.fromCharCode(97 + qi) + ')'));
         const w = Quiz.body(q, box);
         const a = st.antworten[q.id];
@@ -328,8 +328,10 @@ const Exam = (() => {
     // Coding: versteckte Tests jetzt ausführen
     const outs = [];
     for (const [i, c] of (ex.coding || []).entries()) {
-      const card = el('div', { class: 'card exam' });
+      const card = el('div', { class: 'card exam', 'data-anker': `${ex.id}-${c.task.id}` });
       card.appendChild(el('h2', {}, 'Coding ' + (i + 1) + ': ' + c.task.titel));
+      const label = skriptLabel(c.task.imSkript);     // erst nach der Abgabe, vorher wäre es ein Tipp
+      if (label) card.appendChild(label);
       CodeTask.examEditor(c.task, card, { code: st.code[c.task.id] ?? c.task.template, gesperrt: true });
       const out = el('div', {}, [el('div', { class: 'fb fb-info' }, 'Tests laufen … (Python wird geladen)')]);
       card.append(out, CodeTask.solutionDisclosure(c.task, 'voll'));

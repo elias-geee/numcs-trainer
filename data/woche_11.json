@@ -207,7 +207,15 @@
           "f": "Welches $x$ mit $\\|x\\|_2=1$ minimiert $\\|Ax\\|_2$?",
           "a": "$x=v_n$, der letzte rechte Singulärvektor; Minimum $\\sigma_n$."
         }
-      ]
+      ],
+      "imSkript": {
+        "bibliothek": {
+          "stufe": "aehnlich",
+          "nummer": "Code 8.1.14",
+          "seite": 340,
+          "hinweis": "Dort cond und die Frobenius-Norm; norm(A, 2) in Code 7.4.25."
+        }
+      }
     },
     {
       "id": "w11-k4",
@@ -252,7 +260,20 @@
           "f": "Singulärwerte $5,3,10^{-14},10^{-15}$. Numerischer Rang?",
           "a": "$2$."
         }
-      ]
+      ],
+      "imSkript": {
+        "code": {
+          "stufe": "gleich",
+          "nummer": "Code 7.4.27",
+          "seite": 293,
+          "hinweis": "Variablen svd_tol und svd_rank."
+        },
+        "bibliothek": {
+          "stufe": "aehnlich",
+          "seite": 306,
+          "hinweis": "Dort nur in der Funktionsübersicht."
+        }
+      }
     },
     {
       "id": "w11-k5",
@@ -364,7 +385,14 @@
           "f": "Welcher Anteil der Gesamtvarianz liegt in den ersten $k$ Komponenten?",
           "a": "$\\sum_{i\\le k}\\sigma_i^2\\big/\\sum_i\\sigma_i^2$."
         }
-      ]
+      ],
+      "imSkript": {
+        "code": {
+          "stufe": "aehnlich",
+          "seite": 303,
+          "hinweis": "Dort ohne Zentrieren und mit den Messungen als Zeilen."
+        }
+      }
     },
     {
       "id": "w11-k7",
@@ -409,7 +437,14 @@
           "f": "Wie fittet man eine Ebene $n^Tx=0$ durch zentrierte Punkte?",
           "a": "$n=$ rechter Singulärvektor zum kleinsten Singulärwert der Punktmatrix (Punkte als Zeilen)."
         }
-      ]
+      ],
+      "imSkript": {
+        "code": {
+          "stufe": "gleich",
+          "nummer": "Code 8.1.16",
+          "seite": 342
+        }
+      }
     }
   ],
   "moodleHinweis": "Die ersten <b>sechs</b> Fragen sind das Moodle-Quiz 9, wörtlich und samt Tippfehlern. Im Original ist keine Lösung markiert, die Antworten und Begründungen sind von mir. Danach folgen Zusatzfragen im gleichen Stil.",

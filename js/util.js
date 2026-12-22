@@ -80,6 +80,25 @@ function refChip(ref) {
   return el('span', { class: 'ref', title: 'Fundstelle im Vorlesungsskript' }, parts.join(' · '));
 }
 
+/**
+ * Label «Im Skript» für Code, den das Skript auch hat (Feld imSkript in den Daten).
+ * stufe: gleich = derselbe Algorithmus, aehnlich = Variante, die man anpassen muss.
+ */
+function skriptLabel(s) {
+  if (!s) return null;
+  const gleich = s.stufe === 'gleich';
+  return el('div', { class: 'im-skript' + (gleich ? '' : ' aehnlich') }, [
+    el('span', { class: 'im-skript-marke', title: gleich
+      ? 'Derselbe Algorithmus steht im Skript, höchstens mit anderen Namen.'
+      : 'Im Skript steht eine Variante, die du anpassen musst.' },
+      [gleich ? 'Im Skript' : 'Ähnlich im Skript', s.nummer, 'S. ' + s.seite].filter(Boolean).join(' · ')),
+    s.hinweis ? el('span', { class: 'im-skript-hinweis' }, s.hinweis) : null
+  ]);
+}
+
+/** Stelle, an die Suche und Notizen anknüpfen (data-anker, auf jeder Seite eindeutig). */
+const ankerEl = id => id ? document.querySelector(`#view [data-anker="${CSS.escape(id)}"]`) : null;
+
 /** Markierung für Stoff, der an der Prüfung nicht drankommt (Feld in den Daten). */
 function egalMarke(x) {
   return x && x.pruefungsrelevant === false ? el('span', { class: 'egal' }, 'Nicht prüfungsrelevant') : null;

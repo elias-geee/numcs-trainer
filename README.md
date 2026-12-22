@@ -38,6 +38,8 @@ numcs/
   js/stepper.js              eine Aufgabe pro Bildschirm, Tastatur 1–9 und Enter
   js/util.js                 esc / el / KaTeX / Zahlen-Parser
   js/claude-kontext.js       Text markieren und mit Ort und Skriptstelle für Claude bereitlegen
+  js/suche.js                Suche im Header, Index aus den Wochendateien
+  js/notizen.js              eigene Notizen am Rand (localStorage)
   js/progress.js             localStorage, Export/Import
   js/pyodide-runner.js       Python im Browser, Plot-Capture, Ersatzmodule
   js/quiz.js                 Fragetypen (Training und Prüfung)
@@ -58,6 +60,7 @@ numcs/
   assets/ref/<taskId>.png    Referenzgrafiken (generiert)
   tools/check_solutions.py   führt alle Lösungen aus und prüft die Teststärke
   tools/check_content.py     statische Prüfung der Inhalte
+  tools/skript_listings.json Startseite jedes nummerierten Codes im Skript (für imSkript)
   tools/pyodide-selftest.html prüft dieselben Lösungen im echten Browser
   tools/make_exam_plots.py   rechnet die Plots für Zuordnungsfragen
   tools/testserver.py        Server dafür (nimmt das Ergebnis per POST entgegen)
@@ -66,6 +69,46 @@ numcs/
 
 **Der Code kennt keine Inhalte.** Eine neue Woche besteht nur aus einer neuen
 JSON-Datei plus einem Eintrag in `data/index.json`.
+
+## Suche
+
+`/` oder `Cmd/Ctrl+K` öffnet das Feld im Header; Pfeiltasten wählen, Enter springt
+zur Stelle, Esc schliesst. Durchsucht werden Themen, Code, Abfragen, Vorwissen,
+Vergleiche, Moodle-Fragen, CodeExpert-Aufgaben und die eigenen Notizen.
+Musterlösungen, Erklärungen, Antworten und Probeprüfungen fehlen absichtlich,
+damit die Suche nichts verrät. `ä` und `ae` gelten als gleich.
+
+Sprungziele sind Elemente mit `data-anker` (etwa `w3-k7`, `w3-k7-code`, `m-w3-02`).
+Als viertes Stück im Hash funktioniert jeder davon: `#/woche/3/moodle/m-w3-02`.
+
+## Notizen
+
+Text markieren und **Notiz** drücken, oder mit der Maus das **+** am Rand neben
+einem Block (Grafik, Code, Frage). `Cmd/Ctrl+Enter` speichert, Esc bricht ab. Der
+Knopf im Header blendet alle Notizen ein und aus. Auf schmalen Fenstern steht am
+Rand nur ein Zeichen, die Notiz öffnet sich unten.
+
+Die Notizen liegen in `localStorage` unter `numcs.notizen.v1`, mit Seite, Block
+(`data-anker`) und Textzitat. Ändert sich der Text später, bleibt die Notiz am Block.
+Fehlt auch der, steht sie beim Thema oder am Seitenanfang. *Fortschritt sichern*
+nimmt sie mit, *Alles zurücksetzen* löscht sie nicht.
+
+## Label «Im Skript»
+
+Über jedem Code-Fenster, dessen Code auch im Skript steht. In den Daten ist es das
+Feld `imSkript`, bei Karten pro Fenster (`code`, `bibliothek`, `experiment`), bei
+Aufgaben direkt:
+
+```json
+"imSkript": { "code": { "stufe": "aehnlich", "nummer": "Code 6.7.3", "seite": 239,
+                        "hinweis": "Dort für Systeme: solve(DF(x), F(x)) statt f(x)/df(x)." } }
+```
+
+`stufe` ist `gleich` (derselbe Algorithmus, höchstens andere Namen) oder `aehnlich`
+(Variante; `hinweis` sagt, was anders ist, und ist dann Pflicht). `nummer` fehlt, wenn
+der Code im Skript keine hat. Kein Label heisst: kein passender Code gefunden. In
+Probeprüfungen erscheint es erst nach der Abgabe. `check_content.py` prüft Stufe,
+Nummer und Seite.
 
 ## Fragen an Claude
 

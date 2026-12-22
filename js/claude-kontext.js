@@ -112,10 +112,17 @@ const ClaudeKontext = (() => {
     const rect = a.range.getBoundingClientRect();
     const neu = el('button', { type: 'button', class: 'ck-mark' }, 'Für Claude markieren');
     const dazu = eintraege.length ? el('button', { type: 'button', class: 'ck-mark ck-dazu' }, 'Dazunehmen') : null;
-    knopf = el('div', { class: 'claude-knopf', role: 'group', 'aria-label': 'Auswahl für Claude' }, [neu, dazu]);
+    const notiz = el('button', { type: 'button', class: 'ck-mark ck-notiz' }, 'Notiz');
+    knopf = el('div', { class: 'claude-knopf', role: 'group', 'aria-label': 'Mit der Auswahl' }, [neu, dazu, notiz]);
     // Ein Klick darf die Auswahl nicht aufheben, bevor wir sie lesen.
     knopf.addEventListener('pointerdown', e => e.preventDefault());
     neu.addEventListener('click', () => uebernehmen(a, false));
+    notiz.addEventListener('click', () => {
+      const wo = ort(a.start).ort;
+      window.getSelection().removeAllRanges();
+      knopfWeg();
+      Notizen.neuAusAuswahl(a, wo);
+    });
     if (dazu) dazu.addEventListener('click', () => uebernehmen(a, true));
     document.body.appendChild(knopf);
     const breite = knopf.offsetWidth;
