@@ -78,7 +78,7 @@ const Suche = (() => {
   }
 
   const notizEintraege = () => Notizen.alle().map(n => eintrag({
-    art: 'Notiz', titel: n.ort || 'Notiz', text: n.text, notiz: n.id, gewicht: 2
+    art: 'Notiz', titel: n.ort || 'Notiz', text: Notizen.ohneZaun(n.text), notiz: n.id, gewicht: 2
   }));
 
   /* ---------------- Treffer bewerten ---------------- */

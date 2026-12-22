@@ -5,6 +5,8 @@
    Stelle; ist dort kein Platz, zeigt ein Zeichen am Rand sie an und
    sie öffnet sich unten.
 
+   Code geht wie in Markdown: /code, ``` oder `kurz`.
+
    Gespeichert in localStorage "numcs.notizen.v1", { id: Notiz }:
      seite   "woche/3/zusammenfassung"
      block   data-anker der Stelle, null = nur die Seite
@@ -220,10 +222,84 @@ const Notizen = (() => {
     setTimeout(() => meldung.remove(), 8000);
   }
 
+  /* ---------------- Code in Notizen ---------------- */
+
+  // Wie in Markdown: ``` auf eigener Zeile öffnet und schliesst einen Block, `x` steht im Text.
+  const ZAUN = /^```([^\n`]*)\n([\s\S]*?)(?:^```[ \t]*(?:\n|$)|$(?![\s\S]))/gm;
+  const hatCode = text => text.search(ZAUN) >= 0;
+  /** Ohne Markdown-Zeichen, für Suche und Beschriftungen. */
+  const ohneZaun = text => text.replace(ZAUN, '$2').replace(/`([^`\n]+)`/g, '$1');
+
+  function formatiert(text) {
+    const out = [];
+    const absatz = t => {
+      t = t.replace(/^\n+|\n+$/g, '');
+      if (t) out.push(el('p', {}, t.split(/(`[^`\n]+`)/).filter(Boolean).map(x =>
+        x.length > 2 && x[0] === '`' && x.endsWith('`') ? el('code', {}, x.slice(1, -1)) : x)));
+    };
+    let pos = 0;
+    for (const m of text.matchAll(ZAUN)) {
+      absatz(text.slice(pos, m.index));
+      const python = /^(py|python)?\s*$/i.test(m[1]), code = m[2].replace(/\n$/, '');
+      out.push(el('pre', { class: 'code' }, python ? pyCode(code) : code));
+      pos = m.index + m[0].length;
+    }
+    absatz(text.slice(pos));
+    return out;
+  }
+
+  /** Steht der Cursor in einem offenen Code-Block? */
+  const imCode = (text, pos) => (text.slice(0, pos).match(/^```/gm) || []).length % 2 === 1;
+
+  /** Ersetzt von…bis und setzt den Cursor; execCommand hält Cmd+Z am Leben. */
+  function einsetzen(feld, von, bis, text, cursor) {
+    feld.focus({ preventScroll: true });
+    feld.setSelectionRange(von, bis);
+    if (!document.execCommand('insertText', false, text)) {
+      feld.setRangeText(text, von, bis, 'end');
+      feld.dispatchEvent(new Event('input'));
+    }
+    feld.setSelectionRange(von + cursor, von + cursor);
+  }
+
+  /** Code-Block statt von…bis; was dort markiert war, kommt hinein. */
+  function codeBlock(feld, von, bis, sprache = '', inhalt = '') {
+    const t = feld.value;
+    const vor = von > 0 && t[von - 1] !== '\n' ? '\n' : '';
+    const nach = t[bis] === '\n' ? '' : '\n';
+    const kopf = vor + '```' + sprache + '\n' + inhalt;
+    einsetzen(feld, von, bis, kopf + '\n```' + nach, kopf.length);
+  }
+
+  /** Tasten im Schreibfeld: /code, ```, Einrücken. true = erledigt. */
+  function codeTaste(feld, e) {
+    const { value: t, selectionStart: a, selectionEnd: b } = feld;
+    if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || e.isComposing) return false;
+    const zeile = t.slice(t.lastIndexOf('\n', a - 1) + 1, a);
+    if (imCode(t, a)) {
+      if (e.key === 'Tab') { einsetzen(feld, a, b, '    ', 4); return true; }
+      if (e.key === 'Enter' && !zeile.startsWith('```')) {
+        const einzug = /^[ \t]*/.exec(zeile)[0] + (/:\s*(#.*)?$/.test(zeile) ? '    ' : '');
+        if (!einzug) return false;
+        einsetzen(feld, a, b, '\n' + einzug, einzug.length + 1);
+        return true;
+      }
+      // ``` gerade getippt: der Block hat noch kein Ende
+      const m = /^```(\w*)$/.exec(zeile);
+      if (e.key === 'Enter' && m && a === b && !/^```/m.test(t.slice(a))) { codeBlock(feld, a - zeile.length, a, m[1]); return true; }
+      return false;
+    }
+    if (a === b && /^\s*\/code$/i.test(zeile) && ['Enter', ' ', 'Tab'].includes(e.key)) {
+      codeBlock(feld, a - zeile.length, a);
+      return true;
+    }
+    return false;
+  }
+
   /* ---------------- Karten ---------------- */
 
   function schreibfeld(n) {
-    const feld = el('textarea', { rows: '3', 'aria-label': 'Notiz', placeholder: 'Deine Notiz' });
+    const feld = el('textarea', { rows: '3', 'aria-label': 'Notiz', placeholder: 'Deine Notiz. /code für einen Code-Block', spellcheck: 'false' });
     feld.value = n.text;
     entwurf.feld = feld;
     const wachsen = () => { feld.style.height = 'auto'; feld.style.height = feld.scrollHeight + 4 + 'px'; ordnen(); };
@@ -231,6 +307,7 @@ const Notizen = (() => {
     const abbrechen = () => { if (entwurf && entwurf.neu) aktiv = null; entwurf = null; zeichnen(); };
     feld.addEventListener('input', wachsen);
     feld.addEventListener('keydown', e => {
+      if (codeTaste(feld, e)) { e.preventDefault(); return; }
       if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); fertig(); }
       else if (e.key === 'Escape') { e.preventDefault(); abbrechen(); }
     });
@@ -239,14 +316,20 @@ const Notizen = (() => {
       el('p', { class: 'notiz-fehler', hidden: true }, 'Der Browser konnte die Notiz nicht speichern. Kopiere den Text, bevor du die Seite verlässt.'),
       el('div', { class: 'notiz-knoepfe' }, [
         el('button', { type: 'button', class: 'notiz-knopf voll', onclick: fertig }, 'Speichern'),
-        el('button', { type: 'button', class: 'notiz-knopf', onclick: abbrechen }, 'Abbrechen')
+        el('button', { type: 'button', class: 'notiz-knopf', onclick: abbrechen }, 'Abbrechen'),
+        el('button', { type: 'button', class: 'notiz-knopf code-knopf', title: 'Code-Block einfügen, auch mit /code', 'aria-label': 'Code-Block einfügen',
+          onpointerdown: e => e.preventDefault(),
+          onclick: () => {
+            const a = feld.selectionStart, b = feld.selectionEnd;
+            if (imCode(feld.value, a)) feld.focus(); else codeBlock(feld, a, b, '', feld.value.slice(a, b));
+          } }, '</>')
       ])];
   }
 
   function bauen(n) {
     const schreibt = entwurf && entwurf.n.id === n.id;
     const datum = new Date(n.geaendert || n.erstellt);
-    const karte = el('article', { class: 'notiz' + (schreibt ? ' schreibt' : ''), tabindex: '-1', 'aria-label': 'Notiz' }, [
+    const karte = el('article', { class: 'notiz' + (schreibt ? ' schreibt' : '') + (hatCode(n.text) ? ' hat-code' : ''), tabindex: '-1', 'aria-label': 'Notiz' }, [
       el('button', { type: 'button', class: 'notiz-zu', 'aria-label': 'Notiz schliessen', onclick: () => {
         if (!entwurfSichern()) return;
         aktiv = null;
@@ -254,7 +337,7 @@ const Notizen = (() => {
       } }, '×'),
       n.auszug ? el('p', { class: 'notiz-auszug' }, n.auszug.replace(/\s+/g, ' ')) : null,
       ...(schreibt ? schreibfeld(n) : [
-        el('p', { class: 'notiz-text' }, n.text),
+        el('div', { class: 'notiz-text' }, formatiert(n.text)),
         el('div', { class: 'notiz-fuss' }, [
           el('span', {}, isNaN(datum) ? '' : datum.toLocaleDateString('de-CH', { day: 'numeric', month: 'short', year: 'numeric' })),
           el('button', { type: 'button', class: 'link-btn', onclick: () => bearbeiten(n) }, 'Bearbeiten'),
@@ -267,7 +350,7 @@ const Notizen = (() => {
     // Tasten in der Notiz gehen die Aufgabe darunter nichts an (1–9, Leertaste, Enter, /).
     karte.addEventListener('keydown', e => e.stopPropagation());
     karte.addEventListener('click', e => { if (!e.target.closest('button, textarea')) aktivieren(n.id); });
-    const marke = el('button', { type: 'button', class: 'notiz-marke', 'aria-label': 'Notiz: ' + (n.text.slice(0, 60) || 'neu'), onclick: () => aktivieren(aktiv === n.id ? null : n.id) },
+    const marke = el('button', { type: 'button', class: 'notiz-marke', 'aria-label': 'Notiz: ' + (ohneZaun(n.text).slice(0, 60) || 'neu'), onclick: () => aktivieren(aktiv === n.id ? null : n.id) },
       [el('span', { 'aria-hidden': 'true', html: '<svg viewBox="0 0 24 24"><path d="M4 5h16v11h-9l-5 4v-4H4z"/></svg>' })]);
     return { karte, marke };
   }
@@ -342,9 +425,16 @@ const Notizen = (() => {
       x.k.karte.classList.toggle('aktiv', x.id === aktiv);
       x.k.marke.classList.toggle('aktiv', x.id === aktiv);
       x.k.karte.style.left = rand ? box.right + 4 + 'px' : '';
+      // Code braucht Platz: die gewählte Karte nutzt den freien Rand bis zum Fenster.
+      const code = x.id === aktiv && (x.k.karte.classList.contains('hat-code') || (entwurf && entwurf.feld && x.k.karte.contains(entwurf.feld) && hatCode(entwurf.feld.value)));
+      x.k.karte.style.width = rand && code ? Math.max(268, Math.min(440, breite - box.right - 20)) + 'px' : '';
     });
     if (rand) {
       const i = Math.max(0, liste.findIndex(x => x.id === aktiv));
+      for (const x of liste) {
+        const t = x.k.karte.querySelector('.notiz-text');
+        if (t) t.classList.toggle('gekuerzt', x.id !== aktiv && t.scrollHeight > 160);
+      }
       const hoehen = liste.map(x => x.k.karte.offsetHeight + 10);
       const y = liste.map(x => x.y);
       for (let k = i + 1; k < y.length; k++) y[k] = Math.max(y[k], y[k - 1] + hoehen[k - 1]);
@@ -365,39 +455,52 @@ const Notizen = (() => {
 
   /* ---------------- + am Rand ---------------- */
 
-  function plusZeigen(e) {
-    if (!sichtbar || e.buttons) return;
-    if (e.target === plus || plus.contains(e.target)) return;
-    const ziel = e.target.closest?.('#view [data-anker]');
-    if (!ziel) {
-      // Auf dem Weg vom Block zum + liegt ein Streifen, der zu keinem Block gehört.
-      if (plusZiel) {
-        const r = plusZiel.isConnected && plusZiel.getBoundingClientRect();
-        if (r && e.clientY >= r.top - 8 && e.clientY <= r.bottom + 8 && Math.abs(e.clientX - r.right) < 70) return;
-      }
-      plusZiel = null;
-      plus.hidden = true;
-      return;
-    }
-    if (ziel === plusZiel) return;
-    plusZiel = ziel;
-    plusOrdnen();
+  /*
+   * Das + soll beim Lesen nicht ablenken: es kommt erst, wenn die Maus im rechten
+   * Teil eines Blocks oder am Rand daneben kurz ruht, und blendet weich ein und aus.
+   * Es wandert nie sichtbar von Block zu Block.
+   */
+  const RUHE = 220;
+  let plusWarte = null, plusKommt = null;
+
+  function plusWeg() {
+    clearTimeout(plusWarte);
+    plusKommt = plusZiel = null;
+    plus.classList.remove('da');
   }
 
-  function plusOrdnen() {
-    if (!plusZiel || !plusZiel.isConnected) { plus.hidden = true; plusZiel = null; return; }
-    const r = plusZiel.getBoundingClientRect(), box = view.getBoundingClientRect();
-    const y = Math.min(Math.max(r.top, 76), Math.max(r.top, r.bottom - 36));
-    plus.hidden = false;
-    plus.style.top = y + scrollY + 'px';
-    plus.style.left = Math.min(box.right - 26, document.documentElement.clientWidth - 40) + 'px';
+  function plusZeigen(e) {
+    if (!sichtbar || e.buttons || entwurf) { plusWeg(); return; }
+    if (plusZiel && plus.contains(e.target)) return;
+    let ziel = e.target.closest?.('#view [data-anker]');
+    if (ziel) {
+      const r = ziel.getBoundingClientRect();
+      if (e.clientX < r.right - Math.min(220, r.width / 3)) ziel = null;
+    } else if (plusZiel && plusZiel.isConnected) {
+      // Auf dem Weg vom Block zum + liegt ein Streifen, der zu keinem Block gehört.
+      const r = plusZiel.getBoundingClientRect();
+      if (e.clientY >= r.top - 8 && e.clientY <= r.bottom + 8 && Math.abs(e.clientX - r.right) < 70) return;
+    }
+    if (!ziel) { plusWeg(); return; }
+    if (ziel === plusZiel || ziel === plusKommt) return;
+    plusWeg();
+    plusKommt = ziel;
+    plusWarte = setTimeout(() => {
+      plusKommt = null;
+      if (!ziel.isConnected || !sichtbar || entwurf) return;
+      plusZiel = ziel;
+      const r = ziel.getBoundingClientRect(), box = view.getBoundingClientRect();
+      const y = Math.min(Math.max(r.top, 76), Math.max(r.top, r.bottom - 32));
+      plus.style.top = y + scrollY + 'px';
+      plus.style.left = Math.min(box.right - 22, document.documentElement.clientWidth - 36) + 'px';
+      plus.classList.add('da');
+    }, RUHE);
   }
 
   function plusKlick() {
     const z = plusZiel;
     if (!z) return;
-    plus.hidden = true;
-    plusZiel = null;
+    plusWeg();
     beginnen({ block: z.dataset.anker, ort: ClaudeKontext.ortVon(z).ort });
   }
 
@@ -406,7 +509,7 @@ const Notizen = (() => {
   function setzeSichtbar(an) {
     sichtbar = an;
     try { localStorage.setItem(SICHTBAR, an ? '1' : '0'); } catch { /* privater Modus */ }
-    if (!an) { plus.hidden = true; plusZiel = null; }
+    if (!an) plusWeg();
   }
 
   function umschalten() {
@@ -445,21 +548,27 @@ const Notizen = (() => {
     zahl = document.getElementById('notizZahl');
     try { sichtbar = localStorage.getItem(SICHTBAR) !== '0'; } catch { /* egal */ }
     ebene = el('aside', { class: 'notiz-ebene', 'aria-label': 'Notizen' });
-    plus = el('button', { type: 'button', class: 'notiz-plus', hidden: true, 'aria-label': 'Notiz zu dieser Stelle', title: 'Notiz zu dieser Stelle', onclick: plusKlick }, '+');
+    plus = el('button', { type: 'button', class: 'notiz-plus', 'aria-label': 'Notiz zu dieser Stelle', title: 'Notiz zu dieser Stelle', onclick: plusKlick }, '+');
     document.body.append(ebene, plus);
 
     knopf.addEventListener('click', umschalten);
     document.addEventListener('mousemove', plusZeigen, { passive: true });
-    window.addEventListener('scroll', () => { if (plusZiel) plusOrdnen(); }, { passive: true });
+    window.addEventListener('scroll', plusWeg, { passive: true });
+    document.addEventListener('keydown', plusWeg);
     document.addEventListener('click', klick);
     window.addEventListener('hashchange', () => { if (entwurfSichern() && !hinscrollen) aktiv = null; bald(); });
     window.addEventListener('pagehide', entwurfSichern);
-    window.addEventListener('resize', () => { ordnen(); bald(); });
+    window.addEventListener('resize', () => {
+      plusWeg();
+      plus.style.left = '0';      // auch unsichtbar würde es sonst eine schmalere Seite verbreitern
+      ordnen();
+      bald();
+    });
     window.addEventListener('storage', e => { if (e.key === KEY || e.key === null) bald(); });
     new MutationObserver(bald).observe(view, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'open', 'class'] });
     new ResizeObserver(bald).observe(view);
     zeichnen();
   }
 
-  return { init, alle, oeffne, neuAusAuswahl, exportieren: lesen, importieren };
+  return { init, alle, oeffne, ohneZaun, neuAusAuswahl, exportieren: lesen, importieren };
 })();

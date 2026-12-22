@@ -776,8 +776,11 @@ body.tryit { height: 100vh; height: 100dvh; display: flex; flex-direction: colum
 .notiz:focus { outline: none; }
 .notiz.aktiv { z-index: 21; border-color: var(--notiz); box-shadow: 0 6px 20px rgb(0 0 0 / .16); cursor: default; }
 .notiz-auszug { margin: 0 0 7px; padding-left: 9px; border-left: 3px solid var(--notiz); color: var(--text-3); font-size: 13px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
-.notiz-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-body.notiz-rand .notiz:not(.aktiv) .notiz-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; }
+.notiz-text > * { margin: 0 0 8px; }
+.notiz-text > :last-child, .notiz-text > pre.code:last-child { margin-bottom: 0; }
+.notiz-text p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.notiz-text pre.code { margin: 0 0 8px; padding: 9px 12px; border-radius: 10px; font-size: 13px; line-height: 1.55; background: var(--flaeche-2); }
+body.notiz-rand .notiz:not(.aktiv) .notiz-text.gekuerzt { max-height: 150px; overflow: hidden; -webkit-mask-image: linear-gradient(#000 65%, transparent); mask-image: linear-gradient(#000 65%, transparent); }
 .notiz-fuss { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 13px; color: var(--text-3); }
 .notiz-fuss span { margin-right: auto; }
 .notiz-fuss .link-btn { font-size: 13px; }
@@ -786,13 +789,19 @@ body.notiz-rand .notiz:not(.aktiv) .notiz-text { display: -webkit-box; -webkit-b
 .notiz-fehler { margin: 8px 0 0; color: var(--err); font-size: 14px; }
 .notiz-knoepfe { display: flex; gap: 8px; margin-top: 9px; }
 .notiz-knopf { min-height: 36px; padding: 6px 14px; border: 0; border-radius: 10px; background: var(--flaeche-2); color: var(--text); font: 650 14px/1.2 var(--display); cursor: pointer; }
+.notiz-knopf.code-knopf { margin-left: auto; padding: 6px 10px; font: 600 13px/1.2 var(--mono); }
 .notiz-knopf.voll { background: var(--tinte); color: #fff; }
 :root[data-theme="dark"] .notiz-knopf.voll { background: var(--text); color: var(--bg); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .notiz-knopf.voll { background: var(--text); color: var(--bg); } }
 .notiz-zu { display: none; position: absolute; top: 6px; right: 6px; width: 36px; height: 36px; border: 0; border-radius: 10px; background: none; color: var(--text-2); font-size: 24px; line-height: 1; cursor: pointer; }
 
-.notiz-plus { position: absolute; z-index: 25; width: 34px; height: 34px; border: 2px solid var(--notiz); border-radius: 99px; background: var(--kachel); color: var(--text); font: 600 21px/1 var(--display); cursor: pointer; box-shadow: 0 3px 10px rgb(0 0 0 / .15); }
-.notiz-plus:hover { background: var(--notiz); color: #fff; }
+.notiz-plus {
+  position: absolute; z-index: 25; width: 30px; height: 30px; border: 2px solid var(--rand); border-radius: 99px;
+  background: var(--kachel); color: var(--text-3); font: 600 18px/1 var(--display); cursor: pointer;
+  opacity: 0; visibility: hidden; transition: opacity .2s ease, visibility 0s .2s, color .15s, border-color .15s;
+}
+.notiz-plus.da { opacity: 1; visibility: visible; transition: opacity .3s ease, visibility 0s, color .15s, border-color .15s; }
+.notiz-plus:hover, .notiz-plus:focus-visible { border-color: var(--notiz); color: var(--text); }
 .notiz-marke { display: none; position: absolute; z-index: 20; right: 2px; width: 30px; height: 30px; padding: 5px; border: 0; border-radius: 9px; background: var(--kachel); color: var(--notiz); box-shadow: 0 1px 6px rgb(0 0 0 / .25); cursor: pointer; }
 .notiz-marke svg { display: block; width: 20px; fill: currentColor; }
 .notiz-marke.aktiv { background: var(--notiz); color: #fff; }

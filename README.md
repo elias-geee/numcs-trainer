@@ -83,10 +83,14 @@ Als viertes Stück im Hash funktioniert jeder davon: `#/woche/3/moodle/m-w3-02`.
 
 ## Notizen
 
-Text markieren und **Notiz** drücken, oder mit der Maus das **+** am Rand neben
-einem Block (Grafik, Code, Frage). `Cmd/Ctrl+Enter` speichert, Esc bricht ab. Der
+Text markieren und **Notiz** drücken, oder das **+** neben einem Block (Grafik,
+Code, Frage): es erscheint, wenn die Maus rechts im Block kurz ruht. `Cmd/Ctrl+Enter` speichert, Esc bricht ab. Der
 Knopf im Header blendet alle Notizen ein und aus. Auf schmalen Fenstern steht am
 Rand nur ein Zeichen, die Notiz öffnet sich unten.
+
+Code geht wie in Markdown: `/code` und Enter (oder der Knopf `</>`) fügt einen Block
+zwischen ` ``` ` ein, `` `kurz` `` steht im Text. Ohne Sprache oder mit `python` wird er
+eingefärbt. Tab rückt im Block ein.
 
 Die Notizen liegen in `localStorage` unter `numcs.notizen.v1`, mit Seite, Block
 (`data-anker`) und Textzitat. Ändert sich der Text später, bleibt die Notiz am Block.
