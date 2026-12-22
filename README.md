@@ -40,6 +40,7 @@ numcs/
   js/claude-kontext.js       Text markieren und mit Ort und Skriptstelle für Claude bereitlegen
   js/suche.js                Suche im Header, Index aus den Wochendateien
   js/notizen.js              eigene Notizen am Rand (localStorage)
+  js/entwurf.js              eigener Code bei den CodeExpert-Aufgaben (localStorage)
   js/progress.js             localStorage, Export/Import
   js/pyodide-runner.js       Python im Browser, Plot-Capture, Ersatzmodule
   js/quiz.js                 Fragetypen (Training und Prüfung)
@@ -458,6 +459,12 @@ offline war von beidem nichts zu sehen.
 Liegt in `localStorage` unter `numcs.progress.v1`, ein Eintrag pro Aufgabe
 (`status`, `versuche`, `zuletzt`). CodeExpert-Stufen zählen einzeln
 (`<taskId>:s1`, `:s2`, `:s3`).
+
+Eingaben bei den CodeExpert-Aufgaben (gewählte Optionen, Lücken, eigener Code)
+speichert `js/entwurf.js` bei jeder Änderung unter `numcs.code.v1`, dazu die
+zuletzt offene Stufe. Ausgabe und Plots bleiben nur, bis die Seite verlassen wird. *Zurücksetzen*
+gilt für eine Stufe, *Ganze Aufgabe zurücksetzen* löscht Eingaben und Fortschritt
+aller drei Stufen. *Fortschritt sichern* nimmt den Code mit.
 
 *Fehler wiederholen* sammelt alle Aufgaben, die beim letzten Versuch falsch
 waren — über alle Wochen hinweg. Unter *Fortschritt sichern* lässt sich der

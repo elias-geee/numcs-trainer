@@ -70,9 +70,9 @@ const Progress = (() => {
     return out;
   }
 
-  /** Fortschritt und Notizen zusammen. */
+  /** Fortschritt, Notizen und eigener Code zusammen. */
   function exportJson() {
-    return JSON.stringify({ fortschritt: load(), notizen: Notizen.exportieren() }, null, 2);
+    return JSON.stringify({ fortschritt: load(), notizen: Notizen.exportieren(), code: Entwurf.exportieren() }, null, 2);
   }
 
   function importJson(text) {
@@ -81,10 +81,11 @@ const Progress = (() => {
       throw new Error('Erwartet wird ein JSON-Objekt.');
     }
     // Ältere Exporte enthalten nur den Fortschritt, ohne Hülle.
-    const neu = 'fortschritt' in data || 'notizen' in data;
+    const neu = 'fortschritt' in data || 'notizen' in data || 'code' in data;
     const stand = neu ? data.fortschritt || {} : data;
     if (typeof stand !== 'object' || Array.isArray(stand)) throw new Error('Der Fortschritt im Text ist unlesbar.');
     if (neu && data.notizen) Notizen.importieren(data.notizen);
+    if (neu && data.code) Entwurf.importieren(data.code);
     cache = stand;
     save();
     document.dispatchEvent(new CustomEvent('progress:changed', { detail: { id: null } }));

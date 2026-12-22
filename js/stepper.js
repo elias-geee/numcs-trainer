@@ -49,7 +49,7 @@ const Stepper = (() => {
       const card = el('section', { class: it.klasse || 'card', tabindex: '-1', 'aria-label': wort + ' ' + (i + 1), 'data-anker': it.key });
       card.addEventListener('springe', () => go(i));   // Suche und Notizen
       buehne.appendChild(card);
-      it.mount(card, () => { it.fertig = true; sync(); });
+      it.mount(card, ok => { it.fertig = ok !== null; sync(); });   // null = Aufgabe zurückgesetzt
       return card;
     });
     const ende = el('section', { class: 'step-end', tabindex: '-1' });

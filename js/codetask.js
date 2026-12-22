@@ -178,12 +178,17 @@ const CodeTask = (() => {
     return box;
   }
 
+  /** { L1: Wert, … } aus den Eingabefeldern, leere weggelassen. */
+  const werte = felder => Object.fromEntries(
+    Object.entries(felder).filter(([, f]) => f.value !== '').map(([id, f]) => [id, f.value]));
+
   /* ---------------- Stufe 1: Multiple Choice ---------------- */
 
   function stage1(task, host, done) {
     host.appendChild(el('p', { class: 'muted' },
       'Wähle für jede Lücke den passenden Ausdruck.'));
 
+    const gespeichert = Entwurf.lies(task.id).s1 || {};
     const selects = {};
     const pre = gapCodeBlock(task, gap => {
       const shuffled = seededShuffle(
@@ -193,6 +198,12 @@ const CodeTask = (() => {
       const sel = el('select', { class: 'gap-select' });
       sel.appendChild(el('option', { value: '' }, gap.id + ' wählen'));
       shuffled.forEach(o => sel.appendChild(el('option', { value: String(o.idx) }, o.text)));
+      sel.value = gespeichert[gap.id] ?? '';
+      if (sel.selectedIndex < 0) sel.value = '';      // Option gibt es nicht mehr
+      sel.addEventListener('change', () => {
+        sel.classList.remove('is-correct', 'is-wrong');
+        Entwurf.setze(task.id, 's1', werte(selects));
+      });
       selects[gap.id] = sel;
       return sel;
     });
@@ -233,6 +244,7 @@ const CodeTask = (() => {
         s.value = '';
         s.classList.remove('is-correct', 'is-wrong');
       });
+      Entwurf.setze(task.id, 's1', null);
       fbHost.replaceChildren();
     });
   }
@@ -243,6 +255,7 @@ const CodeTask = (() => {
     host.appendChild(el('p', { class: 'muted' },
       'Gleicher Code, jetzt ohne Auswahl. Geprüft wird durch Ausführen, jede gleichwertige Schreibweise zählt.'));
 
+    const gespeichert = Entwurf.lies(task.id).s2 || {};
     const inputs = {};
     const pre = gapCodeBlock(task, gap => {
       const inp = el('input', {
@@ -254,6 +267,11 @@ const CodeTask = (() => {
         size: String(Math.max(12, Math.min(60, gap.loesung.length + 4))),
         placeholder: gap.id
       });
+      inp.value = gespeichert[gap.id] ?? '';
+      inp.addEventListener('input', () => {
+        inp.classList.remove('is-correct', 'is-wrong');
+        Entwurf.setze(task.id, 's2', werte(inputs));
+      });
       inputs[gap.id] = inp;
       return inp;
     });
@@ -262,7 +280,7 @@ const CodeTask = (() => {
     const outHost = el('div');
     const hintHost = el('div');
 
-    host.appendChild(runButtonRow('Ausführen und prüfen', async () => {
+    const row = runButtonRow('Ausführen und prüfen', async () => {
       const gaps = task.luecken || [];
       if (gaps.some(g => !inputs[g.id].value.trim())) {
         outHost.replaceChildren(el('div', { class: 'fb fb-info' }, 'Bitte alle Lücken ausfüllen.'));
@@ -279,7 +297,20 @@ const CodeTask = (() => {
       if (!res.bestanden) hintHost.replaceChildren(hints(task));
       else hintHost.replaceChildren(gapExplanations(task, null));
       done(res.bestanden);
-    }));
+    });
+    const resetBtn = el('button', { class: 'btn' }, 'Zurücksetzen');
+    resetBtn.addEventListener('click', () => {
+      if (Object.values(inputs).some(i => i.value.trim()) && !confirm('Eigene Eingaben in dieser Stufe verwerfen?')) return;
+      Object.values(inputs).forEach(i => {
+        i.value = '';
+        i.classList.remove('is-correct', 'is-wrong');
+      });
+      Entwurf.setze(task.id, 's2', null);
+      outHost.replaceChildren();
+      hintHost.replaceChildren();
+    });
+    row.appendChild(resetBtn);
+    host.appendChild(row);
 
     host.append(outHost, hintHost);
     host.appendChild(solutionDisclosure(task, 'luecken'));
@@ -292,10 +323,13 @@ const CodeTask = (() => {
       'Das leere Template wie an der Prüfung. Ergänze die Stellen mit # TODO.'));
 
     const ta = el('textarea', { class: 'editor', spellcheck: 'false', autocapitalize: 'off' });
-    ta.value = task.template;
+    ta.value = Entwurf.lies(task.id).s3 ?? task.template;
     host.appendChild(ta);
 
-    tabEinzug(ta);
+    // Unverändertes Template nicht speichern, sonst kämen Korrekturen daran nie an.
+    const sichern = () => Entwurf.setze(task.id, 's3', ta.value === task.template ? null : ta.value);
+    ta.addEventListener('input', sichern);
+    tabEinzug(ta, sichern);
     hoehe(ta);
 
     const outHost = el('div');
@@ -312,7 +346,11 @@ const CodeTask = (() => {
     });
     const resetBtn = el('button', { class: 'btn' }, 'Template zurücksetzen');
     resetBtn.addEventListener('click', () => {
+      if (ta.value !== task.template && !confirm('Eigenen Code verwerfen und Template wiederherstellen?')) return;
       ta.value = task.template;
+      sichern();
+      hoehe(ta);
+      letzterLauf = null;
       outHost.replaceChildren();
       hintHost.replaceChildren();
     });
@@ -393,26 +431,49 @@ const CodeTask = (() => {
     const labels = ['Auswählen', 'Eintippen', 'Selbst schreiben'];
     const renderers = [stage1, stage2, stage3];
 
+    // Offene Stufen aufheben: so bleiben beim Wechseln auch Ausgabe und Plots stehen.
+    const stufen = [];
+
+    function zeige(i) {
+      [...tabs.children].forEach((c, j) => c.classList.toggle('active', j === i));
+      if (stufen[i]) { body.replaceChildren(stufen[i]); return; }
+      const b = tabs.children[i];
+      const stufe = stufen[i] = el('div');
+      body.replaceChildren(stufe);
+      renderers[i](task, stufe, correct => {
+        if (stufen[i] !== stufe) return;              // inzwischen zurückgesetzt
+        Progress.record(stageIds[i], correct);
+        b.classList.remove('richtig', 'falsch', 'offen');
+        b.classList.add(correct ? 'richtig' : 'falsch');
+        if (onResult) onResult(correct);
+      });
+      math(stufe);
+    }
+
     labels.forEach((label, i) => {
       const b = el('button', { class: Progress.get(stageIds[i]).status }, [el('b', {}, String(i + 1)), label]);
       b.addEventListener('click', () => {
-        [...tabs.children].forEach(c => c.classList.remove('active'));
-        b.classList.add('active');
-        body.replaceChildren();
-        renderers[i](task, body, correct => {
-          Progress.record(stageIds[i], correct);
-          b.classList.remove('richtig', 'falsch', 'offen');
-          b.classList.add(correct ? 'richtig' : 'falsch');
-          if (onResult) onResult(correct);
-        });
-        math(body);
+        Entwurf.setze(task.id, 'stufe', i + 1);
+        zeige(i);
       });
       tabs.appendChild(b);
     });
 
     card.appendChild(tabs);
     card.appendChild(body);
-    tabs.children[0].click();
+    card.appendChild(el('div', { class: 'task-reset' }, [
+      el('button', { type: 'button', class: 'link-btn', onclick: () => {
+        if (!confirm('Ganze Aufgabe zurücksetzen? Deine Eingaben und der Fortschritt in allen drei Stufen werden gelöscht.')) return;
+        Entwurf.loesche(task.id);
+        stageIds.forEach(Progress.reset);
+        stufen.length = 0;
+        [...tabs.children].forEach(b => { b.className = 'offen'; });
+        zeige(0);
+        if (onResult) onResult(null);
+      } }, 'Ganze Aufgabe zurücksetzen')
+    ]));
+    const zuletzt = Entwurf.lies(task.id).stufe;
+    zeige([1, 2, 3].includes(zuletzt) ? zuletzt - 1 : 0);
 
     math(card);
     return card;

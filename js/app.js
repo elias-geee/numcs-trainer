@@ -242,7 +242,7 @@ const App = (() => {
   function viewProgress(host) {
     host.appendChild(el('h1', {}, 'Fortschritt sichern'));
     host.appendChild(el('p', { class: 'lede' },
-      'Dein Stand und deine Notizen liegen nur in diesem Browser. Kopiere den Text, um beides auf ein anderes Gerät mitzunehmen.'));
+      'Dein Stand, dein Code und deine Notizen liegen nur in diesem Browser. Kopiere den Text, um alles auf ein anderes Gerät mitzunehmen.'));
 
     const ta = el('textarea', { class: 'editor', spellcheck: 'false', style: 'min-height:240px' });
     ta.value = Progress.exportJson();
@@ -255,7 +255,7 @@ const App = (() => {
         onclick: () => {
           try {
             Progress.importJson(ta.value);
-            msg.replaceChildren(el('div', { class: 'fb fb-ok' }, 'Fortschritt und Notizen übernommen.'));
+            msg.replaceChildren(el('div', { class: 'fb fb-ok' }, 'Fortschritt, Code und Notizen übernommen.'));
             refreshErrCount();
           } catch (e) {
             msg.replaceChildren(el('div', { class: 'fb fb-err' }, 'Import fehlgeschlagen: ' + e.message));
@@ -265,7 +265,8 @@ const App = (() => {
       el('button', {
         class: 'btn',
         onclick: () => {
-          if (!confirm('Wirklich den gesamten Fortschritt löschen? Notizen bleiben erhalten.')) return;
+          if (!confirm('Wirklich den gesamten Fortschritt und deinen Code bei den CodeExpert-Aufgaben löschen? Notizen bleiben erhalten.')) return;
+          Entwurf.loescheAlle();
           Progress.resetAll();
           ta.value = Progress.exportJson();
           msg.replaceChildren(el('div', { class: 'fb fb-info' }, 'Fortschritt zurückgesetzt.'));
